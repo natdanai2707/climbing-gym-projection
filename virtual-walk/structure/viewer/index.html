@@ -184,7 +184,7 @@ const T=(x,y,z)=>new THREE.Vector3(x,z,-y); // model z-up -> three y-up
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);
 const C0=T(6,92.5,6);
-const VIEWS={'3D':[T(-38,52,34),C0],'แปลน':[T(6.01,92.5,110),T(6,92.5,0)],'หน้า A':[T(-70,92.5,7),T(6,92.5,7)],'กริด 1':[T(6,30,8),T(6,92,8)],'L2 ซูม':[T(-16,70,12),T(-2,80,3.5)]};
+const VIEWS={'3D':[T(-38,52,34),C0],'แปลน':[T(6.01,92.5,110),T(6,92.5,0)],'หน้า A':[T(-70,92.5,7),T(6,92.5,7)],'กริด 1':[T(6,30,8),T(6,92,8)],'L2 ซูม':[T(-16,70,12),T(-2,80,3.5)],'Knee A/2':[T(-1.5,71.0,12.6),T(-4.2,74.65,14.3)]};
 function setView(k){const [p,t]=VIEWS[k];cam.position.copy(p);ctl.target.copy(t);ctl.update()}
 for(const k in VIEWS){const b=document.createElement('button');b.textContent=k;b.onclick=()=>setView(k);$('views').append(b)}
 setView('3D');
@@ -213,6 +213,19 @@ function addPrism(P,Nn,I,p0,ax,w,f,L,shape){
   const V=[];for(const t of[0,L])for(const[a,b]of cs)V.push(p0.clone().addScaledVector(ax,t).addScaledVector(w,cw+a*dw/2).addScaledVector(f,cf+b*df/2));
   for(const fc of faces){const b0=P.length/3;const v=fc.map(i=>V[i]);const n=new THREE.Vector3().subVectors(v[1],v[0]).cross(new THREE.Vector3().subVectors(v[2],v[0])).normalize();
     for(const q of v){P.push(q.x,q.y,q.z);Nn.push(n.x,n.y,n.z)}I.push(b0,b0+1,b0+2,b0,b0+2,b0+3)}}
+// tapered haunch web: triangle between the sloping bottom flange and the rafter underside, thickness tw
+function addHaunchWeb(P,Nn,I,m){const h=m.hn,y=m.p0[1],t=h.tw/2,zf=h.tf/2;
+  const A=[m.p0[0],m.p0[2]+zf],B=[m.p1[0],h.top1],C=[m.p0[0],h.top0];
+  const V=[];for(const s of[-t,t])for(const q of[A,B,C])V.push(T(q[0],y+s,q[1]));
+  const tri=(a,b,c)=>{const n=new THREE.Vector3().subVectors(V[b],V[a]).cross(new THREE.Vector3().subVectors(V[c],V[a])).normalize();const b0=P.length/3;
+    for(const k of[a,b,c]){P.push(V[k].x,V[k].y,V[k].z);Nn.push(n.x,n.y,n.z)}I.push(b0,b0+1,b0+2)};
+  tri(0,1,2);tri(3,5,4);for(const[a,b]of[[0,1],[1,2],[2,0]]){tri(a,b,b+3);tri(a,b+3,a+3)}
+  // end stiffener / end plate at the column face (full depth)
+  const e=[[m.p0[0],m.p0[2]-zf],[m.p0[0],h.top0+0.0]];const bw=h.b/2,tp=0.008;
+  const q=[];for(const dx of[0,(m.p1[0]>m.p0[0]?1:-1)*tp])for(const dy of[-bw,bw])for(const zz of[e[0][1],h.top0])q.push(T(m.p0[0]+dx,y+dy,zz));
+  const F=[[0,1,3,2],[4,6,7,5],[0,2,6,4],[1,5,7,3],[0,4,5,1],[2,3,7,6]];
+  for(const fc of F){const b0=P.length/3;const v=fc.map(i=>q[i]);const n=new THREE.Vector3().subVectors(v[1],v[0]).cross(new THREE.Vector3().subVectors(v[2],v[0])).normalize();
+    for(const p of v){P.push(p.x,p.y,p.z);Nn.push(n.x,n.y,n.z)}I.push(b0,b0+1,b0+2,b0,b0+2,b0+3)}}
 function rebuild(){
   for(const k in meshes){S.remove(meshes[k]);meshes[k].geometry.dispose()}meshes={};ranges=[];
   if(!L)return;let n=0,kg=0;
@@ -222,6 +235,7 @@ function rebuild(){
       let w=T(...m.web);w.addScaledVector(ax,-w.dot(ax));if(w.length()<1e-6)w=Math.abs(ax.y)<.9?new THREE.Vector3(0,1,0).cross(ax):new THREE.Vector3(1,0,0).cross(ax);w.normalize();
       const f=new THREE.Vector3().crossVectors(ax,w).normalize();const i0=I.length;const rs=rects(s);
       if(rs)for(const r of rs)addPrism(P,Nn,I,a,ax,w,f,Lm,r);else addPrism(P,Nn,I,a,ax,w,f,Lm,{oct:1,r:s.h/2000});
+      if(m.hn)addHaunchWeb(P,Nn,I,m);
       rg.push([i0/3,I.length/3,m]);n++;kg+=m.kg}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setIndex(I);
     let mat;

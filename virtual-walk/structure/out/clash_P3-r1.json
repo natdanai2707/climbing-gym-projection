@@ -1873,58 +1873,6 @@
   "what": [
    "Material3#1"
   ],
-  "member": "R003",
-  "grp": "MF_HI_RAF",
-  "sec": "H400x200x8x13",
-  "role": "rafter A-ridge 2",
-  "hits": 1,
-  "category": "wall/cladding",
-  "at": [
-   -4.67,
-   74.59,
-   14.98
-  ],
-  "min": [
-   -4.67,
-   74.59,
-   14.98
-  ],
-  "max": [
-   -4.67,
-   74.59,
-   14.98
-  ]
- },
- {
-  "what": [
-   "Material3#1"
-  ],
-  "member": "R006",
-  "grp": "MF_HI_RAF",
-  "sec": "H400x200x8x13",
-  "role": "rafter B-ridge 3",
-  "hits": 1,
-  "category": "wall/cladding",
-  "at": [
-   16.68,
-   81.59,
-   14.98
-  ],
-  "min": [
-   16.68,
-   81.59,
-   14.98
-  ],
-  "max": [
-   16.68,
-   81.59,
-   14.98
-  ]
- },
- {
-  "what": [
-   "Material3#1"
-  ],
   "member": "WP005",
   "grp": "WP_G1",
   "sec": "H250x125x6x9",

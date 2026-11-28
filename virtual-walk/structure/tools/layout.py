@@ -128,17 +128,27 @@ for g, n in zip(GY, GN):
         mem('C', 'MAIN', f'MF{n}', 1, [x, g, BASE], [x, g, E], sc, f'portal column {side}/{n}', web=[1, 0, 0],
             note='fixed base' if hi else 'pinned base')
     d = SEC[sr]['h'] / 1000
+    hcol = SEC[sc]['h'] / 1000
     for x0, x1, side in ((xcol(sc, 'A'), XR, 'A'), (XR, xcol(sc, 'B'), 'B')):
-        z0 = tos_roof(x0, E) - d / 2; z1 = tos_roof(x1, E) - d / 2
-        mem('R', 'MAIN', f'MF{n}', 1, [x0, g, z0], [x1, g, z1], sr, f'rafter {side}-ridge {n}')
-        # haunch at the knee: 10 % of span, depth = rafter depth
-        xh = x0 + 2.2 if side == 'A' else x1 - 2.2
-        xk = x0 if side == 'A' else x1
-        mem('HN', 'MAIN', f'MF{n}', 1, [xk, g, tos_roof(xk, E) - d - d / 2], [xh, g, tos_roof(xh, E) - d - d / 2], sr,
-            f'haunch {side}/{n}', note='cut from rafter section, welded under rafter')
+        xa_, xb_ = (x0 + hcol / 2, x1) if side == 'A' else (x0, x1 - hcol / 2)      # end plate on the column inner flange
+        z0 = tos_roof(xa_, E) - d / 2; z1 = tos_roof(xb_, E) - d / 2
+        mem('R', 'MAIN', f'MF{n}', 1, [xa_, g, z0], [xb_, g, z1], sr, f'rafter {side}-ridge {n}', note='end plate to column flange (knee), bolted apex splice')
+        # haunch at the knee: tapered (triangular) cut-T under the rafter, 2.2 m long from the column face,
+        # depth below the rafter = rafter depth at the column face -> 0 at the toe. Member line = sloping bottom flange.
+        hc = SEC[sc]['h'] / 1000; pr_ = SEC[sr]
+        xk = x0 + hc / 2 if side == 'A' else x1 - hc / 2
+        xh = xk + 2.2 if side == 'A' else xk - 2.2
+        tf_, tw_, bf_ = pr_['tf'] / 1000, pr_['tw'] / 1000, pr_['b'] / 1000
+        zk_top, zh_top = tos_roof(xk, E) - d, tos_roof(xh, E) - d          # rafter underside at face / toe
+        zk_bot = zk_top - d                                                # haunch bottom at the face
+        fl = PL(pr_['b'], pr_['tf'])
+        mem('HN', 'MAIN', f'MF{n}', 1, [xk, g, zk_bot + tf_ / 2], [xh, g, zh_top + tf_ / 2], fl, web=[0, 1, 0], role=
+            f'haunch {side}/{n}', grade='SS400', note=f'tapered haunch cut from {sr}: depth {d*1000:.0f} -> 0 over 2200, flange {pr_["b"]}x{pr_["tf"]}, web {pr_["tw"]}')
+        M[-1]['hn'] = dict(top0=round(zk_top, 4), top1=round(zh_top, 4), tw=tw_, b=bf_, tf=tf_, sec=sr)
     if n == '4':                         # grid 4 also carries the low lobby roof at +7 (step frame)
         dl = SEC[S_RAF_STEP_LO]['h'] / 1000
         for x0, x1, side in ((xcol(sc, 'A'), XR, 'A'), (XR, xcol(sc, 'B'), 'B')):
+            x0 = x0 + hcol / 2 if side == 'A' else x0; x1 = x1 - hcol / 2 if side == 'B' else x1
             mem('R', 'MAIN', 'MF4', 1, [x0, g, tos_roof(x0, EAVE_LO) - dl / 2], [x1, g, tos_roof(x1, EAVE_LO) - dl / 2],
                 S_RAF_STEP_LO, f'low rafter {side}-ridge 4 (lobby roof, end plate to high column)')
         for x in (0.6, 6.0, 11.4):        # clerestory posts +7 roof -> +15 rafter
@@ -474,6 +484,8 @@ for m in M:
     cnt[m['pre']] = cnt.get(m['pre'], 0) + 1
     m['id'] = f"{m['pre']}{cnt[m['pre']]:03d}"
     m['L'] = round(L, 3); m['kg'] = round(L * SEC[m['sec']]['kgm'], 1)
+    if m.get('hn'):                                      # + triangular web plate
+        h0 = m['hn']['top0'] - m['p0'][2]; m['kg'] = round(m['kg'] + 0.5 * abs(m['p1'][0] - m['p0'][0]) * h0 * m['hn']['tw'] * RHO, 1)
 lay = dict(version=os.environ.get('LAYVER', 'P3-r1'), grids=dict(y=dict(zip(GN, GY)), x=dict(A=XA, B=XB, R=XR)),
            levels=dict(base=BASE, ffl=FFL, eave_hi=EAVE_HI, eave_lo=EAVE_LO, bouldering=BD_TOP, mezz=CM_TOP, terraces=TER),
            sections=SEC, members=M)

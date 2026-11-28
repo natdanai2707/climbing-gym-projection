@@ -70,8 +70,6 @@ WP007,WP_G1,H250x125x6x9,"gable wind post 1",wall/cladding,Material3#1,2,9.67,67
 RB017,ROD_ROOF_LO,RB20,"roof X-brace 4-5",wall/cladding,Material3#1,2,-3.65,90.42,7.0,-3.65,90.42,7.0,-3.65,90.42,7.0
 B075,CM_B9,H400x200x8x13,"mezz 9.0 m beam x10.72",interior,Concrete_Raw,2,10.71,94.85,4.0,10.71,94.85,4.0,10.71,94.85,4.0
 B080,BR_B,H300x150x6.5x9,"bridge south beam (y 95.55)",interior,CarPaint_Matte_Black#2,2,6.7,95.56,3.95,6.7,95.56,3.88,6.71,95.56,4.02
-R003,MF_HI_RAF,H400x200x8x13,"rafter A-ridge 2",wall/cladding,Material3#1,1,-4.67,74.59,14.98,-4.67,74.59,14.98,-4.67,74.59,14.98
-R006,MF_HI_RAF,H400x200x8x13,"rafter B-ridge 3",wall/cladding,Material3#1,1,16.68,81.59,14.98,16.68,81.59,14.98,16.68,81.59,14.98
 WP005,WP_G1,H250x125x6x9,"gable wind post 1",wall/cladding,Material3#1,1,2.34,67.74,15.0,2.34,67.74,15.0,2.34,67.74,15.0
 ES006,EAVE_HI,CHS139.8x4.5,"eave strut B 3-4",wall/cladding,Cladding_Metal,1,16.81,81.73,14.7,16.81,81.73,14.7,16.81,81.73,14.7
 RB018,ROD_ROOF_LO,RB20,"roof X-brace 4-5",wall/cladding,Material3#1,1,-3.67,95.5,7.0,-3.67,95.5,7.0,-3.67,95.5,7.0
