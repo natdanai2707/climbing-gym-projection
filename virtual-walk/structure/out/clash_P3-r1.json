@@ -4,7 +4,7 @@
    "Aluminum_Anodized_Clear#2",
    "CarPaint_Matte_Black#2"
   ],
-  "member": "B073",
+  "member": "B060",
   "grp": "CM_B9",
   "sec": "H400x200x8x13",
   "role": "mezz 9.0 m beam x6.76",
@@ -58,7 +58,33 @@
   "what": [
    "Glass_Window_Neutral#3"
   ],
-  "member": "B047",
+  "member": "B009",
+  "grp": "FL2_E",
+  "sec": "H294x200x8x12",
+  "role": "front L2 inner edge beam y67.75-74.90",
+  "hits": 344,
+  "category": "glass",
+  "at": [
+   -1.98,
+   71.9,
+   3.07
+  ],
+  "min": [
+   -1.99,
+   68.83,
+   2.99
+  ],
+  "max": [
+   -1.97,
+   74.87,
+   3.18
+  ]
+ },
+ {
+  "what": [
+   "Glass_Window_Neutral#3"
+  ],
+  "member": "B036",
   "grp": "FL2_E",
   "sec": "H294x200x8x12",
   "role": "front L2 inner edge beam y111.12-117.25",
@@ -77,32 +103,6 @@
   "max": [
    -1.97,
    117.2,
-   3.18
-  ]
- },
- {
-  "what": [
-   "Glass_Window_Neutral#3"
-  ],
-  "member": "B011",
-  "grp": "FL2_E",
-  "sec": "H294x200x8x12",
-  "role": "front L2 inner edge beam y67.75-74.65",
-  "hits": 327,
-  "category": "glass",
-  "at": [
-   -1.98,
-   71.75,
-   3.07
-  ],
-  "min": [
-   -1.99,
-   68.83,
-   2.99
-  ],
-  "max": [
-   -1.97,
-   74.58,
    3.18
   ]
  },
@@ -165,33 +165,6 @@
    "FURN_black",
    "LED_5500k#1"
   ],
-  "member": "J005",
-  "grp": "FL2_J",
-  "sec": "H244x175x7x11",
-  "role": "front L2 joist y79.40",
-  "hits": 144,
-  "category": "interior",
-  "at": [
-   -3.32,
-   79.4,
-   3.59
-  ],
-  "min": [
-   -4.32,
-   79.32,
-   3.58
-  ],
-  "max": [
-   -2.32,
-   79.48,
-   3.62
-  ]
- },
- {
-  "what": [
-   "FURN_black",
-   "LED_5500k#1"
-  ],
   "member": "J006",
   "grp": "FL2_J",
   "sec": "H244x175x7x11",
@@ -212,60 +185,6 @@
    -1.84,
    83.98,
    3.82
-  ]
- },
- {
-  "what": [
-   "FURN_black",
-   "LED_5500k#1"
-  ],
-  "member": "J007",
-  "grp": "FL2_J",
-  "sec": "H244x175x7x11",
-  "role": "front L2 joist y86.90",
-  "hits": 144,
-  "category": "interior",
-  "at": [
-   -2.53,
-   86.9,
-   3.99
-  ],
-  "min": [
-   -3.79,
-   86.82,
-   3.98
-  ],
-  "max": [
-   -1.27,
-   86.98,
-   4.02
-  ]
- },
- {
-  "what": [
-   "FURN_black",
-   "LED_5500k#1"
-  ],
-  "member": "J011",
-  "grp": "FL2_J",
-  "sec": "H244x175x7x11",
-  "role": "front L2 joist y99.12",
-  "hits": 144,
-  "category": "interior",
-  "at": [
-   -2.53,
-   99.12,
-   3.99
-  ],
-  "min": [
-   -3.79,
-   99.04,
-   3.98
-  ],
-  "max": [
-   -1.27,
-   99.2,
-   4.02
   ]
  },
  {
@@ -300,26 +219,26 @@
    "FURN_black",
    "LED_5500k#1"
   ],
-  "member": "J013",
+  "member": "J014",
   "grp": "FL2_J",
   "sec": "H244x175x7x11",
-  "role": "front L2 joist y106.62",
+  "role": "front L2 joist y109.62",
   "hits": 144,
   "category": "interior",
   "at": [
-   -3.32,
-   106.62,
-   3.59
+   -3.6,
+   109.62,
+   3.39
   ],
   "min": [
-   -4.32,
-   106.54,
-   3.58
+   -4.51,
+   109.54,
+   3.38
   ],
   "max": [
-   -2.32,
-   106.7,
-   3.62
+   -2.69,
+   109.7,
+   3.42
   ]
  },
  {
@@ -327,33 +246,33 @@
    "FURN_black",
    "LED_5500k#1"
   ],
-  "member": "J001",
+  "member": "J007",
   "grp": "FL2_J",
   "sec": "H244x175x7x11",
-  "role": "front L2 joist y69.47",
-  "hits": 128,
+  "role": "front L2 joist y86.93",
+  "hits": 120,
   "category": "interior",
   "at": [
-   -3.74,
-   69.44,
-   3.19
+   -2.53,
+   86.92,
+   3.99
   ],
   "min": [
-   -4.6,
-   69.4,
-   3.18
+   -3.79,
+   86.86,
+   3.98
   ],
   "max": [
-   -2.88,
-   69.51,
-   3.22
+   -1.27,
+   86.98,
+   4.02
   ]
  },
  {
   "what": [
    "Glass_Window_Neutral#3"
   ],
-  "member": "B015",
+  "member": "B012",
   "grp": "FL2_E",
   "sec": "H294x200x8x12",
   "role": "front L2 inner edge beam y74.90-77.90",
@@ -406,6 +325,33 @@
    "FURN_black",
    "LED_5500k#1"
   ],
+  "member": "J011",
+  "grp": "FL2_J",
+  "sec": "H244x175x7x11",
+  "role": "front L2 joist y99.03",
+  "hits": 64,
+  "category": "interior",
+  "at": [
+   -2.53,
+   99.04,
+   3.99
+  ],
+  "min": [
+   -3.79,
+   99.01,
+   3.98
+  ],
+  "max": [
+   -1.27,
+   99.09,
+   4.02
+  ]
+ },
+ {
+  "what": [
+   "FURN_black",
+   "LED_5500k#1"
+  ],
   "member": "J016",
   "grp": "FL2_J",
   "sec": "H244x175x7x11",
@@ -426,6 +372,59 @@
    -2.88,
    115.22,
    3.22
+  ]
+ },
+ {
+  "what": [
+   "FURN_black",
+   "LED_5500k#1"
+  ],
+  "member": "J001",
+  "grp": "FL2_J",
+  "sec": "H244x175x7x11",
+  "role": "front L2 joist y69.54",
+  "hits": 48,
+  "category": "interior",
+  "at": [
+   -3.74,
+   69.5,
+   3.19
+  ],
+  "min": [
+   -4.6,
+   69.48,
+   3.18
+  ],
+  "max": [
+   -2.88,
+   69.51,
+   3.22
+  ]
+ },
+ {
+  "what": [
+   "Glass_Window_Neutral#3"
+  ],
+  "member": "B033",
+  "grp": "FL2_E",
+  "sec": "H294x200x8x12",
+  "role": "front L2 inner edge beam y108.12-111.12",
+  "hits": 40,
+  "category": "glass",
+  "at": [
+   -1.97,
+   110.82,
+   3.21
+  ],
+  "min": [
+   -1.99,
+   110.62,
+   3.18
+  ],
+  "max": [
+   -1.95,
+   111.04,
+   3.33
   ]
  },
  {
@@ -452,32 +451,6 @@
    7.69,
    73.51,
    6.0
-  ]
- },
- {
-  "what": [
-   "Glass_Window_Neutral#3"
-  ],
-  "member": "B045",
-  "grp": "FL2_E",
-  "sec": "H294x200x8x12",
-  "role": "front L2 inner edge beam y110.65-111.12",
-  "hits": 33,
-  "category": "glass",
-  "at": [
-   -1.97,
-   110.87,
-   3.21
-  ],
-  "min": [
-   -1.99,
-   110.75,
-   3.18
-  ],
-  "max": [
-   -1.95,
-   111.04,
-   3.33
   ]
  },
  {
@@ -670,6 +643,84 @@
   "what": [
    "Glass_Window_Neutral#3"
   ],
+  "member": "J005",
+  "grp": "FL2_J",
+  "sec": "H244x175x7x11",
+  "role": "front L2 joist y79.72",
+  "hits": 18,
+  "category": "glass",
+  "at": [
+   -1.97,
+   79.68,
+   3.45
+  ],
+  "min": [
+   -1.99,
+   79.65,
+   3.43
+  ],
+  "max": [
+   -1.95,
+   79.77,
+   3.55
+  ]
+ },
+ {
+  "what": [
+   "Glass_Window_Neutral#3"
+  ],
+  "member": "J008",
+  "grp": "FL2_J",
+  "sec": "H244x175x7x11",
+  "role": "front L2 joist y90.45",
+  "hits": 18,
+  "category": "glass",
+  "at": [
+   -1.97,
+   90.43,
+   3.89
+  ],
+  "min": [
+   -1.99,
+   90.4,
+   3.88
+  ],
+  "max": [
+   -1.95,
+   90.53,
+   3.98
+  ]
+ },
+ {
+  "what": [
+   "Glass_Window_Neutral#3"
+  ],
+  "member": "J010",
+  "grp": "FL2_J",
+  "sec": "H244x175x7x11",
+  "role": "front L2 joist y95.45",
+  "hits": 18,
+  "category": "glass",
+  "at": [
+   -1.97,
+   95.43,
+   3.89
+  ],
+  "min": [
+   -1.99,
+   95.4,
+   3.88
+  ],
+  "max": [
+   -1.95,
+   95.53,
+   3.98
+  ]
+ },
+ {
+  "what": [
+   "Glass_Window_Neutral#3"
+  ],
   "member": "B006",
   "grp": "FL2_X",
   "sec": "H300x150x6.5x9",
@@ -690,32 +741,6 @@
    -1.95,
    104.12,
    3.6
-  ]
- },
- {
-  "what": [
-   "Glass_Window_Neutral#3"
-  ],
-  "member": "B013",
-  "grp": "FL2_E",
-  "sec": "H294x200x8x12",
-  "role": "front L2 inner edge beam y74.65-74.90",
-  "hits": 16,
-  "category": "glass",
-  "at": [
-   -1.98,
-   74.81,
-   3.07
-  ],
-  "min": [
-   -1.99,
-   74.71,
-   2.99
-  ],
-  "max": [
-   -1.97,
-   74.87,
-   3.18
   ]
  },
  {
@@ -774,7 +799,7 @@
   "what": [
    "Glass_Window_Neutral#3"
   ],
-  "member": "B052",
+  "member": "B039",
   "grp": "FL2_S",
   "sec": "H300x150x6.5x9",
   "role": "front L2 step beam y77.90 (+3.6/+3.8)",
@@ -826,36 +851,10 @@
   "what": [
    "Glass_Window_Neutral#3"
   ],
-  "member": "J005",
-  "grp": "FL2_J",
-  "sec": "H244x175x7x11",
-  "role": "front L2 joist y79.40",
-  "hits": 14,
-  "category": "glass",
-  "at": [
-   -1.97,
-   79.4,
-   3.45
-  ],
-  "min": [
-   -1.99,
-   79.4,
-   3.43
-  ],
-  "max": [
-   -1.95,
-   79.4,
-   3.54
-  ]
- },
- {
-  "what": [
-   "Glass_Window_Neutral#3"
-  ],
   "member": "J007",
   "grp": "FL2_J",
   "sec": "H244x175x7x11",
-  "role": "front L2 joist y86.90",
+  "role": "front L2 joist y86.93",
   "hits": 14,
   "category": "glass",
   "at": [
@@ -876,61 +875,9 @@
  },
  {
   "what": [
-   "Glass_Window_Neutral#3"
-  ],
-  "member": "J011",
-  "grp": "FL2_J",
-  "sec": "H244x175x7x11",
-  "role": "front L2 joist y99.12",
-  "hits": 14,
-  "category": "glass",
-  "at": [
-   -1.97,
-   99.12,
-   3.9
-  ],
-  "min": [
-   -1.99,
-   99.12,
-   3.88
-  ],
-  "max": [
-   -1.95,
-   99.12,
-   3.98
-  ]
- },
- {
-  "what": [
    "Aluminum_Anodized_DarkGray"
   ],
-  "member": "B049",
-  "grp": "FL2_E",
-  "sec": "H294x200x8x12",
-  "role": "front L2 inner edge beam y117.25-119.10",
-  "hits": 14,
-  "category": "interior",
-  "at": [
-   -1.98,
-   117.58,
-   3.1
-  ],
-  "min": [
-   -1.99,
-   117.55,
-   3.0
-  ],
-  "max": [
-   -1.97,
-   117.6,
-   3.2
-  ]
- },
- {
-  "what": [
-   "Aluminum_Anodized_DarkGray"
-  ],
-  "member": "B063",
+  "member": "B050",
   "grp": "FL2_W",
   "sec": "H294x200x8x12",
   "role": "wing cantilever beam",
@@ -956,7 +903,7 @@
   "what": [
    "Glass_Window_Neutral#3"
   ],
-  "member": "B054",
+  "member": "B041",
   "grp": "FL2_S",
   "sec": "H300x150x6.5x9",
   "role": "front L2 step beam y85.40 (+4.0/+4.2)",
@@ -982,7 +929,7 @@
   "what": [
    "Glass_Window_Neutral#3"
   ],
-  "member": "B055",
+  "member": "B042",
   "grp": "FL2_S",
   "sec": "H300x150x6.5x9",
   "role": "front L2 step beam y100.62 (+4.0/+4.2)",
@@ -1108,33 +1055,6 @@
    16.91,
    104.07,
    3.6
-  ]
- },
- {
-  "what": [
-   "Cladding_Metal",
-   "Material3#1"
-  ],
-  "member": "WP009",
-  "grp": "WP_G8",
-  "sec": "H200x100x5.5x8",
-  "role": "gable wind post 8",
-  "hits": 9,
-  "category": "wall/cladding",
-  "at": [
-   6.01,
-   117.33,
-   2.51
-  ],
-  "min": [
-   6.01,
-   117.25,
-   1.0
-  ],
-  "max": [
-   6.01,
-   117.34,
-   3.4
   ]
  },
  {
@@ -1300,163 +1220,33 @@
   "what": [
    "Glass_Window_Neutral#3"
   ],
-  "member": "B043",
-  "grp": "FL2_E",
-  "sec": "H294x200x8x12",
-  "role": "front L2 inner edge beam y108.12-110.65",
-  "hits": 7,
+  "member": "J011",
+  "grp": "FL2_J",
+  "sec": "H244x175x7x11",
+  "role": "front L2 joist y99.03",
+  "hits": 6,
   "category": "glass",
   "at": [
    -1.97,
-   110.62,
-   3.2
+   99.01,
+   3.92
   ],
   "min": [
    -1.99,
-   110.62,
-   3.18
+   98.99,
+   3.88
   ],
   "max": [
    -1.95,
-   110.62,
-   3.31
-  ]
- },
- {
-  "what": [
-   "Material3#1"
-  ],
-  "member": "WP006",
-  "grp": "WP_G1",
-  "sec": "H250x125x6x9",
-  "role": "gable wind post 1",
-  "hits": 6,
-  "category": "wall/cladding",
-  "at": [
-   6.0,
-   67.83,
-   14.82
-  ],
-  "min": [
-   6.0,
-   67.8,
-   14.47
-  ],
-  "max": [
-   6.01,
-   67.85,
-   15.0
+   99.04,
+   3.98
   ]
  },
  {
   "what": [
    "Glass_Window_Neutral#3"
   ],
-  "member": "J008",
-  "grp": "FL2_J",
-  "sec": "H244x175x7x11",
-  "role": "front L2 joist y90.70",
-  "hits": 6,
-  "category": "glass",
-  "at": [
-   -1.95,
-   90.69,
-   3.88
-  ],
-  "min": [
-   -1.95,
-   90.65,
-   3.88
-  ],
-  "max": [
-   -1.95,
-   90.78,
-   3.88
-  ]
- },
- {
-  "what": [
-   "Glass_Window_Neutral#3"
-  ],
-  "member": "J009",
-  "grp": "FL2_J",
-  "sec": "H244x175x7x11",
-  "role": "front L2 joist y92.95",
-  "hits": 6,
-  "category": "glass",
-  "at": [
-   -1.95,
-   92.94,
-   3.88
-  ],
-  "min": [
-   -1.95,
-   92.9,
-   3.88
-  ],
-  "max": [
-   -1.95,
-   93.03,
-   3.88
-  ]
- },
- {
-  "what": [
-   "Glass_Window_Neutral#3"
-  ],
-  "member": "J010",
-  "grp": "FL2_J",
-  "sec": "H244x175x7x11",
-  "role": "front L2 joist y95.20",
-  "hits": 6,
-  "category": "glass",
-  "at": [
-   -1.95,
-   95.19,
-   3.88
-  ],
-  "min": [
-   -1.95,
-   95.15,
-   3.88
-  ],
-  "max": [
-   -1.95,
-   95.27,
-   3.88
-  ]
- },
- {
-  "what": [
-   "Glass_Window_Neutral#3"
-  ],
-  "member": "B049",
-  "grp": "FL2_E",
-  "sec": "H294x200x8x12",
-  "role": "front L2 inner edge beam y117.25-119.10",
-  "hits": 6,
-  "category": "glass",
-  "at": [
-   -1.98,
-   117.36,
-   3.08
-  ],
-  "min": [
-   -1.99,
-   117.29,
-   2.99
-  ],
-  "max": [
-   -1.97,
-   117.37,
-   3.18
-  ]
- },
- {
-  "what": [
-   "Glass_Window_Neutral#3"
-  ],
-  "member": "B063",
+  "member": "B050",
   "grp": "FL2_W",
   "sec": "H294x200x8x12",
   "role": "wing cantilever beam",
@@ -1592,22 +1382,22 @@
   "member": "J013",
   "grp": "FL2_J",
   "sec": "H244x175x7x11",
-  "role": "front L2 joist y106.62",
+  "role": "front L2 joist y105.87",
   "hits": 4,
   "category": "glass",
   "at": [
    -1.97,
-   106.62,
+   105.87,
    3.6
   ],
   "min": [
    -1.97,
-   106.62,
+   105.87,
    3.6
   ],
   "max": [
    -1.97,
-   106.62,
+   105.87,
    3.6
   ]
  },
@@ -1615,7 +1405,7 @@
   "what": [
    "Glass_Window_Neutral#3"
   ],
-  "member": "B053",
+  "member": "B040",
   "grp": "FL2_S",
   "sec": "H300x150x6.5x9",
   "role": "front L2 step beam y82.40 (+3.8/+4.0)",
@@ -1641,7 +1431,7 @@
   "what": [
    "Glass_Window_Neutral#3"
   ],
-  "member": "B056",
+  "member": "B043",
   "grp": "FL2_S",
   "sec": "H300x150x6.5x9",
   "role": "front L2 step beam y103.62 (+3.8/+4.0)",
@@ -1713,6 +1503,33 @@
    16.91,
    74.67,
    0.2
+  ]
+ },
+ {
+  "what": [
+   "Cladding_Metal",
+   "Material3#1"
+  ],
+  "member": "C005",
+  "grp": "MF_HI_COL",
+  "sec": "H500x200x10x16",
+  "role": "portal column A/3",
+  "hits": 3,
+  "category": "wall/cladding",
+  "at": [
+   -4.88,
+   81.62,
+   7.53
+  ],
+  "min": [
+   -4.89,
+   81.59,
+   3.8
+  ],
+  "max": [
+   -4.84,
+   81.63,
+   14.98
   ]
  },
  {
@@ -1874,32 +1691,6 @@
  },
  {
   "what": [
-   "Cladding_Metal"
-  ],
-  "member": "C005",
-  "grp": "MF_HI_COL",
-  "sec": "H500x200x10x16",
-  "role": "portal column A/3",
-  "hits": 2,
-  "category": "wall/cladding",
-  "at": [
-   -4.89,
-   81.63,
-   3.8
-  ],
-  "min": [
-   -4.89,
-   81.63,
-   3.8
-  ],
-  "max": [
-   -4.89,
-   81.63,
-   3.8
-  ]
- },
- {
-  "what": [
    "Material3#1"
   ],
   "member": "WP007",
@@ -1926,35 +1717,9 @@
  },
  {
   "what": [
-   "Material3#1"
-  ],
-  "member": "RB017",
-  "grp": "ROD_ROOF_LO",
-  "sec": "RB20",
-  "role": "roof X-brace 4-5",
-  "hits": 2,
-  "category": "wall/cladding",
-  "at": [
-   -3.65,
-   90.42,
-   7.0
-  ],
-  "min": [
-   -3.65,
-   90.42,
-   7.0
-  ],
-  "max": [
-   -3.65,
-   90.42,
-   7.0
-  ]
- },
- {
-  "what": [
    "Concrete_Raw"
   ],
-  "member": "B075",
+  "member": "B062",
   "grp": "CM_B9",
   "sec": "H400x200x8x13",
   "role": "mezz 9.0 m beam x10.72",
@@ -1980,7 +1745,7 @@
   "what": [
    "CarPaint_Matte_Black#2"
   ],
-  "member": "B080",
+  "member": "B067",
   "grp": "BR_B",
   "sec": "H300x150x6.5x9",
   "role": "bridge south beam (y 95.55)",
@@ -2000,6 +1765,84 @@
    6.71,
    95.56,
    4.02
+  ]
+ },
+ {
+  "what": [
+   "Material3#1"
+  ],
+  "member": "C003",
+  "grp": "MF_HI_COL",
+  "sec": "H500x200x10x16",
+  "role": "portal column A/2",
+  "hits": 1,
+  "category": "wall/cladding",
+  "at": [
+   -4.67,
+   74.59,
+   14.98
+  ],
+  "min": [
+   -4.67,
+   74.59,
+   14.98
+  ],
+  "max": [
+   -4.67,
+   74.59,
+   14.98
+  ]
+ },
+ {
+  "what": [
+   "Material3#1"
+  ],
+  "member": "C004",
+  "grp": "MF_HI_COL",
+  "sec": "H500x200x10x16",
+  "role": "portal column B/2",
+  "hits": 1,
+  "category": "wall/cladding",
+  "at": [
+   16.84,
+   74.59,
+   14.98
+  ],
+  "min": [
+   16.84,
+   74.59,
+   14.98
+  ],
+  "max": [
+   16.84,
+   74.59,
+   14.98
+  ]
+ },
+ {
+  "what": [
+   "Material3#1"
+  ],
+  "member": "C006",
+  "grp": "MF_HI_COL",
+  "sec": "H500x200x10x16",
+  "role": "portal column B/3",
+  "hits": 1,
+  "category": "wall/cladding",
+  "at": [
+   16.68,
+   81.59,
+   14.98
+  ],
+  "min": [
+   16.68,
+   81.59,
+   14.98
+  ],
+  "max": [
+   16.68,
+   81.59,
+   14.98
   ]
  },
  {
@@ -2056,38 +1899,12 @@
  },
  {
   "what": [
-   "Material3#1"
-  ],
-  "member": "RB018",
-  "grp": "ROD_ROOF_LO",
-  "sec": "RB20",
-  "role": "roof X-brace 4-5",
-  "hits": 1,
-  "category": "wall/cladding",
-  "at": [
-   -3.67,
-   95.5,
-   7.0
-  ],
-  "min": [
-   -3.67,
-   95.5,
-   7.0
-  ],
-  "max": [
-   -3.67,
-   95.5,
-   7.0
-  ]
- },
- {
-  "what": [
    "Concrete_Raw"
   ],
   "member": "VB001",
   "grp": "ROD_WALL_HI",
   "sec": "CHS114.3x4.5",
-  "role": "wall X-brace B3-4",
+  "role": "wall X-brace B3-4 half",
   "hits": 1,
   "category": "interior",
   "at": [
@@ -2110,10 +1927,10 @@
   "what": [
    "Material3#1"
   ],
-  "member": "VB004",
+  "member": "VB008",
   "grp": "ROD_WALL_HI",
   "sec": "CHS114.3x4.5",
-  "role": "wall X-brace B3-4",
+  "role": "wall X-brace B3-4 half",
   "hits": 1,
   "category": "wall/cladding",
   "at": [
@@ -2188,7 +2005,7 @@
   "what": [
    "CW_white"
   ],
-  "member": "VB013",
+  "member": "VB023",
   "grp": "BD_BR",
   "sec": "CHS114.3x4.5",
   "role": "deck side brace (N-S)",
@@ -2214,7 +2031,7 @@
   "what": [
    "B03_Apricot_Glow"
   ],
-  "member": "VB013",
+  "member": "VB023",
   "grp": "BD_BR",
   "sec": "CHS114.3x4.5",
   "role": "deck side brace (N-S)",
@@ -2240,7 +2057,7 @@
   "what": [
    "Concrete_Raw"
   ],
-  "member": "B076",
+  "member": "B063",
   "grp": "CM_B9",
   "sec": "H400x200x8x13",
   "role": "mezz 9.0 m beam x12.70",
@@ -2266,7 +2083,7 @@
   "what": [
    "Concrete_Raw"
   ],
-  "member": "B077",
+  "member": "B064",
   "grp": "CM_B9",
   "sec": "H400x200x8x13",
   "role": "mezz 9.0 m beam x14.68",

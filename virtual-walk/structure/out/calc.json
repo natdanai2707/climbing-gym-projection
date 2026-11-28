@@ -213,7 +213,7 @@
   },
   "FL2_E": {
    "sec": "H294x200x8x12",
-   "ur": 0.985,
+   "ur": 0.998,
    "checks": [
     [
      "flexure 1.4D",
@@ -249,9 +249,39 @@
      "vibration walking ap/g ≤ 0.5 %",
      0.642,
      "fn 6.3 Hz, W 337 kN, ap/g 0.32 %"
+    ],
+    [
+     "entrance bay 9.0 m: flexure 1.4D",
+     0.351,
+     "Mu 66.4 / φMn 189.4 kNm"
+    ],
+    [
+     "entrance bay 9.0 m: shear 1.4D",
+     0.085,
+     "Vu 29.5 / φVn 345.7 kN"
+    ],
+    [
+     "entrance bay 9.0 m: flexure 1.2D+1.6L",
+     0.75,
+     "Mu 142.0 / φMn 189.4 kNm"
+    ],
+    [
+     "entrance bay 9.0 m: shear 1.2D+1.6L",
+     0.183,
+     "Vu 63.1 / φVn 345.7 kN"
+    ],
+    [
+     "entrance bay 9.0 m: deflection live",
+     0.791,
+     "19.8 mm vs 1L/360 = 25.0"
+    ],
+    [
+     "entrance bay 9.0 m: deflection total",
+     0.998,
+     "37.4 mm vs 1L/240 = 37.5"
     ]
    ],
-   "note": "edge beams span 6.9 m, trib 2.42 m + guard / fascia 0.35 kN/m"
+   "note": "edge beams span 6.9 m, trib 2.42 m + guard / fascia 0.35 kN/m; entrance bay 9.0 m trib 1.05 m"
   },
   "FL2_W": {
    "sec": "H294x200x8x12",

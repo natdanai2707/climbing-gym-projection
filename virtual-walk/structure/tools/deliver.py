@@ -25,6 +25,11 @@ for r in rows:
 STATUS = {('architecture', 'member'): 'coordination items for the architect (list in clash_final.csv): furniture at columns, glass heads at L2 beams, downlights, wall tops; see P3 table',
           ('architecture', 'plate'): 'check list', ('architecture', 'bolt'): 'check list',
           ('steel vs steel', 'member-member'): 'check list', ('steel vs steel', 'plate-member'): 'check list'}
+STATUS.update({('architecture', 'plate'): 'L2 splice plate at the grid 8 glass corner: glass head stops under the steel (interface)',
+               ('architecture', 'bolt'): 'cap / fin plate bolts at the glass line and mezz edge fascia: interface, no change to steel'})
+for k in (('steel vs steel', 'member-member'), ('steel vs steel', 'plate-member')): cat.setdefault(k, 0)
+STATUS[('steel vs steel', 'member-member')] = 'resolved (rods offset, CHS X on crossing plates, outer edge beams stop at column webs)' if cat[('steel vs steel', 'member-member')] == 0 else 'open, see csv'
+STATUS[('steel vs steel', 'plate-member')] = 'resolved (end plates on the beam side, caps under beams, girts trimmed, strut plates below flanges)' if cat[('steel vs steel', 'plate-member')] == 0 else 'open, see csv'
 clash = [[k[0], k[1], v, STATUS.get(k, '')] for k, v in sorted(cat.items())]
 # previews
 PAGES = [('S-101', 'anchor bolt plan'), ('S-105', 'base plate + anchor details'), ('S-102', 'roof framing plan'), ('S-103', 'framing +3.40..+4.20'),

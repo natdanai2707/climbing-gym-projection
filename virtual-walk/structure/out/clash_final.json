@@ -1,0 +1,1063 @@
+[
+{
+"kind": "member",
+"a": "C002",
+"b": [
+"Concrete_Raw [interior]"
+],
+"n": 3,
+"at": [
+16.808,
+67.769,
+0.111
+],
+"label": "C5 portal column B/1",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "C003",
+"b": [
+"FURN_black [interior]",
+"FURN_oak [interior]",
+"Material3#1 [wall]"
+],
+"n": 25,
+"at": [
+-4.84,
+74.599,
+4.605
+],
+"label": "C14 portal column A/2",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "C004",
+"b": [
+"CW_wood [climb]",
+"Concrete_Raw [interior]",
+"Material3#1 [wall]"
+],
+"n": 6,
+"at": [
+16.847,
+74.644,
+4.829
+],
+"label": "C15 portal column B/2",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "C005",
+"b": [
+"Cladding_Metal [wall]",
+"Material3#1 [wall]"
+],
+"n": 3,
+"at": [
+-4.876,
+81.619,
+7.527
+],
+"label": "C16 portal column A/3",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "C006",
+"b": [
+"Concrete_Raw [interior]",
+"Material3#1 [wall]"
+],
+"n": 4,
+"at": [
+16.775,
+81.575,
+3.828
+],
+"label": "C17 portal column B/3",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "C007",
+"b": [
+"Cladding_Metal [wall]"
+],
+"n": 11,
+"at": [
+-4.892,
+88.501,
+4.61
+],
+"label": "C8 portal column A/4",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "C008",
+"b": [
+"Cladding_Metal [interior]",
+"Concrete_Raw [interior]"
+],
+"n": 5,
+"at": [
+16.809,
+88.441,
+1.727
+],
+"label": "C6 portal column B/4",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "C009",
+"b": [
+"Aluminum_Brushed_5cm#4 [interior]"
+],
+"n": 10,
+"at": [
+-4.963,
+97.527,
+5.25
+],
+"label": "C9 portal column A/5",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "C010",
+"b": [
+"Concrete_Raw [interior]"
+],
+"n": 3,
+"at": [
+16.808,
+97.469,
+0.111
+],
+"label": "C10 portal column B/5",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "C012",
+"b": [
+"Cladding_Metal [wall]",
+"Concrete_Raw [interior]",
+"Material3#1 [wall]"
+],
+"n": 13,
+"at": [
+16.824,
+104.039,
+2.2
+],
+"label": "C12 portal column B/6",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "C014",
+"b": [
+"*15 [interior]",
+"Aluminium-matte [interior]",
+"Aluminum_Anodized_DarkGray#1 [interior]"
+],
+"n": 2168,
+"at": [
+16.661,
+110.668,
+1.897
+],
+"label": "C12 portal column B/7",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "C015",
+"b": [
+"FURN_black [interior]",
+"FURN_oak [interior]"
+],
+"n": 22,
+"at": [
+-4.877,
+117.2,
+4.149
+],
+"label": "C4 portal column A/8",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "C016",
+"b": [
+"Cladding_Metal [wall]",
+"Concrete_Raw [interior]",
+"Material3#1 [wall]"
+],
+"n": 6,
+"at": [
+16.834,
+117.271,
+1.522
+],
+"label": "C3 portal column B/8",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "WP005",
+"b": [
+"Material3#1 [wall]"
+],
+"n": 1,
+"at": [
+2.342,
+67.736,
+15.0
+],
+"label": "WP8 gable wind post 1",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "WP007",
+"b": [
+"Material3#1 [wall]"
+],
+"n": 2,
+"at": [
+9.671,
+67.808,
+14.99
+],
+"label": "WP9 gable wind post 1",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "WP011",
+"b": [
+"Cladding_Metal [wall]"
+],
+"n": 3,
+"at": [
+16.908,
+92.951,
+3.467
+],
+"label": "WP1 wind post B lobby bay",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "ES006",
+"b": [
+"Cladding_Metal [wall]"
+],
+"n": 1,
+"at": [
+16.808,
+81.734,
+14.699
+],
+"label": "ES2 eave strut B 3-4",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "VB001",
+"b": [
+"Concrete_Raw [interior]"
+],
+"n": 1,
+"at": [
+16.708,
+81.736,
+0.067
+],
+"label": "VB10 wall X-brace B3-4 half",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "VB008",
+"b": [
+"Material3#1 [wall]"
+],
+"n": 1,
+"at": [
+16.677,
+81.593,
+14.98
+],
+"label": "VB9 wall X-brace B3-4 half",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "G048",
+"b": [
+"Cladding_Metal [wall]"
+],
+"n": 1,
+"at": [
+16.808,
+81.734,
+12.675
+],
+"label": "G11 girt B 3-4",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B003",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 8,
+"at": [
+-1.97,
+81.525,
+3.6
+],
+"label": "B41 front L2 cross beam 3 (column A flange -> inner edge)",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B004",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 18,
+"at": [
+-1.97,
+88.41,
+3.873
+],
+"label": "B45 front L2 cross beam 4 (column A flange -> inner edge)",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B005",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 22,
+"at": [
+-1.97,
+97.427,
+3.875
+],
+"label": "B46 front L2 cross beam 5 (column A flange -> inner edge)",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B006",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 17,
+"at": [
+-1.967,
+104.07,
+3.6
+],
+"label": "B42 front L2 cross beam 6 (column A flange -> inner edge)",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B007",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 2,
+"at": [
+-1.985,
+110.62,
+3.184
+],
+"label": "B38 front L2 cross beam 7 (column A flange -> inner edge)",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B009",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 345,
+"at": [
+-1.979,
+71.909,
+3.071
+],
+"label": "B33 front L2 inner edge beam y67.75-74.90",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J001",
+"b": [
+"FURN_black [interior]",
+"LED_5500k#1 [interior]"
+],
+"n": 48,
+"at": [
+-3.74,
+69.495,
+3.194
+],
+"label": "J3 front L2 joist y69.54",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B012",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 117,
+"at": [
+-1.969,
+75.625,
+3.232
+],
+"label": "B17 front L2 inner edge beam y74.90-77.90",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J004",
+"b": [
+"FURN_black [interior]",
+"Glass_Window_Neutral#3 [wall]",
+"LED_5500k#1 [interior]"
+],
+"n": 158,
+"at": [
+-3.455,
+76.4,
+3.378
+],
+"label": "J4 front L2 joist y76.40",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J005",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 18,
+"at": [
+-1.969,
+79.678,
+3.451
+],
+"label": "J5 front L2 joist y79.72",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J006",
+"b": [
+"FURN_black [interior]",
+"Glass_Window_Neutral#3 [wall]",
+"LED_5500k#1 [interior]"
+],
+"n": 160,
+"at": [
+-2.863,
+83.9,
+3.791
+],
+"label": "J7 front L2 joist y83.90",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J007",
+"b": [
+"FURN_black [interior]",
+"Glass_Window_Neutral#3 [wall]",
+"LED_5500k#1 [interior]"
+],
+"n": 134,
+"at": [
+-2.472,
+86.914,
+3.983
+],
+"label": "J8 front L2 joist y86.93",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J008",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 18,
+"at": [
+-1.969,
+90.428,
+3.895
+],
+"label": "J10 front L2 joist y90.45",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J010",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 18,
+"at": [
+-1.969,
+95.428,
+3.895
+],
+"label": "J11 front L2 joist y95.45",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J011",
+"b": [
+"FURN_black [interior]",
+"Glass_Window_Neutral#3 [wall]",
+"LED_5500k#1 [interior]"
+],
+"n": 70,
+"at": [
+-2.486,
+99.038,
+3.987
+],
+"label": "J9 front L2 joist y99.03",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J012",
+"b": [
+"FURN_black [interior]",
+"Glass_Window_Neutral#3 [wall]",
+"LED_5500k#1 [interior]"
+],
+"n": 160,
+"at": [
+-2.863,
+102.12,
+3.791
+],
+"label": "J7 front L2 joist y102.12",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J013",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 4,
+"at": [
+-1.97,
+105.87,
+3.6
+],
+"label": "J6 front L2 joist y105.87",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B033",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 48,
+"at": [
+-1.969,
+110.873,
+3.218
+],
+"label": "B18 front L2 inner edge beam y108.12-111.12",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J014",
+"b": [
+"FURN_black [interior]",
+"LED_5500k#1 [interior]"
+],
+"n": 144,
+"at": [
+-3.599,
+109.62,
+3.391
+],
+"label": "J4 front L2 joist y109.62",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B036",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 349,
+"at": [
+-1.979,
+114.147,
+3.071
+],
+"label": "B31 front L2 inner edge beam y111.12-117.25",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J016",
+"b": [
+"FURN_black [interior]",
+"LED_5500k#1 [interior]"
+],
+"n": 64,
+"at": [
+-3.736,
+115.189,
+3.195
+],
+"label": "J3 front L2 joist y115.21",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B039",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 15,
+"at": [
+-1.97,
+77.9,
+3.317
+],
+"label": "B40 front L2 step beam y77.90 (+3.6/+3.8)",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B040",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 4,
+"at": [
+-1.97,
+82.4,
+3.6
+],
+"label": "B43 front L2 step beam y82.40 (+3.8/+4.0)",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B041",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 13,
+"at": [
+-1.97,
+85.4,
+3.728
+],
+"label": "B44 front L2 step beam y85.40 (+4.0/+4.2)",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B042",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 13,
+"at": [
+-1.97,
+100.62,
+3.728
+],
+"label": "B44 front L2 step beam y100.62 (+4.0/+4.2)",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B043",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 4,
+"at": [
+-1.97,
+103.62,
+3.6
+],
+"label": "B43 front L2 step beam y103.62 (+3.8/+4.0)",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B050",
+"b": [
+"Aluminum_Anodized_DarkGray [interior]",
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 20,
+"at": [
+-1.981,
+117.511,
+3.095
+],
+"label": "B10 wing cantilever beam",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J018",
+"b": [
+"FURN_black [climb]",
+"hold_9 [climb]"
+],
+"n": 22,
+"at": [
+0.905,
+70.333,
+6.062
+],
+"label": "J12 bouldering deck joist x0.89",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J019",
+"b": [
+"CW_wood [climb]"
+],
+"n": 1,
+"at": [
+3.127,
+69.547,
+6.0
+],
+"label": "J12 bouldering deck joist x3.13",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J020",
+"b": [
+"CW_red [climb]",
+"CW_white [climb]",
+"CW_wood [climb]"
+],
+"n": 10,
+"at": [
+5.396,
+68.821,
+6.0
+],
+"label": "J12 bouldering deck joist x5.38",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J021",
+"b": [
+"CW_red [climb]",
+"CW_white [climb]",
+"CW_wood [climb]"
+],
+"n": 44,
+"at": [
+7.689,
+71.434,
+5.973
+],
+"label": "J12 bouldering deck joist x7.62",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J022",
+"b": [
+"FURN_black [interior]",
+"LED_5500k#1 [interior]"
+],
+"n": 216,
+"at": [
+9.868,
+71.867,
+5.976
+],
+"label": "J12 bouldering deck joist x9.86",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J023",
+"b": [
+"CW_red [climb]",
+"CW_white [climb]"
+],
+"n": 9,
+"at": [
+12.16,
+70.068,
+6.078
+],
+"label": "J12 bouldering deck joist x12.10",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "VB023",
+"b": [
+"B03_Apricot_Glow [interior]",
+"CW_white [climb]"
+],
+"n": 2,
+"at": [
+-1.452,
+68.673,
+1.593
+],
+"label": "VB12 deck side brace (N-S)",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B060",
+"b": [
+"Aluminum_Anodized_Clear#2 [interior]",
+"CarPaint_Matte_Black#2 [interior]"
+],
+"n": 2779,
+"at": [
+6.68,
+90.756,
+3.764
+],
+"label": "B55 mezz 9.0 m beam x6.76",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B062",
+"b": [
+"Concrete_Raw [interior]"
+],
+"n": 2,
+"at": [
+10.708,
+94.852,
+4.0
+],
+"label": "B56 mezz 9.0 m beam x10.72",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B063",
+"b": [
+"Concrete_Raw [interior]"
+],
+"n": 1,
+"at": [
+12.742,
+94.869,
+4.0
+],
+"label": "B56 mezz 9.0 m beam x12.70",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B064",
+"b": [
+"Concrete_Raw [interior]"
+],
+"n": 1,
+"at": [
+14.775,
+94.836,
+4.0
+],
+"label": "B56 mezz 9.0 m beam x14.68",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B067",
+"b": [
+"CarPaint_Matte_Black#2 [interior]"
+],
+"n": 2,
+"at": [
+6.703,
+95.561,
+3.951
+],
+"label": "B47 bridge south beam (y 95.55)",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "GF003",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 8,
+"at": [
+-1.99,
+90.368,
+6.3
+],
+"label": "GF3 courtyard glass mullion",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "GF007",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 8,
+"at": [
+-1.99,
+95.527,
+6.3
+],
+"label": "GF3 courtyard glass mullion",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "GF009",
+"b": [
+"Material3#1 [wall]"
+],
+"n": 1,
+"at": [
+-4.827,
+97.603,
+6.3
+],
+"label": "GF1 Edge partition post",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "GF012",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 9,
+"at": [
+-1.26,
+97.557,
+5.267
+],
+"label": "GF1 Edge partition post",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "GF013",
+"b": [
+"Aluminum_Brushed_5cm#4 [interior]",
+"Glass_Window_Neutral#3 [interior]",
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 65,
+"at": [
+-0.091,
+97.568,
+5.812
+],
+"label": "GF1 Edge partition post",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "GF014",
+"b": [
+"Aluminum_Brushed_5cm#4 [interior]",
+"Aluminum_Brushed_5cm#4 [wall]",
+"Material3#1 [wall]"
+],
+"n": 130,
+"at": [
+4.894,
+97.598,
+6.288
+],
+"label": "GF5 partition head beam +6.3 (gypsum above to rafter 5)",
+"group": "arch"
+},
+{
+"kind": "plate",
+"a": "MS-012/splice plate -",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 4,
+"at": [
+-1.97,
+117.245,
+3.084
+],
+"label": "p19 splice plate -",
+"group": "arch"
+},
+{
+"kind": "bolt",
+"a": "FP-094#646",
+"b": [
+"CarPaint_Matte_Black#2 [interior]"
+],
+"n": 1,
+"at": [
+6.708,
+95.561,
+3.877
+],
+"label": "M20 8.8",
+"group": "arch"
+},
+{
+"kind": "bolt",
+"a": "CP-008#714",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 1,
+"at": [
+-1.985,
+117.203,
+2.989
+],
+"label": "M20 8.8",
+"group": "arch"
+}
+]

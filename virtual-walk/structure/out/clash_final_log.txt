@@ -1,0 +1,1 @@
+final clash 68 {('arch', 'member'): 65, ('arch', 'plate'): 1, ('arch', 'bolt'): 2}

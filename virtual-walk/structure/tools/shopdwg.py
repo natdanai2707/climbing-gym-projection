@@ -352,6 +352,10 @@ def assembly_sheet(cvs, slot, nslots, a):
         else: cv.circle(*PV([hh['s'], 0, hh['f']]), max(0.4, hh['d'] / 2 * s), lw=0.12, c='#7d3c98')
     # dimensions: overall + part positions along u (chain under the elevation)
     cv.dim(*EV([0, wmin, 0]), *EV([Ltot, wmin, 0]), -5, f'{Ltot:.0f}')
+    if Ltot > 12000:                                   # shop CJP splice (stock 12 m)
+        sp = 10000 if m['pre'] == 'C' else round(Ltot / 2)
+        cv.line(*EV([sp, wmax + 3 / s, 0]), *EV([sp, wmin - 3 / s, 0]), lw=0.35, c='#7b241c', ls='--')
+        cv.text(*EV([sp, wmax, 0]), f'  SHOP SPLICE CJP @ {sp:.0f} (UT 100 %)', h=1.6, c='#7b241c')
     pos = sorted(set([0, round(Ltot)] + [round(loc(np.array(PARTS[x['pid']]['o']))[0]) for x in a['parts'] if 0 < loc(np.array(PARTS[x['pid']]['o']))[0] < Ltot]))
     if 2 < len(pos) <= 26:
         for a_, b_ in zip(pos[:-1], pos[1:]):
