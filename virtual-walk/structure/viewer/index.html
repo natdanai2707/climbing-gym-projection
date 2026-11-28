@@ -64,8 +64,8 @@ code{font-family:var(--f-mono);font-size:.85em}
 
 <div class="wrap">
 <header>
-  <h1>Active Space Hat Yai · โครงสร้างเหล็ก Phase 3 Sizing</h1>
-  <span class="tag">P3-r1 · 28 NOV 2026 · AISC 360-16 LRFD · มยผ. 1311-50</span>
+  <h1>Active Space Hat Yai · โครงสร้างเหล็ก Phase 4 Connection</h1>
+  <span class="tag">P4-r1 · 28 NOV 2026 · AISC 360-16 LRFD · DG1 · DG16</span>
 </header>
 
 <section class="viewer">
@@ -79,6 +79,7 @@ code{font-family:var(--f-mono);font-size:.85em}
     </div>
     <div><h3>สี</h3><label><input type="checkbox" id="urm"> สีตาม utilization (UR)</label>
       <div class="row" style="font-size:.72rem;gap:6px"><span><i class="sw" style="background:#3c9d5d"></i> &lt;0.5</span><span><i class="sw" style="background:#a6c63a"></i> 0.5–0.8</span><span><i class="sw" style="background:#e39b2d"></i> 0.8–0.95</span><span><i class="sw" style="background:#d13b2b"></i> &gt;0.95</span><span><i class="sw" style="background:#9aa3a6"></i> ไม่มีค่า</span></div></div>
+    <div><h3>Connection (P4)</h3><label><input type="checkbox" id="cn" checked> แผ่นเหล็ก + สลักเกลียว</label><span class="stats" id="cnst"></span></div>
     <div><h3>Clash</h3><label><input type="checkbox" id="clash" checked> จุด clash (pre-check)</label></div>
     <div><h3>มุมมอง</h3><div class="row" id="views"></div></div>
     <div class="stats" id="stats"></div>
@@ -92,7 +93,21 @@ code{font-family:var(--f-mono);font-size:.85em}
 </section>
 
 <main class="doc">
-<h2><span class="n">P3</span>สรุป</h2>
+<h2><span class="n">P4</span>Connection</h2>
+<p id="cnsum">–</p>
+<ul>
+<li><b>สลักเกลียว:</b> F10T (JIS B1186) ขันแรงดึงเต็ม (pretensioned) ที่ knee, apex, splice · 8.8 snug-tight สำหรับรอยต่อรับเฉือน (fin plate, end plate, cap) · 4.6 สำหรับ cleat แป/girt · anchor เป็นเหล็กกลม SS400 ต๊าปเกลียว + plate washer</li>
+<li><b>รอยเชื่อม:</b> E70XX (FEXX 490 MPa) · flange รับแรงดึงเข้า end plate ใช้ CJP · web ใช้ fillet เชื่อมสองข้าง · CJP ทุกจุดตรวจ UT 100 %</li>
+<li><b>วิธีตรวจ:</b> AISC 360-16 J3 (bolt), J2 (weld), J4 (element), J10 (local) · base plate ตาม AISC DG1 (กรณี eccentricity สูง) · end plate แบบ extended ตาม DG16 (yield line) · แรงมาจาก frame analysis ชุดเดียวกับ Phase 3</li>
+<li><b>คอนกรีตตอม่อ:</b> สมมติ f'c 28 MPa · ความลึกฝัง anchor 18d (ฐาน fixed) / 15d (ฐาน pin) ให้วิศวกรฐานรากตรวจ breakout ตาม ACI 318 บทที่ 17</li>
+<li><b>Knee:</b> extended end plate ที่ปลาย haunch (ลึก 2 เท่าของ rafter) · F10T 10 ตัว แถวบน 4 ตัว (รับ hogging) แถวล่าง 4 ตัว (รับ uplift ย้อนทิศ) แถวกลาง 2 ตัว · stiffener เสา 4 แผ่น + cap plate · panel zone ผ่านโดยไม่ต้องเพิ่ม doubler</li>
+<li><b>ชิ้นยาวเกิน 12 ม.:</b> เสาโซนปีน 14.8 ม. และ girder +6.3 ยาว 13.45 ม. ให้ต่อ CJP ในโรงงานจากเหล็กท่อน 12 ม. (10 จุด)</li>
+</ul>
+<div class="tw"><table id="tcn"></table></div>
+<div class="tw"><table id="tbl"></table></div>
+<div class="gal" id="gal4"></div>
+
+<h2><span class="n">P3</span>สรุป sizing</h2>
 <p id="sum">–</p>
 <ul>
 <li><b>วิธีออกแบบ:</b> AISC 360-16 LRFD · portal ทุกกริดวิเคราะห์ second-order แบบ Direct Analysis Method (0.8EI, notional load 0.002ΣY, K = 1) ด้วย 13 load combination</li>
@@ -184,7 +199,7 @@ const T=(x,y,z)=>new THREE.Vector3(x,z,-y); // model z-up -> three y-up
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);
 const C0=T(6,92.5,6);
-const VIEWS={'3D':[T(-38,52,34),C0],'แปลน':[T(6.01,92.5,110),T(6,92.5,0)],'หน้า A':[T(-70,92.5,7),T(6,92.5,7)],'กริด 1':[T(6,30,8),T(6,92,8)],'L2 ซูม':[T(-16,70,12),T(-2,80,3.5)],'Knee A/2':[T(-1.5,71.0,12.6),T(-4.2,74.65,14.3)]};
+const VIEWS={'3D':[T(-38,52,34),C0],'แปลน':[T(6.01,92.5,110),T(6,92.5,0)],'หน้า A':[T(-70,92.5,7),T(6,92.5,7)],'กริด 1':[T(6,30,8),T(6,92,8)],'L2 ซูม':[T(-16,70,12),T(-2,80,3.5)],'Knee A/2':[T(-1.5,71.0,12.6),T(-4.2,74.65,14.3)],'ฐาน A/2':[T(-2.6,72.6,1.6),T(-4.7,74.65,0.3)],'Apex 2':[T(8.2,72.2,15.0),T(6,74.65,15.4)],'Brace B3-4':[T(13.5,79.5,2.0),T(16.7,81.55,1.0)]};
 function setView(k){const [p,t]=VIEWS[k];cam.position.copy(p);ctl.target.copy(t);ctl.update()}
 for(const k in VIEWS){const b=document.createElement('button');b.textContent=k;b.onclick=()=>setView(k);$('views').append(b)}
 setView('3D');
@@ -273,7 +288,9 @@ const ray=new THREE.Raycaster();let down=null;
 cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
 cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return;const r=cv.getBoundingClientRect();
   ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},cam);
-  const hit=ray.intersectObjects(Object.values(meshes))[0];if(!hit){$('card').hidden=true;hl(null);return}
+  const objs=Object.values(meshes);if(plMesh&&cnGroup.visible)objs.push(plMesh);
+  const hit=ray.intersectObjects(objs)[0];if(!hit){$('card').hidden=true;hl(null);return}
+  if(hit.object===plMesh){const t=hit.faceIndex;const g=plMap.find(x=>t>=x[0]&&t<x[1]);if(g)showConn(g[2]);return}
   const t=hit.faceIndex;const m=hit.object.userData.rg.find(g=>t>=g[0]&&t<g[1]);if(m)show(m[2])});
 let hlm=null;function hl(m){if(hlm){S.remove(hlm);hlm=null}if(!m)return;const a=T(...m.p0),b=T(...m.p1);const g=new THREE.BufferGeometry().setFromPoints([a,b]);
   hlm=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xffd400,depthTest:false}));hlm.renderOrder=9;S.add(hlm)}
@@ -287,11 +304,57 @@ function show(m){const s=L.sections[m.sec];const c=$('card');c.hidden=false;hl(m
   L=await getJSON(['data/layout.json','../out/layout.json']);
   if(!L){$('status').textContent='โหลด layout.json ไม่ได้';return}
   UR=await getJSON(['data/ur.json','../out/ur.json'])||{};members=L.members;rebuild();report();
+  CN=await getJSON(['data/connections.json','../out/connections.json']);buildConn();reportConn();
   
   const cl=await getJSON(['data/clash.json','../out/clash_P3-r1.json'])||[];$('ncl').textContent=cl.length;
   const sg=new THREE.SphereGeometry(.18,10,8),sm=new THREE.MeshBasicMaterial({color:0xff2a2a,depthTest:false});
   for(const c of cl){const s=new THREE.Mesh(sg,sm);s.position.copy(T(...c.at));s.renderOrder=8;clashGroup.add(s)}
   $('status').textContent='กำลังโหลดโมเดลสถาปัตย์ mz19…';loadArch()})();
+// ---------- connections: plates (boxes) + bolts (hex prisms), click -> connection card
+let CN=null,cnGroup=new THREE.Group();S.add(cnGroup);let plMesh=null,plMap=[];
+function buildConn(){cnGroup.clear();if(!CN)return;const P=[],Nn=[],I=[];plMap=[];
+  const F=[[0,1,3,2],[4,6,7,5],[0,2,6,4],[1,5,7,3],[0,4,5,1],[2,3,7,6]];
+  for(const p of CN.parts){const o=T(...p.o),u=T(...p.u),v=T(...p.v);const n=new THREE.Vector3().crossVectors(u,v);
+    const q=[];for(const a of[-1,1])for(const b of[-1,1])for(const c of[-1,1])q.push(o.clone().addScaledVector(u,a*p.L/2).addScaledVector(v,b*p.W/2).addScaledVector(n,c*p.t/2));
+    const t0=I.length/3;
+    for(const fc of F){const b0=P.length/3;const vv=fc.map(i=>q[i]);const nn=new THREE.Vector3().subVectors(vv[1],vv[0]).cross(new THREE.Vector3().subVectors(vv[2],vv[0])).normalize();
+      for(const x of vv){P.push(x.x,x.y,x.z);Nn.push(nn.x,nn.y,nn.z)}I.push(b0,b0+1,b0+2,b0,b0+2,b0+3)}
+    plMap.push([t0,I.length/3,p.conn])}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setIndex(I);
+  plMesh=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0x4a5358,side:THREE.DoubleSide}));cnGroup.add(plMesh);
+  // bolts
+  const bp=[],bn=[],bi=[];
+  for(const b of CN.bolts){const p=T(...b.p),a=T(...b.ax).normalize();const r=b.kind==='anchor'?b.d/2:b.d*0.85;const L=b.kind==='anchor'?b.L:b.L;
+    const t=Math.abs(a.y)<.9?new THREE.Vector3(0,1,0):new THREE.Vector3(1,0,0);const e1=new THREE.Vector3().crossVectors(a,t).normalize(),e2=new THREE.Vector3().crossVectors(a,e1);
+    const s0=p.clone().addScaledVector(a,-L/2),k=6,base=bp.length/3;
+    for(let i=0;i<k;i++){const an=2*Math.PI*i/k,c=Math.cos(an),sn=Math.sin(an);for(const z of[0,L]){const q=s0.clone().addScaledVector(a,z).addScaledVector(e1,r*c).addScaledVector(e2,r*sn);bp.push(q.x,q.y,q.z);const nn=e1.clone().multiplyScalar(c).addScaledVector(e2,sn);bn.push(nn.x,nn.y,nn.z)}}
+    for(let i=0;i<k;i++){const a0=base+2*i,b0=base+2*((i+1)%k);bi.push(a0,b0,a0+1,b0,b0+1,a0+1)}}
+  const gb=new THREE.BufferGeometry();gb.setAttribute('position',new THREE.Float32BufferAttribute(bp,3));gb.setAttribute('normal',new THREE.Float32BufferAttribute(bn,3));gb.setIndex(bi);
+  cnGroup.add(new THREE.Mesh(gb,new THREE.MeshLambertMaterial({color:0xd8b23a,side:THREE.DoubleSide})));
+  $('cnst').textContent=` ${CN.connections.length} จุดต่อ · ${CN.parts.length} แผ่น · ${CN.bolts.length} bolt`}
+function showConn(id){const c=CN.connections.find(x=>x.id===id);if(!c)return;const k=$('card');k.hidden=false;hl(null);
+  const sp=Object.entries(c.spec||{}).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  const fo=Object.entries(c.forces||{}).map(([a,b])=>`${a} ${(+b).toFixed(0)}`).join(' · ');
+  k.innerHTML=`<div class="id">${c.id} <span class="tag">UR ${c.ur.toFixed(2)}</span></div><div>${c.note}</div><dl>${sp}${fo?`<dt>แรง</dt><dd>${fo} (kN, kNm)</dd>`:''}
+   ${c.checks.map(x=>`<dt>${x[1].toFixed(2)}</dt><dd>${x[0]}: ${x[2]}</dd>`).join('')}${c.welds.length?`<dt>เชื่อม</dt><dd>${c.welds.map(w=>(w.type==='CJP'?'CJP':'FW'+w.size)+' '+w.where).join('; ')}</dd>`:''}</dl>`}
+$('cn').onchange=e=>cnGroup.visible=e.target.checked;
+const CNAME={BPF:'ฐานเสา fixed',BPP:'ฐานเสา pin / เสารอง',KN:'Knee (haunch end plate)',AP:'Apex end plate',EP:'Shear end plate',FP:'Fin plate',CP:'Cap plate',SB:'Seat bracket +6.3',MS:'Moment splice L2 (step / wing)',SE:'Strut end plate',GU:'Gusset CHS brace',CL:'Cleat แป / girt',WT:'หัวเสารับลม (slot)',GP:'ฐานเสาราว',SP:'Shop splice CJP'};
+function reportConn(){if(!CN)return;const by={};for(const c of CN.connections)(by[c.type]=by[c.type]||[]).push(c);
+  const pill=u=>`<span class="pill ${u>1.0?'bad':u>0.95?'ask':'rec'}">${u.toFixed(2)}</span>`;
+  let h='<thead><tr><th>ชนิด</th><th>จำนวน</th><th>UR สูงสุด</th><th>ตัวอย่าง (จุดที่ UR สูงสุด)</th></tr></thead><tbody>';
+  for(const t of Object.keys(CNAME)){const cs=by[t];if(!cs)continue;const w=cs.reduce((a,b)=>b.ur>a.ur?b:a);
+    h+=`<tr><td>${CNAME[t]}</td><td class="m">${cs.length}</td><td>${w.checks.length?pill(w.ur):'–'}</td><td><details><summary class="m">${w.id} · ${Object.values(w.spec||{}).slice(0,2).join(' · ')}</summary><div class="note">${w.note}<br>${w.checks.map(x=>`${x[0]}: ${x[1].toFixed(2)} · ${x[2]}`).join('<br>')}</div></details></td></tr>`}
+  $('tcn').innerHTML=h+'</tbody>';
+  const S=CN.summary;h='<thead><tr><th>สลักเกลียว</th><th>เกรด</th><th>ยาว (มม.)</th><th>จำนวน</th></tr></thead><tbody>';
+  for(const b of S.bolt_list)h+=`<tr><td class="m">${b.kind==='anchor'?'Anchor':'Bolt'} M${b.d}</td><td>${b.grade}</td><td class="m">${b.L}</td><td class="m">${b.n}</td></tr>`;
+  for(const [k,v] of Object.entries(CN.rod_accessories))h+=`<tr><td colspan="3">${k}</td><td class="m">${v}</td></tr>`;
+  $('tbl').innerHTML=h+'</tbody>';
+  const wl=S.welds.map(w=>`${w.type==='CJP'?'CJP':'FW'+w.size} ${w.L.toFixed(0)} ม.`).join(' · ');
+  const urmax=Math.max(...CN.connections.map(c=>c.ur));
+  $('cnsum').innerHTML=`${CN.connections.length} จุดต่อ · แผ่นเหล็ก ${CN.parts.length} แผ่น <b>${(S.plates_kg/1000).toFixed(2)} ตัน</b> · สลักเกลียว + anchor ${S.n_bolts} ตัว · UR สูงสุด ${urmax.toFixed(2)} · รอยเชื่อม ${wl}<br>คลิกแผ่นเหล็กสีเทาใน 3D เพื่อดูการตรวจของจุดต่อนั้น · มุมมองสำเร็จรูป Knee A/2, ฐาน A/2, Apex 2, Brace B3-4`;
+  const g=$('gal4');g.innerHTML='';for(const [f,c] of [['P4-01_knee.png','Knee: haunch end plate + F10T + stiffener'],['P4-02_base_fixed.png','ฐาน fixed: PL + anchor + stiffener + shear lug'],['P4-03_apex.png','Apex end plate'],['P4-04_brace_gusset.png','Gusset CHS X-brace bay 3–4']]){
+    const fig=document.createElement('figure');const im=document.createElement('img');im.loading='lazy';im.alt=c;im.src='img/'+f;im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src='../out/p4/'+f}};
+    im.onclick=()=>{$('zimg').src=im.src;$('zoom').hidden=false};fig.append(im);const cap=document.createElement('figcaption');cap.textContent=c;fig.append(cap);g.append(fig)}}
 async function report(){
   const C=await getJSON(['data/calc.json','../out/calc.json']);const P3=await getJSON(['data/p3_summary.json','../out/p3_summary.json']);
   if(!C||!P3)return;const c=C.calc;const f2=x=>(+x).toFixed(2);

@@ -6,8 +6,8 @@ Phase status (28 Nov 2026)
 |---|---|---|
 | 1 Load + check | done | build_model.py reproduces `model/geo.bin` byte-identical (sha256 b2231fa9…a8158); grids match |
 | 2 Layout | done (r1 reviewed) | `out/p2/*.png` |
-| 3 Sizing | **for review** | `out/sizes.json`, `out/calc.json`, `out/members_ur.csv`, `out/reactions.csv`, `out/p3/*.png`, `out/clash_P3-r1.csv` |
-| 4 Connections | | |
+| 3 Sizing | done (accepted, BD fn 6 Hz) | `out/sizes.json`, `out/calc.json`, `out/members_ur.csv`, `out/reactions.csv`, `out/p3/*.png`, `out/clash_P3-r1.csv` |
+| 4 Connections | **for review** | `out/connections.json` (connections, plates, bolts, welds, checks), `out/p4/*.png` |
 | 5 Drawings + export | | |
 
 `model/` is not touched. All structure work lives here.
@@ -22,6 +22,7 @@ python3 layout.py        # rebuild geometry with the designed sections
 python3 p3_report.py     # frame M envelopes, members_ur.csv, reactions.csv, p3_summary.json
 python3 clash.py         # member section boxes vs mz19 -> out/clash_<version>.json/.csv
 PH=p3 python3 p2_drawings.py   # plans / grid / line elevations -> out/p3/
+python3 connections.py   # AISC J / DG1 / DG16 connection design + LOD400 plates and bolts -> out/connections.json
 ```
 Needs numpy, scipy, matplotlib. Viewer: serve `virtual-walk/` and open `/structure/viewer/` (loads `../out/layout.json` and `../../model/geo.*`).
 
