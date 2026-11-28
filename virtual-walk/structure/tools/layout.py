@@ -442,7 +442,9 @@ YT, GO = 74.15, 0.27; YB = YT + 13 * GO; YF = YB - 15 * GO
 for x in (-0.42, 0.47):
     mem('SS', 'STAIR', 'ST1', 5, [x, YB + 0.2, 3.8 - 0.2], [x, YF - 0.2, FFL + 0.05], S_STR, 'scissor stair lower flight stringer', web=[0, 0, 1])
 for x in (-1.42, -0.53):
-    mem('SS', 'STAIR', 'ST1', 5, [x, YT, 6.3 - 0.2], [x, YB + 0.2, 3.8 - 0.2], S_STR, 'scissor stair upper flight stringer', web=[0, 0, 1])
+    ys_ = BDN + SEC[S_BD_G]['b'] / 2000 + 0.014                       # stringer stops at the girder flange face (end plate)
+    zs_ = (6.3 - 0.2) + (ys_ - YT) * ((3.8 - 0.2) - (6.3 - 0.2)) / ((YB + 0.2) - YT)
+    mem('SS', 'STAIR', 'ST1', 5, [x, ys_, zs_], [x, YB + 0.2, 3.8 - 0.2], S_STR, 'scissor stair upper flight stringer', web=[0, 0, 1])
 FX0 = xe(YB + 0.45) - 0.02
 for yy in (YB, YB + 0.9):
     mem('SB', 'STAIR', 'ST1', 5, [FX0, yy, 3.8 - 0.05 - SEC[S_STL]['h'] / 2000], [0.5, yy, 3.8 - 0.05 - SEC[S_STL]['h'] / 2000], S_STL, 'scissor landing beam')
