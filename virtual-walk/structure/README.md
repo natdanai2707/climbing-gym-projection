@@ -30,6 +30,7 @@ Needs numpy, scipy, matplotlib. Viewer: serve `virtual-walk/` and open `/structu
 - Coordinates as mz19: metres, z-up, x front (street, -4.99) to rear (17.0), y along the building.
 - Grids 1–8: y 67.75, 74.65, 81.55, 88.45, 97.45, 104.05, 110.65, 117.25. A x -4.84, B x 16.86, ridge x 6.0.
 - Main columns sit flush with the outer cladding line (outer flange face x -4.98 / 17.00); grid lines stay as in architecture.
+- Top of pedestal for main columns and wind posts -0.20 (base plates and anchors buried below the +0.20 street paving, P4 decision).
 - Member record: `id` (mark), `pre` (C column, R rafter, HN haunch, WP wind post, P purlin, SR sag rod, ES eave strut, RB/VB roof/wall brace, ST strut, G girt, B beam, J joist, FP fascia plate, SS/SB/SC/TR stair parts, HP/HR guard post/rail, GF glass frame), `sys`, `asm`, `ph` (erection phase 1–6), `p0`/`p1` centroid line, `web` web direction, `sec`, `grade`, `L`, `kg`.
 - Sections in phase 2 are PRELIMINARY. Phase 3 replaces them from calculation.
 

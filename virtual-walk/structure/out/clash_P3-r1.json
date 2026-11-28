@@ -36,20 +36,20 @@
   "grp": "MF_LO_COL",
   "sec": "H450x200x9x14",
   "role": "portal column B/7",
-  "hits": 2160,
+  "hits": 2163,
   "category": "interior",
   "at": [
    16.66,
    110.67,
-   1.9
+   1.89
   ],
   "min": [
    16.56,
    110.56,
-   1.13
+   0.0
   ],
   "max": [
-   16.81,
+   16.91,
    110.74,
    3.22
   ]
@@ -1086,6 +1086,32 @@
  },
  {
   "what": [
+   "Concrete_Raw"
+  ],
+  "member": "C012",
+  "grp": "MF_LO_COL",
+  "sec": "H450x200x9x14",
+  "role": "portal column B/6",
+  "hits": 9,
+  "category": "interior",
+  "at": [
+   16.81,
+   104.02,
+   1.57
+  ],
+  "min": [
+   16.71,
+   104.0,
+   0.0
+  ],
+  "max": [
+   16.91,
+   104.07,
+   3.6
+  ]
+ },
+ {
+  "what": [
    "Cladding_Metal",
    "Material3#1"
   ],
@@ -1298,32 +1324,6 @@
  },
  {
   "what": [
-   "Concrete_Raw"
-  ],
-  "member": "C012",
-  "grp": "MF_LO_COL",
-  "sec": "H450x200x9x14",
-  "role": "portal column B/6",
-  "hits": 6,
-  "category": "interior",
-  "at": [
-   16.81,
-   104.0,
-   2.3
-  ],
-  "min": [
-   16.81,
-   104.0,
-   1.0
-  ],
-  "max": [
-   16.81,
-   104.0,
-   3.6
-  ]
- },
- {
-  "what": [
    "Material3#1"
   ],
   "member": "WP006",
@@ -1480,6 +1480,60 @@
  },
  {
   "what": [
+   "Cladding_Metal",
+   "Concrete_Raw"
+  ],
+  "member": "C008",
+  "grp": "MF_STEP_COL",
+  "sec": "H400x200x8x13",
+  "role": "portal column B/4",
+  "hits": 5,
+  "category": "interior",
+  "at": [
+   16.81,
+   88.44,
+   1.73
+  ],
+  "min": [
+   16.71,
+   88.4,
+   0.0
+  ],
+  "max": [
+   16.91,
+   88.47,
+   4.15
+  ]
+ },
+ {
+  "what": [
+   "Cladding_Metal",
+   "Material3#1"
+  ],
+  "member": "C014",
+  "grp": "MF_LO_COL",
+  "sec": "H450x200x9x14",
+  "role": "portal column B/7",
+  "hits": 5,
+  "category": "wall/cladding",
+  "at": [
+   16.88,
+   110.67,
+   3.09
+  ],
+  "min": [
+   16.85,
+   110.64,
+   0.2
+  ],
+  "max": [
+   16.94,
+   110.67,
+   5.67
+  ]
+ },
+ {
+  "what": [
    "Glass_Window_Neutral#3"
   ],
   "member": "GF013",
@@ -1509,25 +1563,25 @@
    "Cladding_Metal",
    "Material3#1"
   ],
-  "member": "C014",
+  "member": "C012",
   "grp": "MF_LO_COL",
   "sec": "H450x200x9x14",
-  "role": "portal column B/7",
+  "role": "portal column B/6",
   "hits": 4,
   "category": "wall/cladding",
   "at": [
-   16.88,
-   110.66,
-   3.82
+   16.86,
+   104.07,
+   3.62
   ],
   "min": [
    16.85,
-   110.64,
-   1.0
+   104.07,
+   0.2
   ],
   "max": [
-   16.94,
-   110.67,
+   16.86,
+   104.07,
    5.67
   ]
  },
@@ -1611,27 +1665,158 @@
  },
  {
   "what": [
-   "Cladding_Metal"
+   "Concrete_Raw"
   ],
-  "member": "C012",
-  "grp": "MF_LO_COL",
+  "member": "C002",
+  "grp": "MF_HI_END_COL",
+  "sec": "H400x200x8x13",
+  "role": "portal column B/1",
+  "hits": 3,
+  "category": "interior",
+  "at": [
+   16.81,
+   67.77,
+   0.11
+  ],
+  "min": [
+   16.71,
+   67.77,
+   0.0
+  ],
+  "max": [
+   16.91,
+   67.77,
+   0.2
+  ]
+ },
+ {
+  "what": [
+   "Concrete_Raw"
+  ],
+  "member": "C004",
+  "grp": "MF_HI_COL",
+  "sec": "H500x200x10x16",
+  "role": "portal column B/2",
+  "hits": 3,
+  "category": "interior",
+  "at": [
+   16.81,
+   74.67,
+   0.11
+  ],
+  "min": [
+   16.71,
+   74.67,
+   0.0
+  ],
+  "max": [
+   16.91,
+   74.67,
+   0.2
+  ]
+ },
+ {
+  "what": [
+   "Concrete_Raw"
+  ],
+  "member": "C006",
+  "grp": "MF_HI_COL",
+  "sec": "H500x200x10x16",
+  "role": "portal column B/3",
+  "hits": 3,
+  "category": "interior",
+  "at": [
+   16.81,
+   81.57,
+   0.11
+  ],
+  "min": [
+   16.71,
+   81.57,
+   0.0
+  ],
+  "max": [
+   16.91,
+   81.57,
+   0.2
+  ]
+ },
+ {
+  "what": [
+   "Concrete_Raw"
+  ],
+  "member": "C010",
+  "grp": "MF_LO_MEZZ_COL",
   "sec": "H450x200x9x14",
-  "role": "portal column B/6",
+  "role": "portal column B/5",
+  "hits": 3,
+  "category": "interior",
+  "at": [
+   16.81,
+   97.47,
+   0.11
+  ],
+  "min": [
+   16.71,
+   97.47,
+   0.0
+  ],
+  "max": [
+   16.91,
+   97.47,
+   0.2
+  ]
+ },
+ {
+  "what": [
+   "Concrete_Raw"
+  ],
+  "member": "C016",
+  "grp": "MF_LO_END_COL",
+  "sec": "H350x175x7x11",
+  "role": "portal column B/8",
+  "hits": 3,
+  "category": "interior",
+  "at": [
+   16.81,
+   117.27,
+   0.11
+  ],
+  "min": [
+   16.71,
+   117.27,
+   0.0
+  ],
+  "max": [
+   16.91,
+   117.27,
+   0.2
+  ]
+ },
+ {
+  "what": [
+   "Cladding_Metal",
+   "Material3#1"
+  ],
+  "member": "C016",
+  "grp": "MF_LO_END_COL",
+  "sec": "H350x175x7x11",
+  "role": "portal column B/8",
   "hits": 3,
   "category": "wall/cladding",
   "at": [
    16.86,
-   104.07,
-   4.76
+   117.27,
+   2.93
   ],
   "min": [
    16.85,
-   104.07,
-   2.93
+   117.27,
+   0.2
   ],
   "max": [
    16.86,
-   104.07,
+   117.27,
    5.67
   ]
  },
@@ -1711,58 +1896,6 @@
    -4.89,
    81.63,
    3.8
-  ]
- },
- {
-  "what": [
-   "Cladding_Metal"
-  ],
-  "member": "C008",
-  "grp": "MF_STEP_COL",
-  "sec": "H400x200x8x13",
-  "role": "portal column B/4",
-  "hits": 2,
-  "category": "interior",
-  "at": [
-   16.81,
-   88.4,
-   4.15
-  ],
-  "min": [
-   16.81,
-   88.4,
-   4.15
-  ],
-  "max": [
-   16.81,
-   88.4,
-   4.15
-  ]
- },
- {
-  "what": [
-   "Cladding_Metal"
-  ],
-  "member": "C016",
-  "grp": "MF_LO_END_COL",
-  "sec": "H350x175x7x11",
-  "role": "portal column B/8",
-  "hits": 2,
-  "category": "wall/cladding",
-  "at": [
-   16.86,
-   117.27,
-   4.3
-  ],
-  "min": [
-   16.85,
-   117.27,
-   2.93
-  ],
-  "max": [
-   16.86,
-   117.27,
-   5.67
   ]
  },
  {
@@ -1945,6 +2078,32 @@
    -3.67,
    95.5,
    7.0
+  ]
+ },
+ {
+  "what": [
+   "Concrete_Raw"
+  ],
+  "member": "VB001",
+  "grp": "ROD_WALL_HI",
+  "sec": "CHS114.3x4.5",
+  "role": "wall X-brace B3-4",
+  "hits": 1,
+  "category": "interior",
+  "at": [
+   16.71,
+   81.74,
+   0.07
+  ],
+  "min": [
+   16.71,
+   81.74,
+   0.07
+  ],
+  "max": [
+   16.71,
+   81.74,
+   0.07
   ]
  },
  {

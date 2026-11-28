@@ -68,9 +68,9 @@ def elev(name, sel, ax_i, xl, title, arch_box=None, depth=None, rev=False, figsi
         T, cl = tris(box=arch_box)
         cl = 1 - (1 - np.clip(cl * 1.6, 0, 1)) * 0.55
         view(ax, T, cl, ax_i, depth, rev=rev, alpha=.9)
-    ax.set_xlim(*xl); ax.set_ylim(-0.5, 17.5); ax.set_aspect('equal')
+    ax.set_xlim(*xl); ax.set_ylim(-0.8, 17.5); ax.set_aspect('equal')
     lines(ax, sel, ax_i, labsel=labsel)
-    for zz, t in ((0.2, '+0.20'), (1.0, 'FFL +1.00'), (7.0, '+7.00'), (15.0, '+15.00')):
+    for zz, t in ((-0.2, 'TOP -0.20'), (0.2, 'street +0.20'), (1.0, 'FFL +1.00'), (7.0, '+7.00'), (15.0, '+15.00')):
         ax.axhline(zz, color='k', lw=.3, ls=':'); ax.text(xl[1], zz, ' ' + t, va='center', fontsize=7)
     ax.set_title(title.replace('P2-', PH.upper() + '-'), fontsize=11, loc='left')
     f.savefig(os.path.join(P, name.replace('P2-', PH.upper() + '-')), dpi=130, bbox_inches='tight'); plt.close(f)

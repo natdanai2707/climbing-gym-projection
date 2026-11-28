@@ -33,6 +33,7 @@ Ce = lambda z: max(0.9, (z / 10) ** 0.2)
 qh_hi, qh_lo = q * Ce(15.95), q * Ce(8.0)
 CPI = 0.3
 
+ZB = -0.20                               # top of pedestal (main columns, wind posts)
 GY = [67.75, 74.65, 81.55, 88.45, 97.45, 104.05, 110.65, 117.25]
 XR = 6.0; SL = math.tan(math.radians(5))
 tos = lambda x, E: E + (10.84 - abs(x - XR)) * SL
@@ -350,10 +351,10 @@ def post(grp, Ltot, braced_at, trib, qref, P_extra=(0.0, 0.0), N_D=5.0, N_L=0.0)
     s, ch = pick(H_ALL, fn); record(grp, s, ch, f'spans {spans}, trib {trib} m, wind {(0.75+CPI)*qref:.2f} kPa')
 RgD_bdS = ((wD_bd * sj_bd) * Lj_bd / 2 + wall_D * sj_bd * 0.79) / sj_bd * 3.7
 RgL_bdS = (LL * sj_bd * Lj_bd / 2 + wall_L * sj_bd * 0.79) / sj_bd * 3.7
-post('WP_G1', 15.4, [0.2, 6.0, 15.4], 3.7, qh_hi, P_extra=(3.3, 0), N_D=RgD_bdS + 0.15 * 3.7 * 15, N_L=RgL_bdS)
-post('WP_G8', 7.4, [0.2, 7.4], 5.4, qh_lo, N_D=0.15 * 5.4 * 7.5)
+post('WP_G1', 15.8, [ZB, 6.0, 15.4], 3.7, qh_hi, P_extra=(3.3, 0), N_D=RgD_bdS + 0.15 * 3.7 * 15, N_L=RgL_bdS)
+post('WP_G8', 7.8, [ZB, 7.4], 5.4, qh_lo, N_D=0.15 * 5.4 * 7.5)
 post('WP_G4', 8.2, [0.0, 8.2], 5.4, qh_hi, N_D=0.15 * 5.4 * 8)
-post('WP_B', 6.8, [0.2, 7.0], 4.5, qh_lo, N_D=0.15 * 4.5 * 7 + CM_PD * 0.5, N_L=CM_PL * 0.5)
+post('WP_B', 7.2, [ZB, 7.0], 4.5, qh_lo, N_D=0.15 * 4.5 * 7 + CM_PD * 0.5, N_L=CM_PL * 0.5)
 
 # ================================================================ 4. portal frames (Direct Analysis Method)
 FR = dict(HI_END=dict(grids=[0], E=15.0, base='fixed', b_roof=3.45, b_wall=3.45),
@@ -381,12 +382,12 @@ def build_frame(key, gi, col, raf, lraf=None):
     xA, xB = XFA + hc / 2, XFB - hc / 2
     f = Frame(); Es = E * 1e3
     zr = lambda x: tos(x, E_) - dr / 2
-    nA0, nB0 = f.node(xA, 0.2), f.node(xB, 0.2)
+    nA0, nB0 = f.node(xA, ZB), f.node(xB, ZB)
     nAk, nBk = f.node(xA, zr(xA)), f.node(xB, zr(xB))
     if cf['base'] == 'fixed': f.support(nA0); f.support(nB0)
     else: f.support(nA0, True, True, False); f.support(nB0, True, True, False)
     # column nodes at load points
-    zA = [0.2]; zB = [0.2]
+    zA = [ZB]; zB = [ZB]
     zdeck = {67.75: 3.4, 74.65: 3.4, 81.55: 3.8, 88.45: 4.2, 97.45: 4.2, 104.05: 3.8, 110.65: 3.6, 117.25: 3.4}[g] - 0.14 - 0.15
     zA.append(zdeck)
     if gi in (3, 4): zB.append(4.06 - 0.2)
@@ -462,7 +463,7 @@ def check_frame(key, col, raf, lraf=None, detail=False):
     for gi in FR[key]['grids']:
         f, cols, rafs, lows, knees, (xA, xB) = build_frame(key, gi, col, raf, lraf)
         pc, pr = LIB[col], LIB[raf]; E_ = FR[key]['E']
-        Hcol = tos(xA, E_) - 0.2
+        Hcol = tos(xA, E_) - ZB
         env = {}
         reactions = {}
         for cname, combo in COMBOS:

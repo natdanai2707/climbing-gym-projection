@@ -64,7 +64,7 @@ def frame_forces():
                 r = f.solve(combo, pdelta=True, red=0.8)
                 for e in cols:
                     el = f.El[e]
-                    if abs(f.N[el['i']][1] - 0.2) < 1e-6:
+                    if abs(f.N[el['i']][1] - S.ZB) < 1e-6:
                         st = f.stations(e, r, combo, 3)[0]
                         F.setdefault((gi, 'base', el['meta']['side']), []).append((-st[1], abs(st[2]), abs(st[3]), cname))
                 for e in rafs:

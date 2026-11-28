@@ -14,7 +14,7 @@ GN = [str(i + 1) for i in range(8)]
 XA, XB, XR = -4.84, 16.86, 6.0                                       # grid A (front), B (rear), ridge
 SLOPE = math.tan(math.radians(5.0))
 EAVE_HI, EAVE_LO = 15.0, 7.0          # top of steel at the column line (from mz19)
-BASE = 0.2                            # top of pedestal / base plate under main columns (column bottoms in mz19)
+BASE = -0.20                          # top of pedestal (P4 decision): base plate + anchors buried below the +0.20 street paving
 FFL = 1.0                             # ground floor finish inside the glass line
 HIGH = lambda y: y <= 88.46
 

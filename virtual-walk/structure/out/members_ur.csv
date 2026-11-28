@@ -1,65 +1,65 @@
 mark,group,section,grade,length_m,kg,role,UR,governing
-C001,MF_HI_END_COL,H400x200x8x13,SS400,14.8,951.8,portal column A/1,0.86,drift: grid 1 W1: 64 mm vs H/200 = 74
-C002,MF_HI_END_COL,H400x200x8x13,SS400,14.8,951.8,portal column B/1,0.86,drift: grid 1 W1: 64 mm vs H/200 = 74
-R001,MF_HI_END_RAF,H350x175x7x11,SS400,10.62,512.4,rafter A-ridge 1,0.458,drift: grid 1 W1: 64 mm vs H/200 = 74
-HN001,MF_HI_END_RAF,PL11x175,SS400,2.266,55.0,haunch A/1,0.458,drift: grid 1 W1: 64 mm vs H/200 = 74
-R002,MF_HI_END_RAF,H350x175x7x11,SS400,10.64,513.4,rafter B-ridge 1,0.458,drift: grid 1 W1: 64 mm vs H/200 = 74
-HN002,MF_HI_END_RAF,PL11x175,SS400,2.266,55.0,haunch B/1,0.458,drift: grid 1 W1: 64 mm vs H/200 = 74
-C003,MF_HI_COL,H500x200x10x16,SS400,14.8,1287.3,portal column A/2,0.874,drift: grid 2 W1: 65 mm vs H/200 = 74
-C004,MF_HI_COL,H500x200x10x16,SS400,14.8,1287.3,portal column B/2,0.874,drift: grid 2 W1: 65 mm vs H/200 = 74
-R003,MF_HI_RAF,H400x200x8x13,SS400,10.52,676.5,rafter A-ridge 2,0.529,drift: grid 2 W1: 65 mm vs H/200 = 74
-HN003,MF_HI_RAF,PL13x200,SS400,2.278,73.7,haunch A/2,0.529,drift: grid 2 W1: 65 mm vs H/200 = 74
-R004,MF_HI_RAF,H400x200x8x13,SS400,10.54,677.8,rafter B-ridge 2,0.529,drift: grid 2 W1: 65 mm vs H/200 = 74
-HN004,MF_HI_RAF,PL13x200,SS400,2.278,73.7,haunch B/2,0.529,drift: grid 2 W1: 65 mm vs H/200 = 74
-C005,MF_HI_COL,H500x200x10x16,SS400,14.8,1287.3,portal column A/3,0.874,drift: grid 2 W1: 65 mm vs H/200 = 74
-C006,MF_HI_COL,H500x200x10x16,SS400,14.8,1287.3,portal column B/3,0.874,drift: grid 2 W1: 65 mm vs H/200 = 74
-R005,MF_HI_RAF,H400x200x8x13,SS400,10.52,676.5,rafter A-ridge 3,0.529,drift: grid 2 W1: 65 mm vs H/200 = 74
-HN005,MF_HI_RAF,PL13x200,SS400,2.278,73.7,haunch A/3,0.529,drift: grid 2 W1: 65 mm vs H/200 = 74
-R006,MF_HI_RAF,H400x200x8x13,SS400,10.54,677.8,rafter B-ridge 3,0.529,drift: grid 2 W1: 65 mm vs H/200 = 74
-HN006,MF_HI_RAF,PL13x200,SS400,2.278,73.7,haunch B/3,0.529,drift: grid 2 W1: 65 mm vs H/200 = 74
-C007,MF_STEP_COL,H400x200x8x13,SS400,14.8,951.8,portal column A/4,0.865,drift: grid 4 W1: 64 mm vs H/200 = 74
-C008,MF_STEP_COL,H400x200x8x13,SS400,14.8,951.8,portal column B/4,0.865,drift: grid 4 W1: 64 mm vs H/200 = 74
-R007,MF_STEP_RAF,H350x175x7x11,SS400,10.62,512.4,rafter A-ridge 4,0.843,drift: grid 4 W1: 64 mm vs H/200 = 74
-HN007,MF_STEP_RAF,PL11x175,SS400,2.266,55.0,haunch A/4,0.843,drift: grid 4 W1: 64 mm vs H/200 = 74
-R008,MF_STEP_RAF,H350x175x7x11,SS400,10.64,513.4,rafter B-ridge 4,0.843,drift: grid 4 W1: 64 mm vs H/200 = 74
-HN008,MF_STEP_RAF,PL11x175,SS400,2.266,55.0,haunch B/4,0.843,drift: grid 4 W1: 64 mm vs H/200 = 74
-R009,MF_STEP_LRAF,H450x200x9x14,SS400,10.62,783.5,"low rafter A-ridge 4 (lobby roof, end plate to high column)",0.843,see MF_STEP_COL
-R010,MF_STEP_LRAF,H450x200x9x14,SS400,10.64,784.9,"low rafter B-ridge 4 (lobby roof, end plate to high column)",0.843,see MF_STEP_COL
+C001,MF_HI_END_COL,H400x200x8x13,SS400,15.2,977.5,portal column A/1,0.928,drift: grid 1 W1: 71 mm vs H/200 = 76
+C002,MF_HI_END_COL,H400x200x8x13,SS400,15.2,977.5,portal column B/1,0.928,drift: grid 1 W1: 71 mm vs H/200 = 76
+R001,MF_HI_END_RAF,H350x175x7x11,SS400,10.62,512.4,rafter A-ridge 1,0.462,drift: grid 1 W1: 71 mm vs H/200 = 76
+HN001,MF_HI_END_RAF,PL11x175,SS400,2.266,55.0,haunch A/1,0.462,drift: grid 1 W1: 71 mm vs H/200 = 76
+R002,MF_HI_END_RAF,H350x175x7x11,SS400,10.64,513.4,rafter B-ridge 1,0.462,drift: grid 1 W1: 71 mm vs H/200 = 76
+HN002,MF_HI_END_RAF,PL11x175,SS400,2.266,55.0,haunch B/1,0.462,drift: grid 1 W1: 71 mm vs H/200 = 76
+C003,MF_HI_COL,H500x200x10x16,SS400,15.2,1322.1,portal column A/2,0.943,drift: grid 3 W1: 72 mm vs H/200 = 76
+C004,MF_HI_COL,H500x200x10x16,SS400,15.2,1322.1,portal column B/2,0.943,drift: grid 3 W1: 72 mm vs H/200 = 76
+R003,MF_HI_RAF,H400x200x8x13,SS400,10.52,676.5,rafter A-ridge 2,0.534,drift: grid 3 W1: 72 mm vs H/200 = 76
+HN003,MF_HI_RAF,PL13x200,SS400,2.278,73.7,haunch A/2,0.534,drift: grid 3 W1: 72 mm vs H/200 = 76
+R004,MF_HI_RAF,H400x200x8x13,SS400,10.54,677.8,rafter B-ridge 2,0.534,drift: grid 3 W1: 72 mm vs H/200 = 76
+HN004,MF_HI_RAF,PL13x200,SS400,2.278,73.7,haunch B/2,0.534,drift: grid 3 W1: 72 mm vs H/200 = 76
+C005,MF_HI_COL,H500x200x10x16,SS400,15.2,1322.1,portal column A/3,0.943,drift: grid 3 W1: 72 mm vs H/200 = 76
+C006,MF_HI_COL,H500x200x10x16,SS400,15.2,1322.1,portal column B/3,0.943,drift: grid 3 W1: 72 mm vs H/200 = 76
+R005,MF_HI_RAF,H400x200x8x13,SS400,10.52,676.5,rafter A-ridge 3,0.534,drift: grid 3 W1: 72 mm vs H/200 = 76
+HN005,MF_HI_RAF,PL13x200,SS400,2.278,73.7,haunch A/3,0.534,drift: grid 3 W1: 72 mm vs H/200 = 76
+R006,MF_HI_RAF,H400x200x8x13,SS400,10.54,677.8,rafter B-ridge 3,0.534,drift: grid 3 W1: 72 mm vs H/200 = 76
+HN006,MF_HI_RAF,PL13x200,SS400,2.278,73.7,haunch B/3,0.534,drift: grid 3 W1: 72 mm vs H/200 = 76
+C007,MF_STEP_COL,H400x200x8x13,SS400,15.2,977.5,portal column A/4,0.931,drift: grid 4 W1: 71 mm vs H/200 = 76
+C008,MF_STEP_COL,H400x200x8x13,SS400,15.2,977.5,portal column B/4,0.931,drift: grid 4 W1: 71 mm vs H/200 = 76
+R007,MF_STEP_RAF,H350x175x7x11,SS400,10.62,512.4,rafter A-ridge 4,0.847,drift: grid 4 W1: 71 mm vs H/200 = 76
+HN007,MF_STEP_RAF,PL11x175,SS400,2.266,55.0,haunch A/4,0.847,drift: grid 4 W1: 71 mm vs H/200 = 76
+R008,MF_STEP_RAF,H350x175x7x11,SS400,10.64,513.4,rafter B-ridge 4,0.847,drift: grid 4 W1: 71 mm vs H/200 = 76
+HN008,MF_STEP_RAF,PL11x175,SS400,2.266,55.0,haunch B/4,0.847,drift: grid 4 W1: 71 mm vs H/200 = 76
+R009,MF_STEP_LRAF,H450x200x9x14,SS400,10.62,783.5,"low rafter A-ridge 4 (lobby roof, end plate to high column)",0.847,see MF_STEP_COL
+R010,MF_STEP_LRAF,H450x200x9x14,SS400,10.64,784.9,"low rafter B-ridge 4 (lobby roof, end plate to high column)",0.847,see MF_STEP_COL
 WP001,WP_G4,H250x125x6x9,SS400,7.65,218.7,clerestory wind post 4,0.618,"span 8.2 m wind + axial: Mu 39.2 kNm, Nu 11 kN"
 WP002,WP_G4,H250x125x6x9,SS400,7.65,218.7,clerestory wind post 4,0.618,"span 8.2 m wind + axial: Mu 39.2 kNm, Nu 11 kN"
 WP003,WP_G4,H250x125x6x9,SS400,7.65,218.7,clerestory wind post 4,0.618,"span 8.2 m wind + axial: Mu 39.2 kNm, Nu 11 kN"
-C009,MF_LO_MEZZ_COL,H450x200x9x14,SS400,6.8,501.6,portal column A/5,0.955,"haunch N+M: grid 5 1.2D+1.6Lr+0.5L: Nu 57 kN / φPn 1141, Mu 224 / φMn 236 kNm"
-C010,MF_LO_MEZZ_COL,H450x200x9x14,SS400,6.8,501.6,portal column B/5,0.955,"haunch N+M: grid 5 1.2D+1.6Lr+0.5L: Nu 57 kN / φPn 1141, Mu 224 / φMn 236 kNm"
-R011,MF_LO_MEZZ_RAF,H350x175x7x11,SS400,10.57,510.0,rafter A-ridge 5,0.974,"haunch N+M: grid 5 1.2D+1.6Lr+0.5L: Nu 57 kN / φPn 1141, Mu 224 / φMn 236 kNm"
-HN009,MF_LO_MEZZ_RAF,PL11x175,SS400,2.266,55.0,haunch A/5,0.974,"haunch N+M: grid 5 1.2D+1.6Lr+0.5L: Nu 57 kN / φPn 1141, Mu 224 / φMn 236 kNm"
-R012,MF_LO_MEZZ_RAF,H350x175x7x11,SS400,10.59,511.0,rafter B-ridge 5,0.974,"haunch N+M: grid 5 1.2D+1.6Lr+0.5L: Nu 57 kN / φPn 1141, Mu 224 / φMn 236 kNm"
-HN010,MF_LO_MEZZ_RAF,PL11x175,SS400,2.266,55.0,haunch B/5,0.974,"haunch N+M: grid 5 1.2D+1.6Lr+0.5L: Nu 57 kN / φPn 1141, Mu 224 / φMn 236 kNm"
-C011,MF_LO_COL,H450x200x9x14,SS400,6.8,501.6,portal column A/6,0.84,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 47 kN / φPn 1141, Mu 201 / φMn 236 kNm"
-C012,MF_LO_COL,H450x200x9x14,SS400,6.8,501.6,portal column B/6,0.84,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 47 kN / φPn 1141, Mu 201 / φMn 236 kNm"
-R013,MF_LO_RAF,H350x175x7x11,SS400,10.57,510.0,rafter A-ridge 6,0.87,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 47 kN / φPn 1141, Mu 201 / φMn 236 kNm"
-HN011,MF_LO_RAF,PL11x175,SS400,2.266,55.0,haunch A/6,0.87,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 47 kN / φPn 1141, Mu 201 / φMn 236 kNm"
-R014,MF_LO_RAF,H350x175x7x11,SS400,10.59,511.0,rafter B-ridge 6,0.87,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 47 kN / φPn 1141, Mu 201 / φMn 236 kNm"
-HN012,MF_LO_RAF,PL11x175,SS400,2.266,55.0,haunch B/6,0.87,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 47 kN / φPn 1141, Mu 201 / φMn 236 kNm"
-C013,MF_LO_COL,H450x200x9x14,SS400,6.8,501.6,portal column A/7,0.84,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 47 kN / φPn 1141, Mu 201 / φMn 236 kNm"
-C014,MF_LO_COL,H450x200x9x14,SS400,6.8,501.6,portal column B/7,0.84,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 47 kN / φPn 1141, Mu 201 / φMn 236 kNm"
-R015,MF_LO_RAF,H350x175x7x11,SS400,10.57,510.0,rafter A-ridge 7,0.87,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 47 kN / φPn 1141, Mu 201 / φMn 236 kNm"
-HN013,MF_LO_RAF,PL11x175,SS400,2.266,55.0,haunch A/7,0.87,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 47 kN / φPn 1141, Mu 201 / φMn 236 kNm"
-R016,MF_LO_RAF,H350x175x7x11,SS400,10.59,511.0,rafter B-ridge 7,0.87,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 47 kN / φPn 1141, Mu 201 / φMn 236 kNm"
-HN014,MF_LO_RAF,PL11x175,SS400,2.266,55.0,haunch B/7,0.87,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 47 kN / φPn 1141, Mu 201 / φMn 236 kNm"
-C015,MF_LO_END_COL,H350x175x7x11,SS400,6.8,328.1,portal column A/8,0.97,"column N+M (H1-1): grid 8 1.2D+1.6Lr+0.5L: Nu 46 kN / φPn 990, Mu 160 / φMn 169 kNm"
-C016,MF_LO_END_COL,H350x175x7x11,SS400,6.8,328.1,portal column B/8,0.97,"column N+M (H1-1): grid 8 1.2D+1.6Lr+0.5L: Nu 46 kN / φPn 990, Mu 160 / φMn 169 kNm"
-R017,MF_LO_END_RAF,H300x150x6.5x9,SS400,10.671,379.7,rafter A-ridge 8,0.841,"column N+M (H1-1): grid 8 1.2D+1.6Lr+0.5L: Nu 46 kN / φPn 990, Mu 160 / φMn 169 kNm"
-HN015,MF_LO_END_RAF,PL9x150,SS400,2.254,40.5,haunch A/8,0.841,"column N+M (H1-1): grid 8 1.2D+1.6Lr+0.5L: Nu 46 kN / φPn 990, Mu 160 / φMn 169 kNm"
-R018,MF_LO_END_RAF,H300x150x6.5x9,SS400,10.691,380.4,rafter B-ridge 8,0.841,"column N+M (H1-1): grid 8 1.2D+1.6Lr+0.5L: Nu 46 kN / φPn 990, Mu 160 / φMn 169 kNm"
-HN016,MF_LO_END_RAF,PL9x150,SS400,2.254,40.5,haunch B/8,0.841,"column N+M (H1-1): grid 8 1.2D+1.6Lr+0.5L: Nu 46 kN / φPn 990, Mu 160 / φMn 169 kNm"
-WP004,WP_G1,H250x125x6x9,SS400,14.751,421.7,gable wind post 1,0.833,"span 9.4 m wind + axial: Mu 47.7 kNm, Nu 99 kN"
-WP005,WP_G1,H250x125x6x9,SS400,15.075,431.0,gable wind post 1,0.833,"span 9.4 m wind + axial: Mu 47.7 kNm, Nu 99 kN"
-WP006,WP_G1,H250x125x6x9,SS400,15.398,440.2,gable wind post 1,0.833,"span 9.4 m wind + axial: Mu 47.7 kNm, Nu 99 kN"
-WP007,WP_G1,H250x125x6x9,SS400,15.082,431.2,gable wind post 1,0.833,"span 9.4 m wind + axial: Mu 47.7 kNm, Nu 99 kN"
-WP008,WP_G8,H200x100x5.5x8,SS400,6.976,143.0,gable wind post 8,0.802,"span 7.2 m wind + axial: Mu 26.4 kNm, Nu 9 kN"
-WP009,WP_G8,H200x100x5.5x8,SS400,7.448,152.7,gable wind post 8,0.802,"span 7.2 m wind + axial: Mu 26.4 kNm, Nu 9 kN"
-WP010,WP_G8,H200x100x5.5x8,SS400,6.976,143.0,gable wind post 8,0.802,"span 7.2 m wind + axial: Mu 26.4 kNm, Nu 9 kN"
-WP011,WP_B,H148x100x6x9,SS400,6.8,137.7,wind post B lobby bay,0.764,deflection span 6.8: 29 mm vs L/180
+C009,MF_LO_MEZZ_COL,H450x200x9x14,SS400,7.2,531.1,portal column A/5,0.953,"haunch N+M: grid 5 1.2D+1.6Lr+0.5L: Nu 54 kN / φPn 1141, Mu 223 / φMn 236 kNm"
+C010,MF_LO_MEZZ_COL,H450x200x9x14,SS400,7.2,531.1,portal column B/5,0.953,"haunch N+M: grid 5 1.2D+1.6Lr+0.5L: Nu 54 kN / φPn 1141, Mu 223 / φMn 236 kNm"
+R011,MF_LO_MEZZ_RAF,H350x175x7x11,SS400,10.57,510.0,rafter A-ridge 5,0.968,"haunch N+M: grid 5 1.2D+1.6Lr+0.5L: Nu 54 kN / φPn 1141, Mu 223 / φMn 236 kNm"
+HN009,MF_LO_MEZZ_RAF,PL11x175,SS400,2.266,55.0,haunch A/5,0.968,"haunch N+M: grid 5 1.2D+1.6Lr+0.5L: Nu 54 kN / φPn 1141, Mu 223 / φMn 236 kNm"
+R012,MF_LO_MEZZ_RAF,H350x175x7x11,SS400,10.59,511.0,rafter B-ridge 5,0.968,"haunch N+M: grid 5 1.2D+1.6Lr+0.5L: Nu 54 kN / φPn 1141, Mu 223 / φMn 236 kNm"
+HN010,MF_LO_MEZZ_RAF,PL11x175,SS400,2.266,55.0,haunch B/5,0.968,"haunch N+M: grid 5 1.2D+1.6Lr+0.5L: Nu 54 kN / φPn 1141, Mu 223 / φMn 236 kNm"
+C011,MF_LO_COL,H450x200x9x14,SS400,7.2,531.1,portal column A/6,0.839,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 45 kN / φPn 1141, Mu 200 / φMn 236 kNm"
+C012,MF_LO_COL,H450x200x9x14,SS400,7.2,531.1,portal column B/6,0.839,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 45 kN / φPn 1141, Mu 200 / φMn 236 kNm"
+R013,MF_LO_RAF,H350x175x7x11,SS400,10.57,510.0,rafter A-ridge 6,0.867,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 45 kN / φPn 1141, Mu 200 / φMn 236 kNm"
+HN011,MF_LO_RAF,PL11x175,SS400,2.266,55.0,haunch A/6,0.867,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 45 kN / φPn 1141, Mu 200 / φMn 236 kNm"
+R014,MF_LO_RAF,H350x175x7x11,SS400,10.59,511.0,rafter B-ridge 6,0.867,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 45 kN / φPn 1141, Mu 200 / φMn 236 kNm"
+HN012,MF_LO_RAF,PL11x175,SS400,2.266,55.0,haunch B/6,0.867,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 45 kN / φPn 1141, Mu 200 / φMn 236 kNm"
+C013,MF_LO_COL,H450x200x9x14,SS400,7.2,531.1,portal column A/7,0.839,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 45 kN / φPn 1141, Mu 200 / φMn 236 kNm"
+C014,MF_LO_COL,H450x200x9x14,SS400,7.2,531.1,portal column B/7,0.839,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 45 kN / φPn 1141, Mu 200 / φMn 236 kNm"
+R015,MF_LO_RAF,H350x175x7x11,SS400,10.57,510.0,rafter A-ridge 7,0.867,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 45 kN / φPn 1141, Mu 200 / φMn 236 kNm"
+HN013,MF_LO_RAF,PL11x175,SS400,2.266,55.0,haunch A/7,0.867,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 45 kN / φPn 1141, Mu 200 / φMn 236 kNm"
+R016,MF_LO_RAF,H350x175x7x11,SS400,10.59,511.0,rafter B-ridge 7,0.867,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 45 kN / φPn 1141, Mu 200 / φMn 236 kNm"
+HN014,MF_LO_RAF,PL11x175,SS400,2.266,55.0,haunch B/7,0.867,"haunch N+M: grid 6 1.2D+1.6Lr+0.5L: Nu 45 kN / φPn 1141, Mu 200 / φMn 236 kNm"
+C015,MF_LO_END_COL,H350x175x7x11,SS400,7.2,347.4,portal column A/8,0.967,"column N+M (H1-1): grid 8 1.2D+1.6Lr+0.5L: Nu 46 kN / φPn 990, Mu 159 / φMn 169 kNm"
+C016,MF_LO_END_COL,H350x175x7x11,SS400,7.2,347.4,portal column B/8,0.967,"column N+M (H1-1): grid 8 1.2D+1.6Lr+0.5L: Nu 46 kN / φPn 990, Mu 159 / φMn 169 kNm"
+R017,MF_LO_END_RAF,H300x150x6.5x9,SS400,10.671,379.7,rafter A-ridge 8,0.836,"column N+M (H1-1): grid 8 1.2D+1.6Lr+0.5L: Nu 46 kN / φPn 990, Mu 159 / φMn 169 kNm"
+HN015,MF_LO_END_RAF,PL9x150,SS400,2.254,40.5,haunch A/8,0.836,"column N+M (H1-1): grid 8 1.2D+1.6Lr+0.5L: Nu 46 kN / φPn 990, Mu 159 / φMn 169 kNm"
+R018,MF_LO_END_RAF,H300x150x6.5x9,SS400,10.691,380.4,rafter B-ridge 8,0.836,"column N+M (H1-1): grid 8 1.2D+1.6Lr+0.5L: Nu 46 kN / φPn 990, Mu 159 / φMn 169 kNm"
+HN016,MF_LO_END_RAF,PL9x150,SS400,2.254,40.5,haunch B/8,0.836,"column N+M (H1-1): grid 8 1.2D+1.6Lr+0.5L: Nu 46 kN / φPn 990, Mu 159 / φMn 169 kNm"
+WP004,WP_G1,H250x125x6x9,SS400,15.151,433.2,gable wind post 1,0.833,"span 9.4 m wind + axial: Mu 47.7 kNm, Nu 99 kN"
+WP005,WP_G1,H250x125x6x9,SS400,15.475,442.4,gable wind post 1,0.833,"span 9.4 m wind + axial: Mu 47.7 kNm, Nu 99 kN"
+WP006,WP_G1,H250x125x6x9,SS400,15.798,451.7,gable wind post 1,0.833,"span 9.4 m wind + axial: Mu 47.7 kNm, Nu 99 kN"
+WP007,WP_G1,H250x125x6x9,SS400,15.482,442.6,gable wind post 1,0.833,"span 9.4 m wind + axial: Mu 47.7 kNm, Nu 99 kN"
+WP008,WP_G8,H200x100x5.5x8,SS400,7.376,151.2,gable wind post 8,0.893,"span 7.6 m wind + axial: Mu 29.4 kNm, Nu 9 kN"
+WP009,WP_G8,H200x100x5.5x8,SS400,7.848,160.9,gable wind post 8,0.893,"span 7.6 m wind + axial: Mu 29.4 kNm, Nu 9 kN"
+WP010,WP_G8,H200x100x5.5x8,SS400,7.376,151.2,gable wind post 8,0.893,"span 7.6 m wind + axial: Mu 29.4 kNm, Nu 9 kN"
+WP011,WP_B,H148x100x6x9,SS400,7.2,145.8,wind post B lobby bay,0.907,deflection span 7.2: 36 mm vs L/180
 P001,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 1-2,0.912,uplift 0.9D+1.6W (R-factor): Mu 6.58 / φMn 7.21 kNm
 P002,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 1-2,0.912,uplift 0.9D+1.6W (R-factor): Mu 6.58 / φMn 7.21 kNm
 P003,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 1-2,0.912,uplift 0.9D+1.6W (R-factor): Mu 6.58 / φMn 7.21 kNm
@@ -284,15 +284,15 @@ RB032,ROD_ROOF_LO,RB20,SS400,8.56,21.1,roof X-brace 7-8,0.877,"tension (threaded
 ST010,STRUT_ROOF,CHS114.3x4.5,SS400,6.6,80.5,roof strut 7-8,0.888,KL/r ≤ 200: 
 ST011,STRUT_ROOF,CHS114.3x4.5,SS400,6.6,80.5,roof strut 7-8,0.888,KL/r ≤ 200: 
 ST012,STRUT_ROOF,CHS114.3x4.5,SS400,6.6,80.5,roof strut 7-8,0.888,KL/r ≤ 200: 
-VB001,ROD_WALL_HI,CHS114.3x4.5,SS400,10.118,123.3,wall X-brace B3-4,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
-VB002,ROD_WALL_HI,CHS114.3x4.5,SS400,10.118,123.3,wall X-brace B3-4,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
+VB001,ROD_WALL_HI,CHS114.3x4.5,SS400,10.414,126.9,wall X-brace B3-4,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
+VB002,ROD_WALL_HI,CHS114.3x4.5,SS400,10.414,126.9,wall X-brace B3-4,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
 VB003,ROD_WALL_HI,CHS114.3x4.5,SS400,10.118,123.3,wall X-brace B3-4,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
 VB004,ROD_WALL_HI,CHS114.3x4.5,SS400,10.118,123.3,wall X-brace B3-4,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
 ST013,STRUT_WALL,CHS165.2x5,SS400,6.9,136.3,wall strut B3-4,0.609,KL/r ≤ 200: 
-VB005,ROD_WALL_LO,RB20,SS400,9.476,23.4,wall X-brace B7-8,0.973,"tension (threaded): Tu 65 kN, L 9.5 m"
-VB006,ROD_WALL_LO,RB20,SS400,9.476,23.4,wall X-brace B7-8,0.973,"tension (threaded): Tu 65 kN, L 9.5 m"
-VB007,ROD_WALL_HI,CHS114.3x4.5,SS400,7.767,94.7,wall X-brace A3-4,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
-VB008,ROD_WALL_HI,CHS114.3x4.5,SS400,7.592,92.5,wall X-brace A3-4,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
+VB005,ROD_WALL_LO,RB20,SS400,9.767,24.1,wall X-brace B7-8,0.973,"tension (threaded): Tu 65 kN, L 9.5 m"
+VB006,ROD_WALL_LO,RB20,SS400,9.767,24.1,wall X-brace B7-8,0.973,"tension (threaded): Tu 65 kN, L 9.5 m"
+VB007,ROD_WALL_HI,CHS114.3x4.5,SS400,7.959,97.0,wall X-brace A3-4,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
+VB008,ROD_WALL_HI,CHS114.3x4.5,SS400,7.767,94.7,wall X-brace A3-4,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
 VB009,ROD_WALL_HI,CHS114.3x4.5,SS400,7.606,92.7,wall X-brace A3-4,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
 VB010,ROD_WALL_HI,CHS114.3x4.5,SS400,7.446,90.8,wall X-brace A3-4,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
 VB011,ROD_WALL_HI,CHS114.3x4.5,SS400,10.565,128.8,wall X-brace A3-4,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
