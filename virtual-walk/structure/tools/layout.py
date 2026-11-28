@@ -125,7 +125,9 @@ for g, n in zip(GY, GN):
     E = EAVE_HI if hi else EAVE_LO
     sc, sr = FSEC[FG[n]]
     for x, side in ((xcol(sc, 'A'), 'A'), (xcol(sc, 'B'), 'B')):
-        mem('C', 'MAIN', f'MF{n}', 1, [x, g, BASE], [x, g, E], sc, f'portal column {side}/{n}', web=[1, 0, 0],
+        hc_ = SEC[sc]['h'] / 1000; xface_ = x + hc_ / 2 if side == 'A' else x - hc_ / 2
+        ctop = round(tos_roof(xface_, E) + 0.10, 3)          # column runs up to the rafter top + 100 (end-plate extension)
+        mem('C', 'MAIN', f'MF{n}', 1, [x, g, BASE], [x, g, ctop], sc, f'portal column {side}/{n}', web=[1, 0, 0],
             note='fixed base' if hi else 'pinned base')
     d = SEC[sr]['h'] / 1000
     hcol = SEC[sc]['h'] / 1000
@@ -151,23 +153,24 @@ for g, n in zip(GY, GN):
             x0 = x0 + hcol / 2 if side == 'A' else x0; x1 = x1 - hcol / 2 if side == 'B' else x1
             mem('R', 'MAIN', 'MF4', 1, [x0, g, tos_roof(x0, EAVE_LO) - dl / 2], [x1, g, tos_roof(x1, EAVE_LO) - dl / 2],
                 S_RAF_STEP_LO, f'low rafter {side}-ridge 4 (lobby roof, end plate to high column)')
-        for x in (0.6, 6.0, 11.4):        # clerestory posts +7 roof -> +15 rafter
+        for x in (0.6, 5.6, 11.4):        # clerestory posts +7 roof -> +15 rafter (ridge post 0.4 off the apex plates)
             mem('WP', 'MAIN', 'MF4', 1, [x, g, tos_roof(x, EAVE_LO)], [x, g, tos_roof(x, EAVE_HI) - SEC[FSEC['STEP'][1]]['h'] / 1000],
                 S_GP4, 'clerestory wind post 4', web=[0, 1, 0])
 
 # gable wind posts: grid 1 (also carry the bouldering deck at +6.18) and grid 8
-GP1 = [-1.40, 2.30, 6.00, 9.62]          # clear of the gable window x 9.72-14.61
-GP8 = [0.60, 6.00, 11.40]
+GP1 = [-1.40, 2.30, 5.60, 9.62]          # clear of the gable window x 9.72-14.61
+GP8 = [0.60, 5.60, 11.40]
 for g, n, xs, E in ((GY[0], '1', GP1, EAVE_HI), (GY[7], '8', GP8, EAVE_LO)):
     for x in xs:
         mem('WP', 'MAIN', f'MF{n}', 1, [x, g, BASE], [x, g, tos_roof(x, E) - SEC[FSEC['HI_END' if n == '1' else 'LO_END'][1]]['h'] / 1000],
             S_GP1 if n == '1' else S_GP8, f'gable wind post {n}', web=[0, 1, 0], note='pinned top (slotted for rafter deflection), pinned base')
 # lobby rear wall: 9.0 m bay on grid B gets a mid wind post for the girts
-mem('WP', 'MAIN', 'WB', 1, [XB, 92.95, BASE], [XB, 92.95, EAVE_LO], S_GPB, 'wind post B lobby bay', web=[1, 0, 0])
+mem('WP', 'MAIN', 'WB', 1, [XB, 92.95, BASE], [XB, 92.95, EAVE_LO - 0.36], S_GPB, 'wind post B lobby bay', web=[1, 0, 0])
 
 # ================================================================ 2. roof: purlins, sag rods, eave struts, bracing (phase 2)
 def purlin_xs():
-    xs = list(np.linspace(XA + 0.19, XR - 0.12, 10)) + list(np.linspace(XR + 0.12, XB - 0.19, 10))
+    # eave purlins just inside the deepest column face (columns rise to the rafter top + end-plate extension)
+    xs = list(np.linspace(XFACE_A + 0.60, XR - 0.12, 10)) + list(np.linspace(XR + 0.12, XFACE_B - 0.60, 10))
     return [round(x, 3) for x in xs]
 PX = purlin_xs()
 COURT = (88.75, 95.5)                    # open courtyard roof cut-out west of the glass line (x < -1.98)
@@ -206,13 +209,15 @@ NODES = [XA, 0.58, XR, 11.43, XB]
 for (i, E) in ((0, EAVE_HI), (2, EAVE_HI), (3, EAVE_LO), (6, EAVE_LO)):
     y0, y1 = GY[i], GY[i + 1]; bn = f'{GN[i]}-{GN[i + 1]}'
     for xa, xb in zip(NODES[:-1], NODES[1:]):
-        za, zb = tos_roof(xa, E) - 0.1, tos_roof(xb, E) - 0.1
+        za, zb = tos_roof(xa, E) - 0.135, tos_roof(xb, E) - 0.135
         rr = S_ROD if E == EAVE_HI else S_ROD_LO
         mem('RB', 'BRACE', f'RBR{bn}', 2, [xa, y0, za], [xb, y1, zb], rr, f'roof X-brace {bn}')
-        mem('RB', 'BRACE', f'RBR{bn}', 2, [xa, y1, za], [xb, y0, zb], rr, f'roof X-brace {bn}')
+        dr = SEC[rr]['h'] / 1000 + 0.005                    # second rod passes under the first
+        mem('RB', 'BRACE', f'RBR{bn}', 2, [xa, y1, za - dr], [xb, y0, zb - dr], rr, f'roof X-brace {bn}')
     for x in NODES[1:-1]:
-        z = tos_roof(x, E) - 0.1
-        mem('ST', 'BRACE', f'RBR{bn}', 2, [x, y0, z], [x, y1, z], S_STRUT, f'roof strut {bn}')
+        z = tos_roof(x, E) - 0.135                          # end plate (200) stays below the rafter top flange
+        tw0 = SEC[FSEC[FG[y_name(y0)]][1]]['tw'] / 2000 + 0.012; tw1 = SEC[FSEC[FG[y_name(y1)]][1]]['tw'] / 2000 + 0.012
+        mem('ST', 'BRACE', f'RBR{bn}', 2, [x, y0 + tw0, z], [x, y1 - tw1, z], S_STRUT, f'roof strut {bn}', note='end plates bolted through the rafter webs')
 # wall (vertical) bracing (P3): line B bay 3-4 (high), line B bay 7-8 (low), line A bay 3-4 only (high, tiers around the
 # front L2 deck). Line A bays 1-2 / 7-8 clash with the facade counters on L2, so low-zone line A force travels along the +7
 # eave strut into node A/4. Tiers: (z at y0, z at y1) per level.
@@ -230,8 +235,16 @@ for side, i, E, tiers in VB:
     for (a0, a1), (b0, b1) in zip(tiers[:-1], tiers[1:]):
         if b0 - a0 < 1.0:          # deck zone: the slab / edge beam is the strut, no rods
             continue
-        mem('VB', 'BRACE', f'VBR{bn}', 2, [x, y0, a0], [x, y1, b1], rod, f'wall X-brace {bn}', web=[1, 0, 0])
-        mem('VB', 'BRACE', f'VBR{bn}', 2, [x, y1, a1], [x, y0, b0], rod, f'wall X-brace {bn}', web=[1, 0, 0])
+        P1, P2, P3, P4 = np.array([x, y0, a0]), np.array([x, y1, b1]), np.array([x, y1, a1]), np.array([x, y0, b0])
+        if SEC[rod]['t'] == 'CHS' and not rod.startswith('RB'):     # CHS X: four halves on a crossing plate (Lc = L/2 in design)
+            d1, d2 = P2 - P1, P4 - P3; A_ = np.array([d1[1:], -d2[1:]]).T; tt = np.linalg.solve(A_, (P3 - P1)[1:]); X_ = P1 + d1 * tt[0]
+            for a_, b_ in ((P1, X_), (X_, P2), (P3, X_), (X_, P4)):
+                mem('VB', 'BRACE', f'VBR{bn}', 2, a_, b_, rod, f'wall X-brace {bn} half', web=[1, 0, 0], note='slotted onto the crossing plate')
+        else:
+            dr = SEC[rod]['h'] / 1000 + 0.005
+            off = np.array([dr if side == 'A' else -dr, 0, 0])
+            mem('VB', 'BRACE', f'VBR{bn}', 2, P1, P2, rod, f'wall X-brace {bn}', web=[1, 0, 0])
+            mem('VB', 'BRACE', f'VBR{bn}', 2, P3 + off, P4 + off, rod, f'wall X-brace {bn}', web=[1, 0, 0])
     for z0_, z1_ in tiers[1:-1]:
         if abs(z0_ - EAVE_LO) < 0.01 or abs(z0_ - 7.6) < 0.01:
             xs_ = XFACE_A + 0.025 + hg + 0.015 + SEC[S_STRUT_W]['h'] / 2000 if side == 'A' else XFACE_B - 0.025 - hg - 0.015 - SEC[S_STRUT_W]['h'] / 2000
@@ -254,7 +267,15 @@ for x, side in ((XA, 'A'), (XB, 'B')):
             if side == 'A':                             # facade below +L2 is the open arcade; first girt clears the L2 counters (top +1.05)
                 mx = max(lvl(yy) for yy in np.linspace(y0 + 0.01, y1 - 0.01, 12))
                 if za < mx + 1.15: continue
+            zk = []                                       # knee stiffener levels (haunch flange) of the two frames
+            for yy_ in (y0, y1):
+                fg_ = FSEC[FG[y_name(yy_)]]; hc_ = SEC[fg_[0]]['h'] / 1000; d_ = SEC[fg_[1]]['h'] / 1000
+                xf_ = (XFACE_A + hc_) if side == 'A' else (XFACE_B - hc_); zk.append(tos_roof(xf_, E) - 2 * d_)
+            if any(abs(za - z_) < 0.15 for z_ in zk): za = round(min(zk) - 0.2, 3)
             for ya, yb in zip(stops[:-1], stops[1:]):
+                twa = (SEC[FSEC[FG[y_name(ya)]][0]]['tw'] / 2000 + 0.01) if y_name(ya).isdigit() else 0.02
+                twb = (SEC[FSEC[FG[y_name(yb)]][0]]['tw'] / 2000 + 0.01) if y_name(yb).isdigit() else 0.02
+                ya, yb = ya + twa, yb - twb                   # girt ends at the column web face (cleat on the web)
                 hg = SEC[S_GIRT]['h'] / 1000          # inset girt: cladding sits on the column face, girt between the flanges
                 xo = XFACE_A + 0.025 + hg / 2 if side == 'A' else XFACE_B - 0.025 - hg / 2
                 mem('G', 'WALL', f'GT{side}{GN[i]}-{GN[i+1]}', 2, [xo, ya, za], [xo, yb, za], S_GIRT, f'girt {side} {GN[i]}-{GN[i+1]}', web=[1, 0, 0],
@@ -266,7 +287,7 @@ for g, n, xs, E in ((GY[0], '1', GP1, EAVE_HI), (GY[7], '8', GP8, EAVE_LO)):
         for za in girt_levels(BASE, min(tos_roof(xa, E), tos_roof(xb, E))):
             if xa < -1.97 and za < 3.7: continue    # gable end of the street arcade is open below the front L2
             mem('G', 'WALL', f'GT{n}', 2, [xa, yo, za], [xb, yo, za], S_GIRT, f'gable girt {n}', web=[0, 1, 0])
-posts = [XA, 0.6, 6.0, 11.4, XB]
+posts = [XA, 0.6, 5.6, 11.4, XB]
 for xa, xb in zip(posts[:-1], posts[1:]):       # grid 4 clerestory
     z = EAVE_LO + 1.2
     while z < min(tos_roof(xa, EAVE_HI), tos_roof(xb, EAVE_HI)) - 0.6:
@@ -282,7 +303,7 @@ FL2_COLS += [(-1.85, 91.0), (-1.85, 95.0)]
 FL2_BASE = {67.75: 0.2, 74.65: 0.2, 81.55: 1.0, 88.45: 1.1, 97.45: 1.0, 104.05: 1.0, 110.65: 0.0, 117.25: 0.0, 91.0: 1.0, 95.0: 1.0}
 dX, dE, dJ = SEC[S_FL2_X]['h'] / 1000, SEC[S_FL2_E]['h'] / 1000, SEC[S_FL2_J]['h'] / 1000
 for (x, y) in FL2_COLS:
-    t = tos_floor(lvl(y)); top = t - (dX if y in GY else dE)
+    t = tos_floor(lvl(y)); top = t - max(dX, dE) - 0.016          # under the cap plate (16) of the deepest beam it carries
     mem('C', 'FL2', f'FL2-{y_name(y)}', 3, [x, y, FL2_BASE[y]], [x, y, top], S_FL2_C, f'front L2 inner column {y_name(y)}', web=[1, 0, 0])
 for (x, y) in FL2_COLS:
     if y not in GY: continue
@@ -291,11 +312,28 @@ for (x, y) in FL2_COLS:
         f'front L2 cross beam {y_name(y)} (column A flange -> inner edge)', note='end plate to column A flange; inner end on SHS cap plate')
 # edge / step / joist layout per terrace segment
 STEPS = sorted(set([a for a, b, t in TER] + [119.1]))
-segs = []
+# edge-beam segments: cut at terrace steps and at grids, but a grid within 0.5 m of a step is not a cut (the beam runs
+# continuous over that inner column; the step splice sits on the terrace line). Wing zones (outside grids 1 / 8) use the
+# wing cantilevers only.
+TERM = []                                   # terraces with equal level merged (no step -> no cut)
 for a, b, top in TER:
-    cuts = sorted(set([a, b] + [g for g in GY if a < g < b]))
+    if TERM and abs(TERM[-1][2] - top) < 0.01: TERM[-1] = (TERM[-1][0], b, top)
+    else: TERM.append((a, b, top))
+segs = []
+for a, b, top in TERM:
+    a2, b2 = max(a, GY[0]), min(b, GY[-1])
+    if b2 - a2 < 0.01: continue
+    cuts = [a2, b2] + [g for g in GY if a2 < g < b2]
+    cuts = sorted(set(c for c in cuts if c in (a2, b2) or all(abs(c - t) > 0.5 for t in (a, b))))
     for ya, yb in zip(cuts[:-1], cuts[1:]):
         segs.append((ya, yb, top))
+# merge a segment shorter than 0.5 m that ends on a grid into its neighbour with the same level
+m_ = []
+for sg in segs:
+    if m_ and sg[1] - sg[0] < 0.5 and abs(m_[-1][2] - sg[2]) < 0.01: m_[-1] = (m_[-1][0], sg[1], sg[2])
+    else: m_.append(sg)
+segs = m_
+SHORT = [sg for sg in segs if sg[1] - sg[0] < 0.5]
 for ya, yb, top in segs:
     t = tos_floor(top)
     if 88.4 <= ya < 97.62 and ya >= 88.4:       # entrance bay: outer zone only where the floor exists (courtyard hole)
@@ -303,17 +341,24 @@ for ya, yb, top in segs:
     # inner edge beam
     mem('B', 'FL2', f'FL2-T{top:.1f}', 3, [xe(ya) - 0.07, ya, t - dE / 2], [xe(yb) - 0.07, yb, t - dE / 2], S_FL2_E, f'front L2 inner edge beam y{ya:.2f}-{yb:.2f}')
     # outer edge beam on the column line (skip across the courtyard)
-    if not (90.4 <= ya and yb <= 95.5):
-        oa, ob = max(ya, 90.4) if ya >= 90.4 else ya, yb
-        if 88.4 <= ya < 90.4 and yb > 90.4: ob = 90.4
-        if 95.5 > ya and yb > 95.5 and ya >= 88.4: oa = 95.5
+    cuts_o = sorted(set([ya, yb] + [g for g in GY if ya + 0.05 < g < yb - 0.05]))   # outer beam frames into every column web
+    pieces = list(zip(cuts_o[:-1], cuts_o[1:]))
+    if ya < 90.45 and yb > 95.45: pieces = [(ya, 90.45), (95.45, yb)]          # courtyard: outer stubs only
+    for oa, ob in pieces:
+        if y_name(oa).isdigit(): oa = oa + SEC[FSEC[FG[y_name(oa)]][0]]['tw'] / 2000 + 0.012     # stop at the column web face
+        if y_name(ob).isdigit(): ob = ob - SEC[FSEC[FG[y_name(ob)]][0]]['tw'] / 2000 - 0.012
         mem('B', 'FL2', f'FL2-T{top:.1f}', 3, [XA, oa, t - dE / 2], [XA, ob, t - dE / 2], S_FL2_E, f'front L2 outer edge beam y{oa:.2f}-{ob:.2f}', web=[0, 0, 1],
             note='fin plate to column A web side')
-    # joists @ <= 2.3 m (composite deck span)
-    n = max(1, math.ceil((yb - ya) / 2.3))
-    for j in range(1, n):
-        yy = ya + (yb - ya) * j / n
-        xw = XA if not (90.4 < yy < 95.5) else -2.09
+    # joists @ <= 2.3 m (composite deck span); entrance bay: joists at the courtyard ends run full width and carry the
+    # courtyard edge beam (x -1.85, on the two glass-line columns y 91.0 / 95.0)
+    if abs(ya - 88.45) < 0.01 and abs(yb - 97.45) < 0.01:
+        jl = [(90.45, XA), (92.95, -1.85), (95.45, XA)]
+        mem('B', 'FL2', f'FL2-T{top:.1f}', 3, [-1.85, 90.45, t - dE / 2], [-1.85, 95.45, t - dE / 2], S_FL2_E,
+            'front L2 courtyard edge beam y90.45-95.45 (on columns y91.0 / 95.0)', web=[0, 0, 1])
+    else:
+        n = max(1, math.ceil((yb - ya) / 2.3))
+        jl = [(ya + (yb - ya) * j / n, XA) for j in range(1, n)]
+    for yy, xw in jl:
         mem('J', 'FL2', f'FL2-T{top:.1f}', 3, [xw + 0.1, yy, t - dJ / 2], [xe(yy) - 0.12, yy, t - dJ / 2], S_FL2_J, f'front L2 joist y{yy:.2f}')
 # step beams at terrace changes (not on a grid): beam at the lower level, 200 mm welded upstand carries the upper slab edge
 for (a, b, top), (a2, b2, top2) in zip(TER[:-1], TER[1:]):
@@ -349,8 +394,8 @@ for ya, yb, top in segs:
 # ================================================================ 5. L2 bouldering deck +6.3 (phase 4)
 BD_TOP = 6.3; tb = tos_floor(BD_TOP); dG, dJb = SEC[S_BD_G]['h'] / 1000, SEC[S_BD_J]['h'] / 1000
 BDN = 74.05
-mem('C', 'BD', 'BD', 4, [-1.35, BDN, FFL], [-1.35, BDN, tb - dG], S_BD_C, 'bouldering deck column NW', web=[0, 1, 0])
-mem('C', 'BD', 'BD', 4, [12.10, BDN, FFL], [12.10, BDN, tb - dG], S_BD_C, 'bouldering deck column NE', web=[0, 1, 0])
+mem('C', 'BD', 'BD', 4, [-1.35, BDN, FFL], [-1.35, BDN, tb - dG - 0.016], S_BD_C, 'bouldering deck column NW', web=[0, 1, 0])
+mem('C', 'BD', 'BD', 4, [12.10, BDN, FFL], [12.10, BDN, tb - dG - 0.016], S_BD_C, 'bouldering deck column NE', web=[0, 1, 0])
 mem('B', 'BD', 'BD', 4, [-1.35, BDN, tb - dG / 2], [12.10, BDN, tb - dG / 2], S_BD_G, 'bouldering deck north girder (13.45 m)',
     note='no column in the fall zone; option: SM520 H600x300')
 dS_ = SEC[S_BD_S]['h'] / 1000
@@ -374,7 +419,7 @@ CMW = 6.76                     # mezz west edge beam (slab edge x 6.71)
 XBC = xcol(FSEC['LO_MEZZ'][0], 'B') - SEC[FSEC['LO_MEZZ'][0]]['h'] / 2000     # inner flange face of column B/4, B/5
 for g in (GY[3], GY[4]):
     for x in CMX:
-        mem('C', 'CM', f'CM-{y_name(g)}', 4, [x, g, FFL], [x, g, tc - dP], S_CM_C, f'mezz column {y_name(g)}', web=[1, 0, 0])
+        mem('C', 'CM', f'CM-{y_name(g)}', 4, [x, g, FFL], [x, g, tc - dP - 0.016], S_CM_C, f'mezz column {y_name(g)}', web=[1, 0, 0])
     xcb = xcol(FSEC['STEP' if g == GY[3] else 'LO_MEZZ'][0], 'B') - SEC[FSEC['STEP' if g == GY[3] else 'LO_MEZZ'][0]]['h'] / 2000
     pts = [CMW] + CMX + [xcb]
     for xa, xb in zip(pts[:-1], pts[1:]):

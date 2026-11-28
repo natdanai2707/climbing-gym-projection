@@ -64,14 +64,15 @@ code{font-family:var(--f-mono);font-size:.85em}
 
 <div class="wrap">
 <header>
-  <h1>Active Space Hat Yai · โครงสร้างเหล็ก Phase 4 Connection</h1>
-  <span class="tag">P4-r1 · 28 NOV 2026 · AISC 360-16 LRFD · DG1 · DG16</span>
+  <h1>Active Space Hat Yai · โครงสร้างเหล็ก Phase 5 Shop drawing</h1>
+  <span class="tag">P5-r1 · 28 NOV 2026 · shop drawing A3 · IFC4 · DXF · NC1 · BOM</span>
 </header>
 
 <section class="viewer">
   <aside class="rail" aria-label="ตัวกรอง">
     <div><h3>ระบบ</h3><div id="sys"></div></div>
     <div><h3>Phase งาน</h3><div class="row" id="ph"></div></div>
+    <div><h3>Assembly mark</h3><input id="am" placeholder="เช่น C5, R3, B20 (ว่าง = ทั้งหมด)" style="width:100%;font:inherit;font-size:.82rem;padding:4px 6px;border:1px solid var(--line);background:var(--panel);color:var(--ink)"><div class="stats" id="amst"></div></div>
     <div><h3>สถาปัตย์ mz19</h3>
       <label><input type="checkbox" id="arch" checked> แสดงโมเดลสถาปัตย์</label>
       <label>ความทึบ <input type="range" id="op" min="0.05" max="1" step="0.05" value="0.25"></label>
@@ -93,6 +94,13 @@ code{font-family:var(--f-mono);font-size:.85em}
 </section>
 
 <main class="doc">
+<h2><span class="n">P5</span>Shop drawing + export</h2>
+<p id="p5sum">–</p>
+<div class="tw"><table id="tdl"></table></div>
+<h3 style="font-size:.95rem;margin:18px 0 4px">Clash รอบสุดท้าย (เหล็กทุกชิ้น + แผ่น + bolt เทียบสถาปัตย์ และเหล็กเทียบเหล็ก)</h3>
+<div class="tw"><table id="tcf"></table></div>
+<div class="gal" id="gal5"></div>
+
 <h2><span class="n">P4</span>Connection</h2>
 <p id="cnsum">–</p>
 <ul>
@@ -245,7 +253,7 @@ function rebuild(){
   for(const k in meshes){S.remove(meshes[k]);meshes[k].geometry.dispose()}meshes={};ranges=[];
   if(!L)return;let n=0,kg=0;
   for(const sys in SYS){if(!onSys.has(sys))continue;const P=[],Nn=[],I=[];const rg=[];
-    for(const m of members){if(m.sys!==sys||!onPh.has(m.ph))continue;const s=L.sections[m.sec];
+    for(const m of members){if(m.sys!==sys||!onPh.has(m.ph))continue;if(amF&&!amF.has(m.id))continue;const s=L.sections[m.sec];
       const a=T(...m.p0),b=T(...m.p1);const ax=new THREE.Vector3().subVectors(b,a);const Lm=ax.length();if(Lm<1e-6)continue;ax.normalize();
       let w=T(...m.web);w.addScaledVector(ax,-w.dot(ax));if(w.length()<1e-6)w=Math.abs(ax.y)<.9?new THREE.Vector3(0,1,0).cross(ax):new THREE.Vector3(1,0,0).cross(ax);w.normalize();
       const f=new THREE.Vector3().crossVectors(ax,w).normalize();const i0=I.length;const rs=rects(s);
@@ -260,7 +268,13 @@ function rebuild(){
     else mat=new THREE.MeshLambertMaterial({color:SYS[sys][1],side:THREE.DoubleSide});
     const me=new THREE.Mesh(g,mat);me.userData.rg=rg;S.add(me);meshes[sys]=me}
   $('stats').textContent=`${n} ชิ้น · ${(kg/1000).toFixed(1)} t (ไม่รวม connection)`}
-let UR={};const urOf=m=>{let g=m.grp||'';if(/^MF_.*_RAF$/.test(g)&&UR[g])return UR[g].ur;return UR[g]?UR[g].ur:null};
+let UR={},AS=null,amF=null;
+function amFilter(){const v=$('am').value.trim().toUpperCase();if(!AS||!v){amF=null;$('amst').textContent='';rebuild();return}
+  const ids=Object.entries(AS.amark).filter(([k,mk])=>mk.toUpperCase()===v).map(([k])=>k);amF=new Set(ids);rebuild();
+  const a=AS.assemblies.find(x=>x.mark.toUpperCase()===v);$('amst').textContent=a?`${a.mark}: ${a.qty} ชิ้น · ${a.main_sec} · ${a.unit_kg} kg/ชิ้น · ${a.role}`:'ไม่พบ mark นี้';
+  if(ids.length){const bb=new THREE.Box3();for(const id of ids){const m=members.find(x=>x.id===id);if(m){bb.expandByPoint(T(...m.p0));bb.expandByPoint(T(...m.p1))}}
+    const c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3()).length();ctl.target.copy(c);cam.position.copy(c.clone().add(new THREE.Vector3(-1,0.7,0.9).normalize().multiplyScalar(Math.max(sz*1.1,4))));ctl.update()}}
+$('am').addEventListener('input',()=>{clearTimeout(window._amt);window._amt=setTimeout(amFilter,250)});const urOf=m=>{let g=m.grp||'';if(/^MF_.*_RAF$/.test(g)&&UR[g])return UR[g].ur;return UR[g]?UR[g].ur:null};
 function urColor(m){const u=urOf(m);if(u==null)return '#9aa3a6';return u<.5?'#3c9d5d':u<.8?'#a6c63a':u<.95?'#e39b2d':'#d13b2b'}
 $('urm').onchange=()=>rebuild();
 // arch overlay
@@ -298,13 +312,14 @@ function show(m){const s=L.sections[m.sec];const c=$('card');c.hidden=false;hl(m
   const f=v=>v.map(x=>x.toFixed(3)).join(', ');
   c.innerHTML=`<div class="id">${m.id} <span class="tag">${m.asm}</span></div><div>${m.role}</div><dl>
   <dt>หน้าตัด</dt><dd>${m.sec}</dd><dt>เกรด</dt><dd>${m.grade}</dd><dt>ยาว</dt><dd>${m.L.toFixed(3)} ม.</dd><dt>น้ำหนัก</dt><dd>${m.kg.toFixed(1)} กก. (${s.kgm} กก./ม.)</dd>
-  <dt>กลุ่ม</dt><dd>${m.grp||'-'}</dd><dt>UR</dt><dd>${urOf(m)!=null?urOf(m).toFixed(2):'– (nominal / detailing)'}</dd>${UR[m.grp]&&UR[m.grp].checks.length?`<dt>คุม</dt><dd>${(()=>{const c=UR[m.grp].checks.reduce((a,b)=>b[1]>a[1]?b:a);return c[0]+': '+c[2]})()}</dd>`:''}
+  <dt>Assembly</dt><dd>${AS&&AS.amark[m.id]?AS.amark[m.id]:'-'}</dd><dt>กลุ่ม</dt><dd>${m.grp||'-'}</dd><dt>UR</dt><dd>${urOf(m)!=null?urOf(m).toFixed(2):'– (nominal / detailing)'}</dd>${UR[m.grp]&&UR[m.grp].checks.length?`<dt>คุม</dt><dd>${(()=>{const c=UR[m.grp].checks.reduce((a,b)=>b[1]>a[1]?b:a);return c[0]+': '+c[2]})()}</dd>`:''}
   <dt>ระบบ</dt><dd>${SYS[m.sys][0]}</dd><dt>Phase</dt><dd>${PH[m.ph]}</dd><dt>จุดเริ่ม</dt><dd>${f(m.p0)}</dd><dt>จุดจบ</dt><dd>${f(m.p1)}</dd>${m.note?`<dt>หมายเหตุ</dt><dd>${m.note}</dd>`:''}</dl>`}
 (async()=>{
   L=await getJSON(['data/layout.json','../out/layout.json']);
   if(!L){$('status').textContent='โหลด layout.json ไม่ได้';return}
   UR=await getJSON(['data/ur.json','../out/ur.json'])||{};members=L.members;rebuild();report();
   CN=await getJSON(['data/connections.json','../out/connections.json']);buildConn();reportConn();
+  AS=await getJSON(['data/assemblies.json','../out/assemblies.json']);report5();
   
   const cl=await getJSON(['data/clash.json','../out/clash_P3-r1.json'])||[];$('ncl').textContent=cl.length;
   const sg=new THREE.SphereGeometry(.18,10,8),sm=new THREE.MeshBasicMaterial({color:0xff2a2a,depthTest:false});
@@ -355,6 +370,16 @@ function reportConn(){if(!CN)return;const by={};for(const c of CN.connections)(b
   const g=$('gal4');g.innerHTML='';for(const [f,c] of [['P4-01_knee.png','Knee: haunch end plate + F10T + stiffener'],['P4-02_base_fixed.png','ฐาน fixed: PL + anchor + stiffener + shear lug'],['P4-03_apex.png','Apex end plate'],['P4-04_brace_gusset.png','Gusset CHS X-brace bay 3–4']]){
     const fig=document.createElement('figure');const im=document.createElement('img');im.loading='lazy';im.alt=c;im.src='img/'+f;im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src='../out/p4/'+f}};
     im.onclick=()=>{$('zimg').src=im.src;$('zoom').hidden=false};fig.append(im);const cap=document.createElement('figcaption');cap.textContent=c;fig.append(cap);g.append(fig)}}
+async function report5(){const X=await getJSON(['data/deliverables.json','../out/deliverables.json']);if(!X)return;
+  const h=['<thead><tr><th>ไฟล์</th><th>เนื้อหา</th><th>ขนาด</th></tr></thead><tbody>'];
+  for(const d of X.files)h.push(`<tr><td class="m">${d.name}</td><td>${d.what}</td><td class="m">${d.size}</td></tr>`);
+  $('tdl').innerHTML=h.join('')+'</tbody>';
+  const pdfURL=await fetch('ShopDrawings_A3.pdf',{method:'HEAD'}).then(r=>r.ok?'ShopDrawings_A3.pdf':'../out/ActiveSpace_Steel_ShopDrawings_A3.pdf').catch(()=>'../out/ActiveSpace_Steel_ShopDrawings_A3.pdf');
+  $('p5sum').innerHTML=X.summary+`<br><a href="${pdfURL}" target="_blank" rel="noopener">เปิด shop drawing PDF (A3)</a> · ไฟล์ IFC / DXF / NC1 / Excel อยู่ใน repo <code>virtual-walk/structure/out/</code>`;
+  const tb=['<thead><tr><th>กลุ่ม</th><th>ชนิด</th><th>จำนวน</th><th>สถานะ</th></tr></thead><tbody>'];for(const r of X.clash)tb.push(`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="m">${r[2]}</td><td>${r[3]}</td></tr>`);
+  $('tcf').innerHTML=tb.join('')+'</tbody>';
+  const g=$('gal5');g.innerHTML='';for(const [f,c] of X.pages){const fig=document.createElement('figure');const im=document.createElement('img');im.loading='lazy';im.alt=c;im.src='img/'+f;
+    im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src='../out/p5/'+f}};im.onclick=()=>{$('zimg').src=im.src;$('zoom').hidden=false};fig.append(im);const cap=document.createElement('figcaption');cap.textContent=c;fig.append(cap);g.append(fig)}}
 async function report(){
   const C=await getJSON(['data/calc.json','../out/calc.json']);const P3=await getJSON(['data/p3_summary.json','../out/p3_summary.json']);
   if(!C||!P3)return;const c=C.calc;const f2=x=>(+x).toFixed(2);

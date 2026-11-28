@@ -189,7 +189,15 @@ def fl2():
             fn, ap, W = vib(SIZES['FL2_J'], wd, sj, s2, 6.9, wD_fl, 6.9 * 3)
             if ap <= 0.005:
                 s = s2; ch = beam_check(s2, 6.9, wD_fl * trib + 0.35, LL * trib) + [('vibration walking ap/g ≤ 0.5 %', ap / 0.005, f'fn {fn:.1f} Hz, W {W:.0f} kN, ap/g {ap*100:.2f} %')]; break
-    record('FL2_E', s, ch, f'edge beams span 6.9 m, trib {trib:.2f} m + guard / fascia 0.35 kN/m')
+    ch9 = beam_check(s, 9.0, wD_fl * 1.05 + 0.35, LL * 1.05)      # entrance bay inner edge beam: 9.0 m, 2 m ribbon
+    ch = ch + [(f'entrance bay 9.0 m: {n_}', u_, t_) for n_, u_, t_ in ch9]
+    if max(c[1] for c in ch9) > 1.0:
+        for s2 in H_ALL:
+            if LIB[s2]['h'] > 350 or LIB[s2]['kgm'] < LIB[s]['kgm']: continue
+            c9 = beam_check(s2, 9.0, wD_fl * 1.05 + 0.35, LL * 1.05)
+            if max(c[1] for c in c9) <= 1.0:
+                s = s2; ch = beam_check(s2, 6.9, wD_fl * trib + 0.35, LL * trib) + [(f'entrance bay 9.0 m: {n_}', u_, t_) for n_, u_, t_ in c9]; break
+    record('FL2_E', s, ch, f'edge beams span 6.9 m, trib {trib:.2f} m + guard / fascia 0.35 kN/m; entrance bay 9.0 m trib 1.05 m')
     # wing cantilever 1.65 m, trib 1.5 m + tip load from wing end beam
     s = SIZES['FL2_E']; ch = beam_check(s, 1.65, wD_fl * 1.5, LL * 1.5, cant=True, pD=[(1.0, 0.5)], pL=[(1.0, 0.75 * 1.5)])
     record('FL2_W', s, ch, 'cantilever 1.65 m = continuation of the edge beam (same section), back-span over grid')

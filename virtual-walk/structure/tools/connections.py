@@ -176,10 +176,13 @@ def base_pinned(m, Pmax, Pmin, Vu, note, d0=20):
     chk(c, 'anchors T+V', ur_b, f'{nb}-M{d}: Tu/bolt {Tb:.1f}, Vu/bolt {Vb:.1f} kN')
     chk(c, 'plate', max(tc, tt) / tp, f'PL{tp} {N:.0f}x{B:.0f}')
     x0, y0, z0 = m['p0']
-    plate(c, [x0, y0, z0 - tp / 2000], [1, 0, 0], [0, 1, 0], N / 1000, B / 1000, tp / 1000, 'base plate')
+    wd = np.array(m['web']); ex, ey = (np.array([1.0, 0, 0]), np.array([0, 1.0, 0])) if abs(wd[1]) < 0.7 else (np.array([0, 1.0, 0]), np.array([-1.0, 0, 0]))
+    plate(c, [x0, y0, z0 - tp / 2000], ex, ey, N / 1000, B / 1000, tp / 1000, 'base plate')
     for sx in (-1, 1):
         for sy in (-1, 1):
-            bolt(c, [x0 + sx * g / 2000 if t_ == 'H' else x0 + sx * (N / 2 - 40) / 1000, y0 + sy * (B / 2 - 45) / 1000 if t_ != 'H' else y0 + sy * (g / 2000),
+            a1 = sx * g / 2000 if t_ == 'H' else sx * (N / 2 - 40) / 1000; a2 = sy * (B / 2 - 45) / 1000 if t_ != 'H' else sy * (g / 2000)
+            q_ = np.array([x0, y0, 0.0]) + ex * a1 + ey * a2
+            bolt(c, [q_[0], q_[1],
                      z0 - tp / 1000 - 15 * d / 2000 + 0.05], [0, 0, 1], d / 1000, 15 * d / 1000 + 0.1, 'SS400 anchor', 'anchor')
     weld(c, 'FW', 6 if tf < 12 else 8, 2 * (2 * b + h) / 1000 if t_ == 'H' else 4 * b / 1000, 'all round')
     c['spec'] = dict(plate=f'PL{tp}x{N:.0f}x{B:.0f}', anchors=f'4-M{d} SS400, embed {15*d} mm', grout='30-50 mm non-shrink')
@@ -326,11 +329,11 @@ def shear_end_plate(m, end, Vu, support_t, sup_Fu=400.0, label='', axis_out=None
     chk(c, 'plate shear yield', Vu / Rpl, f'PL{tp}x{Bp}x{Hp}')
     chk(c, 'web weld', Vu / Rw, f'FW{wsz} both sides x {Lw:.0f}')
     w = unit(m['web']); w = unit(w - u * (w @ u)); f = np.cross(u, w)
-    o = pe + u * tp / 2000
+    o = pe - u * tp / 2000                            # plate on the beam side of the support face (beam cut back by tp)
     plate(c, o, f, w, Bp / 1000, Hp / 1000, tp / 1000, 'end plate')
     for k in range(nrow):
         dz = (-(nrow - 1) * 70 / 2 + k * 70) / 1000
-        for sg in (-1, 1): bolt(c, pe + u * tp / 1000 + w * dz + f * sg * 0.045, u, d / 1000, (tp + support_t) / 1000, grade)
+        for sg in (-1, 1): bolt(c, pe + u * (support_t - tp) / 2000 + w * dz + f * sg * 0.045, u, d / 1000, (tp + support_t) / 1000, grade)
     weld(c, 'FW', wsz, 2 * Lw / 1000, 'beam web to end plate')
     c['spec'] = dict(end_plate=f'PL{tp}x{Bp}x{Hp}', bolts=f'{2*nrow}-M{d} {grade}')
     return c
@@ -411,6 +414,8 @@ for m in L['members']:
     elif g == 'ST_STR':
         top, bot = (m['p0'], m['p1']) if m['p0'][2] > m['p1'][2] else (m['p1'], m['p0'])
         shear_end_plate(m, 0 if m['p0'][2] > m['p1'][2] else 1, 25.0, 10, label='stringer top end plate')
+    elif g == 'FL2_E' and 'courtyard' in m['role']:
+        for e in (0, 1): fin_plate(m, e, Vu_from_calc('FL2_J') * 0.6, 'full-width joist web')
     elif g == 'FL2_E' and 'outer' in m['role']:
         for e in (0, 1):
             pt = m['p1'] if e else m['p0']
@@ -508,10 +513,30 @@ def strut_end(m, end, Nu):
         for b in (-1, 1): bolt(c, pe + u * t / 1000 + f * a * (side / 2 - 0.04) + w * b * (side / 2 - 0.04), u, 0.016, 0.03, '8.8')
     weld(c, 'FW', 6, math.pi * p['h'] / 1000, 'tube to end plate all round')
     c['spec'] = dict(end_plate=f'PL{t}x{side*1000:.0f}x{side*1000:.0f}', bolts='4-M16 8.8 through rafter / column web')
+# crossing points of the CHS X halves -> one crossing plate each (both diagonals slotted, 4 x FW6)
+XPTS = []
+_halves = [m for m in L['members'] if 'half' in m['role']]
+_cnt = collections.Counter(tuple(np.round(p, 3)) for m in _halves for p in (m['p0'], m['p1']))
+for pt, k in _cnt.items():
+    if k >= 4:
+        XPTS.append(list(pt)); hs = [m for m in _halves if tuple(np.round(m['p0'], 3)) == pt or tuple(np.round(m['p1'], 3)) == pt]
+        Nd = float(S.CALC['ROD_WALL_HI']['checks'][0][2].split()[1])
+        c = new_conn('XC', pt, [m['id'] for m in hs], 'CHS X-brace crossing plate')
+        c['forces'] = dict(Nu=Nd)
+        chk(c, 'plate yield (Whitmore 2 x 120 mm)', Nd * 1e3 / (0.9 * 245 * 2 * 120 * 12), f'Nu {Nd:.0f} kN, PL12x420x420')
+        chk(c, 'welds 4 x FW6 x 100 per tube end', Nd / fil(6, 100, 4), 'FW6')
+        plate(c, np.array(pt), [0, 1.0, 0], [0, 0, 1.0], 0.42, 0.42, 0.012, 'crossing plate')
+        weld(c, 'FW', 6, 4 * 4 * 0.1, '4 slotted tube ends to crossing plate')
+        c['spec'] = dict(plate='PL12x420x420', welds='4 tube ends x 4 x FW6 x 100')
+XPTS = [list(map(float, p)) for p in XPTS]
+_XP = set(tuple(round(v, 3) for v in p) for p in XPTS)
+XPTS = [m_p for m_p in []]
 for m in L['members']:
     g = m['grp']
     if g in ('ROD_WALL_HI', 'BD_BR'):
-        for e in (0, 1): gusset_chs(m, e)
+        for e in (0, 1):
+            if 'half' in m['role'] and tuple(round(v, 3) for v in (m['p1'] if e else m['p0'])) in _XP: continue
+            gusset_chs(m, e)
     elif g in ('STRUT_ROOF', 'STRUT_WALL', 'EAVE_HI', 'EAVE_LO'):
         Nu = float(S.CALC[g]['checks'][0][2].split()[1])
         for e in (0, 1): strut_end(m, e, Nu)
@@ -523,8 +548,8 @@ for m in L['members']:
     if m['grp'] == 'SAG': ROD_ACC['sag rod nuts M12'] += 4
 
 # ================================================================ 5. purlin / girt cleats, wind post tops, guard post bases
-def cleat(at, normal, u, Lc, Wc, t, nb, d, label, axis):
-    c = new_conn('CL', at, [], label)
+def cleat(at, normal, u, Lc, Wc, t, nb, d, label, axis, members=()):
+    c = new_conn('CL', at, list(members), label)
     plate(c, at, u, np.cross(normal, u), Lc, Wc, t, 'cleat')
     for k in range(nb):
         off = (-(nb - 1) / 2 + k) * 0.06
@@ -534,21 +559,26 @@ def cleat(at, normal, u, Lc, Wc, t, nb, d, label, axis):
 for m in L['members']:
     if m['pre'] == 'P':            # purlin cleats at each rafter (both ends of each bay piece)
         for e in (0, 1):
-            pt = np.array(m['p1'] if e else m['p0']); h = SEC[m['sec']]['h'] / 1000
-            cleat(pt + np.array([0.004 + SEC[m['sec']]['tw'] / 2000, 0.0, -0.005]), np.array([1.0, 0, 0]), np.array([0, 1.0, 0]), 0.14, h - 0.03, 0.006, 2, 0.012, 'purlin cleat PL6', [1, 0, 0])
+            pt = np.array(m['p1'] if e else m['p0']); h = SEC[m['sec']]['h'] / 1000; ps = SEC[m['sec']]
+            u_ = unit(np.subtract(m['p1'], m['p0'])); w_ = unit(m['web']); w_ = unit(w_ - u_ * (w_ @ u_)); f_ = np.cross(u_, w_)
+            off = -(ps['b'] / 2000 + 0.003)            # lipped C: web is on the -f side, cleat against its back face
+            nb_ = [x['id'] for x in L['members'] if x['pre'] == 'P' and x is not m and abs(x['p0'][0] - m['p0'][0]) < 0.01 and (np.linalg.norm(np.subtract(x['p0'], pt)) < 0.01 or np.linalg.norm(np.subtract(x['p1'], pt)) < 0.01)]
+            cleat(pt + f_ * off, f_, w_, h - 0.03, 0.14, 0.006, 2, 0.012, 'purlin cleat PL6', f_, [m['id']] + nb_)
     if m['pre'] == 'G':            # girt cleats (horizontal plate under the girt web)
         for e in (0, 1):
             pt = np.array(m['p1'] if e else m['p0']); u_ = unit(np.subtract(m['p1'], m['p0']))
             h = SEC[m['sec']]['h'] / 1000; n_ = np.array([0, 0, 1.0]); a = np.array([1.0, 0, 0]) if abs(u_[1]) > 0.5 else np.array([0, 1.0, 0])
-            cleat(pt - np.array([0, 0, SEC[m['sec']]['b'] / 2000 + 0.003]) - u_ * (0.05 if e else -0.05), n_, a, h, 0.10, 0.006, 2, 0.012, 'girt cleat PL6', [0, 0, 1])
+            cleat(pt - np.array([0, 0, SEC[m['sec']]['b'] / 2000 + 0.003]) - u_ * (0.05 if e else -0.05), n_, a, h, 0.10, 0.006, 2, 0.012, 'girt cleat PL6', [0, 0, 1], [m['id']])
 for m in L['members']:
     if m['pre'] == 'WP':
         top = np.array(m['p1']); p = SEC[m['sec']]
         c = new_conn('WT', top, [m['id']], f'wind post top {m["role"]} (vertical slots, no gravity from the rafter)')
         Hu = 1.6 * 0.54 * 3.7 * 9.4 / 2
         chk(c, 'bolts shear (2-M20 8.8)', Hu / (2 * bolt_v(20, '8.8')), f'Hu {Hu:.0f} kN')
-        plate(c, top + np.array([p['tw'] / 2000 + 0.005, 0, 0.11]), [0, 1, 0], [0, 0, 1], 0.16, 0.26, 0.01, 'slotted cleat')
-        for dz in (0.06, 0.16): bolt(c, top + np.array([0, 0, dz]), [1, 0, 0], 0.02, 0.025, '8.8')
+        wd = np.array(m['web']); fdir = np.array([1.0, 0, 0]) if abs(wd[1]) > 0.7 else np.array([0, 1.0, 0])   # normal to the post web
+        along = np.cross(fdir, [0, 0, 1.0])
+        plate(c, top + fdir * (p['tw'] / 2000 + 0.005) + np.array([0, 0, -0.13]), along, [0, 0, 1], 0.16, 0.26, 0.01, 'slotted cleat')
+        for dz in (-0.07, -0.18): bolt(c, top + np.array([0, 0, dz]), fdir, 0.02, 0.025, '8.8')
         weld(c, 'FW', 6, 0.32, 'cleat to rafter bottom flange')
         c['spec'] = dict(cleat='PL10x160x260, vertical slots 22x50', bolts='2-M20 8.8 snug')
 for m in L['members']:

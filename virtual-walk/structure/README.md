@@ -7,8 +7,8 @@ Phase status (28 Nov 2026)
 | 1 Load + check | done | build_model.py reproduces `model/geo.bin` byte-identical (sha256 b2231fa9…a8158); grids match |
 | 2 Layout | done (r1 reviewed) | `out/p2/*.png` |
 | 3 Sizing | done (accepted, BD fn 6 Hz) | `out/sizes.json`, `out/calc.json`, `out/members_ur.csv`, `out/reactions.csv`, `out/p3/*.png`, `out/clash_P3-r1.csv` |
-| 4 Connections | **for review** | `out/connections.json` (connections, plates, bolts, welds, checks), `out/p4/*.png` |
-| 5 Drawings + export | | |
+| 4 Connections | done | `out/connections.json` (connections, plates, bolts, welds, checks), `out/p4/*.png` |
+| 5 Drawings + export | **for review** | `out/ActiveSpace_Steel_ShopDrawings_A3.pdf`, `out/dwg/*.dxf`, `out/ActiveSpace_Steel_3D.dxf`, `out/ActiveSpace_Steel.ifc`, `out/nc/*.nc1`, `out/ActiveSpace_Steel_BOM.xlsx`, `out/clash_final.csv` |
 
 `model/` is not touched. All structure work lives here.
 
@@ -16,15 +16,23 @@ Phase status (28 Nov 2026)
 
 ```
 cd structure/tools
-python3 layout.py        # member layout -> out/layout.json (sections from out/sizes.json if present; PRELIM=1 ignores it)
-python3 sizing.py        # loads + analysis + AISC 360-16 LRFD sizing -> out/sizes.json, out/calc.json
-python3 layout.py        # rebuild geometry with the designed sections
-python3 p3_report.py     # frame M envelopes, members_ur.csv, reactions.csv, p3_summary.json
-python3 clash.py         # member section boxes vs mz19 -> out/clash_<version>.json/.csv
-PH=p3 python3 p2_drawings.py   # plans / grid / line elevations -> out/p3/
-python3 connections.py   # AISC J / DG1 / DG16 connection design + LOD400 plates and bolts -> out/connections.json
+./run_all.sh     # everything below, in order (about 5 min); log in out/run_log.txt
 ```
-Needs numpy, scipy, matplotlib. Viewer: serve `virtual-walk/` and open `/structure/viewer/` (loads `../out/layout.json` and `../../model/geo.*`).
+| Step | Script | Output |
+|---|---|---|
+| layout | `layout.py` | `out/layout.json` (sections from `out/sizes.json`; `PRELIM=1` ignores it) |
+| sizing | `sizing.py` | `out/sizes.json`, `out/calc.json` (AISC 360-16 LRFD, DAM frames, floors, vibration DG11) |
+| report | `p3_report.py` | frame M envelopes `out/p3/`, `members_ur.csv`, `reactions.csv` |
+| connections | `connections.py` | `out/connections.json` (DG1 bases, DG16 end plates, fin / end / cap plates, splices, gussets, cleats) |
+| assemblies | `assemble.py` | `out/assemblies.json` (shop-weld hosts, assembly + part marks, holes) |
+| CNC | `ncgen.py` | `out/nc/*.nc1` (DSTV) |
+| BOM | `bom.py` | `out/ActiveSpace_Steel_BOM.xlsx` |
+| drawings | `shopdwg.py` | `out/ActiveSpace_Steel_ShopDrawings_A3.pdf`, `out/dwg/*.dxf` |
+| IFC / DXF | `export_ifc.py`, `dxf3d.py` | `out/ActiveSpace_Steel.ifc`, `out/ActiveSpace_Steel_3D.dxf` |
+| clash | `clash.py`, `clash_final.py` | `out/clash_P3-r1.csv`, `out/clash_final.csv` |
+| summary | `deliver.py` | `out/deliverables.json`, previews `out/p5/` |
+
+Needs numpy, scipy, matplotlib, ezdxf, openpyxl, ifcopenshell; `pdftoppm` for previews. Viewer: serve `virtual-walk/` and open `/structure/viewer/`.
 
 ## Conventions
 - Coordinates as mz19: metres, z-up, x front (street, -4.99) to rear (17.0), y along the building.
