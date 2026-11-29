@@ -9,7 +9,7 @@ Quantities of the mz19 additions are taken from the same code that builds the mo
 
 Steel weights come from `structure/out/ActiveSpace_Steel_BOM.xlsx` (77.69 t, 28 Nov 2026), grouped by `System` and member prefix.
 
-The priced BOQ (unit prices, investor split, budget per construction step) is kept outside this public repo: Sheets artifact and the Project doc `claude/boq-v37-takeoff.md`.
+The priced BOQ: `boq_mz19.py` (28 Nov BOQ + steel BOM + takeoff.json -> `boq_mz19.json`) and `mkxlsx_mz19.py` (-> `ActiveSpace_BOQ_mz19.xlsx`). Prices are on hold until the walk-mode review is done (29 Nov 2026).
 
 ## Cross-checks (29 Nov 2026)
 - Guard length from the model 80.4 m; BOM top rail CHS48.6 81.5 m.

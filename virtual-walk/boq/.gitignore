@@ -1,6 +1,2 @@
 trace.json
-boq_*.json
-*.xlsx
-boq_mz19.py
-mkxlsx_mz19.py
 __pycache__/
