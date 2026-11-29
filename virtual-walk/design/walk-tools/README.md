@@ -38,3 +38,13 @@ The walk mode is **still on the old design** (before the front L2 mezzanine work
 
 ## Pending fix (found, not deployed)
 Walk mode looks too dark. The fix is Neutral tone mapping (toneMapping 7) plus an AmbientLight of about 1.0 for the procedural items in day mode.
+
+## mz19 update run (29 Nov 2026), not deployed yet
+Work folder `/home/claude/work` (scripts keep that path). Order used:
+1. `mkgeo.py`: `model/` (mz19) + real steel from `structure/out/layout.json` and `connections.json` (meshes via `structure/tools/export_dae.py` helpers) -> `mz19s/` (model format, used as `out_w`) and `walk_geo.glb`. Placeholder steel that lies along a real member is removed; stairs, guard rails, glass frames and the fascia stay architectural. 562 members + 1,046 plates.
+2. `mkwalk_m.py mz19s walk_m.json`, then merge the old `lights`, updated `picks` and the new `spiral` (cx 1.31, cy 95.38, RI 0.09, R 1.4, sweep 220, aEnd 180) -> `walk.json`. `walktest.py` walks every stair and door with the engine's rules.
+3. `/tmp/sig.json` = `[n, x, z, -y]` of the first vertex of every glb chunk; `exp3.py` -> `proc_full.json`; `blscene.py`; `unwrap.py 2048 2`; `bake_prep.py`; `runbake.sh` (34 min on 2 cores, LMSCALE 0.4346 -> lightMapIntensity 7.228).
+4. `patch_mz19.py <src> <dst> <version>`: Neutral tone mapping, day-mode AmbientLight 1.0, lightmap intensity, cache-bust.
+5. `runcube.sh` with 13 spots in `spots.json` (about 10 min per spot); add the 2 new spots to `pano.js`.
+
+Findings of the walk test that come from the mz19 model itself: room door at (8.55, 90.15) is blocked; the opening from the scissor-stair landing to the front L2 is 0.61 m; the Edge front door (y 111.3) opens onto a 0.8 m drop to street level; the front L2 aisle between stools and chairs is 0.77 m.
