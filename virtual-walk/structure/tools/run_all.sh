@@ -21,3 +21,4 @@ python3 dxf3d.py >> $LOG
 python3 clash_final.py > ../out/clash_final_log.txt 2>&1
 grep -E "^assemblies|^nc1|^saved|^pdf|^ifc|^dxf" $LOG; head -1 ../out/clash_final_log.txt
 python3 deliver.py >> $LOG && tail -2 $LOG
+python3 export_dae.py >> $LOG
