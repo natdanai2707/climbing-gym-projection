@@ -70,7 +70,7 @@ def bolt_mesh(b):
     M = Mesh(); a = unit(b['ax']); t = np.array([0, 0, 1.0]) if abs(a[2]) < 0.9 else np.array([1.0, 0, 0]); e1 = unit(np.cross(a, t)); e2 = np.cross(a, e1)
     M.prism(np.array(b['p']) - a * b['L'] / 2, a, e1, e2, b['L'], b['d'] / 2, 6); return M
 
-def build(path, bolts=True, cleats=True):
+def build(path, bolts=True, cleats=True, arch=False):
     dae = collada.Collada()
     dae.assetInfo.unitname = 'meter'; dae.assetInfo.unitmeter = 1.0; dae.assetInfo.upaxis = asset.UP_AXIS.Z_UP
     dae.assetInfo.contributors.append(asset.Contributor(author='structure/tools export_dae.py', authoring_tool='Active Space Hat Yai steel pipeline'))
@@ -105,8 +105,9 @@ def build(path, bolts=True, cleats=True):
     for k in SYSN:
         if groups.get(k): roots.append(scene.Node(f'grp_{k}', children=groups[k], transforms=[]))
         if groups.get(k): roots[-1].id = 'S' + SYSN[k].replace(' ', '_').replace('+', 'p').replace('.', '_')
-    top = scene.Node('ActiveSpace_Steel', children=roots)
-    sc = scene.Scene('scene', [top]); dae.scenes.append(sc); dae.scene = sc
+    tops = [scene.Node('ActiveSpace_Steel', children=roots)]
+    if arch: tops.append(arch_nodes(dae))
+    sc = scene.Scene('scene', tops); dae.scenes.append(sc); dae.scene = sc
     dae.write(path)
     # SketchUp names groups from the node 'name' attribute: copy each node id (mark_member_section) into name
     import re
@@ -114,8 +115,51 @@ def build(path, bolts=True, cleats=True):
     txt = re.sub(r'<node id="([^"]+)"(?! name=)', lambda mm: f'<node id="{mm.group(1)}" name="{re.sub(r"^n[0-9]+_", "", mm.group(1))}"', txt)
     open(path, 'w').write(txt)
     return gid[0]
+# ---------------------------------------------------------------- architecture mz19 (all layers, real materials, instanced items as components)
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'design', 'tools')); import geo
+ALAY = [('roof', 'A01 Roof + skylights'), ('wall', 'A02 Walls, facade, glass'), ('climb', 'A03 Climbing walls + holds'),
+        ('interior', 'A04 Interior, rooms, floors, furniture, stairs, rails'), ('ceiling', 'A05 Ceilings'), ('duct', 'A06 Ducts (AC)'),
+        ('services', 'A07 Services + lighting'), ('outside', 'A08 Outside, trees, street'), ('site', 'A09 Site'),
+        ('structure', 'A10 OLD placeholder steel from mz19 (hide when using the new steel)')]
+def arch_nodes(dae):
+    MT, CH = geo.load(os.path.join(os.path.dirname(__file__), '..', '..', 'model'))
+    amats = {}
+    def amat(key):
+        if key in amats: return amats[key]
+        rgb = [float(x) for x in key.split('#')[1].split('|')[0].strip('()').split(',')]
+        parts = key.split('|'); glass = parts[3] == '1'; emit = parts[4] == '1'
+        nm = ((MT.get(key) or {}).get('names') or ['mat'])[0]
+        i = len(amats) + 1; safe = ''.join(ch if ch.isalnum() else '_' for ch in nm)[:30]
+        eff = material.Effect(f'aeff{i}', [], 'lambert', diffuse=tuple(rgb) + (1.0,), emission=(tuple(rgb) + (1.0,)) if emit else None,
+                              transparency=0.35 if glass else None, transparent=(1.0, 1.0, 1.0, 1.0) if glass else None, opaque_mode='A_ONE' if glass else None,
+                              double_sided=True)
+        mat = material.Material(f'amat{i}', f'{key.split("#")[0]}_{safe}_{i}', eff); dae.effects.append(eff); dae.materials.append(mat)
+        amats[key] = mat; return mat
+    groups = collections.defaultdict(list); k = 0
+    for ch in CH:
+        if len(ch['f']) == 0: continue
+        lay = ch['k'].split('#')[0]; k += 1; mat = amat(ch['k'])
+        V = ch['v'].astype(np.float32).ravel(); T = ch['f'].astype(np.int32).ravel()
+        src = source.FloatSource(f'av{k}', V, ('X', 'Y', 'Z'))
+        g = geometry.Geometry(dae, f'ag{k}', f'{lay}_{k}', [src])
+        il = source.InputList(); il.addInput(0, 'VERTEX', f'#av{k}')
+        g.primitives.append(g.createTriangleSet(T, il, f'am{k}')); dae.geometries.append(g)
+        gn = scene.GeometryNode(g, [scene.MaterialNode(f'am{k}', mat, inputs=[])])
+        nm = ''.join(c if c.isalnum() else '_' for c in (((MT.get(ch['k']) or {}).get('names') or ['part'])[0]))[:40]
+        if ch['inst'] is None:
+            groups[lay].append(scene.Node(f'a{k}_{nm}', children=[gn]))
+        else:                                   # same geometry placed at every instance offset (SketchUp: one definition, many copies)
+            kids = [scene.Node(f'a{k}_{nm}_{j}', children=[gn], transforms=[scene.TranslateTransform(float(t[0]), float(t[1]), float(t[2]))])
+                    for j, t in enumerate(ch['inst'])]
+            groups[lay].append(scene.Node(f'a{k}_{nm}_set', children=kids))
+    roots = [scene.Node('A' + label.replace(' ', '_').replace(',', '').replace('+', 'p').replace('(', '').replace(')', '')[1:], children=groups[lay])
+             for lay, label in ALAY if groups.get(lay)]
+    return scene.Node('ActiveSpace_Architecture_mz19', children=roots)
+
 n1 = build(os.path.join(D, 'ActiveSpace_Steel_SketchUp.dae'))
 n2 = build(os.path.join(D, 'ActiveSpace_Steel_SketchUp_lite.dae'), bolts=False, cleats=False)
-for f in ('ActiveSpace_Steel_SketchUp.dae', 'ActiveSpace_Steel_SketchUp_lite.dae'):
+n3 = build(os.path.join(D, 'ActiveSpace_Full_SketchUp.dae'), bolts=False, cleats=True, arch=True)
+for f in ('ActiveSpace_Steel_SketchUp.dae', 'ActiveSpace_Steel_SketchUp_lite.dae', 'ActiveSpace_Full_SketchUp.dae'):
     print(f, round(os.path.getsize(os.path.join(D, f)) / 1e6, 1), 'MB')
 print('nodes', n1, n2)

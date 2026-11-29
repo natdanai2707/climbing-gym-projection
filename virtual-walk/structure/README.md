@@ -28,7 +28,7 @@ cd structure/tools
 | CNC | `ncgen.py` | `out/nc/*.nc1` (DSTV) |
 | BOM | `bom.py` | `out/ActiveSpace_Steel_BOM.xlsx` |
 | drawings | `shopdwg.py` | `out/ActiveSpace_Steel_ShopDrawings_A3.pdf`, `out/dwg/*.dxf` |
-| IFC / DXF / SketchUp | `export_ifc.py`, `dxf3d.py`, `export_dae.py` | `out/ActiveSpace_Steel.ifc`, `out/ActiveSpace_Steel_3D.dxf`, `out/ActiveSpace_Steel_SketchUp*.dae` (Collada, Z up, metres, one group per piece) |
+| IFC / DXF / SketchUp | `export_ifc.py`, `dxf3d.py`, `export_dae.py` | `out/ActiveSpace_Steel.ifc`, `out/ActiveSpace_Steel_3D.dxf`, `out/ActiveSpace_Steel_SketchUp*.dae` (steel only) and `out/ActiveSpace_Full_SketchUp.dae` (steel + full mz19 architecture, groups A01..A10) (Collada, Z up, metres, one group per piece) |
 | clash | `clash.py`, `clash_final.py` | `out/clash_P3-r1.csv`, `out/clash_final.csv` |
 | summary | `deliver.py` | `out/deliverables.json`, previews `out/p5/` |
 

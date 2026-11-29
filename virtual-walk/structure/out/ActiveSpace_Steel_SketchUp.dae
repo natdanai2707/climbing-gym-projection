@@ -4,8 +4,8 @@
       <author>structure/tools export_dae.py</author>
       <authoring_tool>Active Space Hat Yai steel pipeline</authoring_tool>
     </contributor>
-    <created>2026-11-29T03:47:13.297446</created>
-    <modified>2026-11-29T03:47:13.297451</modified>
+    <created>2026-11-29T08:36:43.400526</created>
+    <modified>2026-11-29T08:36:43.400531</modified>
     <unit name="meter" meter="1.0"/>
     <up_axis>Z_UP</up_axis>
   </asset>
