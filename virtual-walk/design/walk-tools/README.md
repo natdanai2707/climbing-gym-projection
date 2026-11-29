@@ -50,3 +50,17 @@ Work folder `/home/claude/work` (scripts keep that path). Order used:
 Findings of the walk test that come from the mz19 model itself: room door at (8.55, 90.15) is blocked; the opening from the scissor-stair landing to the front L2 is 0.61 m; the Edge front door (y 111.3) opens onto a 0.8 m drop to street level; the front L2 aisle between stools and chairs is 0.77 m.
 
 Deployed 29 Nov 2026: commit f3dbe9a, Vercel deployment dpl_HFyehWrUhz5GQRpp21vPw9KFAPYt (production, READY, alias hdy-active-space.vercel.app), cache-bust mz19a. Pushing to virtual-walk does not auto-deploy; create the deployment from the commit. Next deploy must use a new cache-bust value.
+
+## Light and sharpness round (29-30 Nov 2026), not deployed yet
+
+Surf: too dark under the front L2 and under the L2 bouldering, 360 images not sharp, then "front must be bright, climbing walls must be bright, add lights", then "entrance door still dark, add more".
+
+1. `downlights.json`: positions of the mz19 emissive fixtures (they had no light source).
+2. `lights_plan.py` -> `lights2.json`: 21 wall-wash floods on drop rods, 16 up/down wall lights on the front columns; entrance and lobby downlights added by hand in the same file.
+3. `addlights2.py <in.blend> <out.blend> 1000 300 2.0 500 200`: adds all sources and fixture boxes to the render scene and the bake scene, writes `fixtures2.json`.
+4. `fixflip.py`, `fixflip2.py`: flip faces that baked black because the model winding points into a cavity (run on `pano/bake.blend` after a first bake).
+5. Bake with `runbake.sh`, then `bake_export2.py` (highlight shoulder, walk mode has a fixed exposure). `lightMapIntensity = pi / LMSCALE`.
+6. `addfix_glb.py <geo_lm.glb> <site/geo.glb>`: appends the fixture boxes to the walk model.
+7. 360 renders: `cube_dev.py` in a background Blender on Surf's laptop (`D:\PR HDY\Blender\walk360`, `blender -b scene4.blend -P cube_dev.py -- 2048 12 <spots> out4 0.5`), 2048 px faces, exposure target 0.50. `blcube2.py` is the workspace version for low-res tests (env SCENE, OUT, TARGET).
+
+The new fixtures are not in `model/` (build_model.py) and not in the BOQ yet. List: Project doc `claude/lighting-fixtures-added.md`.
