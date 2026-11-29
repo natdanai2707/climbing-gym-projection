@@ -1,0 +1,97 @@
+{
+ "front_L2_floor_m2": {
+  "ปีกยื่นทิศใต้": 4.44,
+  "โซนผา": 73.99,
+  "ส่วนกลาง": 30.45,
+  "โซน Edge": 71.6,
+  "ปีกยื่นทิศเหนือ": 4.41
+ },
+ "front_L2_floor_total_m2": 184.88,
+ "bridge_floor_m2": 4.43,
+ "stair_landing_m2": 1.9,
+ "fascia": {
+  "length_m": 53.0,
+  "height_m": 0.45,
+  "area_m2": 23.85,
+  "kg_6mm": 1123.0
+ },
+ "guards_m": {
+  "ราวบันไดกรรไกร (เอียง)": 18.07,
+  "ราวกันตกชานพักบันได + ทางเดิน +4.2": 3.83,
+  "ราวกันตกขอบชั้น 2 แนวหน้า สูง 1.1 ม.": 47.54,
+  "รั้วกั้นเต็มความสูง 2.3 ม. ที่ y 88.4": 4.55,
+  "ราวกันตกชั้น 2 bouldering สูง 0.84 ม. (ส่วนเพิ่ม)": 6.37
+ },
+ "glass": {
+  "extension_to_deck_m2": 26.98,
+  "partition_fixed_m2": 6.93,
+  "double_door_leaf_m2": 2.83,
+  "double_door_sets": 1,
+  "courtyard_screen_glass_m2": 25.2
+ },
+ "gypsum_partition_m2_one_face": 16.3,
+ "scissor_stair": {
+  "upper_flight": {
+   "treads": 13,
+   "width_m": 0.85,
+   "from": 3.8,
+   "to": 6.3
+  },
+  "lower_flight": {
+   "treads": 15,
+   "width_m": 0.85,
+   "from": 1.0,
+   "to": 3.8
+  },
+  "landing_m2": 1.9,
+  "going_m": 0.27
+ },
+ "spiral_stair": {
+  "sets": 1,
+  "radius_m": 1.4,
+  "treads": 18,
+  "sweep_deg": 220,
+  "from": 1.0,
+  "to": 4.2
+ },
+ "downlights": {
+  "total": 56,
+  "under_front_L2": 38,
+  "under_L2_bouldering": 18
+ },
+ "furniture": {
+  "desks": 25,
+  "desk_size_m": [
+   0.5,
+   1.05
+  ],
+  "chairs": 25,
+  "desks_by_zone": {
+   "โซน Edge": 7,
+   "ส่วนกลาง": 5,
+   "โซนผา": 13
+  },
+  "counters": 4,
+  "counter_length_m": 16.8,
+  "counter_lengths": [
+   6.4,
+   2.2,
+   2.5,
+   5.7
+  ],
+  "counter_zone": [
+   "โซนผา",
+   "โซน Edge",
+   "โซน Edge",
+   "โซน Edge"
+  ],
+  "stools": 23,
+  "stools_each": [
+   9,
+   3,
+   3,
+   8
+  ]
+ },
+ "treadmills": 4
+}
