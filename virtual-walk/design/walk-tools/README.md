@@ -51,7 +51,7 @@ Findings of the walk test that come from the mz19 model itself: room door at (8.
 
 Deployed 29 Nov 2026: commit f3dbe9a, Vercel deployment dpl_HFyehWrUhz5GQRpp21vPw9KFAPYt (production, READY, alias hdy-active-space.vercel.app), cache-bust mz19a. Pushing to virtual-walk does not auto-deploy; create the deployment from the commit. Next deploy must use a new cache-bust value.
 
-## Light and sharpness round (29-30 Nov 2026), not deployed yet
+## Light and sharpness round (29-30 Nov 2026), deployed 30 Nov (cache-bust mz19b)
 
 Surf: too dark under the front L2 and under the L2 bouldering, 360 images not sharp, then "front must be bright, climbing walls must be bright, add lights", then "entrance door still dark, add more".
 

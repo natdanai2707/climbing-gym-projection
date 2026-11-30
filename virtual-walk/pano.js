@@ -1,9 +1,9 @@
 /* 360° render viewer for the Active Space walk.
-   Each spot is a Cycles render as a cube map: 6 faces x 1280 px, camera at eye height 1.6 m.
+   Each spot is a Cycles render as a cube map: 6 faces x 2048 px, camera at eye height 1.6 m.
    Faces px..nz use three.js axes (x = east, y = up, z = -north). */
 (()=>{
 const SPOTS=[{"id": "p01_street", "th": "หน้าอาคาร", "x": -12, "y": 93.2, "z": 0.2}, {"id": "p02_deck", "th": "ชานหน้าประตู", "x": -3.3, "y": 96.6, "z": 1.0}, {"id": "p03_lobby", "th": "โถงทางเข้า", "x": 2.9, "y": 90.4, "z": 1.0}, {"id": "p04_gates", "th": "ทางเดินห้องน้ำ · gate", "x": 9.7, "y": 91.5, "z": 1.0}, {"id": "p05_climb", "th": "โซนปีนผา", "x": 5.0, "y": 75.5, "z": 1.0}, {"id": "p06_training", "th": "มุมเทรนนิ่ง", "x": 13.2, "y": 80.5, "z": 1.0}, {"id": "p07_l2boulder", "th": "โบลเดอริ่งชั้น 2", "x": 3.0, "y": 74.0, "z": 6.3}, {"id": "p08_bridge", "th": "ทางเชื่อม co-working ชั้น 2", "x": 2.6, "y": 96.9, "z": 4.2}, {"id": "p09_cowork", "th": "Co-working ชั้น 2", "x": 8.0, "y": 89.0, "z": 4.2}, {"id": "p10_cowork_ext", "th": "ส่วนขยาย co-working", "x": 11.8, "y": 96.4, "z": 4.2}, {"id": "p11_edge", "th": "Edge · Hyrox", "x": 8.0, "y": 108.0, "z": 1.0}, {"id": "p12_frontl2_climb", "th": "ชั้น 2 แนวหน้า · ฝั่งผา", "x": -3.3, "y": 79.6, "z": 3.8}, {"id": "p13_frontl2_edge", "th": "ชั้น 2 แนวหน้า · ฝั่ง Edge", "x": -3.3, "y": 99.2, "z": 4.2}];
-const V='?v=mz19a';
+const V='?v=mz19b';
 const FACES={px:[[1,0,0],[0,1,0]],nx:[[-1,0,0],[0,1,0]],py:[[0,1,0],[0,0,1]],ny:[[0,-1,0],[0,0,-1]],pz:[[0,0,1],[0,1,0]],nz:[[0,0,-1],[0,1,0]]};
 let T=null,ren=null,scn=null,cam=null,box=null,mats={},cur=null,yaw=0,pitch=0,fov=75,open=false,raf=0,markers=[],loadTok=0;
 const css=document.createElement('style');css.textContent=`
