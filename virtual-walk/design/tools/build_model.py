@@ -503,6 +503,23 @@ for kk,parts in hold_parts.items():
     for pv,pf in parts: v.append(pv); f.append(pf+o); o+=len(pv)
     C.append(dict(k=kk,v=np.concatenate(v),f=np.concatenate(f),inst=None))
 print('holds added on painted panels:',len(placed))
+# ---------------- mz24: the wall above the L2 bouldering deck had an open diagonal strip (missing in the source model,
+# about 13 m long, 1.3-1.9 m tall, between z 6.7 and 10.0): close it so the climbing wall is one continuous surface.
+GAP_U=[(-1.45,69.11,10.02),(1.76,70.40,9.50),(3.33,70.50,9.55),(7.08,69.75,8.83),(9.24,69.40,7.98),(11.82,70.14,7.27),(12.25,70.33,7.03)]
+GAP_L=[(-1.45,69.33,8.15),(1.59,70.48,8.28),(4.48,70.48,8.28),(7.08,70.00,7.56),(9.48,69.51,7.14),(11.96,70.21,6.79),(12.25,70.34,6.67)]
+def _snap(pts):        # use the exact vertex positions of the neighbouring panels
+    allv=np.concatenate([ch['v'] for ch in C if ch['inst'] is None and ch['k'].startswith('climb#') and len(ch['v'])])
+    out=[]
+    for q in pts:
+        d=np.linalg.norm(allv-np.array(q),axis=1); out.append(allv[d.argmin()] if d.min()<0.02 else np.array(q,float))
+    return out
+U=_snap(GAP_U); Lw=_snap(GAP_L); gv=U+Lw; nU=len(U); gf=[]; i=j=0
+while i<nU-1 or j<len(Lw)-1:
+    if j>=len(Lw)-1 or (i<nU-1 and U[i+1][0]<=Lw[j+1][0]): gf.append([i,i+1,nU+j]); i+=1
+    else: gf.append([i,nU+j+1,nU+j]); j+=1
+C.append(dict(k=CWW,v=np.array(gv),f=np.array(gf),inst=None))
+_ga=sum(0.5*np.linalg.norm(np.cross(gv[b]-gv[a],gv[c]-gv[a])) for a,b,c in gf)
+print('wall gap above the L2 deck closed:',len(gf),'tris',round(float(_ga),1),'m2')
 # ---------------- mz23: climbing wall finish like a real gym (Surf's reference photo, 30 Nov):
 #  * paint = white base with large diagonal bands running across the panels (not one colour per facet)
 #  * holds everywhere, dense (about 7 per m2), mixed sizes, rounded shapes, a few big volumes,

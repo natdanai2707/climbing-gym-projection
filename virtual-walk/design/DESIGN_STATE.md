@@ -1,4 +1,4 @@
-# Active Space Hat Yai: design state (model mz23, 30 Nov 2026)
+# Active Space Hat Yai: design state (model mz24, 30 Nov 2026)
 
 Live 3D model: https://hdy-active-space.vercel.app/model/ (orbit, cut slider, layer toggles, walk mode)
 Repo: github.com/natdanai2707/climbing-gym-projection, branch `virtual-walk`
@@ -87,3 +87,6 @@ Surf's reference photo (real gym): paint in big diagonal bands across the panels
 - all old holds removed; every climbing panel face repainted by band: s = z + 0.5*(x + y - 69), period 11 m: white 0-4.6, red 4.6-7.0 (CW_band_red 0.6,0.03,0.03), coral 7.0-7.6, black 7.6-8.0, white 8.0-11. Faces are split along the band lines.
 - 4,112 holds (rounded, 3 size classes: 55% 3-7 cm radius, 35% 7-12 cm, 10% 12-20 cm) at 7 per m2 on every exposed climbing face; 65 triangular volumes. Colour mix: orange 28%, purple 20%, grey 12%, blue 13%, black 8%, green 7%, others.
 - outward side of a face = side with more free space (fixes the boulder, which got no holds at first). Faces hidden behind another panel (<1 m free both ways) are skipped.
+
+## mz24 (30 Nov 2026)
+Surf: "why does it go through here, the climbing wall must all connect". The wall above the L2 bouldering deck had an open diagonal strip (already missing in design/base): about 13 m long, x -1.45..12.25, y 69.1..70.5, z 6.7..10.0, between the panel edges listed in GAP_U / GAP_L in build_model.py. It is now closed with CW_white faces (zipper triangulation on the neighbouring panels' vertices), then painted and given holds like the rest. Open-edge check of all climbing panels (boundary edges not covered by a collinear edge): 0 left.

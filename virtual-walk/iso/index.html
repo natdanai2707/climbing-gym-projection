@@ -85,7 +85,7 @@ const byRole={}, layers={};
 let center=new THREE.Vector3(), allC=new THREE.Vector3(), climbC=new THREE.Vector3(), allS=30, focus='climb', curV='nw';
 
 async function load(){
-  const [J,B]=await Promise.all([fetch('../model/geo.json?v=mz23').then(r=>r.json()),fetch('../model/geo.bin?v=mz23').then(r=>r.arrayBuffer())]);
+  const [J,B]=await Promise.all([fetch('../model/geo.json?v=mz24').then(r=>r.json()),fetch('../model/geo.bin?v=mz24').then(r=>r.arrayBuffer())]);
   const box=new THREE.Box3(); const mats={};
   for(const ch of J.chunks){
     const lay=ch.k.split('#')[0];
