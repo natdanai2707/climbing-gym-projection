@@ -503,58 +503,143 @@ for kk,parts in hold_parts.items():
     for pv,pf in parts: v.append(pv); f.append(pf+o); o+=len(pv)
     C.append(dict(k=kk,v=np.concatenate(v),f=np.concatenate(f),inst=None))
 print('holds added on painted panels:',len(placed))
-# ---------------- mz22: the whole climbing wall is climbable. Top up holds on EVERY exposed climbing face
-# (walls and overhangs, not flat tops/soffits) to at least HOLD_D holds per m2, spacing >= 0.30 m.
-HOLD_D=4.0
-CLF=[]; 
-for ch in C:
-    if ch['inst'] is None and ch['k'].startswith('climb#') and ch['k'] not in HK and len(ch['f']): CLF.append(ch['v'][ch['f']])
-CLF=np.concatenate(CLF)
-ALL=[]; HOLDP=[]
-for ch in C:
-    if ch['inst'] is None and len(ch['f']):
-        P_=ch['v'][ch['f']]; ALL.append(P_)
-        if ch['k'] in HK: HOLDP.append(P_.mean(1))
-ALL=np.concatenate(ALL); AMN=ALL.min(1); AMX=ALL.max(1); HOLDP=np.concatenate(HOLDP)
-# one point per hold (hold triangles within 0.12 m belong to the same hold)
+# ---------------- mz23: climbing wall finish like a real gym (Surf's reference photo, 30 Nov):
+#  * paint = white base with large diagonal bands running across the panels (not one colour per facet)
+#  * holds everywhere, dense (about 7 per m2), mixed sizes, rounded shapes, a few big volumes,
+#    colour mix led by orange / purple / grey-black / blue, some green and red
 from scipy.spatial import cKDTree as _KD
-_pr=np.array(list(_KD(HOLDP).query_pairs(0.12)))
-_n=len(HOLDP); _g=_coo((np.ones(len(_pr)),(_pr[:,0],_pr[:,1])),shape=(_n,_n)) if len(_pr) else _coo((_n,_n))
-_k,_lab=_cc(_g,directed=False); HOLDP=list(np.array([HOLDP[_lab==i].mean(0) for i in range(_k)]))
-print('existing holds',len(HOLDP))
-def _near2(pt,r):
-    H=np.array(HOLDP); return (np.linalg.norm(H-pt,axis=1)<r).any()
+def _addmat(key,col,rough,name):
+    if key not in mats: mats[key]=dict(color=list(col),rough=rough,metal=0.0,glass=0.0,emit=0.0,names=[name])
+    return key
+PW =CWW                                                                         # white base
+PR =_addmat('climb#(0.6, 0.03, 0.03)|0.6|0|0|0',(0.60,0.03,0.03),0.6,'CW_band_red')
+PRL=_addmat('climb#(0.85, 0.25, 0.2)|0.6|0|0|0',(0.85,0.25,0.20),0.6,'CW_band_coral')
+PB =_addmat('climb#(0.03, 0.03, 0.035)|0.6|0|0|0',(0.03,0.03,0.035),0.6,'CW_band_black')
+HG =_addmat('climb#(0.3, 0.3, 0.32)|0.5|0|0|0',(0.30,0.30,0.32),0.55,'hold_grey')
+CWB='climb#(0.025, 0.025, 0.025)|0.5|0|0|0'; CWWD='climb#(0.275, 0.125, 0.05)|0.75|0|0|0'
+PANEL={CWR,CWW,CWB,CWWD}
+HKEYS=set(HK)|{HG}
+# A. remove every existing hold (hold keys, plus the black holds that share the CW_black key)
+nh=0
+for ch in C:
+    if ch['inst'] is not None or len(ch['f'])==0: continue
+    if ch['k'] in HKEYS: nh+=len(ch['f']); ch['f']=ch['f'][:0]; continue
+    if ch['k']==CWB:
+        V=ch['v']; F=ch['f']; Vr=np.round(V,3); u,inv=np.unique(Vr,axis=0,return_inverse=True); inv=inv.ravel(); Fi=inv[F]
+        r=np.concatenate([Fi[:,0],Fi[:,1]]); cc=np.concatenate([Fi[:,1],Fi[:,2]]); n=len(u)
+        _,lab=_cc(_coo((np.ones(len(r)),(r,cc)),shape=(n,n)),directed=False); fl=lab[Fi[:,0]]
+        kill=np.zeros(len(F),bool)
+        for L in np.unique(fl):
+            m=fl==L; Q=V[F[m]].reshape(-1,3)
+            if (Q.max(0)-Q.min(0)).max()<0.45: kill|=m
+        nh+=int(kill.sum()); ch['f']=F[~kill]
+print('old holds removed (tris):',nh)
+# B. repaint: s = z + 0.5*u, u runs along the walls (x on the south wall, y on the east wall) -> diagonal bands
+def band_s(P): return P[...,2]+0.5*(P[...,0]+(P[...,1]-69.0))
+PER=11.0; BANDS=[(0.0,4.6,PW),(4.6,7.0,PR),(7.0,7.6,PRL),(7.6,8.0,PB),(8.0,11.0,PW)]
+def _clip(poly,lo,hi):
+    out=poly
+    for sgn,lim in ((1,lo),(-1,hi)):
+        res=[]; m=len(out)
+        for i in range(m):
+            A_=out[i]; B_=out[(i+1)%m]; fa=sgn*(band_s(A_)-lim); fb=sgn*(band_s(B_)-lim)
+            if fa>=0: res.append(A_)
+            if (fa>=0)!=(fb>=0): t=fa/(fa-fb); res.append(A_+t*(B_-A_))
+        out=res
+        if len(out)<3: return []
+    return out
+paint={}
+for ch in C:
+    if ch['inst'] is not None or ch['k'] not in PANEL or len(ch['f'])==0: continue
+    P=ch['v'][ch['f']]
+    for T in P:
+        sv=band_s(T); k0=int(np.floor(sv.min()/PER)); k1=int(np.floor(sv.max()/PER))
+        for kp in range(k0,k1+1):
+            for lo,hi,key in BANDS:
+                lo_=kp*PER+lo; hi_=kp*PER+hi
+                if sv.max()<lo_ or sv.min()>=hi_: continue
+                poly=_clip([T[0],T[1],T[2]],lo_,hi_)
+                for i in range(1,len(poly)-1):
+                    tri=np.array([poly[0],poly[i],poly[i+1]])
+                    if np.linalg.norm(np.cross(tri[1]-tri[0],tri[2]-tri[0]))>1e-7: paint.setdefault(key,[]).append(tri)
+    ch['f']=ch['f'][:0]
+for key,tris in paint.items():
+    T=np.array(tris); C.append(dict(k=key,v=T.reshape(-1,3),f=np.arange(len(T)*3).reshape(-1,3),inst=None))
+print('repainted climbing faces:',{mats[k]['names'][0]:len(v) for k,v in paint.items()})
+# C. holds
+CLF=np.concatenate([np.array(v) for v in paint.values()])
+ALL=[]
+for ch in C:
+    if ch['inst'] is None and len(ch['f']): ALL.append(ch['v'][ch['f']])
+ALL=np.concatenate(ALL); AMN=ALL.min(1); AMX=ALL.max(1)
+HMIX=[('climb#(0.8, 0.15, 0.0)|0.5|0|0|0',22),('climb#(0.9, 0.55, 0.0)|0.5|0|0|0',6),('climb#(0.275, 0.05, 0.425)|0.5|0|0|0',20),
+      (HG,12),(CWB,8),('climb#(0.025, 0.15, 0.675)|0.5|0|0|0',13),('climb#(0.0, 0.45, 0.575)|0.5|0|0|0',4),
+      ('climb#(0.025, 0.4, 0.075)|0.5|0|0|0',7),('climb#(0.675, 0.025, 0.025)|0.5|0|0|0',4),('climb#(0.875, 0.15, 0.4)|0.5|0|0|0',4)]
+for k,_ in HMIX: assert k in mats,k
+HW=np.array([w for _,w in HMIX],float); HW/=HW.sum()
+VOLK=['climb#(0.025, 0.15, 0.675)|0.5|0|0|0','climb#(0.275, 0.05, 0.425)|0.5|0|0|0',HG]
 nrm=np.cross(CLF[:,1]-CLF[:,0],CLF[:,2]-CLF[:,0]); ar=np.linalg.norm(nrm,axis=1)/2; nrm=nrm/np.maximum(2*ar,1e-12)[:,None]
-added=0; faces=0; top_parts={}
-for ti in np.where((ar>0.15)&(np.abs(nrm[:,2])<0.9))[0]:
-    P=CLF[ti]; c=P.mean(0); nn=nrm[ti]
-    fr=[not _hit(c+d*0.01,d,1.2) for d in (nn,-nn)]
-    if fr[0] and fr[1]: nn=nn if ((ROOM-c)@nn)>0 else -nn
-    elif fr[0]: pass
-    elif fr[1]: nn=-nn
-    else: continue
-    # existing holds on this face
-    have=sum(1 for h in HOLDP[::1] if abs((h-c)@nn)<0.25 and np.linalg.norm(h-c)<np.sqrt(2*ar[ti])+0.5 and
-             all(((np.cross(P[(j+1)%3]-P[j],h-P[j]))@nn)*(1 if ((np.cross(P[1]-P[0],P[2]-P[0]))@nn)>0 else -1)>=0 for j in range(3)))
-    want=int(np.ceil(HOLD_D*ar[ti]))-have; tries=0; faces+=1
-    while want>0 and tries<12*max(want,1):
-        tries+=1; a_,b_=rng.random(2)
+# group coplanar pieces back into faces so density is per face, not per band slice
+fkey=np.round(np.c_[nrm*20,(nrm*CLF.mean(1)).sum(1,keepdims=True)*5]).astype(int)
+_,fid=np.unique(fkey,axis=0,return_inverse=True); fid=fid.ravel()
+pts=[];rads=[]; parts={}
+def _free(pt,r):
+    if not pts: return True
+    d,i=_KD(np.array(pts)).query(pt,k=min(6,len(pts)))
+    d=np.atleast_1d(d); i=np.atleast_1d(i)
+    return all(d[j]>=r+rads[i[j]]+0.04 for j in range(len(d)))
+def _hold(pt,nn,R,H,key):
+    t1=np.cross(nn,[0,0,1.0]); t1=t1/np.linalg.norm(t1) if np.linalg.norm(t1)>1e-6 else np.array([1.0,0,0]); t2=np.cross(nn,t1)
+    ang=rng.uniform(0,2*np.pi); sq=rng.uniform(0.45,1.0); NS=8
+    ring0=[pt+nn*0.003+R*(np.cos(ang+k*2*np.pi/NS)*t1+sq*np.sin(ang+k*2*np.pi/NS)*t2)*rng.uniform(0.85,1.1) for k in range(NS)]
+    off=rng.uniform(-0.25,0.25)*R*t1+rng.uniform(-0.25,0.25)*R*t2
+    ring1=[pt+off*0.5+nn*H*0.65+0.7*(q-pt-nn*0.003) for q in ring0]
+    top=pt+off+nn*H
+    v=np.array(ring0+ring1+[top]); f=[]
+    for k in range(NS):
+        a0,a1,b0,b1=k,(k+1)%NS,NS+k,NS+(k+1)%NS
+        f+=[[a0,a1,b1],[a0,b1,b0],[b0,b1,2*NS]]
+    parts.setdefault(key,[]).append((v,np.array(f)))
+def _volume(pt,nn,R,key):
+    t1=np.cross(nn,[0,0,1.0]); t1=t1/np.linalg.norm(t1) if np.linalg.norm(t1)>1e-6 else np.array([1.0,0,0]); t2=np.cross(nn,t1)
+    ang=rng.uniform(0,2*np.pi); base=[pt+nn*0.003+R*(np.cos(ang+k*2*np.pi/3)*t1+np.sin(ang+k*2*np.pi/3)*t2) for k in range(3)]
+    apex=pt+nn*R*rng.uniform(0.45,0.8)+rng.uniform(-0.3,0.3)*R*t1
+    parts.setdefault(key,[]).append((np.array(base+[apex]),np.array([[0,1,3],[1,2,3],[2,0,3]])))
+def _dist(o,d,L=6.0):
+    m=np.all((AMN<=np.maximum(o,o+d*L)+1e-6)&(AMX>=np.minimum(o,o+d*L)-1e-6),1); T=ALL[m]
+    if len(T)==0: return L
+    e1=T[:,1]-T[:,0]; e2=T[:,2]-T[:,0]; p_=np.cross(d,e2); det=(e1*p_).sum(1); ok=np.abs(det)>1e-12
+    iv=np.where(ok,1/np.where(ok,det,1),0); s_=o-T[:,0]; uu=(s_*p_).sum(1)*iv; q=np.cross(s_,e1); vv=(d*q).sum(1)*iv; t=(e2*q).sum(1)*iv
+    h=ok&(uu>=0)&(vv>=0)&(uu+vv<=1)&(t>1e-3)&(t<L)
+    return float(t[h].min()) if h.any() else L
+nholds=nvol=0; HOLD_D=7.0; VOL_D=0.12
+for F_ in np.unique(fid):
+    m=np.where(fid==F_)[0]; A=ar[m].sum()
+    if A<0.2 or abs(nrm[m[0],2])>=0.9: continue
+    nn=nrm[m[0]]; c=(CLF[m].mean(1)*ar[m,None]).sum(0)/A
+    da=_dist(c+nn*0.01,nn); db=_dist(c-nn*0.01,-nn)
+    if max(da,db)<1.0: continue                      # hidden face (behind another panel)
+    if db>da: nn=-nn                                 # outward = the side with more free space
+    cdf=np.cumsum(ar[m])/A
+    def sample():
+        ti=m[np.searchsorted(cdf,rng.random())]; a_,b_=rng.random(2)
         if a_+b_>1: a_,b_=1-a_,1-b_
-        w=np.array([1-a_-b_,a_,b_])
-        if w.min()<0.04: continue
-        pt=w@P
-        if _near2(pt,0.30) or _hit(pt+nn*0.01,nn,0.8): continue
-        HOLDP.append(pt); want-=1; added+=1
-        t1=np.cross(nn,[0,0,1.0]); t1=t1/np.linalg.norm(t1) if np.linalg.norm(t1)>1e-6 else np.array([1.0,0,0]); t2=np.cross(nn,t1)
-        R=rng.uniform(0.05,0.15); H=rng.uniform(0.04,0.10); ang=rng.uniform(0,np.pi); sq=rng.uniform(0.6,1.0)
-        ring=[pt+nn*0.004+R*(np.cos(ang+k*np.pi/3)*t1+sq*np.sin(ang+k*np.pi/3)*t2) for k in range(6)]
-        apex=pt+nn*H+rng.uniform(-0.3,0.3)*R*t1
-        hv=np.array(ring+[apex,pt+nn*0.004]); hf=[]
-        for k in range(6): hf+= [[k,(k+1)%6,6],[(k+1)%6,k,7]]
-        top_parts.setdefault(HK[int(rng.integers(len(HK)))],[]).append((hv,np.array(hf)))
-for kk,parts in top_parts.items():
+        return np.array([1-a_-b_,a_,b_])@CLF[ti]
+    for _ in range(int(rng.poisson(VOL_D*A))):
+        for _t in range(15):
+            pt=sample(); R=rng.uniform(0.25,0.45)
+            if _free(pt,R) and not _hit(pt+nn*0.01,nn,0.9):
+                _volume(pt,nn,R,VOLK[int(rng.integers(len(VOLK)))]); pts.append(pt); rads.append(R); nvol+=1; break
+    want=int(round(HOLD_D*A)); tries=0
+    while want>0 and tries<8*int(round(HOLD_D*A))+20:
+        tries+=1; pt=sample(); u_=rng.random()
+        R=rng.uniform(0.03,0.07) if u_<0.55 else (rng.uniform(0.07,0.12) if u_<0.9 else rng.uniform(0.12,0.2))
+        if not _free(pt,R) or _hit(pt+nn*0.01,nn,0.6): continue
+        H=R*rng.uniform(0.5,0.9); key=HMIX[int(rng.choice(len(HMIX),p=HW))][0]
+        _hold(pt,nn,R,H,key); pts.append(pt); rads.append(R); want-=1; nholds+=1
+for kk,pp in parts.items():
     v=[];f=[];o=0
-    for pv,pf in parts: v.append(pv); f.append(pf+o); o+=len(pv)
+    for pv,pf in pp: v.append(pv); f.append(pf+o); o+=len(pv)
     C.append(dict(k=kk,v=np.concatenate(v),f=np.concatenate(f),inst=None))
-print('hold top-up: exposed climbing faces',faces,'holds added',added)
+print('holds',nholds,'volumes',nvol)
 os.makedirs(OUT,exist_ok=True); geo.save(OUT,mats,C); print('saved',OUT)

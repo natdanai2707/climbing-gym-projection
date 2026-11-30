@@ -1,4 +1,4 @@
-# Active Space Hat Yai: design state (model mz22, 30 Nov 2026)
+# Active Space Hat Yai: design state (model mz23, 30 Nov 2026)
 
 Live 3D model: https://hdy-active-space.vercel.app/model/ (orbit, cut slider, layer toggles, walk mode)
 Repo: github.com/natdanai2707/climbing-gym-projection, branch `virtual-walk`
@@ -81,3 +81,9 @@ Surf: "the white strips are climbing wall too". Strips painted B03 Apricot Glow 
 
 ## mz22 (30 Nov 2026)
 Surf: "why leave strips? the whole wall must be climbing wall". The painted strips were in the climbing layer but had no or few holds. build_model.py now tops up holds on every exposed climbing face (walls and overhangs; flat tops, soffits and faces hidden behind other panels skipped) to at least 4 holds per m2, spacing >= 0.30 m: 566 design holds + 121 (mz20/21) + 1,404 new. Walk mode and 360 renders still on mz19 geometry.
+
+## mz23 (30 Nov 2026)
+Surf's reference photo (real gym): paint in big diagonal bands across the panels, dense holds. build_model.py replaces the mz22 top-up:
+- all old holds removed; every climbing panel face repainted by band: s = z + 0.5*(x + y - 69), period 11 m: white 0-4.6, red 4.6-7.0 (CW_band_red 0.6,0.03,0.03), coral 7.0-7.6, black 7.6-8.0, white 8.0-11. Faces are split along the band lines.
+- 4,112 holds (rounded, 3 size classes: 55% 3-7 cm radius, 35% 7-12 cm, 10% 12-20 cm) at 7 per m2 on every exposed climbing face; 65 triangular volumes. Colour mix: orange 28%, purple 20%, grey 12%, blue 13%, black 8%, green 7%, others.
+- outward side of a face = side with more free space (fixes the boulder, which got no holds at first). Faces hidden behind another panel (<1 m free both ways) are skipped.
