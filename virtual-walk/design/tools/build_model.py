@@ -420,4 +420,76 @@ for kk,parts in add.items():
     v=[];f=[];o=0
     for pv,pf in parts: v.append(pv); f.append(pf+o); o+=len(pv)
     C.append(dict(k=kk,v=np.concatenate(v),f=np.concatenate(f),inst=None))
+# ---------------- mz20: climbing panels painted B07 Copper Blaze sat in the STRUCTURE layer (same key as the steel)
+# They are climbing-wall panels (under the L2 bouldering deck, the east tall wall, the corner piece, the boulder plinth).
+# Move them to the climbing layer as CW_red and give the climbable faces holds like the other panels.
+from scipy.sparse import coo_matrix as _coo
+from scipy.sparse.csgraph import connected_components as _cc
+CWR='climb#(0.25, 0.025, 0.025)|0.5|0|0|0'; assert CWR in mats
+CP_BOXES=[(-1.46,0.93,68.66,69.46,1.88,4.09),      # corner piece west of the under-deck wall
+          (0.26,9.64,69.22,71.32,0.99,5.08),       # under the L2 bouldering deck
+          (14.66,15.39,69.29,77.31,2.55,12.18),    # east tall wall
+          (5.71,11.05,78.60,80.10,0.84,1.16),      # boulder plinth (no holds)
+          (4.05,11.05,79.89,82.80,0.84,1.16)]      # boulder plinth top / underside (no holds)
+HOLD_ON=3                                           # first 3 boxes get holds
+cp_tris=[]; moved=0
+for ch in C:
+    if ch['k']!=STL or ch['inst'] is not None: continue
+    V=ch['v']; F=ch['f']; Vr=np.round(V,3); u,inv=np.unique(Vr,axis=0,return_inverse=True); inv=inv.ravel(); Fi=inv[F]
+    r=np.concatenate([Fi[:,0],Fi[:,1]]); cc=np.concatenate([Fi[:,1],Fi[:,2]]); n=len(u)
+    _,lab=_cc(_coo((np.ones(len(r)),(r,cc)),shape=(n,n)),directed=False); fl=lab[Fi[:,0]]
+    take=np.zeros(len(F),bool)
+    for L in np.unique(fl):
+        m=fl==L; Q=V[F[m]].reshape(-1,3); mn=Q.min(0); mx=Q.max(0)
+        for bi,b in enumerate(CP_BOXES):
+            if mn[0]>=b[0] and mx[0]<=b[1] and mn[1]>=b[2] and mx[1]<=b[3] and mn[2]>=b[4] and mx[2]<=b[5]:
+                take|=m
+                if bi<HOLD_ON: cp_tris.append(V[F[m]])
+                break
+    if take.any():
+        add_v=V; add_f=F[take]
+        C.append(dict(k=CWR,v=add_v.copy(),f=add_f.copy(),inst=None)); ch['f']=F[~take]; moved+=int(take.sum())
+print('copper climbing panels moved to climb layer:',moved,'tris')
+# holds: same look as the design's holds (small faceted volumes, 10 colours), about 2.5 per m2 of climbable face
+HK=sorted([k for k,m in mats.items() if k.startswith('climb#') and m.get('names') and m['names'][0].startswith('hold_')])
+rng=np.random.default_rng(20)
+ALL=[]
+for ch in C:
+    if ch['inst'] is None and len(ch['f']): ALL.append(ch['v'][ch['f']])
+ALL=np.concatenate(ALL); AMN=ALL.min(1); AMX=ALL.max(1)
+def _hit(o,d,L):
+    m=np.all((AMN<=np.maximum(o,o+d*L)+1e-6)&(AMX>=np.minimum(o,o+d*L)-1e-6),1); T=ALL[m]
+    if len(T)==0: return False
+    e1=T[:,1]-T[:,0]; e2=T[:,2]-T[:,0]; p_=np.cross(d,e2); det=(e1*p_).sum(1); ok=np.abs(det)>1e-12
+    iv=np.where(ok,1/np.where(ok,det,1),0); s_=o-T[:,0]; uu=(s_*p_).sum(1)*iv; q=np.cross(s_,e1); vv=(d*q).sum(1)*iv; t=(e2*q).sum(1)*iv
+    return bool((ok&(uu>=0)&(vv>=0)&(uu+vv<=1)&(t>1e-3)&(t<L)).any())
+ROOM=np.array([7.0,76.0,3.0]); placed=[]; hold_parts={}
+for P in cp_tris:
+    nrm=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]); ar=np.linalg.norm(nrm,axis=1)/2; nrm=nrm/np.maximum(2*ar,1e-12)[:,None]
+    side=np.sign(((ROOM-P.mean(1))*nrm).sum(1)); nrm=nrm*side[:,None]
+    ok=(ar>0.05)&(nrm[:,2]<0.7)
+    for ti in np.where(ok)[0]:
+        want=int(rng.poisson(2.5*ar[ti])); tries=0
+        while want>0 and tries<40:
+            tries+=1; a_,b_=rng.random(2)
+            if a_+b_>1: a_,b_=1-a_,1-b_
+            w=np.array([1-a_-b_,a_,b_])
+            if w.min()<0.06: continue
+            pt=w@P[ti]; nn=nrm[ti]
+            if any(np.linalg.norm(pt-q)<0.35 for q in placed): continue
+            if _hit(pt+nn*0.01,nn,0.6): continue
+            placed.append(pt); want-=1
+            # faceted hold: hexagonal base on the face + apex
+            t1=np.cross(nn,[0,0,1.0]); t1=t1/np.linalg.norm(t1) if np.linalg.norm(t1)>1e-6 else np.array([1.0,0,0]); t2=np.cross(nn,t1)
+            R=rng.uniform(0.06,0.16); H=rng.uniform(0.04,0.11); ang=rng.uniform(0,np.pi); sq=rng.uniform(0.6,1.0)
+            ring=[pt+nn*0.004+R*(np.cos(ang+k*np.pi/3)*t1+sq*np.sin(ang+k*np.pi/3)*t2) for k in range(6)]
+            apex=pt+nn*H+rng.uniform(-0.3,0.3)*R*t1
+            hv=np.array(ring+[apex,pt+nn*0.004]); hf=[]
+            for k in range(6): hf+= [[k,(k+1)%6,6],[(k+1)%6,k,7]]
+            hold_parts.setdefault(HK[int(rng.integers(len(HK)))],[]).append((hv,np.array(hf)))
+for kk,parts in hold_parts.items():
+    v=[];f=[];o=0
+    for pv,pf in parts: v.append(pv); f.append(pf+o); o+=len(pv)
+    C.append(dict(k=kk,v=np.concatenate(v),f=np.concatenate(f),inst=None))
+print('holds added on copper panels:',len(placed))
 os.makedirs(OUT,exist_ok=True); geo.save(OUT,mats,C); print('saved',OUT)
