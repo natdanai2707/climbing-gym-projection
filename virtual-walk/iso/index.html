@@ -1,0 +1,157 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Active Space Hat Yai · Colour Studio (3D Iso)</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#ecebe7;overflow:hidden;font-family:"IBM Plex Sans Thai",system-ui,sans-serif;color:#1b1b1d}
+#app{position:fixed;inset:0;touch-action:none}
+#top{position:fixed;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;z-index:2}
+#title{font-weight:600;font-size:14px;letter-spacing:.03em;background:rgba(255,255,255,.85);padding:6px 10px;margin-right:auto}
+button{font:inherit;font-size:13px;color:#1b1b1d;background:rgba(255,255,255,.88);border:1px solid #cfcdc6;padding:6px 10px;cursor:pointer}
+button.on{background:#1b1b1d;color:#fff;border-color:#1b1b1d}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:2;background:rgba(255,255,255,.94);border-top:1px solid #d6d4cd;padding:10px 10px 12px}
+#cards{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.card{flex:0 0 176px;scroll-snap-align:start;border:1px solid #d6d4cd;background:#fff;padding:8px;cursor:pointer}
+.card.on{border-color:#1b1b1d;box-shadow:inset 0 0 0 1px #1b1b1d}
+.card b{display:block;font-size:13px;margin-bottom:5px}
+.sw{display:flex;height:22px;margin-bottom:5px}.sw i{flex:1}
+.card small{display:block;font-size:11px;color:#6b6a66;line-height:1.35}
+#note{font-size:12.5px;line-height:1.45;margin:0 0 8px;color:#3a3a3c}
+#note b{color:#1b1b1d}
+#status{position:fixed;inset:0;display:grid;place-items:center;font-size:14px;color:#777;pointer-events:none}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head><body>
+<div id="app"></div>
+<div id="top"><div id="title">ACTIVE SPACE · COLOUR STUDIO</div>
+<button data-v="nw" class="on">หน้าผนังปีน</button><button data-v="ne">มุมหลัง</button><button data-v="sw">มุมถนน</button><button data-v="top">Top</button><button id="tFocus" class="on">โซนปีน</button>
+<button id="tRoof">หลังคา</button><button id="tWall">ผนังอาคาร</button></div>
+<div id="sheet"><p id="note"></p><div id="cards"></div></div>
+<div id="status">กำลังโหลดโมเดล…</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from './vendor/OrbitControls.js';
+
+// ---------- palettes (hex sRGB). roles: base/b1/b2/b3 = climbing wall paint (white base + 3 diagonal bands)
+// steel = main frames & purlins, metal = L2 decks, stairs & guardrails, inwall = interior walls, facade = cladding,
+// mats = landing mats, holds = hold colour set (null = keep the model's mixed set)
+const P=[
+ {id:'brand',name:'Brand Red (ปัจจุบัน)',tag:'แดงแบรนด์ + ขาว + ดำ',
+  note:'โทนปัจจุบันของ mz23: ขาวสะอาด แถบแดงสด coral และดำ ดูแรง เห็นจากถนนชัด แต่แดงผนังกับแดงเหล็กชนกัน ทำให้แยกผนังผากับโครงสร้างยาก',
+  c:{base:'#f1eee8',b1:'#cc3b33',b2:'#ef8a7a',b3:'#1d1d1f',steel:'#7a2a22',metal:'#8a2b24',inwall:'#f1f0ec',facade:'#e6e5e0',mats:'#4a4b50'}},
+ {id:'nordic',name:'Nordic Oak',tag:'ไม้โอ๊ค + มิ้นต์ + เขียวน้ำทะเลลึก',
+  note:'<b>สายสแกนดิเนเวีย</b> แบบยิมใหม่ของ Movement และ Boulders: แผงไม้ธรรมชาติเป็นพื้น แถบมิ้นต์กับเขียวน้ำทะเลเข้ม เหล็กดำด้าน ดูอบอุ่น สงบ คุมราคาแพงได้ดีที่สุด เหมาะถ้าอยากให้คนนั่งนาน (co-working, คาเฟ่)',
+  c:{base:'#c9a173',b1:'#1f5a57',b2:'#9fd3c0',b3:'#f2efe6',steel:'#1e1f21',metal:'#2a2b2e',inwall:'#efece4',facade:'#2b2c2f',mats:'#3d4144'}},
+ {id:'lagoon',name:'Lagoon & Timber',tag:'ไม้ + ฟ้าลากูน + เทากลาง',
+  note:'<b>Fresh แต่ไม่ฉูดฉาด</b> แนว Rainbow Rocket (Cambridge, 2025): ไม้ธรรมชาติตัดกับฟ้าลากูนและเทากลาง ฟ้าเข้ากับอากาศร้อนของหาดใหญ่ ดูเย็นตา holds สีส้มม่วงเด้งชัด',
+  c:{base:'#ece9e2',b1:'#1f8fa6',b2:'#c9a173',b3:'#8d8f92',steel:'#2b2d30',metal:'#3a3d41',inwall:'#f0eee8',facade:'#5d6166',mats:'#33363a'}},
+ {id:'graphite',name:'Graphite & Volt',tag:'กราไฟต์ + ขาวงาช้าง + เขียวมะนาวสะท้อน',
+  note:'<b>High contrast</b> สายยิมเมืองใหญ่: ผนังเทาเข้มเกือบดำ แถบงาช้างและเส้น volt เล็กๆ เหล็กดำด้าน ไฟส่องผนังแล้ว holds สีสดลอยเด่นมาก ดูสปอร์ต พรีเมียม เข้ากับโซน Hyrox ฝั่ง Edge ได้ แต่ต้องลงไฟให้พอ',
+  c:{base:'#2f3134',b1:'#e9e4d8',b2:'#c8f03c',b3:'#17181a',steel:'#151617',metal:'#1d1e20',inwall:'#d9d7d1',facade:'#1f2022',mats:'#232427'}},
+ {id:'clay',name:'Terracotta Clay',tag:'ทรายอุ่น + ดินเผา + ส้มอิฐ + มะกอก',
+  note:'<b>Earthy warm</b> สายหินทรายกลางแจ้ง: พื้นสีทราย แถบดินเผา ส้มอิฐ และเขียวมะกอกเส้นเล็ก เหล็กสีบรอนซ์เข้ม รู้สึกเหมือนปีนผาจริง ถ่ายรูปขึ้นกล้อง ยังคงความเป็นแดงของแบรนด์แต่หรูขึ้น',
+  c:{base:'#e8dccb',b1:'#b4533a',b2:'#d98a5b',b3:'#5f6b3c',steel:'#3b2e27',metal:'#4a3a30',inwall:'#efe8dc',facade:'#6e5a4c',mats:'#4b4540'}},
+ {id:'navy',name:'Midnight & Brass',tag:'กรมท่า + งาช้าง + ทองเหลือง',
+  note:'<b>Boutique hotel</b>: ผนังงาช้าง แถบกรมท่าลึก ขอบทองเหลืองเส้นเล็ก เหล็กกรมท่าเข้ม ราวสีทองเหลืองด้าน ดูหรูที่สุดในชุด เหมาะกับลูกค้ามาเลย์ที่ใช้จ่ายสูง ต้องคุมสี holds ไม่ให้เยอะเกิน',
+  c:{base:'#f0ebe0',b1:'#1d2b45',b2:'#b08d57',b3:'#2c3e5f',steel:'#1a2233',metal:'#9c7c4a',inwall:'#f2eee6',facade:'#1d2433',mats:'#2a2f3a'}},
+];
+const keyRole=(k,names)=>{
+  const n=(names&&names[0])||'';
+  if(n==='CW_white') return 'base';
+  if(n==='CW_band_red') return 'b1';
+  if(n==='CW_band_coral') return 'b2';
+  if(n==='CW_band_black') return 'b3';
+  if(k.startsWith('structure#')) return 'steel';
+  if(k==='interior#(0.25, 0.025, 0.025)|0.75|0|0|0'||n==='*47.002') return 'metal';
+  if((k.startsWith('wall#(0.875')||k.startsWith('interior#(0.875, 0.875, 0.85)'))) return 'inwall';
+  if(n==='Cladding_Metal') return 'facade';
+  if(n==='Wool_C01_30cm') return 'mats';
+  return null;
+};
+
+// ---------- renderer
+const app=document.getElementById('app');
+const R=new THREE.WebGLRenderer({antialias:true}); R.setPixelRatio(Math.min(devicePixelRatio,2)); R.setSize(innerWidth,innerHeight);
+R.outputColorSpace=THREE.SRGBColorSpace; R.toneMapping=THREE.NeutralToneMapping; R.toneMappingExposure=1.05;
+R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap; app.appendChild(R.domElement);
+const S=new THREE.Scene(); S.background=new THREE.Color('#ecebe7');
+const cam=new THREE.OrthographicCamera(-1,1,1,-1,-500,500); cam.up.set(0,1,0);
+const ctl=new OrbitControls(cam,R.domElement); ctl.enableDamping=true; ctl.screenSpacePanning=true;
+S.add(new THREE.HemisphereLight('#ffffff','#b9b4a8',1.6));
+const sun=new THREE.DirectionalLight('#fff6e8',2.2); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+const sc=sun.shadow.camera; sc.left=-45;sc.right=45;sc.top=45;sc.bottom=-45;sc.near=1;sc.far=200; sun.shadow.bias=-0.0006; S.add(sun,sun.target);
+
+const root=new THREE.Group(); root.rotation.x=-Math.PI/2; S.add(root);   // model is z-up
+const byRole={}, layers={};
+let center=new THREE.Vector3(), allC=new THREE.Vector3(), climbC=new THREE.Vector3(), allS=30, focus='climb', curV='nw';
+
+async function load(){
+  const [J,B]=await Promise.all([fetch('../model/geo.json?v=mz23').then(r=>r.json()),fetch('../model/geo.bin?v=mz23').then(r=>r.arrayBuffer())]);
+  const box=new THREE.Box3(); const mats={};
+  for(const ch of J.chunks){
+    const lay=ch.k.split('#')[0];
+    if(lay==='ceiling'||lay==='duct'||lay==='outside') continue;
+    const m=J.mats[ch.k]||{color:[.6,.6,.6],rough:.6,metal:0,glass:0,emit:0};
+    const q=new Uint16Array(B,ch.p,ch.n*3); const pos=new Float32Array(ch.n*3);
+    for(let i=0;i<ch.n;i++)for(let a=0;a<3;a++)pos[i*3+a]=ch.mn[a]+q[i*3+a]/65535*ch.ex[a];
+    const idx=ch.b?new Uint32Array(B,ch.i,ch.c):new Uint16Array(B,ch.i,ch.c);
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setIndex(new THREE.BufferAttribute(idx.slice(),1)); g.computeVertexNormals();
+    let mat=mats[ch.k];
+    if(!mat){
+      const col=new THREE.Color().setRGB(m.color[0],m.color[1],m.color[2],THREE.LinearSRGBColorSpace);
+      mat=new THREE.MeshStandardMaterial({color:col,roughness:m.rough??.6,metalness:Math.min(m.metal||0,.5),side:THREE.DoubleSide,
+        transparent:(m.glass||0)>0,opacity:(m.glass||0)>0?0.28:1,emissive:(m.emit||0)>0?col:new THREE.Color(0),emissiveIntensity:(m.emit||0)>0?0.6:0});
+      mat.userData.orig=col.clone(); mats[ch.k]=mat;
+      const role=keyRole(ch.k,m.names); if(role)(byRole[role]=byRole[role]||[]).push(mat);
+    }
+    let obj;
+    if(ch.t!==undefined){
+      const T=new Float32Array(B,ch.t,ch.tn*3); obj=new THREE.InstancedMesh(g,mat,ch.tn); const M=new THREE.Matrix4();
+      for(let i=0;i<ch.tn;i++){M.makeTranslation(T[i*3],T[i*3+1],T[i*3+2]); obj.setMatrixAt(i,M);}
+    } else obj=new THREE.Mesh(g,mat);
+    obj.castShadow=(m.glass||0)===0; obj.receiveShadow=true;
+    root.add(obj); (layers[lay]=layers[lay]||[]).push(obj);
+    if(lay!=='site'&&lay!=='outside'){g.computeBoundingBox(); box.union(g.boundingBox);}
+  }
+  const c=box.getCenter(new THREE.Vector3()); allC.set(c.x,c.z,-c.y); const sz=box.getSize(new THREE.Vector3()); allS=Math.max(sz.x,sz.y)*0.62;
+  climbC.set(7.5,5.5,-75.5);
+  setLayer('roof',false); setLayer('wall',false);
+  view('nw'); pick(P[0].id); document.getElementById('status').remove();
+}
+function setLayer(l,on){(layers[l]||[]).forEach(o=>o.visible=on); const b=document.getElementById(l==='roof'?'tRoof':'tWall'); if(b)b.classList.toggle('on',on);}
+document.getElementById('tRoof').onclick=()=>setLayer('roof',!(layers.roof||[])[0]?.visible);
+document.getElementById('tWall').onclick=()=>setLayer('wall',!(layers.wall||[])[0]?.visible);
+
+function view(v){
+  curV=v; center.copy(focus==='climb'?climbC:allC);
+  const d=90, dirs={nw:[-1,0.9,-1.15],ne:[1,0.9,-1],sw:[-1,0.95,1],top:[0.001,1,0.001]};
+  const dv=new THREE.Vector3(...dirs[v]).normalize();
+  cam.position.copy(center).addScaledVector(dv,d); ctl.target.copy(center); cam.zoom=1; fit(); cam.lookAt(center); ctl.update();
+  sun.position.copy(center).add(new THREE.Vector3(40,70,30)); sun.target.position.copy(center);
+  document.querySelectorAll('#top button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+}
+function fit(){
+  const a=innerWidth/innerHeight; let s=focus==='climb'?13:allS*0.55; if(a<1) s/=a*1.1;
+  cam.left=-s*a;cam.right=s*a;cam.top=s;cam.bottom=-s;cam.updateProjectionMatrix();
+}
+document.querySelectorAll('#top button[data-v]').forEach(b=>b.onclick=()=>view(b.dataset.v));
+document.getElementById('tFocus').onclick=e=>{focus=focus==='climb'?'all':'climb'; e.target.classList.toggle('on',focus==='climb'); e.target.textContent=focus==='climb'?'โซนปีน':'ทั้งอาคาร'; view(curV);};
+
+// ---------- palette UI
+const cards=document.getElementById('cards'), note=document.getElementById('note');
+for(const p of P){
+  const d=document.createElement('div'); d.className='card'; d.dataset.id=p.id;
+  d.innerHTML=`<b>${p.name}</b><div class="sw">${['base','b1','b2','b3','steel','metal'].map(r=>`<i style="background:${p.c[r]}"></i>`).join('')}</div><small>${p.tag}</small>`;
+  d.onclick=()=>pick(p.id); cards.appendChild(d);
+}
+function pick(id){
+  const p=P.find(x=>x.id===id);
+  for(const [role,arr] of Object.entries(byRole)){
+    const hex=p.c[role]; arr.forEach(m=>{ if(hex) m.color.set(hex); else m.color.copy(m.userData.orig); });
+  }
+  document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
+  note.innerHTML=p.note; history.replaceState(null,'','#'+id);
+}
+addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);fit();});
+(function loop(){requestAnimationFrame(loop);ctl.update();R.render(S,cam);})();
+load().then(()=>{const h=location.hash.slice(1); if(P.find(x=>x.id===h)) pick(h);}).catch(e=>{document.getElementById('status').textContent='โหลดไม่สำเร็จ: '+e.message;});
+</script></body></html>
