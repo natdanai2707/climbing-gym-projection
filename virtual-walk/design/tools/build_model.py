@@ -503,4 +503,58 @@ for kk,parts in hold_parts.items():
     for pv,pf in parts: v.append(pv); f.append(pf+o); o+=len(pv)
     C.append(dict(k=kk,v=np.concatenate(v),f=np.concatenate(f),inst=None))
 print('holds added on painted panels:',len(placed))
+# ---------------- mz22: the whole climbing wall is climbable. Top up holds on EVERY exposed climbing face
+# (walls and overhangs, not flat tops/soffits) to at least HOLD_D holds per m2, spacing >= 0.30 m.
+HOLD_D=4.0
+CLF=[]; 
+for ch in C:
+    if ch['inst'] is None and ch['k'].startswith('climb#') and ch['k'] not in HK and len(ch['f']): CLF.append(ch['v'][ch['f']])
+CLF=np.concatenate(CLF)
+ALL=[]; HOLDP=[]
+for ch in C:
+    if ch['inst'] is None and len(ch['f']):
+        P_=ch['v'][ch['f']]; ALL.append(P_)
+        if ch['k'] in HK: HOLDP.append(P_.mean(1))
+ALL=np.concatenate(ALL); AMN=ALL.min(1); AMX=ALL.max(1); HOLDP=np.concatenate(HOLDP)
+# one point per hold (hold triangles within 0.12 m belong to the same hold)
+from scipy.spatial import cKDTree as _KD
+_pr=np.array(list(_KD(HOLDP).query_pairs(0.12)))
+_n=len(HOLDP); _g=_coo((np.ones(len(_pr)),(_pr[:,0],_pr[:,1])),shape=(_n,_n)) if len(_pr) else _coo((_n,_n))
+_k,_lab=_cc(_g,directed=False); HOLDP=list(np.array([HOLDP[_lab==i].mean(0) for i in range(_k)]))
+print('existing holds',len(HOLDP))
+def _near2(pt,r):
+    H=np.array(HOLDP); return (np.linalg.norm(H-pt,axis=1)<r).any()
+nrm=np.cross(CLF[:,1]-CLF[:,0],CLF[:,2]-CLF[:,0]); ar=np.linalg.norm(nrm,axis=1)/2; nrm=nrm/np.maximum(2*ar,1e-12)[:,None]
+added=0; faces=0; top_parts={}
+for ti in np.where((ar>0.15)&(np.abs(nrm[:,2])<0.9))[0]:
+    P=CLF[ti]; c=P.mean(0); nn=nrm[ti]
+    fr=[not _hit(c+d*0.01,d,1.2) for d in (nn,-nn)]
+    if fr[0] and fr[1]: nn=nn if ((ROOM-c)@nn)>0 else -nn
+    elif fr[0]: pass
+    elif fr[1]: nn=-nn
+    else: continue
+    # existing holds on this face
+    have=sum(1 for h in HOLDP[::1] if abs((h-c)@nn)<0.25 and np.linalg.norm(h-c)<np.sqrt(2*ar[ti])+0.5 and
+             all(((np.cross(P[(j+1)%3]-P[j],h-P[j]))@nn)*(1 if ((np.cross(P[1]-P[0],P[2]-P[0]))@nn)>0 else -1)>=0 for j in range(3)))
+    want=int(np.ceil(HOLD_D*ar[ti]))-have; tries=0; faces+=1
+    while want>0 and tries<12*max(want,1):
+        tries+=1; a_,b_=rng.random(2)
+        if a_+b_>1: a_,b_=1-a_,1-b_
+        w=np.array([1-a_-b_,a_,b_])
+        if w.min()<0.04: continue
+        pt=w@P
+        if _near2(pt,0.30) or _hit(pt+nn*0.01,nn,0.8): continue
+        HOLDP.append(pt); want-=1; added+=1
+        t1=np.cross(nn,[0,0,1.0]); t1=t1/np.linalg.norm(t1) if np.linalg.norm(t1)>1e-6 else np.array([1.0,0,0]); t2=np.cross(nn,t1)
+        R=rng.uniform(0.05,0.15); H=rng.uniform(0.04,0.10); ang=rng.uniform(0,np.pi); sq=rng.uniform(0.6,1.0)
+        ring=[pt+nn*0.004+R*(np.cos(ang+k*np.pi/3)*t1+sq*np.sin(ang+k*np.pi/3)*t2) for k in range(6)]
+        apex=pt+nn*H+rng.uniform(-0.3,0.3)*R*t1
+        hv=np.array(ring+[apex,pt+nn*0.004]); hf=[]
+        for k in range(6): hf+= [[k,(k+1)%6,6],[(k+1)%6,k,7]]
+        top_parts.setdefault(HK[int(rng.integers(len(HK)))],[]).append((hv,np.array(hf)))
+for kk,parts in top_parts.items():
+    v=[];f=[];o=0
+    for pv,pf in parts: v.append(pv); f.append(pf+o); o+=len(pv)
+    C.append(dict(k=kk,v=np.concatenate(v),f=np.concatenate(f),inst=None))
+print('hold top-up: exposed climbing faces',faces,'holds added',added)
 os.makedirs(OUT,exist_ok=True); geo.save(OUT,mats,C); print('saved',OUT)

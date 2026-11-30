@@ -1,4 +1,4 @@
-# Active Space Hat Yai: design state (model mz21, 30 Nov 2026)
+# Active Space Hat Yai: design state (model mz22, 30 Nov 2026)
 
 Live 3D model: https://hdy-active-space.vercel.app/model/ (orbit, cut slider, layer toggles, walk mode)
 Repo: github.com/natdanai2707/climbing-gym-projection, branch `virtual-walk`
@@ -78,3 +78,6 @@ Surf: "the red part must be climbing wall too, it looks like structure". Climbin
 
 ## mz21 (30 Nov 2026)
 Surf: "the white strips are climbing wall too". Strips painted B03 Apricot Glow sat in the interior layer under the "Dark Gray" key. Same build_model.py section now also moves them (5 parts: corner, under-deck wall, wall above the L2 bouldering deck, east tall wall) to CW_white. Totals: 44 tris to CW_red, 32 tris to CW_white, 121 holds added (new holds keep 0.35 m from existing ones). Walk mode and 360 renders still on mz19 geometry.
+
+## mz22 (30 Nov 2026)
+Surf: "why leave strips? the whole wall must be climbing wall". The painted strips were in the climbing layer but had no or few holds. build_model.py now tops up holds on every exposed climbing face (walls and overhangs; flat tops, soffits and faces hidden behind other panels skipped) to at least 4 holds per m2, spacing >= 0.30 m: 566 design holds + 121 (mz20/21) + 1,404 new. Walk mode and 360 renders still on mz19 geometry.
