@@ -447,7 +447,7 @@ body.deck-mode .deck-nav { display: flex; }
         </div>
         <div class="field">
           <span class="field-label">Membership (THB / เดือน)</span>
-          <input class="field-input" id="in-membership" type="number" value="1400" oninput="recalcAll()">
+          <input class="field-input" id="in-membership" type="number" value="1790" oninput="recalcAll()">
         </div>
         <div class="field">
           <span class="field-label">Walk-in share of visits (%)</span>
@@ -464,7 +464,7 @@ body.deck-mode .deck-nav { display: flex; }
         </div>
         <div class="field">
           <span class="field-label">Chalk rental (THB)</span>
-          <input class="field-input" id="in-chalk" type="number" value="100" oninput="recalcAll()">
+          <input class="field-input" id="in-chalk" type="number" value="70" oninput="recalcAll()">
         </div>
         <div class="field">
           <span class="field-label">Harness rental (THB)</span>
@@ -513,7 +513,7 @@ body.deck-mode .deck-nav { display: flex; }
           <div class="settings-grid" style="grid-template-columns:1fr 1fr;">
             <div class="field">
               <span class="field-label">ค่าเช่า / เดือน (THB) — เริ่มหลังนักลงทุนคืนทุน</span>
-              <input class="field-input" id="in-rent-base" type="number" value="48000" oninput="recalcAll()">
+              <input class="field-input" id="in-rent-base" type="number" value="64600" oninput="recalcAll()">
             </div>
             <div class="field">
               <span class="field-label">ปรับขึ้นทุก 3 ปี (%)</span>
@@ -713,7 +713,7 @@ const RAISE = {
   opexMonthly: [
     { name: 'พนักงาน (Staff)',                amt: 80000 },
     { name: 'Routesetting',                   amt: 30000 },
-    { name: 'ค่าไฟฟ้า (Electricity)',          amt: 60000 },
+    { name: 'ค่าไฟฟ้า (Electricity)',          amt: 70000 },
     { name: 'ค่าน้ำ (Water)',                  amt: 2400 },
     { name: 'Gym software',                   amt: 5000 },
     { name: 'บัญชี (Accounting)',              amt: 2400 },
@@ -726,7 +726,7 @@ const RAISE = {
   ],
 
   // Rent defaults (editable on the page): bare-warehouse rate
-  rent: { baseMo: 48000, escalatePct: 10, everyYears: 3 },
+  rent: { baseMo: 64600, escalatePct: 10, everyYears: 3 },
 };
 
 // Project Rock scope: only rows flagged pr:true are discounted (prd overrides the % per row).
