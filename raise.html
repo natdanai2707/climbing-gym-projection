@@ -513,7 +513,7 @@ body.deck-mode .deck-nav { display: flex; }
           <div class="settings-grid" style="grid-template-columns:1fr 1fr;">
             <div class="field">
               <span class="field-label">ค่าเช่า / เดือน (THB) — เริ่มหลังนักลงทุนคืนทุน</span>
-              <input class="field-input" id="in-rent-base" type="number" value="64600" oninput="recalcAll()">
+              <input class="field-input" id="in-rent-base" type="number" value="60000" oninput="recalcAll()">
             </div>
             <div class="field">
               <span class="field-label">ปรับขึ้นทุก 3 ปี (%)</span>
@@ -726,7 +726,7 @@ const RAISE = {
   ],
 
   // Rent defaults (editable on the page): bare-warehouse rate
-  rent: { baseMo: 64600, escalatePct: 10, everyYears: 3 },
+  rent: { baseMo: 60000, escalatePct: 10, everyYears: 3 },
 };
 
 // Project Rock scope: only rows flagged pr:true are discounted (prd overrides the % per row).
