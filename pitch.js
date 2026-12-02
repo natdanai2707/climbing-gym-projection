@@ -53,12 +53,13 @@ function printAll(){ const V=pitchValues(); const isP=tab==='present';
   const d=f.contentDocument; d.open(); d.write('<!doctype html><meta charset="utf-8"><base href="'+location.href+'"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Sarabun:wght@400;700&display=swap"><style>*{-webkit-print-color-adjust:exact;print-color-adjust:exact}'+css+'</style>'+inner); d.close();
   setTimeout(()=>{ f.contentWindow.focus(); f.contentWindow.print(); setTimeout(()=>f.remove(),60000); },1200); }
 function menu(){ const body=sr.querySelector('.body');
-  body.innerHTML='<div class="box"><h2>ไฟล์และตัวเลข</h2><p>ปรับตัวเลขที่หน้า Settings ของโมเดล แล้วกลับมาหน้านี้ ทุกหน้าจะเปลี่ยนตาม</p><button data-a="save">Save ตัวเลข (JSON)</button><button data-a="load" class="alt">Load ตัวเลข (JSON)</button><button data-a="print">พิมพ์ / Save PDF หน้านี้</button><hr><p>Export ไฟล์เข้ารหัสสำหรับขึ้นเว็บ รหัสควรยาว 16 ตัวขึ้นไป</p><input type="password" id="p1" placeholder="รหัสผ่าน" autocomplete="new-password"><input type="password" id="p2" placeholder="รหัสผ่านอีกครั้ง" autocomplete="new-password"><button data-a="enc">Export pitch.enc</button><div class="msg"></div></div>';
+  body.innerHTML='<div class="box"><h2>ไฟล์และตัวเลข</h2><p>ปรับตัวเลขที่หน้า Settings ของโมเดล แล้วกลับมาหน้านี้ ทุกหน้าจะเปลี่ยนตาม</p><button data-a="save">Save ตัวเลข (JSON)</button><button data-a="load" class="alt">Load ตัวเลข (JSON)</button><button data-a="print">พิมพ์ / Save PDF หน้านี้</button><button data-a="forget" class="alt">ลบไฟล์ที่จำไว้ในเครื่องนี้</button><div class="msg"></div></div>';
   const msg=t=>body.querySelector('.msg').textContent=t;
   body.querySelectorAll('button[data-a]').forEach(b=>b.onclick=async()=>{ const a=b.dataset.a;
     if(a==='save') download('project-rock-settings-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(getSettings(),null,1));
     if(a==='load'){ const t=await pick('.json,application/json'); if(t){ try{ applySettings(JSON.parse(t)); msg('โหลดตัวเลขแล้ว'); }catch(e){ msg('ไฟล์ไม่ถูกต้อง'); } } }
     if(a==='print'){ tab=menu.prev||'present'; paint(); printAll(); }
+    if(a==='forget'){ try{ localStorage.removeItem('pitch-bundle'); }catch(e){} B=null; close(); return; }
     if(a==='enc'){ const p1=body.querySelector('#p1').value, p2=body.querySelector('#p2').value; if(p1.length<12) return msg('รหัสสั้นเกินไป ใช้อย่างน้อย 12 ตัว'); if(p1!==p2) return msg('รหัสสองช่องไม่ตรงกัน');
       msg('กำลังเข้ารหัส'); const out=await encrypt(Object.assign({},B,{settings:getSettings()}),p1); download('pitch.enc',out,'application/octet-stream'); msg('ได้ไฟล์ pitch.enc แล้ว นำไปวางใน repo แทนไฟล์เดิม'); } }); }
 function shell(){ ensureFonts(); if(ov) ov.remove(); ov=el('div',{id:'pitch-overlay'}); ov.style.cssText='position:fixed;inset:0;z-index:2147483000'; document.body.appendChild(ov); sr=ov.attachShadow({mode:'open'});
@@ -69,18 +70,14 @@ function shell(){ ensureFonts(); if(ov) ov.remove(); ov=el('div',{id:'pitch-over
   const x=el('button',null,'✕ ปิด'); x.onclick=close; bar.appendChild(x); }
 function close(){ if(ov){ ov.remove(); ov=null; sr=null; } }
 function unlockUI(note){ shell(); const body=sr.querySelector('.body');
-  body.innerHTML='<div class="box"><h2>Pitch และเอกสาร</h2><p>ใส่รหัสผ่านเพื่อเปิด slide และเอกสารนักลงทุน</p><input type="password" id="pw" placeholder="รหัสผ่าน" autocomplete="current-password"><button data-a="go">เปิด</button><button data-a="file" class="alt">เปิดจากไฟล์</button><div class="msg">'+(note||'')+'</div></div>';
-  const msg=t=>body.querySelector('.msg').textContent=t, pw=body.querySelector('#pw');
-  const open=async(txt)=>{ let o; try{ o=JSON.parse(txt); }catch(e){ return msg('ไฟล์ไม่ถูกต้อง'); }
-    if(o.slides){ B=o; } else { if(!pw.value) return msg('ใส่รหัสผ่านก่อน'); msg('กำลังถอดรหัส'); try{ B=await decrypt(txt,pw.value); }catch(e){ return msg('รหัสผ่านไม่ถูกต้อง'); } }
-    if(B.settings) applySettings(B.settings); tab='present'; idx=0; shell(); paint(); };
-  body.querySelector('[data-a="go"]').onclick=async()=>{ try{ const r=await fetch('pitch.enc',{cache:'no-store'}); if(!r.ok) throw 0; open(await r.text()); }catch(e){ msg('ยังไม่มีไฟล์ pitch.enc บนเว็บ ใช้ปุ่ม เปิดจากไฟล์'); } };
-  body.querySelector('[data-a="file"]').onclick=async()=>{ const t=await pick('.enc,.json'); if(t) open(t); };
-  pw.onkeydown=e=>{ if(e.key==='Enter') body.querySelector('[data-a="go"]').click(); }; }
-window.openPitch=function(){ if(B){ shell(); paint(); } else unlockUI(); };
+  body.innerHTML='<div class="box"><h2>Pitch และเอกสาร</h2><p>เปิดไฟล์ pitch-bundle.json หนึ่งครั้ง เครื่องนี้จะจำไว้ให้</p><button data-a="file">เลือกไฟล์</button><div class="msg">'+(note||'')+'</div></div>';
+  const msg=t=>body.querySelector('.msg').textContent=t;
+  body.querySelector('[data-a="file"]').onclick=async()=>{ const t=await pick('.json,application/json'); if(!t) return; let o; try{ o=JSON.parse(t); }catch(e){ return msg('ไฟล์ไม่ถูกต้อง'); }
+    if(!o.slides) return msg('ไฟล์นี้ไม่ใช่ pitch-bundle.json'); B=o; try{ localStorage.setItem('pitch-bundle',t); }catch(e){} tab='present'; idx=0; shell(); paint(); }; }
+window.openPitch=function(){ if(!B){ try{ const t=localStorage.getItem('pitch-bundle'); if(t) B=JSON.parse(t); }catch(e){} } if(B){ shell(); paint(); } else unlockUI(); };
 window.pitchLoadBundle=function(o){ B=o; };
 window.addEventListener('resize',()=>{ if(ov&&tab==='present') fit(); });
 window.addEventListener('keydown',e=>{ if(!ov||tab!=='present'||!B) return; if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){idx++;paint();} if(e.key==='ArrowLeft'||e.key==='PageUp'){idx--;paint();} if(e.key==='Escape') close(); });
-document.addEventListener('DOMContentLoaded',()=>{ const h=document.querySelector('header'); if(h){ const b=el('button',{className:'hdr-btn',type:'button'},'🔒 Pitch และเอกสาร'); b.onclick=window.openPitch; (h.querySelector('.hdr-btn')?.parentNode||h).appendChild(b); }
+document.addEventListener('DOMContentLoaded',()=>{ const h=document.querySelector('header'); if(h){ const b=el('button',{className:'hdr-btn',type:'button'},'Pitch และเอกสาร'); b.onclick=window.openPitch; (h.querySelector('.hdr-btn')?.parentNode||h).appendChild(b); }
   const orig=window.recalcAll; if(typeof orig==='function'){ window.recalcAll=function(){ const r=orig.apply(this,arguments); try{ if(ov&&B&&tab!=='menu') paint(); }catch(e){} return r; }; } });
 })();
