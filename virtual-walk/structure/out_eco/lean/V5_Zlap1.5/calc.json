@@ -1,0 +1,1963 @@
+{
+ "basis": {
+  "method": "AISC 360-16 LRFD; portal frames by the Direct Analysis Method (2nd-order P-Delta, 0.8EI/0.8EA, notional 0.002Yi, K=1)",
+  "combos": [
+   "1.4D",
+   "1.2D+1.6L+0.5Lr",
+   "1.2D+1.6Lr+0.5L",
+   "1.2D+1.6W+0.5L+0.5Lr",
+   "0.9D+1.6W"
+  ],
+  "wind": "มยผ. 1311-50 simplified procedure: Songkhla group 4A, V50 = 25 m/s, TF = 1.2, Iw = 1.0, terrain A (open, conservative). q = 0.5*1.25*V^2*TF = 0.469 kPa; Ce = (z/10)^0.2 >= 0.9; low-rise CpCg: wall 0.75 / -0.55, roof -1.3 / -0.7, side wall -0.7; internal CpiCgi +0.3 / -0.3. 50-year wind with load factor 1.6.",
+  "loads": {
+   "roof_SDL": "sheet + insulation 0.15 kPa, MEP + lighting hung 0.20 kPa, purlins by section",
+   "roof_Lr": "0.30 kPa (กฎกระทรวง) + 1.0 kN point on purlins",
+   "floor_SDL": "composite slab 120 mm on metal deck 2.6 kPa, finish + ceiling + MEP 1.0 kPa, partitions co-working 1.0 kPa",
+   "floor_L": "5.0 kPa (gym, mezz, front L2, stairs, bridge); guard 0.75 kN/m at +1.1",
+   "climbing": "wall DL 0.5 kPa of face; protection point 8 kN/lane; top anchor 12 kN/lane; auto-belay 12 kN/device; climber 1 kN/lane; global: 1 of 2 adjacent lanes active (3 of 5 rear lanes); climbing loads factored as L (1.6)"
+  },
+  "serviceability": "beams L/360 live, L/240 total; cantilevers 2L/360; purlins/girts L/180; rafters L/240 Lr; climbing-zone drift H/200, low zone H/150 (1.0W, full EI)",
+  "vibration": "AISC DG11 walking: co-working / front L2 ap/g <= 0.5 %; bouldering deck ap/g <= 1.5 % and fn >= 9 Hz (target)",
+  "materials": "SS400 Fy 245 (hot-rolled H, plates), TIS 1228 SSC400 Fy 245 (lipped C), STKR400 Fy 245 (SHS), STK400 Fy 235 (CHS), SR24 rods Fy 235 / Fu 380"
+ },
+ "q": 0.46875,
+ "qh_hi": 0.5146280077047088,
+ "qh_lo": 0.4482902342765798,
+ "calc": {
+  "PUR": {
+   "sec": "C150x75x20x3.2",
+   "ur": 0.945,
+   "checks": [
+    [
+     "gravity 1.2D+1.6Lr",
+     0.669,
+     "Mu 6.89 / φMn 10.30 kNm"
+    ],
+    [
+     "uplift 0.9D+1.6W (R-factor)",
+     0.945,
+     "Mu 6.81 / φMn 7.21 kNm"
+    ],
+    [
+     "deflection D+Lr",
+     0.587,
+     "22.5 mm vs L/180"
+    ],
+    [
+     "deflection W",
+     0.35,
+     "13.4 mm vs L/180"
+    ]
+   ],
+   "note": "span 6.9 m @ 1.5 m, sag rods at third points, uplift -0.82 kPa (service)"
+  },
+  "PUR9": {
+   "sec": "C200x75x25x4.5",
+   "ur": 0.818,
+   "checks": [
+    [
+     "gravity 1.2D+1.6Lr",
+     0.579,
+     "Mu 12.22 / φMn 21.10 kNm"
+    ],
+    [
+     "uplift 0.9D+1.6W (R-factor)",
+     0.818,
+     "Mu 11.21 / φMn 13.72 kNm"
+    ],
+    [
+     "deflection D+Lr",
+     0.5,
+     "25.0 mm vs L/180"
+    ],
+    [
+     "deflection W",
+     0.261,
+     "13.0 mm vs L/180"
+    ]
+   ],
+   "note": "span 9.0 m @ 1.5 m, sag rods at third points, uplift -0.82 kPa (service)"
+  },
+  "GIRT": {
+   "sec": "C200x75x20x3.2",
+   "ur": 0.864,
+   "checks": [
+    [
+     "pressure",
+     0.513,
+     "Mu 7.72 kNm"
+    ],
+    [
+     "suction (R-factor)",
+     0.864,
+     "Mu 8.45 kNm"
+    ],
+    [
+     "deflection W",
+     0.46,
+     "17.6 mm vs L/180"
+    ]
+   ],
+   "note": "span 6.9 m @ 1.5 m, wind 0.54 / -0.59 kPa (service)"
+  },
+  "RIB_E": {
+   "sec": "RHS150x75x3.2",
+   "ur": 0.842,
+   "checks": [
+    [
+     "flexure 1.4D",
+     0.252,
+     "Mu 3.8 / φMn 15.0 kNm"
+    ],
+    [
+     "shear 1.4D",
+     0.017,
+     "Vu 2.2 / φVn 127.0 kN"
+    ],
+    [
+     "flexure 1.2D+1.6L",
+     0.216,
+     "Mu 3.3 / φMn 15.0 kNm"
+    ],
+    [
+     "shear 1.2D+1.6L",
+     0.015,
+     "Vu 1.9 / φVn 127.0 kN"
+    ],
+    [
+     "deflection live",
+     0.0,
+     "0.0 mm vs 1L/360 = 19.2"
+    ],
+    [
+     "deflection total",
+     0.842,
+     "16.1 mm vs 1L/360 = 19.2"
+    ]
+   ],
+   "note": "edge beam span 6.9 m (9.0 m entrance bay has a mid post), half ribbon width 1.0 m, DL 0.35 kPa, L/360 total"
+  },
+  "RIB_X": {
+   "sec": "RHS150x75x3.2",
+   "ur": 0.846,
+   "checks": [
+    [
+     "flexure 1.4D",
+     0.611,
+     "Mu 9.2 / φMn 15.0 kNm"
+    ],
+    [
+     "shear 1.4D",
+     0.041,
+     "Vu 5.2 / φVn 127.0 kN"
+    ],
+    [
+     "flexure 1.2D+1.6L",
+     0.524,
+     "Mu 7.9 / φMn 15.0 kNm"
+    ],
+    [
+     "shear 1.2D+1.6L",
+     0.035,
+     "Vu 4.5 / φVn 127.0 kN"
+    ],
+    [
+     "deflection live",
+     0.0,
+     "0.0 mm vs 2L/360 = 10.0"
+    ],
+    [
+     "deflection total",
+     0.846,
+     "8.5 mm vs 2L/360 = 10.0"
+    ]
+   ],
+   "note": "grid bracket: cantilever 1.8 m past the post, inner edge beam reaction 3.6 kN"
+  },
+  "RIB_P": {
+   "sec": "SHS75x75x2.3",
+   "ur": 0.717,
+   "checks": [
+    [
+     "axial",
+     0.196,
+     "Nu 9.7 / φPn 50 kN"
+    ],
+    [
+     "KL/r ≤ 200",
+     0.717,
+     "KL/r 143"
+    ]
+   ],
+   "note": "post H 4.3 m max"
+  },
+  "BD_J": {
+   "sec": "H350x175x7x11",
+   "ur": 0.728,
+   "checks": [
+    [
+     "flexure 1.4D",
+     0.317,
+     "Mu 60.7 / φMn 191.4 kNm"
+    ],
+    [
+     "shear 1.4D",
+     0.113,
+     "Vu 40.6 / φVn 360.1 kN"
+    ],
+    [
+     "flexure 1.2D+1.6L",
+     0.728,
+     "Mu 139.3 / φMn 191.4 kNm"
+    ],
+    [
+     "shear 1.2D+1.6L",
+     0.255,
+     "Vu 91.9 / φVn 360.1 kN"
+    ],
+    [
+     "deflection live",
+     0.46,
+     "7.9 mm vs 1L/360 = 17.1"
+    ],
+    [
+     "deflection total",
+     0.542,
+     "13.9 mm vs 1L/240 = 25.6"
+    ]
+   ],
+   "note": "joist span 6.15 m @ 2.24 m + upper wall line load"
+  },
+  "BD_G": {
+   "sec": "H800x300x14x26",
+   "ur": 0.849,
+   "checks": [
+    [
+     "flexure 1.4D",
+     0.261,
+     "Mu 474.9 / φMn 1817.6 kNm"
+    ],
+    [
+     "shear 1.4D",
+     0.087,
+     "Vu 143.9 / φVn 1646.4 kN"
+    ],
+    [
+     "flexure 1.2D+1.6L",
+     0.591,
+     "Mu 1073.6 / φMn 1817.6 kNm"
+    ],
+    [
+     "shear 1.2D+1.6L",
+     0.196,
+     "Vu 322.9 / φVn 1646.4 kN"
+    ],
+    [
+     "deflection live",
+     0.245,
+     "8.2 mm vs 1L/360 = 33.5"
+    ],
+    [
+     "deflection total",
+     0.301,
+     "15.1 mm vs 1L/240 = 50.2"
+    ],
+    [
+     "vibration ap/g ≤ 1.5 %",
+     0.15,
+     "ap/g 0.23 %, W 361 kN"
+    ],
+    [
+     "vibration fn ≥ 6 Hz",
+     0.849,
+     "fn 7.1 Hz (9 Hz needs 2 columns at the fall-zone edge)"
+    ]
+   ],
+   "note": "girder span 12.05 m, 5 joist point loads, Lb 2.24 m (no column in the fall zone)",
+   "vib_options": [
+    [
+     "H700x300x13x24",
+     6.2,
+     0.29
+    ],
+    [
+     "H800x300x14x26",
+     7.1,
+     0.23
+    ],
+    [
+     "H900x300x16x28",
+     7.9,
+     0.18
+    ],
+    [
+     "2 extra columns + H350x175x7x11",
+     10.3,
+     0.18
+    ]
+   ]
+  },
+  "BD_S": {
+   "sec": "H250x125x6x9",
+   "ur": 0.877,
+   "checks": [
+    [
+     "flexure 1.4D",
+     0.393,
+     "Mu 31.7 / φMn 80.7 kNm"
+    ],
+    [
+     "shear 1.4D",
+     0.156,
+     "Vu 34.3 / φVn 220.5 kN"
+    ],
+    [
+     "flexure 1.2D+1.6L",
+     0.877,
+     "Mu 70.7 / φMn 80.7 kNm"
+    ],
+    [
+     "shear 1.2D+1.6L",
+     0.347,
+     "Vu 76.5 / φVn 220.5 kN"
+    ],
+    [
+     "deflection live",
+     0.466,
+     "4.8 mm vs 1L/360 = 10.3"
+    ],
+    [
+     "deflection total",
+     0.569,
+     "8.8 mm vs 1L/240 = 15.4"
+    ]
+   ],
+   "note": "span 3.7 m between gable posts, UDL from joists + wall"
+  },
+  "BD_C": {
+   "sec": "H200x200x8x12",
+   "ur": 0.366,
+   "checks": [
+    [
+     "axial + bending",
+     0.366,
+     "Nu 273 / φPn 923 kN, KL/r 90"
+    ]
+   ],
+   "note": "H 4.5 m, girder end reaction D 88 / L 104 kN"
+  },
+  "BD_P": {
+   "sec": "SHS150x150x4.5",
+   "ur": 0.122,
+   "checks": [
+    [
+     "axial",
+     0.122,
+     "Nu 48 / φPn 395 kN"
+    ]
+   ],
+   "note": "SE post, H 5.0 m"
+  },
+  "BD_BR": {
+   "sec": "CHS139.8x4.5",
+   "ur": 0.803,
+   "checks": [
+    [
+     "compression",
+     0.199,
+     "Nu 23.0 kN, L 7.7 m"
+    ],
+    [
+     "slenderness KL/r ≤ 200",
+     0.803,
+     ""
+    ]
+   ],
+   "note": "deck lateral 36.0 kN (2.5 % gravity + climbers), 2 planes"
+  },
+  "CM_B9": {
+   "sec": "H450x200x9x14",
+   "ur": 0.757,
+   "checks": [
+    [
+     "flexure 1.4D",
+     0.377,
+     "Mu 139.7 / φMn 370.2 kNm"
+    ],
+    [
+     "shear 1.4D",
+     0.104,
+     "Vu 62.1 / φVn 595.4 kN"
+    ],
+    [
+     "flexure 1.2D+1.6L",
+     0.757,
+     "Mu 280.1 / φMn 370.2 kNm"
+    ],
+    [
+     "shear 1.2D+1.6L",
+     0.209,
+     "Vu 124.5 / φVn 595.4 kN"
+    ],
+    [
+     "deflection live",
+     0.506,
+     "12.6 mm vs 1L/360 = 25.0"
+    ],
+    [
+     "deflection total",
+     0.673,
+     "25.2 mm vs 1L/240 = 37.5"
+    ],
+    [
+     "vibration walking ap/g ≤ 0.5 %",
+     0.31,
+     "fn 9.2 Hz, W 247 kN, ap/g 0.16 %"
+    ]
+   ],
+   "note": "span 9.0 m @ 1.98 m, simple"
+  },
+  "CM_P": {
+   "sec": "H400x200x8x13",
+   "ur": 0.898,
+   "checks": [
+    [
+     "flexure",
+     0.898,
+     "Mu 263 / φMn 292 kNm"
+    ],
+    [
+     "shear",
+     0.704,
+     "Vu 331 / φVn 470 kN"
+    ],
+    [
+     "deflection live (cantilever tip / span)",
+     0.424,
+     "3.3 mm"
+    ]
+   ],
+   "note": "continuous over columns x 8.15 / 11.60, cantilever 1.39 m to x 6.76"
+  },
+  "CM_C": {
+   "sec": "H194x150x6x9",
+   "ur": 0.533,
+   "checks": [
+    [
+     "axial",
+     0.533,
+     "Nu 312 / φPn 586 kN, KL/r 86"
+    ]
+   ],
+   "note": "H 3.1 m, two 9 m beam reactions x 1.25 continuity"
+  },
+  "BR_B": {
+   "sec": "H200x100x5.5x8",
+   "ur": 0.837,
+   "checks": [
+    [
+     "flexure 1.4D",
+     0.392,
+     "Mu 18.1 / φMn 46.2 kNm"
+    ],
+    [
+     "shear 1.4D",
+     0.096,
+     "Vu 15.5 / φVn 161.7 kN"
+    ],
+    [
+     "flexure 1.2D+1.6L",
+     0.806,
+     "Mu 37.2 / φMn 46.2 kNm"
+    ],
+    [
+     "shear 1.2D+1.6L",
+     0.198,
+     "Vu 31.9 / φVn 161.7 kN"
+    ],
+    [
+     "deflection live",
+     0.643,
+     "8.3 mm vs 1L/360 = 12.9"
+    ],
+    [
+     "deflection total",
+     0.837,
+     "16.2 mm vs 1L/240 = 19.4"
+    ]
+   ],
+   "note": "span 4.66 m, trib 1.0 m + glass partition 0.65 kN/m + guard"
+  },
+  "BR_J": {
+   "sec": "H150x75x5x7",
+   "ur": 0.473,
+   "checks": [
+    [
+     "flexure 1.4D",
+     0.196,
+     "Mu 4.4 / φMn 22.5 kNm"
+    ],
+    [
+     "shear 1.4D",
+     0.082,
+     "Vu 9.0 / φVn 110.2 kN"
+    ],
+    [
+     "flexure 1.2D+1.6L",
+     0.473,
+     "Mu 10.6 / φMn 22.5 kNm"
+    ],
+    [
+     "shear 1.2D+1.6L",
+     0.198,
+     "Vu 21.8 / φVn 110.2 kN"
+    ],
+    [
+     "deflection live",
+     0.235,
+     "1.3 mm vs 1L/360 = 5.4"
+    ],
+    [
+     "deflection total",
+     0.272,
+     "2.2 mm vs 1L/240 = 8.1"
+    ]
+   ],
+   "note": "span 1.95 m @ 1.8 m"
+  },
+  "ST_STR": {
+   "sec": "H150x75x5x7",
+   "ur": 0.736,
+   "checks": [
+    [
+     "flexure 1.4D",
+     0.155,
+     "Mu 3.5 / φMn 22.5 kNm"
+    ],
+    [
+     "shear 1.4D",
+     0.028,
+     "Vu 3.1 / φVn 110.2 kN"
+    ],
+    [
+     "flexure 1.2D+1.6L",
+     0.552,
+     "Mu 12.4 / φMn 22.5 kNm"
+    ],
+    [
+     "shear 1.2D+1.6L",
+     0.101,
+     "Vu 11.1 / φVn 110.2 kN"
+    ],
+    [
+     "deflection live",
+     0.736,
+     "9.1 mm vs 1L/360 = 12.4"
+    ],
+    [
+     "deflection total",
+     0.699,
+     "13.0 mm vs 1L/240 = 18.5"
+    ]
+   ],
+   "note": "lower flight horizontal span 4.45 m (upper 3.71 m), plan loads"
+  },
+  "ST_LB": {
+   "sec": "H150x75x5x7",
+   "ur": 0.486,
+   "checks": [
+    [
+     "flexure 1.4D",
+     0.097,
+     "Mu 2.2 / φMn 22.5 kNm"
+    ],
+    [
+     "shear 1.4D",
+     0.035,
+     "Vu 3.9 / φVn 110.2 kN"
+    ],
+    [
+     "flexure 1.2D+1.6L",
+     0.486,
+     "Mu 10.9 / φMn 22.5 kNm"
+    ],
+    [
+     "shear 1.2D+1.6L",
+     0.176,
+     "Vu 19.4 / φVn 110.2 kN"
+    ],
+    [
+     "deflection live",
+     0.267,
+     "1.6 mm vs 1L/360 = 5.8"
+    ],
+    [
+     "deflection total",
+     0.229,
+     "2.0 mm vs 1L/240 = 8.8"
+    ]
+   ],
+   "note": "landing beam span 2.1 m with 2 stringer reactions"
+  },
+  "ST_POST": {
+   "sec": "SHS100x100x3.2",
+   "ur": 0.095,
+   "checks": [
+    [
+     "axial",
+     0.095,
+     "Nu 20 / φPn 211 kN"
+    ]
+   ],
+   "note": "landing post H 2.7 m"
+  },
+  "SP_COL": {
+   "sec": "CHS165.2x5",
+   "ur": 0.395,
+   "checks": [
+    [
+     "axial + overturning",
+     0.395,
+     "Nu 38 kN, Mu 9.5 kNm (propped head)"
+    ]
+   ],
+   "note": "CHS centre column, head tied to the bridge south beam"
+  },
+  "SP_ARM": {
+   "sec": "H150x75x5x7",
+   "ur": 0.206,
+   "checks": [
+    [
+     "cantilever arm",
+     0.206,
+     "Mu 4.27 kNm (tread + 1.3 kN point at tip)"
+    ]
+   ],
+   "note": "tread arm cantilever 1.29 m"
+  },
+  "WP_G1": {
+   "sec": "H250x125x6x9",
+   "ur": 0.833,
+   "checks": [
+    [
+     "span 6.2 m wind + axial",
+     0.438,
+     "Mu 23.6 kNm, Nu 99 kN"
+    ],
+    [
+     "deflection span 6.2",
+     0.138,
+     "5 mm vs L/180"
+    ],
+    [
+     "gravity 1.2D+1.6L",
+     0.238,
+     "Nu 164 kN"
+    ],
+    [
+     "span 9.4 m wind + axial",
+     0.833,
+     "Mu 47.7 kNm, Nu 99 kN"
+    ],
+    [
+     "deflection span 9.4",
+     0.48,
+     "25 mm vs L/180"
+    ],
+    [
+     "gravity 1.2D+1.6L",
+     0.303,
+     "Nu 164 kN"
+    ]
+   ],
+   "note": "spans [6.2, 9.4], trib 3.7 m, wind 0.54 kPa"
+  },
+  "WP_G8": {
+   "sec": "H200x100x5.5x8",
+   "ur": 0.893,
+   "checks": [
+    [
+     "span 7.6 m wind + axial",
+     0.893,
+     "Mu 29.4 kNm, Nu 9 kN"
+    ],
+    [
+     "deflection span 7.6",
+     0.709,
+     "30 mm vs L/180"
+    ],
+    [
+     "gravity 1.2D+1.6L",
+     0.024,
+     "Nu 9 kN"
+    ]
+   ],
+   "note": "spans [7.6000000000000005], trib 5.4 m, wind 0.47 kPa"
+  },
+  "WP_G4": {
+   "sec": "H250x125x6x9",
+   "ur": 0.618,
+   "checks": [
+    [
+     "span 8.2 m wind + axial",
+     0.618,
+     "Mu 39.2 kNm, Nu 11 kN"
+    ],
+    [
+     "deflection span 8.2",
+     0.465,
+     "21 mm vs L/180"
+    ],
+    [
+     "gravity 1.2D+1.6L",
+     0.018,
+     "Nu 11 kN"
+    ]
+   ],
+   "note": "spans [8.2], trib 5.4 m, wind 0.54 kPa"
+  },
+  "WP_B": {
+   "sec": "H148x100x6x9",
+   "ur": 0.907,
+   "checks": [
+    [
+     "span 7.2 m wind + axial",
+     0.846,
+     "Mu 22.0 kNm, Nu 45 kN"
+    ],
+    [
+     "deflection span 7.2",
+     0.907,
+     "36 mm vs L/180"
+    ],
+    [
+     "gravity 1.2D+1.6L",
+     0.239,
+     "Nu 70 kN"
+    ]
+   ],
+   "note": "spans [7.2], trib 4.5 m, wind 0.47 kPa"
+  },
+  "MF_HI_END_COL": {
+   "sec": "H400x200x8x13",
+   "ur": 0.928,
+   "checks": [
+    [
+     "column N+M (H1-1)",
+     0.704,
+     "grid 1 0.9D+1.6W4: Nu 3 kN / φPn 1211, Mu 190 / φMn 270 kNm"
+    ],
+    [
+     "column shear",
+     0.085,
+     "grid 1 0.9D+1.6W4: Vu 40 / φVn 470 kN"
+    ],
+    [
+     "rafter N+M",
+     0.465,
+     "grid 1 1.2D+1.6Lr+0.5L: Nu 16 kN / φPn 1044, Mu 85 / φMn 185 kNm"
+    ],
+    [
+     "rafter shear",
+     0.093,
+     "grid 1 1.2D+1.6Lr+0.5L: Vu 34 / φVn 360 kN"
+    ],
+    [
+     "haunch N+M",
+     0.431,
+     "grid 1 1.2D+1.6Lr+0.5L: Nu 19 kN / φPn 1141, Mu 100 / φMn 236 kNm"
+    ],
+    [
+     "drift",
+     0.928,
+     "grid 1 W1: 71 mm vs H/200 = 76"
+    ],
+    [
+     "rafter deflection",
+     0.325,
+     "grid 1: 29 mm vs L/240 = 89"
+    ]
+   ],
+   "note": "frame HI_END: grids [1], base fixed",
+   "reactions": {
+    "67.75": {
+     "D": {
+      "A": [
+       7.2,
+       40.7,
+       -40.1
+      ],
+      "B": [
+       -5.0,
+       38.1,
+       26.2
+      ]
+     },
+     "L": {
+      "A": [
+       2.2,
+       1.3,
+       -20.9
+      ],
+      "B": [
+       1.8,
+       14.1,
+       -18.8
+      ]
+     },
+     "Lr": {
+      "A": [
+       3.6,
+       11.2,
+       -19.1
+      ],
+      "B": [
+       -3.6,
+       11.2,
+       19.1
+      ]
+     },
+     "W1": {
+      "A": [
+       -21.5,
+       -30.8,
+       122.3
+      ],
+      "B": [
+       -12.2,
+       -19.0,
+       57.9
+      ]
+     },
+     "W2": {
+      "A": [
+       -27.8,
+       -19.3,
+       133.0
+      ],
+      "B": [
+       -5.9,
+       -7.5,
+       47.2
+      ]
+     },
+     "W3": {
+      "A": [
+       12.2,
+       -19.0,
+       -57.8
+      ],
+      "B": [
+       21.5,
+       -30.8,
+       -122.3
+      ]
+     },
+     "W4": {
+      "A": [
+       5.9,
+       -7.5,
+       -47.1
+      ],
+      "B": [
+       27.8,
+       -19.3,
+       -133.0
+      ]
+     },
+     "W5": {
+      "A": [
+       6.8,
+       -30.7,
+       1.7
+      ],
+      "B": [
+       -6.8,
+       -30.7,
+       -1.7
+      ]
+     }
+    }
+   }
+  },
+  "MF_HI_END_RAF": {
+   "sec": "H350x175x7x11",
+   "ur": 0.465,
+   "checks": [],
+   "note": "see MF_HI_END_COL"
+  },
+  "MF_HI_COL": {
+   "sec": "H500x200x10x16",
+   "ur": 0.943,
+   "checks": [
+    [
+     "column N+M (H1-1)",
+     0.886,
+     "grid 2 0.9D+1.6W4: Nu -2 kN / φPn 1891, Mu 387 / φMn 437 kNm"
+    ],
+    [
+     "column shear",
+     0.11,
+     "grid 2 0.9D+1.6W4: Vu 81 / φVn 735 kN"
+    ],
+    [
+     "rafter N+M",
+     0.537,
+     "grid 3 1.2D+1.6Lr+0.5L: Nu 28 kN / φPn 1490, Mu 154 / φMn 291 kNm"
+    ],
+    [
+     "rafter shear",
+     0.135,
+     "grid 2 1.2D+1.6Lr+0.5L: Vu 63 / φVn 470 kN"
+    ],
+    [
+     "haunch N+M",
+     0.532,
+     "grid 2 1.2D+1.6Lr+0.5L: Nu 37 kN / φPn 1586, Mu 194 / φMn 373 kNm"
+    ],
+    [
+     "drift",
+     0.943,
+     "grid 3 W1: 72 mm vs H/200 = 76"
+    ],
+    [
+     "rafter deflection",
+     0.343,
+     "grid 3: 31 mm vs L/240 = 89"
+    ]
+   ],
+   "note": "frame HI: grids [2, 3], base fixed",
+   "reactions": {
+    "74.65": {
+     "D": {
+      "A": [
+       13.5,
+       69.9,
+       -75.7
+      ],
+      "B": [
+       -9.0,
+       66.3,
+       47.2
+      ]
+     },
+     "L": {
+      "A": [
+       4.4,
+       2.5,
+       -42.3
+      ],
+      "B": [
+       3.4,
+       27.5,
+       -37.5
+      ]
+     },
+     "Lr": {
+      "A": [
+       7.3,
+       22.2,
+       -38.8
+      ],
+      "B": [
+       -7.3,
+       22.2,
+       38.8
+      ]
+     },
+     "W1": {
+      "A": [
+       -43.2,
+       -61.2,
+       247.0
+      ],
+      "B": [
+       -24.1,
+       -38.0,
+       115.5
+      ]
+     },
+     "W2": {
+      "A": [
+       -55.7,
+       -38.3,
+       268.1
+      ],
+      "B": [
+       -11.6,
+       -15.1,
+       94.4
+      ]
+     },
+     "W3": {
+      "A": [
+       24.1,
+       -38.0,
+       -115.3
+      ],
+      "B": [
+       43.2,
+       -61.2,
+       -247.0
+      ]
+     },
+     "W4": {
+      "A": [
+       11.6,
+       -15.1,
+       -94.3
+      ],
+      "B": [
+       55.7,
+       -38.3,
+       -268.1
+      ]
+     },
+     "W5": {
+      "A": [
+       13.3,
+       -61.0,
+       4.7
+      ],
+      "B": [
+       -13.3,
+       -61.0,
+       -4.6
+      ]
+     }
+    },
+    "81.55": {
+     "D": {
+      "A": [
+       13.0,
+       69.7,
+       -70.7
+      ],
+      "B": [
+       -10.8,
+       66.5,
+       56.8
+      ]
+     },
+     "L": {
+      "A": [
+       0.5,
+       0.3,
+       -5.1
+      ],
+      "B": [
+       0.4,
+       3.4,
+       -4.6
+      ]
+     },
+     "Lr": {
+      "A": [
+       7.3,
+       22.2,
+       -38.8
+      ],
+      "B": [
+       -7.3,
+       22.2,
+       38.8
+      ]
+     },
+     "W1": {
+      "A": [
+       -43.2,
+       -61.2,
+       247.0
+      ],
+      "B": [
+       -24.1,
+       -38.0,
+       115.5
+      ]
+     },
+     "W2": {
+      "A": [
+       -55.7,
+       -38.3,
+       268.1
+      ],
+      "B": [
+       -11.6,
+       -15.1,
+       94.4
+      ]
+     },
+     "W3": {
+      "A": [
+       24.1,
+       -38.0,
+       -115.3
+      ],
+      "B": [
+       43.2,
+       -61.2,
+       -247.0
+      ]
+     },
+     "W4": {
+      "A": [
+       11.6,
+       -15.1,
+       -94.3
+      ],
+      "B": [
+       55.7,
+       -38.3,
+       -268.1
+      ]
+     },
+     "W5": {
+      "A": [
+       13.3,
+       -61.0,
+       4.7
+      ],
+      "B": [
+       -13.3,
+       -61.0,
+       -4.6
+      ]
+     }
+    }
+   }
+  },
+  "MF_HI_RAF": {
+   "sec": "H400x200x8x13",
+   "ur": 0.537,
+   "checks": [],
+   "note": "see MF_HI_COL"
+  },
+  "MF_STEP_COL": {
+   "sec": "H400x200x8x13",
+   "ur": 0.931,
+   "checks": [
+    [
+     "column N+M (H1-1)",
+     0.72,
+     "grid 4 1.2D+1.6W3+0.5L+0.5Lr: Nu 123 kN / φPn 1211, Mu 181 / φMn 270 kNm"
+    ],
+    [
+     "column shear",
+     0.071,
+     "grid 4 0.9D+1.6W2: Vu 33 / φVn 470 kN"
+    ],
+    [
+     "rafter N+M",
+     0.458,
+     "grid 4 1.2D+1.6Lr+0.5L: Nu 15 kN / φPn 1044, Mu 83 / φMn 185 kNm"
+    ],
+    [
+     "rafter shear",
+     0.091,
+     "grid 4 1.2D+1.6Lr+0.5L: Vu 33 / φVn 360 kN"
+    ],
+    [
+     "haunch N+M",
+     0.408,
+     "grid 4 1.2D+1.6Lr+0.5L: Nu 19 kN / φPn 1141, Mu 94 / φMn 236 kNm"
+    ],
+    [
+     "low rafter N+M",
+     0.85,
+     "grid 4 1.2D+1.6Lr+0.5L: Nu -1 kN / φPn 1785, Mu 311 / φMn 366 kNm"
+    ],
+    [
+     "drift",
+     0.931,
+     "grid 4 W1: 71 mm vs H/200 = 76"
+    ],
+    [
+     "rafter deflection",
+     0.315,
+     "grid 4: 28 mm vs L/240 = 89"
+    ]
+   ],
+   "note": "frame STEP: grids [4], base fixed",
+   "reactions": {
+    "88.45": {
+     "D": {
+      "A": [
+       7.7,
+       70.1,
+       -42.5
+      ],
+      "B": [
+       -7.7,
+       150.8,
+       24.5
+      ]
+     },
+     "L": {
+      "A": [
+       2.1,
+       0.2,
+       -12.0
+      ],
+      "B": [
+       -2.1,
+       84.4,
+       -6.8
+      ]
+     },
+     "Lr": {
+      "A": [
+       2.7,
+       25.7,
+       -15.6
+      ],
+      "B": [
+       -2.7,
+       25.7,
+       15.6
+      ]
+     },
+     "W1": {
+      "A": [
+       -24.3,
+       -70.8,
+       133.5
+      ],
+      "B": [
+       -9.4,
+       -59.0,
+       46.7
+      ]
+     },
+     "W2": {
+      "A": [
+       -25.1,
+       -44.3,
+       122.4
+      ],
+      "B": [
+       -8.6,
+       -32.5,
+       57.8
+      ]
+     },
+     "W3": {
+      "A": [
+       9.4,
+       -59.0,
+       -46.6
+      ],
+      "B": [
+       24.3,
+       -70.8,
+       -133.4
+      ]
+     },
+     "W4": {
+      "A": [
+       8.6,
+       -32.5,
+       -57.7
+      ],
+      "B": [
+       25.1,
+       -44.3,
+       -122.4
+      ]
+     },
+     "W5": {
+      "A": [
+       1.8,
+       -61.3,
+       21.4
+      ],
+      "B": [
+       -1.8,
+       -61.3,
+       -21.4
+      ]
+     }
+    }
+   }
+  },
+  "MF_STEP_RAF": {
+   "sec": "H350x175x7x11",
+   "ur": 0.85,
+   "checks": [],
+   "note": "see MF_STEP_COL"
+  },
+  "MF_STEP_LRAF": {
+   "sec": "H450x200x9x14",
+   "ur": 0.85,
+   "checks": [],
+   "note": "see MF_STEP_COL"
+  },
+  "MF_LO_MEZZ_COL": {
+   "sec": "H450x200x9x14",
+   "ur": 0.922,
+   "checks": [
+    [
+     "column N+M (H1-1)",
+     0.922,
+     "grid 5 1.2D+1.6Lr+0.5L: Nu 94 kN / φPn 1620, Mu 302 / φMn 339 kNm"
+    ],
+    [
+     "column shear",
+     0.073,
+     "grid 5 1.2D+1.6Lr+0.5L: Vu 44 / φVn 595 kN"
+    ],
+    [
+     "rafter N+M",
+     0.504,
+     "grid 5 1.2D+1.6Lr+0.5L: Nu 44 kN / φPn 1785, Mu 180 / φMn 366 kNm"
+    ],
+    [
+     "rafter shear",
+     0.119,
+     "grid 5 1.2D+1.6Lr+0.5L: Vu 71 / φVn 595 kN"
+    ],
+    [
+     "haunch N+M",
+     0.454,
+     "grid 5 1.2D+1.6Lr+0.5L: Nu 51 kN / φPn 1804, Mu 207 / φMn 470 kNm"
+    ],
+    [
+     "drift",
+     0.567,
+     "grid 5 W1: 27 mm vs H/150 = 48"
+    ],
+    [
+     "rafter deflection",
+     0.295,
+     "grid 5: 26 mm vs L/240 = 89"
+    ]
+   ],
+   "note": "frame LO_MEZZ: grids [5], base pinned",
+   "reactions": {
+    "97.45": {
+     "D": {
+      "A": [
+       20.7,
+       60.8,
+       0.0
+      ],
+      "B": [
+       -20.7,
+       139.7,
+       0.0
+      ]
+     },
+     "L": {
+      "A": [
+       1.7,
+       1.2,
+       0.0
+      ],
+      "B": [
+       -1.7,
+       83.4,
+       0.0
+      ]
+     },
+     "Lr": {
+      "A": [
+       11.0,
+       25.2,
+       0.0
+      ],
+      "B": [
+       -11.0,
+       25.2,
+       0.0
+      ]
+     },
+     "W1": {
+      "A": [
+       -33.7,
+       -59.0,
+       0.0
+      ],
+      "B": [
+       3.9,
+       -38.8,
+       -0.0
+      ]
+     },
+     "W2": {
+      "A": [
+       -31.3,
+       -36.4,
+       -0.0
+      ],
+      "B": [
+       1.5,
+       -16.2,
+       -0.0
+      ]
+     },
+     "W3": {
+      "A": [
+       -3.9,
+       -38.8,
+       -0.0
+      ],
+      "B": [
+       33.7,
+       -59.1,
+       0.0
+      ]
+     },
+     "W4": {
+      "A": [
+       -1.6,
+       -16.3,
+       -0.0
+      ],
+      "B": [
+       31.3,
+       -36.5,
+       0.0
+      ]
+     },
+     "W5": {
+      "A": [
+       -13.8,
+       -60.2,
+       0.0
+      ],
+      "B": [
+       13.8,
+       -60.2,
+       -0.0
+      ]
+     }
+    }
+   }
+  },
+  "MF_LO_MEZZ_RAF": {
+   "sec": "H450x200x9x14",
+   "ur": 0.504,
+   "checks": [],
+   "note": "see MF_LO_MEZZ_COL"
+  },
+  "MF_LO_COL": {
+   "sec": "H450x200x9x14",
+   "ur": 0.8,
+   "checks": [
+    [
+     "column N+M (H1-1)",
+     0.8,
+     "grid 7 1.2D+1.6Lr+0.5L: Nu 76 kN / φPn 1620, Mu 263 / φMn 339 kNm"
+    ],
+    [
+     "column shear",
+     0.067,
+     "grid 6 0.9D+1.6W5: Vu 40 / φVn 595 kN"
+    ],
+    [
+     "rafter N+M",
+     0.663,
+     "grid 6 1.2D+1.6Lr+0.5L: Nu 37 kN / φPn 1044, Mu 119 / φMn 185 kNm"
+    ],
+    [
+     "rafter shear",
+     0.159,
+     "grid 7 1.2D+1.6Lr+0.5L: Vu 57 / φVn 360 kN"
+    ],
+    [
+     "haunch N+M",
+     0.81,
+     "grid 7 1.2D+1.6Lr+0.5L: Nu 43 kN / φPn 1141, Mu 187 / φMn 236 kNm"
+    ],
+    [
+     "drift",
+     0.756,
+     "grid 7 W1: 36 mm vs H/150 = 48"
+    ],
+    [
+     "rafter deflection",
+     0.424,
+     "grid 7: 38 mm vs L/240 = 89"
+    ]
+   ],
+   "note": "frame LO: grids [6, 7], base pinned",
+   "reactions": {
+    "104.05": {
+     "D": {
+      "A": [
+       17.0,
+       49.8,
+       0.0
+      ],
+      "B": [
+       -17.0,
+       47.2,
+       0.0
+      ]
+     },
+     "L": {
+      "A": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "B": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "Lr": {
+      "A": [
+       10.3,
+       21.3,
+       0.0
+      ],
+      "B": [
+       -10.3,
+       21.3,
+       0.0
+      ]
+     },
+     "W1": {
+      "A": [
+       -30.5,
+       -50.0,
+       -0.0
+      ],
+      "B": [
+       5.1,
+       -32.8,
+       -0.0
+      ]
+     },
+     "W2": {
+      "A": [
+       -27.8,
+       -30.9,
+       -0.0
+      ],
+      "B": [
+       2.4,
+       -13.7,
+       0.0
+      ]
+     },
+     "W3": {
+      "A": [
+       -5.1,
+       -32.8,
+       -0.0
+      ],
+      "B": [
+       30.5,
+       -50.0,
+       0.0
+      ]
+     },
+     "W4": {
+      "A": [
+       -2.4,
+       -13.7,
+       -0.0
+      ],
+      "B": [
+       27.8,
+       -30.9,
+       0.0
+      ]
+     },
+     "W5": {
+      "A": [
+       -13.7,
+       -51.0,
+       0.0
+      ],
+      "B": [
+       13.7,
+       -51.0,
+       0.0
+      ]
+     }
+    },
+    "110.65": {
+     "D": {
+      "A": [
+       17.0,
+       49.8,
+       -0.0
+      ],
+      "B": [
+       -17.0,
+       47.2,
+       0.0
+      ]
+     },
+     "L": {
+      "A": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "B": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "Lr": {
+      "A": [
+       10.3,
+       21.3,
+       0.0
+      ],
+      "B": [
+       -10.3,
+       21.3,
+       0.0
+      ]
+     },
+     "W1": {
+      "A": [
+       -30.5,
+       -50.0,
+       -0.0
+      ],
+      "B": [
+       5.1,
+       -32.8,
+       -0.0
+      ]
+     },
+     "W2": {
+      "A": [
+       -27.8,
+       -30.9,
+       -0.0
+      ],
+      "B": [
+       2.4,
+       -13.7,
+       0.0
+      ]
+     },
+     "W3": {
+      "A": [
+       -5.1,
+       -32.8,
+       -0.0
+      ],
+      "B": [
+       30.5,
+       -50.0,
+       -0.0
+      ]
+     },
+     "W4": {
+      "A": [
+       -2.4,
+       -13.7,
+       -0.0
+      ],
+      "B": [
+       27.8,
+       -30.9,
+       -0.0
+      ]
+     },
+     "W5": {
+      "A": [
+       -13.7,
+       -51.0,
+       -0.0
+      ],
+      "B": [
+       13.7,
+       -51.0,
+       0.0
+      ]
+     }
+    }
+   }
+  },
+  "MF_LO_RAF": {
+   "sec": "H350x175x7x11",
+   "ur": 0.81,
+   "checks": [],
+   "note": "see MF_LO_COL"
+  },
+  "MF_LO_END_COL": {
+   "sec": "H350x175x7x11",
+   "ur": 0.929,
+   "checks": [
+    [
+     "column N+M (H1-1)",
+     0.929,
+     "grid 8 1.2D+1.6Lr+0.5L: Nu 45 kN / φPn 990, Mu 153 / φMn 169 kNm"
+    ],
+    [
+     "column shear",
+     0.06,
+     "grid 8 1.2D+1.6Lr+0.5L: Vu 22 / φVn 360 kN"
+    ],
+    [
+     "rafter N+M",
+     0.702,
+     "grid 8 1.2D+1.6Lr+0.5L: Nu 22 kN / φPn 691, Mu 75 / φMn 110 kNm"
+    ],
+    [
+     "rafter shear",
+     0.119,
+     "grid 8 1.2D+1.6Lr+0.5L: Vu 34 / φVn 287 kN"
+    ],
+    [
+     "haunch N+M",
+     0.788,
+     "grid 8 1.2D+1.6Lr+0.5L: Nu 25 kN / φPn 804, Mu 108 / φMn 140 kNm"
+    ],
+    [
+     "drift",
+     0.787,
+     "grid 8 W1: 38 mm vs H/150 = 48"
+    ],
+    [
+     "rafter deflection",
+     0.516,
+     "grid 8: 46 mm vs L/240 = 89"
+    ]
+   ],
+   "note": "frame LO_END: grids [8], base pinned",
+   "reactions": {
+    "117.25": {
+     "D": {
+      "A": [
+       10.0,
+       30.1,
+       0.0
+      ],
+      "B": [
+       -10.0,
+       28.1,
+       0.0
+      ]
+     },
+     "L": {
+      "A": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "B": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "Lr": {
+      "A": [
+       5.8,
+       12.3,
+       0.0
+      ],
+      "B": [
+       -5.8,
+       12.3,
+       0.0
+      ]
+     },
+     "W1": {
+      "A": [
+       -16.5,
+       -28.6,
+       -0.0
+      ],
+      "B": [
+       3.9,
+       -19.3,
+       -0.0
+      ]
+     },
+     "W2": {
+      "A": [
+       -14.5,
+       -17.5,
+       -0.0
+      ],
+      "B": [
+       1.9,
+       -8.3,
+       -0.0
+      ]
+     },
+     "W3": {
+      "A": [
+       -3.9,
+       -19.3,
+       0.0
+      ],
+      "B": [
+       16.5,
+       -28.6,
+       0.0
+      ]
+     },
+     "W4": {
+      "A": [
+       -1.9,
+       -8.3,
+       0.0
+      ],
+      "B": [
+       14.5,
+       -17.5,
+       -0.0
+      ]
+     },
+     "W5": {
+      "A": [
+       -8.5,
+       -29.5,
+       -0.0
+      ],
+      "B": [
+       8.5,
+       -29.5,
+       -0.0
+      ]
+     }
+    }
+   }
+  },
+  "MF_LO_END_RAF": {
+   "sec": "H300x150x6.5x9",
+   "ur": 0.788,
+   "checks": [],
+   "note": "see MF_LO_END_COL"
+  },
+  "ROD_ROOF_HI": {
+   "sec": "RB30",
+   "ur": 0.87,
+   "checks": [
+    [
+     "tension (threaded)",
+     0.87,
+     "Tu 131 kN, L 8.8 m"
+    ]
+   ],
+   "note": "high roof X-brace: gable force 376 kN, 55 % to roof, panel shear 103 kN"
+  },
+  "ROD_ROOF_LO": {
+   "sec": "RB20",
+   "ur": 0.877,
+   "checks": [
+    [
+     "tension (threaded)",
+     0.877,
+     "Tu 59 kN, L 8.5 m"
+    ]
+   ],
+   "note": "low roof X-brace: gable 8 force 165 kN"
+  },
+  "ROD_WALL_HI": {
+   "sec": "CHS114.3x4.5",
+   "ur": 0.872,
+   "checks": [
+    [
+     "compression diagonal (Lc = L/2)",
+     0.872,
+     "Nu 114 kN, Lc 5.28 m"
+    ],
+    [
+     "tension diagonal",
+     0.347,
+     "Tu 114 kN"
+    ],
+    [
+     "KL/r ≤ 200",
+     0.68,
+     ""
+    ]
+   ],
+   "note": "CHS X-brace bay 3-4 (A and B), tension + compression: eave 103 kN + low-zone line A 45 kN"
+  },
+  "ROD_WALL_LO": {
+   "sec": "RB24",
+   "ur": 0.675,
+   "checks": [
+    [
+     "tension (threaded)",
+     0.675,
+     "Tu 65 kN, L 9.5 m"
+    ]
+   ],
+   "note": "wall X-brace line B bay 7-8"
+  },
+  "STRUT_ROOF": {
+   "sec": "CHS114.3x4.5",
+   "ur": 0.888,
+   "checks": [
+    [
+     "compression",
+     0.674,
+     "Nu 52 kN, L 6.9 m"
+    ],
+    [
+     "KL/r ≤ 200",
+     0.888,
+     ""
+    ]
+   ],
+   "note": "roof strut at panel points (gable post reactions)"
+  },
+  "STRUT_WALL": {
+   "sec": "CHS165.2x5",
+   "ur": 0.609,
+   "checks": [
+    [
+     "compression",
+     0.585,
+     "Nu 149 kN, L 6.9 m"
+    ],
+    [
+     "KL/r ≤ 200",
+     0.609,
+     ""
+    ]
+   ],
+   "note": "wall strut at +7.0 / +7.6 tiers"
+  },
+  "EAVE_HI": {
+   "sec": "CHS139.8x4.5",
+   "ur": 0.721,
+   "checks": [
+    [
+     "compression",
+     0.721,
+     "Nu 103 kN, L 6.9 m"
+    ],
+    [
+     "KL/r ≤ 200",
+     0.721,
+     ""
+    ]
+   ],
+   "note": "eave strut grid 1 -> bay 3-4 (compression from roof bracing)"
+  },
+  "EAVE_LO": {
+   "sec": "CHS139.8x4.5",
+   "ur": 0.94,
+   "checks": [
+    [
+     "compression",
+     0.54,
+     "Nu 45 kN, L 9.0 m"
+    ],
+    [
+     "KL/r ≤ 200",
+     0.94,
+     ""
+    ]
+   ],
+   "note": "low eave strut line A, 4 bays (9.0 m lobby bay governs) into node A/4"
+  }
+ }
+}
