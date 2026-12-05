@@ -11,15 +11,15 @@ RIB_Y0, RIB_Y1 = 66.10, 119.10
 RIB_BOARD, RIB_D = 0.012, 0.150
 xw = lambda y: float(np.interp(y, [p[0] for p in PLAN], [p[1] for p in PLAN]))
 rtop = lambda y: float(np.interp(y, [p[0] for p in RIB_TOP], [p[1] for p in RIB_TOP]))
-S_RIB_E = G('RIB_E', RHS(150, 50, 3.2))      # perimeter edge member (exposed face 150)
+S_RIB_E = G('RIB_E', RHS(150, 50, 3.2))      # max depth 150 = ribbon edge      # perimeter edge member (exposed face 150)
 S_RIB_J = G('RIB_J', RHS(100, 50, 2.3))      # cross joist 50x100 @ 1.2
 S_RIB_X = G('RIB_X', RHS(150, 50, 3.2))      # grid bracket column A -> post -> inner edge
 S_RIB_P = G('RIB_P', SHS(100, 3.2))          # post on the glass line
-RIB_BASE = {67.75: 0.2, 74.65: 0.2, 81.55: 1.0, 88.45: 1.1, 97.45: 1.0, 104.05: 1.0, 110.65: 0.0, 117.25: 0.0}
+RIB_BASE = {92.95: 1.0, 67.75: 0.2, 74.65: 0.2, 81.55: 1.0, 88.45: 1.1, 97.45: 1.0, 104.05: 1.0, 110.65: 0.0, 117.25: 0.0}
 dE_ = SEC[S_RIB_E]['h'] / 1000; dJ_ = SEC[S_RIB_J]['h'] / 1000; dX_ = SEC[S_RIB_X]['h'] / 1000
 zc = lambda y, d: rtop(y) - RIB_BOARD - d / 2          # member centreline under the board
 # edge members (outer + inner), split at the zig-zag vertices, the 95.5 step and the grids
-cuts = sorted(set([round(p[0], 3) for p in PLAN] + [95.50] + [round(g, 3) for g in GY]))
+cuts = sorted(set([round(p[0], 3) for p in PLAN] + [95.50, 92.95] + [round(g, 3) for g in GY]))
 cuts = [c for c in cuts if RIB_Y0 <= c <= RIB_Y1]
 for ya, yb in zip(cuts[:-1], cuts[1:]):
     yb_ = yb - (0.002 if abs(yb - 95.50) < 1e-6 else 0)                 # step: lower level starts at 95.501
@@ -30,18 +30,16 @@ for ya, yb in zip(cuts[:-1], cuts[1:]):
 for z_ in (4.2, 3.6):
     mem('B', 'RIB', 'RIB-S', 3, [xw(95.5) + 0.05, 95.5, z_ - RIB_BOARD - dE_ / 2], [xe(95.5) - 0.05, 95.5, z_ - RIB_BOARD - dE_ / 2], S_RIB_E,
         f'ribbon step trimmer +{z_}')
-# joists @ 1.2 between the edges (top flush with the edge members)
-for yy in np.arange(math.ceil(RIB_Y0 / 1.2) * 1.2, RIB_Y1, 1.2):
-    if any(abs(yy - g) < 0.25 for g in GY) or abs(yy - 95.5) < 0.2: continue      # grid brackets / step trimmer take these
-    mem('J', 'RIB', 'RIB-J', 3, [xw(yy) + 0.05, yy, zc(yy, dJ_)], [xe(yy) - 0.05, yy, zc(yy, dJ_)], S_RIB_J, f'ribbon joist y{yy:.2f}')
+# no steel joists: the ribbon box (top, sides, underside) is gypsum on a light-gauge ceiling frame between the edge beams
+# (Surf 5 Dec 2026: "ทำเป็นงานยิปซัมให้หมด คิดแค่น้ำหนักตัวเองเหมือนงานฝ้า") -> priced in the BOQ as ceiling work, not steel
 # grid supports: post (glass-line side, inside the ribbon) + bracket from column A face over the post to the inner edge
 RIB_POSTS = []
-for g in GY:
+for g in GY + [92.95]:                                                          # 92.95: mid post of the 9.0 m entrance bay
     xin = xe(g); xp = -2.10 if xin < -1.5 else -1.85                         # -2.10: outside the glass (-1.97); -1.85: inside
     zb = zc(g, dX_)
-    xa_face = XFACE_A + SEC[S_COL_HI if HIGH(g) else S_COL_LO]['h'] / 1000
+    xa_face = XFACE_A + SEC[S_COL_HI if HIGH(g) else S_COL_LO]['h'] / 1000 if g in GY else xw(g) + 0.05
     mem('B', 'RIB', f'RIB-{y_name(g)}', 3, [xa_face, g, zb], [xin - 0.05, g, zb], S_RIB_X, f'ribbon grid bracket {y_name(g)}',
-        note='end plate to column A inner flange; continuous over the post; edge members seated on top', web=[0, 1, 0])
+        note='end plate to column A inner flange; continuous over the post; edge members seated on top' if g in GY else 'cross beam on the mid post', web=[0, 1, 0])
     mem('C', 'RIB', f'RIB-{y_name(g)}', 3, [xp, g, RIB_BASE[g]], [xp, g, zb - dX_ / 2], S_RIB_P, f'ribbon post {y_name(g)}', web=[1, 0, 0],
         note='base plate + 4 anchors on the slab / footing')
     RIB_POSTS.append((xp, g))

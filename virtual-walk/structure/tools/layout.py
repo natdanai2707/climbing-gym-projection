@@ -41,6 +41,7 @@ tos_floor = lambda top: round(top - FIN - SLAB, 3)
 # H: h,b,tw,tf | C (lipped channel): h,b,c,t | SHS: b,t | CHS: d,t | RB: d | L: a,t | PL: w,t | FB: w,t
 SEC = {}
 def H(h, b, tw, tf): n = f'H{h}x{b}x{tw:g}x{tf:g}'; SEC[n] = dict(t='H', h=h, b=b, tw=tw, tf=tf); return n
+def BH(h, b, tw, tf): n = f'BH{h}x{b}x{tw:g}x{tf:g}'; SEC[n] = dict(t='H', h=h, b=b, tw=tw, tf=tf, built=True); return n
 def CL(h, b, c, t): n = f'C{h}x{b}x{c}x{t:g}'; SEC[n] = dict(t='C', h=h, b=b, c=c, tw=t, tf=t); return n
 def SHS(b, t): n = f'SHS{b}x{b}x{t:g}'; SEC[n] = dict(t='SHS', h=b, b=b, tw=t); return n
 def RHS(h, b, t): n = f'RHS{h}x{b}x{t:g}'; SEC[n] = dict(t='SHS', h=h, b=b, tw=t); return n
@@ -51,6 +52,7 @@ import re
 def secdef(n):
     v = [float(x) for x in re.findall(r'[\d.]+', n)]; iv = lambda x: int(x) if x == int(x) else x
     if n.startswith('H'): return H(*map(iv, v[:4]))
+    if n.startswith('BH'): return BH(*map(iv, v[:4]))
     if n.startswith('C') and not n.startswith('CHS'): return CL(*map(iv, v[:4]))
     if n.startswith('SHS'): return SHS(iv(v[0]), v[2])
     if n.startswith('RHS'): return RHS(iv(v[0]), iv(v[1]), v[2])
@@ -174,7 +176,9 @@ mem('WP', 'MAIN', 'WB', 1, [XB, 92.95, BASE], [XB, 92.95, EAVE_LO - 0.36], S_GPB
 # ================================================================ 2. roof: purlins, sag rods, eave struts, bracing (phase 2)
 def purlin_xs():
     # eave purlins just inside the deepest column face (columns rise to the rafter top + end-plate extension)
-    xs = list(np.linspace(XFACE_A + 0.60, XR - 0.12, 10)) + list(np.linspace(XR + 0.12, XFACE_B - 0.60, 10))
+    sp_ = float(os.environ.get('PUR_SP', '1.175')) if ECO else 1.175
+    n_ = 10 if abs(sp_ - 1.175) < 1e-6 else math.ceil((XR - 0.12 - XFACE_A - 0.60) / sp_) + 1
+    xs = list(np.linspace(XFACE_A + 0.60, XR - 0.12, n_)) + list(np.linspace(XR + 0.12, XFACE_B - 0.60, n_))
     return [round(x, 3) for x in xs]
 PX = purlin_xs()
 COURT = (88.75, 95.5)                    # open courtyard roof cut-out west of the glass line (x < -1.98)
@@ -192,10 +196,10 @@ for y0, y1, E, bn in roof_bays():
         z = tos_roof(x, E) + hp / 2
         mem('P', 'ROOF', f'RF{bn}', 2, [x, y0, z], [x, y1, z], sp, f'purlin bay {bn}', web=[-math.sin(math.radians(5)) * np.sign(x - XR) or 0, 0, 1])
     # sag rods: 1 line at mid-span (2 lines at third points for 9 m), each slope eave->ridge
-    ns = 2                                    # sag rods at third points (uplift: R-factor method needs them)
+    ns = 1 if (ECO and os.environ.get('PUR') == 'Z') else 2   # lapped Z: one sag row; C: sag rods at third points (uplift: R-factor method needs them)
     for k in range(1, ns + 1):
         ys = y0 + (y1 - y0) * k / (ns + 1)
-        for xa, xb in ((PX[0], PX[9]), (PX[10], PX[19])):
+        for xa, xb in ((PX[0], PX[len(PX) // 2 - 1]), (PX[len(PX) // 2], PX[-1])):
             mem('SR', 'ROOF', f'RF{bn}', 2, [xa, ys, tos_roof(xa, E) + hp / 2], [xb, ys, tos_roof(xb, E) + hp / 2], S_SAG, f'sag rod {bn}')
     if bn == '4-5':    # trimmer on the courtyard edge
         mem('P', 'ROOF', 'RF4-5', 2, [-1.80, y0, tos_roof(-1.80, E) + hp / 2], [-1.80, y1, tos_roof(-1.80, E) + hp / 2], S_PUR9, 'courtyard edge purlin')
@@ -404,6 +408,8 @@ BD_TOP = 6.3; tb = tos_floor(BD_TOP); dG, dJb = SEC[S_BD_G]['h'] / 1000, SEC[S_B
 BDN = 74.05
 BDW = 0.05 if ECO else -1.35
 mem('C', 'BD', 'BD', 4, [BDW, BDN, FFL], [BDW, BDN, tb - dG - 0.016], S_BD_C, 'bouldering deck column NW', web=[0, 1, 0])
+if ECO and os.environ.get('BD') == 'col':      # lean option: 3rd column at the fall-zone edge, girder 2 x 6.0 m
+    mem('C', 'BD', 'BD', 4, [6.08, BDN, FFL], [6.08, BDN, tb - dG - 0.016], S_BD_C, 'bouldering deck column mid (fall-zone edge)', web=[0, 1, 0])
 mem('C', 'BD', 'BD', 4, [12.10, BDN, FFL], [12.10, BDN, tb - dG - 0.016], S_BD_C, 'bouldering deck column NE', web=[0, 1, 0])
 mem('B', 'BD', 'BD', 4, [-1.35, BDN, tb - dG / 2], [12.10, BDN, tb - dG / 2], S_BD_G, 'bouldering deck north girder (13.45 m)' if not ECO else 'bouldering deck north girder (12.05 m + 1.40 cantilever)',
     note='no column in the fall zone; option: SM520 H600x300')

@@ -11,6 +11,17 @@ D = paths.OUT
 LAY = json.load(open(os.path.join(D, 'layout.json')))
 MEM = LAY['members']
 g9 = 9.81e-3                                    # kg -> kN
+ECO = paths.ECO
+# lean study options (PLAN=eco): env overrides, defaults = recommended eco set
+OPT = dict(FRAME=os.environ.get('FRAME', 'rolled'),      # rolled | built (welded plate I, S-2000 shop)
+           BASE_HI=os.environ.get('BASE_HI', 'fixed'),   # fixed | pinned (high zone, grids 1-4)
+           LL_CM=float(os.environ.get('LL_CM', '5.0')),  # co-working + walkway live load kPa
+           PUR=os.environ.get('PUR', 'C'),               # C (simple, 2 sag rows) | Z (lapped continuous, 1 sag row)
+           PUR_SP=float(os.environ.get('PUR_SP', '1.175')),
+           BD=os.environ.get('BD', 'girder'),            # girder (no column in the fall zone) | col (2 columns at the fall-zone edge)
+           BD_FLOOR=os.environ.get('BD_FLOOR', 'composite'),  # composite 120 | light (ply/board on joists)
+           TF=float(os.environ.get('TF', '1.2')),
+           ULIM=float(os.environ.get('ULIM', '0.95' if paths.ECO else '1.0')))
 FY = 245.0; FU = 400.0; FY_CF = 245.0; FY_STK = 235.0; FY_ROD = 235.0; FU_ROD = 380.0
 
 # ================================================================ design basis
@@ -29,7 +40,7 @@ BASIS = dict(
     vibration='AISC DG11 walking: co-working / front L2 ap/g <= 0.5 %; bouldering deck ap/g <= 1.5 % and fn >= 9 Hz (target)',
     materials='SS400 Fy 245 (hot-rolled H, plates), TIS 1228 SSC400 Fy 245 (lipped C), STKR400 Fy 245 (SHS), STK400 Fy 235 (CHS), SR24 rods Fy 235 / Fu 380')
 
-q = 0.5 * 1.25 * 25 ** 2 * 1.2 / 1000           # kPa
+q = 0.5 * 1.25 * 25 ** 2 * OPT['TF'] / 1000           # kPa
 Ce = lambda z: max(0.9, (z / 10) ** 0.2)
 qh_hi, qh_lo = q * Ce(15.95), q * Ce(8.0)
 CPI = 0.3
@@ -51,6 +62,18 @@ SHS_ALL = sorted([n for n, p in LIB.items() if p['t'] == 'SHS'], key=lambda n: L
 CHS_ALL = sorted([n for n, p in LIB.items() if p['t'] == 'CHS'], key=lambda n: LIB[n]['kgm'])
 RB_ALL = sorted([n for n, p in LIB.items() if p['t'] == 'RB'], key=lambda n: LIB[n]['kgm'])
 
+if OPT['FRAME'] == 'built':
+    for h_ in range(350, 751, 50):
+        for b_ in (150, 200):
+            for tw_ in (6,):
+                for tf_ in (10, 12, 16):
+                    if (h_ - 2 * tf_) / tw_ > 3.76 * math.sqrt(E / FY) or b_ / 2 / tf_ > 0.38 * math.sqrt(E / FY) * 1.6: continue
+                    p_ = built_I(h_, b_, tw_, tf_); p_['built'] = True; LIB[f'BH{h_}x{b_}x{tw_}x{tf_}'] = p_
+BH_ALL = sorted([n for n in LIB if n.startswith('BH')], key=lambda n: LIB[n]['kgm'])
+if ECO:   # light RHS on the Thai market (S-2000 price list: 150x50x3.2, 150x75x3.2, 125x50x3.2, 100x50x2.3/3.2, 75x75x3.2)
+    for (h_, b_, t_) in ((150, 50, 2.3), (150, 50, 3.2), (150, 75, 3.2), (125, 50, 3.2), (100, 50, 2.3), (75, 75, 2.3)):
+        LIB[name_SHS(h_, b_, t_)] = props_SHS(h_, b_, t_)
+    SHS_ALL = sorted([n for n, p in LIB.items() if p['t'] == 'SHS'], key=lambda n: LIB[n]['kgm'])
 SIZES, CALC = {}, {}
 def record(grp, sec, checks, note='', extra=None):
     ur = max(c[1] for c in checks)
@@ -105,7 +128,7 @@ def pick(cands, fn, maxdepth=None, mindepth=0, minb=0):
         if maxdepth and p['h'] > maxdepth: continue
         if p['h'] < mindepth or p['b'] < minb: continue
         ch = fn(s)
-        if max(c[1] for c in ch) <= 1.0: return s, ch
+        if max(c[1] for c in ch) <= OPT['ULIM']: return s, ch
         if best is None or max(c[1] for c in ch) < max(c[1] for c in best[1]): best = (s, ch)
     return best
 
@@ -143,22 +166,23 @@ def purlin(span, sp, grp):
     wD = (0.15 + 0.20) * sp; wLr = 0.30 * sp; wW = -(1.3 + CPI) * qh_hi * sp      # uplift (zone 2 + internal)
     def fn(s):
         p = LIB[s]; sw = p['kgm'] * g9
-        Mg = max((1.2 * (wD + sw) + 1.6 * wLr) * span ** 2 / 8, 1.2 * (wD + sw) * span ** 2 / 8 + 1.6 * 1.0 * span / 4)
-        Mu_up = (1.6 * abs(wW) - 0.9 * (wD + sw)) * span ** 2 / 8
+        km, kd = (1 / 10, 0.55) if OPT['PUR'] == 'Z' else (1 / 8, 1.0)     # lapped Z: end-span moment wL2/10, deflection ~0.55 of simple
+        Mg = max((1.2 * (wD + sw) + 1.6 * wLr) * span ** 2 * km, 1.2 * (wD + sw) * span ** 2 * km + 1.6 * 1.0 * span / 4)
+        Mu_up = (1.6 * abs(wW) - 0.9 * (wD + sw)) * span ** 2 * km
         if p['t'] == 'C':
             Mc_g = flex_C(p, FY_CF, True); Mc_u = flex_C(p, FY_CF, False)
         else:
             Mc_g = flex_I(p, FY, 0.0); Mc_u = flex_I(p, FY, span / 3 * 1000, 1.0)
         EI = E * p['Ix'] * 1e-9
-        dW = 5 * (abs(wW) - (wD + sw)) * span ** 4 / (384 * EI); dL = 5 * (wLr + wD + sw) * span ** 4 / (384 * EI)
+        dW = kd * 5 * (abs(wW) - (wD + sw)) * span ** 4 / (384 * EI); dL = kd * 5 * (wLr + wD + sw) * span ** 4 / (384 * EI)
         return [('gravity 1.2D+1.6Lr', Mg / Mc_g, f'Mu {Mg:.2f} / φMn {Mc_g:.2f} kNm'),
                 ('uplift 0.9D+1.6W (R-factor)', Mu_up / Mc_u, f'Mu {Mu_up:.2f} / φMn {Mc_u:.2f} kNm'),
                 ('deflection D+Lr', dL / (span / 180), f'{dL*1000:.1f} mm vs L/180'),
                 ('deflection W', dW / (span / 180), f'{dW*1000:.1f} mm vs L/180')]
     s, ch = pick(C_ALL + [h for h in H_ALL if LIB[h]['h'] <= 200], fn)
     record(grp, s, ch, f'span {span} m @ {sp} m, sag rods at third points, uplift {wW/sp:.2f} kPa (service)')
-purlin(6.9, 1.175, 'PUR')
-purlin(9.0, 1.175, 'PUR9')
+purlin(6.9, OPT['PUR_SP'], 'PUR')
+purlin(9.0, OPT['PUR_SP'], 'PUR9')
 
 def girt():
     span, sp = 6.9, 1.5
@@ -212,16 +236,36 @@ def fl2():
     s, ch = pick([x for x in SHS_ALL if LIB[x]['h'] == LIB[x]['b']], fc, mindepth=150, minb=150)
     record('FL2_C', s, ch, f'H {Hc} m, trib {wd/2:.2f} x 7.8 m')
     return N_D, N_L
-FL2_COLRD = fl2()
+def rib():
+    # eco ribbon (Surf 5 Dec 2026): gypsum box on light-gauge ceiling frame, self weight only (no access, no maintenance LL)
+    # gypsum 12 mm top + sides + underside 0.25, C-line frame 0.07, paint 0.03 kPa on plan -> 0.35 kPa, ribbon 2.0 m wide
+    wR = 0.35
+    s, ch = pick(SHS_ALL, lambda s: beam_check(s, 6.9, wR * 1.0, 0.0, lim_T=360), maxdepth=150)
+    record('RIB_E', s, ch, 'edge beam span 6.9 m (9.0 m entrance bay has a mid post), half ribbon width 1.0 m, DL 0.35 kPa, L/360 total')
+    P = wR * 1.0 * 7.8 + LIB[s]['kgm'] * g9 * 7.8
+    s2, ch = pick(SHS_ALL, lambda x: beam_check(x, 1.8, 0.0, 0.0, cant=True, pD=[(1.0, P)], lim_T=360), maxdepth=150)
+    record('RIB_X', s2, ch, f'grid bracket: cantilever 1.8 m past the post, inner edge beam reaction {P:.1f} kN')
+    N = 2 * P + 1.0
+    def fp(x):
+        Pc, kl = comp_simple(LIB[x], FY, 4.3e3); return [('axial', 1.2 * N / Pc, f'Nu {1.2*N:.1f} / φPn {Pc:.0f} kN'), ('KL/r ≤ 200', kl / 200, f'KL/r {kl:.0f}')]
+    s3, ch = pick([x for x in SHS_ALL if LIB[x]['h'] == LIB[x]['b']], fp); record('RIB_P', s3, ch, 'post H 4.3 m max')
+    return P
+if ECO: RIB_P_ = rib()
+else: FL2_COLRD = fl2()
 # reaction of the front L2 on main column A (per grid): half deck width x tributary bay
 def fl2_on_A(g):
+    if ECO:                                   # ribbon bracket: column A takes ~ half of the ribbon self weight per bay
+        b = {67.75: 6.9 / 2 + 1.65, 74.65: 6.9, 81.55: 6.9, 88.45: 7.95, 97.45: 7.8, 104.05: 6.6, 110.65: 6.6, 117.25: 6.6 / 2 + 1.85}[g]
+        return 0.35 * 2.0 * b * 0.5 + 0.3, 0.0
     b = {67.75: 6.9 / 2 + 1.65, 74.65: 6.9, 81.55: 6.9, 88.45: (6.9 + 2.0) / 2, 97.45: (2.1 + 6.6) / 2, 104.05: 6.6, 110.65: 6.6, 117.25: 6.6 / 2 + 1.65}[g]
     w = xe(g) - XFA; trib = w / 2
     return (DL_SLAB + DL_SDL + 0.3) * trib * b + 0.35 * b, LL * trib * b
 
 # --- bouldering deck +6.3
 wD_bd = DL_SLAB + 0.5 + 0.15          # slab, ceiling/MEP below, crash mats
-Lj_bd, sj_bd, Lg_bd = 6.15, 13.45 / 6, 13.45
+Lj_bd, sj_bd, Lg_bd = 6.15, 13.45 / 6, (12.05 if ECO else 13.45)
+if OPT['BD'] == 'col': Lg_bd = 12.05 / 2          # one extra column mid-girder at the fall-zone edge (x ~6.1, y 74.05)
+if OPT['BD_FLOOR'] == 'light': wD_bd = 0.45 + 0.5 + 0.15   # 2 x 18 mm structural ply / cement board + joist infill 0.45 kPa
 wall_D, wall_L = 2.9, 0.67            # upper bouldering wall line load kN/m along x, at 1.3 m from the south support
 def bd():
     s, ch = pick(H_ALL, lambda s: beam_check(s, Lj_bd, wD_bd * sj_bd, LL * sj_bd, pD=[(0.21, wall_D * sj_bd)], pL=[(0.21, wall_L * sj_bd)]), maxdepth=400)
@@ -229,10 +273,16 @@ def bd():
     J = s
     R_end = lambda fD, fL: fD * (wD_bd * sj_bd + LIB[J]['kgm'] * g9) * Lj_bd / 2 + fL * LL * sj_bd * Lj_bd / 2   # girder-side reaction per joist
     PD = (wD_bd * sj_bd + LIB[J]['kgm'] * g9) * Lj_bd / 2 + wall_D * sj_bd * 0.21; PL = LL * sj_bd * Lj_bd / 2 + wall_L * sj_bd * 0.21
-    pts = [(k / 6, None) for k in range(1, 6)]
+    pts = [(k / 6, None) for k in range(1, 6)] if OPT['BD'] != 'col' else [(k / 3, None) for k in range(1, 3)]
     def fg(s, Fy=FY):
         ch = beam_check(s, Lg_bd, wD_bd * 0.1, LL * 0.1, Lb=sj_bd, pD=[(a, PD) for a, _ in pts], pL=[(a, PL) for a, _ in pts], Fy=Fy)
         fn, ap, W = vib(J, Lj_bd, sj_bd, s, Lg_bd, wD_bd, 13.45, beta=0.03)
+        if OPT['BD_FLOOR'] == 'light':          # non-composite light floor: bare-steel frequency, matted bouldering floor criterion fn >= 5 Hz
+            EIg = E * LIB[s]['Ix'] * 1e-9 * 1e3; EIj = E * LIB[J]['Ix'] * 1e-9 * 1e3
+            wj = (wD_bd + 0.5) * sj_bd + LIB[J]['kgm'] * g9; dj = 5 * wj * Lj_bd ** 4 / (384 * EIj)
+            wg = (wD_bd + 0.5) * Lj_bd + LIB[s]['kgm'] * g9; dg = 5 * wg * Lg_bd ** 4 / (384 * EIg)
+            fn = 0.18 * math.sqrt(9.81 / (dj + dg))
+            return ch + [('vibration fn ≥ 5 Hz (matted, non-composite)', 5.0 / fn, f'fn {fn:.1f} Hz')]
         return ch + [('vibration ap/g ≤ 1.5 %', ap / 0.015, f'ap/g {ap*100:.2f} %, W {W:.0f} kN'), ('vibration fn ≥ 6 Hz', 6.0 / fn, f'fn {fn:.1f} Hz (9 Hz needs 2 columns at the fall-zone edge)')]
     s, ch = pick(H_ALL, fg)
     alt = pick(H_ALL, lambda s: fg(s, 355.0))
@@ -248,7 +298,8 @@ def bd():
     PDs = (wD_bd * sj_bd + LIB[J]['kgm'] * g9) * Lj_bd / 2 + wall_D * sj_bd * 0.79; PLs = LL * sj_bd * Lj_bd / 2 + wall_L * sj_bd * 0.79
     s, ch = pick(H_ALL, lambda s: beam_check(s, 3.7, PDs / sj_bd, PLs / sj_bd), maxdepth=400); record('BD_S', s, ch, 'span 3.7 m between gable posts, UDL from joists + wall')
     # NE / NW columns: girder end reaction + edge joist
-    RgD = (5 * PD + LIB[G_]['kgm'] * g9 * Lg_bd) / 2 + PD / 2; RgL = 5 * PL / 2 + PL / 2
+    npt = len(pts); RgD = (npt * PD + LIB[G_]['kgm'] * g9 * Lg_bd) / 2 + PD / 2; RgL = npt * PL / 2 + PL / 2
+    if OPT['BD'] == 'col': RgD *= 1.25 * 2; RgL *= 1.25 * 2      # middle column of a 2-span girder
     def fc(s):
         p = LIB[s]; Nu = 1.2 * RgD + 1.6 * RgL; Mu = 1.6 * RgL * 0.25 * (0.1 + p['h'] / 2000)
         Pc, kl = comp_I(p, FY, 4.5e3, 4.5e3); return [('axial + bending', interact(Nu, Pc, Mu, flex_I(p, FY, 4500)), f'Nu {Nu:.0f} / φPn {Pc:.0f} kN, KL/r {kl:.0f}')]
@@ -267,15 +318,16 @@ def bd():
 bd()
 
 # --- co-working mezz +4.2: 9.0 m beams @ 1.98 m, primary beams on grid 4/5 continuous over the columns
+LL_CM = OPT['LL_CM'] if ECO else LL
 wD_cm = DL_SLAB + DL_SDL + DL_PART; Sm = (16.66 - 6.76) / 5
 def cm():
     def fb(s):
-        ch = beam_check(s, 9.0, wD_cm * Sm, LL * Sm)
+        ch = beam_check(s, 9.0, wD_cm * Sm, LL_CM * Sm)
         fn, ap, W = vib(s, 9.0, Sm, None, 0, DL_SLAB + DL_SDL, 9.2)
         return ch + [('vibration walking ap/g ≤ 0.5 %', ap / 0.005, f'fn {fn:.1f} Hz, W {W:.0f} kN, ap/g {ap*100:.2f} %')]
     s, ch = pick(H_ALL, fb, maxdepth=500); record('CM_B9', s, ch, f'span 9.0 m @ {Sm:.2f} m, simple')
     B9 = s
-    PD = (wD_cm * Sm + LIB[B9]['kgm'] * g9) * 9.0 / 2; PL = LL * Sm * 9.0 / 2
+    PD = (wD_cm * Sm + LIB[B9]['kgm'] * g9) * 9.0 / 2; PL = LL_CM * Sm * 9.0 / 2
     # primary beam: supports at 8.15, 11.60 (columns), end at B column face ~16.4; cantilever to 6.76; point loads at beam lines
     xs_b = list(np.linspace(6.76, 16.66, 6)); sup = [8.15, 11.60, 16.40]
     def fp(s):
@@ -311,9 +363,10 @@ CM_ON_B = (CM_PD * 2 * 0.5 + CM_PD * 2 * 0.45, CM_PL * 2 * 0.5 + CM_PL * 2 * 0.4
 
 # --- bridge
 def br():
-    s, ch = pick(H_ALL, lambda s: beam_check(s, 6.95, (DL_SLAB + DL_SDL) * 1.0 + 0.65 + 0.3, LL * 1.0), maxdepth=350)
-    record('BR_B', s, ch, 'span 6.95 m, trib 1.0 m + glass partition 0.65 kN/m + guard')
-    s, ch = pick(H_ALL, lambda s: beam_check(s, 1.95, (DL_SLAB + DL_SDL) * 1.8, LL * 1.8), maxdepth=250); record('BR_J', s, ch, 'span 1.95 m @ 1.8 m')
+    Lb_ = 4.66 if ECO else 6.95
+    s, ch = pick(H_ALL, lambda s: beam_check(s, Lb_, (DL_SLAB + DL_SDL) * 1.0 + 0.65 + 0.3, LL_CM * 1.0), maxdepth=350)
+    record('BR_B', s, ch, f'span {Lb_} m, trib 1.0 m + glass partition 0.65 kN/m + guard')
+    s, ch = pick(H_ALL, lambda s: beam_check(s, 1.95, (DL_SLAB + DL_SDL) * 1.8, LL_CM * 1.8), maxdepth=250); record('BR_J', s, ch, 'span 1.95 m @ 1.8 m')
 br()
 
 # --- stairs
@@ -366,9 +419,9 @@ post('WP_G4', 8.2, [0.0, 8.2], 5.4, qh_hi, N_D=0.15 * 5.4 * 8)
 post('WP_B', 7.2, [ZB, 7.0], 4.5, qh_lo, N_D=0.15 * 4.5 * 7 + CM_PD * 0.5, N_L=CM_PL * 0.5)
 
 # ================================================================ 4. portal frames (Direct Analysis Method)
-FR = dict(HI_END=dict(grids=[0], E=15.0, base='fixed', b_roof=3.45, b_wall=3.45),
-          HI=dict(grids=[1, 2], E=15.0, base='fixed', b_roof=6.9, b_wall=6.9),
-          STEP=dict(grids=[3], E=15.0, base='fixed', b_roof=3.45, b_wall=3.45, low_b=4.5),
+FR = dict(HI_END=dict(grids=[0], E=15.0, base=OPT['BASE_HI'], b_roof=3.45, b_wall=3.45),
+          HI=dict(grids=[1, 2], E=15.0, base=OPT['BASE_HI'], b_roof=6.9, b_wall=6.9),
+          STEP=dict(grids=[3], E=15.0, base=OPT['BASE_HI'], b_roof=3.45, b_wall=3.45, low_b=4.5),
           LO_MEZZ=dict(grids=[4], E=7.0, base='pinned', b_roof=7.8, b_wall=7.8),
           LO=dict(grids=[5, 6], E=7.0, base='pinned', b_roof=6.6, b_wall=6.6),
           LO_END=dict(grids=[7], E=7.0, base='pinned', b_roof=3.3 + 0.5, b_wall=3.3))
@@ -562,20 +615,26 @@ def case_total(f, case):
 
 def design_frame(key):
     hi = FR[key]['E'] > 10
-    cc = [s for s in H_ALL if (LIB[s]['h'] >= 400 if hi else LIB[s]['h'] >= 250) and LIB[s]['h'] <= 600 and LIB[s]['b'] >= 150]
-    rc = [s for s in H_ALL if LIB[s]['h'] >= 250 and LIB[s]['h'] <= 600 and LIB[s]['b'] >= 150]
+    HC = H_ALL + (BH_ALL if OPT['FRAME'] == 'built' else [])
+    cc = [s for s in HC if (LIB[s]['h'] >= 400 if hi else LIB[s]['h'] >= 250) and LIB[s]['h'] <= 600 and LIB[s]['b'] >= 150]
+    rc = [s for s in HC if LIB[s]['h'] >= 250 and LIB[s]['h'] <= 600 and LIB[s]['b'] >= 150]
     lc = [s for s in H_ALL if 250 <= LIB[s]['h'] <= 500] if key == 'STEP' else [None]
     best = None
     pairs = sorted(itertools.product(cc, rc, lc), key=lambda t: 2 * 15 * LIB[t[0]]['kgm'] + 22 * LIB[t[1]]['kgm'] + (22 * LIB[t[2]]['kgm'] if t[2] else 0))
+    if OPT['FRAME'] == 'built':          # search window: 55-100 % of the rolled frame weight (rolled result from out/sizes.json)
+        ref_ = json.load(open(os.path.join(paths.H, '..', 'out', 'sizes.json')))
+        wt = lambda t: 2 * 15 * LIB[t[0]]['kgm'] + 22 * LIB[t[1]]['kgm'] + (22 * LIB[t[2]]['kgm'] if t[2] else 0)
+        r0 = wt((ref_[f'MF_{key}_COL'], ref_[f'MF_{key}_RAF'], ref_.get('MF_STEP_LRAF') if key == 'STEP' else None))
+        pairs = [t for t in pairs if 0.55 * r0 <= wt(t) <= 1.0 * r0] + [(ref_[f'MF_{key}_COL'], ref_[f'MF_{key}_RAF'], lc[0] if key != 'STEP' else ref_['MF_STEP_LRAF'])]
     tried = 0
     for col, raf, lr in pairs:
         tried += 1
         w, _ = check_frame(key, col, raf, lr)
         ur = max(x[1] for x in w)
         if best is None or ur < best[3]: best = (col, raf, lr, ur)
-        if ur <= 1.0:
+        if ur <= OPT['ULIM']:
             best = (col, raf, lr, ur); break
-        if tried > 400: break
+        if tried > (2500 if OPT['FRAME'] == 'built' else 400): break
     col, raf, lr, ur = best
     w, reac = check_frame(key, col, raf, lr, detail=True)
     def top(tag):
