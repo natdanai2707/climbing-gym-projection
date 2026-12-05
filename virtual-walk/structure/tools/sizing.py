@@ -635,6 +635,11 @@ def design_frame(key):
         if ur <= OPT['ULIM']:
             best = (col, raf, lr, ur); break
         if tried > (2500 if OPT['FRAME'] == 'built' else 400): break
+    if best[3] > OPT['ULIM'] and OPT['FRAME'] == 'built':   # no built-up pair passes in the window -> rolled H for this frame
+        rp = [t for t in sorted(itertools.product([s for s in cc if s in H_ALL], [s for s in rc if s in H_ALL], lc), key=wt)]
+        for i, (col, raf, lr) in enumerate(rp[:400]):
+            tried += 1; w, _ = check_frame(key, col, raf, lr); ur = max(x[1] for x in w)
+            if ur <= OPT['ULIM']: best = (col, raf, lr, ur); break
     col, raf, lr, ur = best
     w, reac = check_frame(key, col, raf, lr, detail=True)
     def top(tag):
