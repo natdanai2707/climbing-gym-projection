@@ -97,3 +97,12 @@ Surf: the front-L2 design is too expensive; go back to the version before the fr
 - FULL (`/model/?plan=full`): `model/` = mz24, unchanged, still built by build_model.py (output byte-identical after the refactor).
 - The climbing-wall steps now live in `design/tools/climbwall.py` (`apply(mats,C)`), shared by both builds.
 - Not done for the economy plan: walk mode / 360 renders (root site), the iso Colour Studio page (still loads the full model), steel BIM and BOQ (structure/ was designed on the front-L2 model).
+
+## Economy plan eco2 (5 Dec 2026)
+Surf: keep the economy plan, cheapest materials possible; the front ribbon (walkway panel) = steel frame with painted gypsum board on top.
+`design/tools/ribbon_eco.py` (called by build_eco.py): the 0.4 m solid red ribbon becomes
+- 12 mm gypsum board, painted red, on the old top surface (106 m2), key GYP_board_painted_red;
+- perimeter edge member 150 mm deep (old side faces cut down), structure layer;
+- 44 cross joists 50x100 @ 1.2 m under the board; no bottom skin (frame exposed from below);
+- 66 vertices of posts/items that met the old underside raised to the new frame underside.
+The old climbing-zone spiral inside the ribbon box is left untouched. Cache tag eco2.
