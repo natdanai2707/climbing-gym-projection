@@ -1,12 +1,13 @@
 # Clash check: steel members (oriented section boxes) vs mz19 architecture geometry.
 # Architecture placeholder steel (structure layer, red interior steel, floor build-ups) is excluded: it is what we replace.
 # Usage: python3 clash.py [layout.json] -> out/clash_<version>.json + .csv
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import paths
 import json, os, sys, numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'design', 'tools')); import geo
-D = os.path.join(os.path.dirname(__file__), '..', 'out')
+D = paths.OUT
 L = json.load(open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(D, 'layout.json')))
 SEC = L['sections']
-MT, C = geo.load(os.path.join(os.path.dirname(__file__), '..', '..', 'model'))
+MT, C = geo.load(paths.MODEL)
 SKIP = ('structure#', 'interior#(0.25, 0.025, 0.025)', 'interior#(0.275, 0.05, 0.025)', 'roof#', 'site#', 'outside#', 'ceiling#')
 CAT = lambda k: ('climbing wall' if k.startswith('climb') else 'glass' if k.split('|')[3] == '1' else
                  'duct' if k.startswith('duct') else 'wall/cladding' if k.startswith('wall') else

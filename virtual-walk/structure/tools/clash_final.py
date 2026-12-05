@@ -1,9 +1,10 @@
 # Final clash: (1) members, plates, bolts vs mz19 architecture, (2) steel vs steel (member crossings away from joints,
 # plates against members that are not part of their connection). Output out/clash_final.csv + .json
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import paths
 import json, os, collections, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'design', 'tools')); import geo
-D = os.path.join(os.path.dirname(__file__), '..', 'out')
+D = paths.OUT
 L = json.load(open(os.path.join(D, 'layout.json'))); CN = json.load(open(os.path.join(D, 'connections.json'))); AS = json.load(open(os.path.join(D, 'assemblies.json')))
 SEC = L['sections']; MEM = L['members']; BYID = {m['id']: m for m in MEM}; CONN = {c['id']: c for c in CN['connections']}
 def unit(v): v = np.asarray(v, float); return v / np.linalg.norm(v)
@@ -30,7 +31,7 @@ def inside(P, ob, end_tol=0.0):
     o, u, w, f, Ln, hw, hf = ob; Q = P - o; t = Q @ u
     return (t > end_tol) & (t < Ln - end_tol) & (np.abs(Q @ w) < hw) & (np.abs(Q @ f) < hf)
 # architecture point cloud (same exclusions as clash.py)
-MT, C = geo.load(os.path.join(os.path.dirname(__file__), '..', '..', 'model'))
+MT, C = geo.load(paths.MODEL)
 SKIP = ('structure#', 'interior#(0.25, 0.025, 0.025)', 'interior#(0.275, 0.05, 0.025)', 'roof#', 'site#', 'outside#', 'ceiling#')
 P, NM = [], []
 for ch in C:

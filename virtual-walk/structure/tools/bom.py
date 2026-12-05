@@ -1,9 +1,10 @@
 # BOM / weight take-off -> out/ActiveSpace_Steel_BOM.xlsx
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import paths
 import json, os, collections
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
-D = os.path.join(os.path.dirname(__file__), '..', 'out')
+D = paths.OUT
 L = json.load(open(os.path.join(D, 'layout.json'))); CN = json.load(open(os.path.join(D, 'connections.json'))); AS = json.load(open(os.path.join(D, 'assemblies.json')))
 CALC = json.load(open(os.path.join(D, 'calc.json')))['calc']
 SEC = L['sections']; MEM = L['members']; PARTS = {p['id']: p for p in CN['parts']}

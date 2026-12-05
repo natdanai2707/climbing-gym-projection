@@ -1,11 +1,12 @@
 # SketchUp-ready Collada (.dae): every member / plate is its own node (SketchUp imports each as a group named by mark),
 # nodes grouped by system, one material (colour) per system, Z up, metres, outward face normals.
 # Output: out/ActiveSpace_Steel_SketchUp.dae (steel incl. plates + bolts) and out/ActiveSpace_Steel_SketchUp_lite.dae (no bolts / cleats)
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import paths
 import json, os, math, collections
 import numpy as np
 import collada
 from collada import source, geometry, material, scene, asset
-D = os.path.join(os.path.dirname(__file__), '..', 'out')
+D = paths.OUT
 L = json.load(open(os.path.join(D, 'layout.json'))); CN = json.load(open(os.path.join(D, 'connections.json'))); AS = json.load(open(os.path.join(D, 'assemblies.json')))
 SEC = L['sections']
 COL = dict(MAIN=(0.70, 0.16, 0.10), ROOF=(0.18, 0.44, 0.70), BRACE=(0.06, 0.55, 0.45), WALL=(0.48, 0.54, 0.56), FL2=(0.80, 0.37, 0.10),
@@ -123,7 +124,7 @@ ALAY = [('roof', 'A01 Roof + skylights'), ('wall', 'A02 Walls, facade, glass'), 
         ('services', 'A07 Services + lighting'), ('outside', 'A08 Outside, trees, street'), ('site', 'A09 Site'),
         ('structure', 'A10 OLD placeholder steel from mz19 (hide when using the new steel)')]
 def arch_nodes(dae):
-    MT, CH = geo.load(os.path.join(os.path.dirname(__file__), '..', '..', 'model'))
+    MT, CH = geo.load(paths.MODEL)
     amats = {}
     def amat(key):
         if key in amats: return amats[key]

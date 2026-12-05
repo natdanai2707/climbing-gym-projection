@@ -1,7 +1,8 @@
 # 3D DXF (mm): members as profile solids (MESH), connection plates, bolts; layers by system / assembly.
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import paths
 import json, os, math
 import numpy as np, ezdxf
-D = os.path.join(os.path.dirname(__file__), '..', 'out')
+D = paths.OUT
 L = json.load(open(os.path.join(D, 'layout.json'))); CN = json.load(open(os.path.join(D, 'connections.json'))); AS = json.load(open(os.path.join(D, 'assemblies.json')))
 SEC = L['sections']
 doc = ezdxf.new('R2013'); doc.units = ezdxf.units.MM; msp = doc.modelspace()

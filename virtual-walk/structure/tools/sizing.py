@@ -1,12 +1,13 @@
 # Phase 3: loads, analysis and member sizing (AISC 360-16 LRFD, Direct Analysis Method for the portal frames).
 # Reads out/layout.json (geometry), picks the lightest catalogue section per design group that passes strength,
 # deflection, drift and vibration, writes out/sizes.json (consumed by layout.py) and out/calc.json (report data).
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import paths
 import json, math, os, itertools
 import numpy as np
 from steel import *
 from frame2d import Frame
 
-D = os.path.join(os.path.dirname(__file__), '..', 'out')
+D = paths.OUT
 LAY = json.load(open(os.path.join(D, 'layout.json')))
 MEM = LAY['members']
 g9 = 9.81e-3                                    # kg -> kN

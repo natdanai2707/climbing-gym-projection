@@ -1,12 +1,13 @@
 # Phase 5: shop drawings A3 (PDF, to scale) + the same GA sheets as DXF.
 # Sheet coordinates in mm (A3 landscape 420 x 297). A Canvas draws every primitive to matplotlib and, for GA sheets, to ezdxf.
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import paths
 import json, os, math, collections, datetime
 import numpy as np, matplotlib
 matplotlib.use('Agg'); import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 import ezdxf
 
-T = os.path.dirname(__file__); D = os.path.join(T, '..', 'out'); OUTD = os.path.join(D, 'dwg'); os.makedirs(OUTD, exist_ok=True)
+T = os.path.dirname(__file__); D = paths.OUT; OUTD = os.path.join(D, 'dwg'); os.makedirs(OUTD, exist_ok=True)
 L = json.load(open(os.path.join(D, 'layout.json'))); CN = json.load(open(os.path.join(D, 'connections.json')))
 AS = json.load(open(os.path.join(D, 'assemblies.json')))
 SEC = L['sections']; MEM = L['members']; BYID = {m['id']: m for m in MEM}

@@ -1,0 +1,79 @@
+# Economy plan (PLAN=eco) members, exec'd inside layout.py (shares its namespace: mem, SEC, G, GY, xe, ...).
+# Part 1 runs at section 4 (in place of the front L2): the front ribbon as a light steel frame under 12 mm painted gypsum.
+# ECO_BRIDGE / ECO_STAIRS run at sections 6 / 7.
+#
+# Ribbon (model/eco, design/tools/ribbon_eco.py): zig-zag plan = PLAN (x_west, x_east), top of board by y = RIB_TOP,
+# board 12 mm, frame depth 150, joists 50x100 @ 1.2. Not a floor: dead load + maintenance only (no access, see basis).
+# Supports (eco, lean): one post per grid on the glass line side + a bracket from the main column A on the grid.
+RIB_TOP = [(66.10, 3.4), (74.88, 3.4), (80.88, 3.8), (82.38, 3.8), (88.38, 4.2), (95.50, 4.2), (95.501, 3.6), (97.60, 3.6),
+           (103.60, 3.2), (105.10, 3.2), (111.10, 2.8), (119.10, 2.8)]
+RIB_Y0, RIB_Y1 = 66.10, 119.10
+RIB_BOARD, RIB_D = 0.012, 0.150
+xw = lambda y: float(np.interp(y, [p[0] for p in PLAN], [p[1] for p in PLAN]))
+rtop = lambda y: float(np.interp(y, [p[0] for p in RIB_TOP], [p[1] for p in RIB_TOP]))
+S_RIB_E = G('RIB_E', RHS(150, 50, 3.2))      # perimeter edge member (exposed face 150)
+S_RIB_J = G('RIB_J', RHS(100, 50, 2.3))      # cross joist 50x100 @ 1.2
+S_RIB_X = G('RIB_X', RHS(150, 50, 3.2))      # grid bracket column A -> post -> inner edge
+S_RIB_P = G('RIB_P', SHS(100, 3.2))          # post on the glass line
+RIB_BASE = {67.75: 0.2, 74.65: 0.2, 81.55: 1.0, 88.45: 1.1, 97.45: 1.0, 104.05: 1.0, 110.65: 0.0, 117.25: 0.0}
+dE_ = SEC[S_RIB_E]['h'] / 1000; dJ_ = SEC[S_RIB_J]['h'] / 1000; dX_ = SEC[S_RIB_X]['h'] / 1000
+zc = lambda y, d: rtop(y) - RIB_BOARD - d / 2          # member centreline under the board
+# edge members (outer + inner), split at the zig-zag vertices, the 95.5 step and the grids
+cuts = sorted(set([round(p[0], 3) for p in PLAN] + [95.50] + [round(g, 3) for g in GY]))
+cuts = [c for c in cuts if RIB_Y0 <= c <= RIB_Y1]
+for ya, yb in zip(cuts[:-1], cuts[1:]):
+    yb_ = yb - (0.002 if abs(yb - 95.50) < 1e-6 else 0)                 # step: lower level starts at 95.501
+    for fx, side in ((xw, 'outer'), (xe, 'inner')):
+        mem('B', 'RIB', f'RIB-{side[0].upper()}', 3, [fx(ya) + (0.025 if side == 'outer' else -0.025), ya, zc(ya + 1e-3, dE_)],
+            [fx(yb_) + (0.025 if side == 'outer' else -0.025), yb_, zc(yb_ - 1e-3, dE_)], S_RIB_E, f'ribbon {side} edge y{ya:.2f}-{yb:.2f}', web=[0, 0, 1])
+# step trimmer at y 95.5 (top 4.2 -> 3.6)
+for z_ in (4.2, 3.6):
+    mem('B', 'RIB', 'RIB-S', 3, [xw(95.5) + 0.05, 95.5, z_ - RIB_BOARD - dE_ / 2], [xe(95.5) - 0.05, 95.5, z_ - RIB_BOARD - dE_ / 2], S_RIB_E,
+        f'ribbon step trimmer +{z_}')
+# joists @ 1.2 between the edges (top flush with the edge members)
+for yy in np.arange(math.ceil(RIB_Y0 / 1.2) * 1.2, RIB_Y1, 1.2):
+    if any(abs(yy - g) < 0.25 for g in GY) or abs(yy - 95.5) < 0.2: continue      # grid brackets / step trimmer take these
+    mem('J', 'RIB', 'RIB-J', 3, [xw(yy) + 0.05, yy, zc(yy, dJ_)], [xe(yy) - 0.05, yy, zc(yy, dJ_)], S_RIB_J, f'ribbon joist y{yy:.2f}')
+# grid supports: post (glass-line side, inside the ribbon) + bracket from column A face over the post to the inner edge
+RIB_POSTS = []
+for g in GY:
+    xin = xe(g); xp = -2.10 if xin < -1.5 else -1.85                         # -2.10: outside the glass (-1.97); -1.85: inside
+    zb = zc(g, dX_)
+    xa_face = XFACE_A + SEC[S_COL_HI if HIGH(g) else S_COL_LO]['h'] / 1000
+    mem('B', 'RIB', f'RIB-{y_name(g)}', 3, [xa_face, g, zb], [xin - 0.05, g, zb], S_RIB_X, f'ribbon grid bracket {y_name(g)}',
+        note='end plate to column A inner flange; continuous over the post; edge members seated on top', web=[0, 1, 0])
+    mem('C', 'RIB', f'RIB-{y_name(g)}', 3, [xp, g, RIB_BASE[g]], [xp, g, zb - dX_ / 2], S_RIB_P, f'ribbon post {y_name(g)}', web=[1, 0, 0],
+        note='base plate + 4 anchors on the slab / footing')
+    RIB_POSTS.append((xp, g))
+
+ECO_BRIDGE = r'''
+# eco: walkway +4.2 from the old spiral head (x ~2.0) to the mezz edge (x 6.76), y 95.55-97.45. West end on the spiral
+# centre column (south) and one post (north). No front L2 to bear on.
+dBr = SEC[S_BR_B]['h'] / 1000
+XW0 = 2.10
+mem('B', 'BR', 'BR', 4, [XW0, GY[4], tc - dBr / 2], [CMW, GY[4], tc - dBr / 2], S_BR_B, 'bridge north beam (grid 5)', note='on mezz primary beam cantilever tip')
+mem('B', 'BR', 'BR', 4, [XW0, 95.55, tc - dBr / 2], [CMW, 95.55, tc - dBr / 2], S_BR_B, 'bridge south beam (y 95.55)', note='west end on the spiral centre column cap')
+mem('B', 'BR', 'BR', 4, [XW0, 95.55, tc - dBr / 2], [XW0, GY[4], tc - dBr / 2], S_BR_B, 'bridge west end beam (x 2.10)')
+mem('C', 'BR', 'BR', 4, [XW0, GY[4], FFL], [XW0, GY[4], tc - dBr - 0.016], S_STP, 'bridge NW post', web=[1, 0, 0])
+for x in (3.6, 5.2):
+    mem('J', 'BR', 'BR', 4, [x, 95.6, tc - SEC[S_BR_J]['h'] / 2000], [x, GY[4] - 0.05, tc - SEC[S_BR_J]['h'] / 2000], S_BR_J, 'bridge joist')
+mem('HR', 'MISC', 'HR-BR', 6, [XW0, 95.5, CM_TOP + 1.1], [3.0, 95.5, CM_TOP + 1.1], S_RAIL, 'walkway guard south')
+'''
+
+ECO_STAIRS = r'''
+def spiral(tag, cx, cy, r, z0, z1, a0, sweep, n, ctop, note):
+    mem('SC', 'STAIR', tag, 5, [cx, cy, FFL], [cx, cy, ctop], S_SPC, f'spiral centre column {tag}', web=[1, 0, 0], note=note)
+    d_ = sweep / n
+    for i in range(n):
+        a = a0 + (i + 0.5) * d_; z = z0 + (i + 1) * (z1 - z0) / n - 0.03
+        mem('TR', 'STAIR', tag, 5, [cx + 0.11 * math.cos(a), cy + 0.11 * math.sin(a), z], [cx + r * math.cos(a), cy + r * math.sin(a), z], S_SPA,
+            f'spiral tread arm {tag} {i+1}', note='folded PL tread on arm')
+    pts = [(cx + (r - 0.05) * math.cos(a0 + k * d_), cy + (r - 0.05) * math.sin(a0 + k * d_), z0 + k * (z1 - z0) / n + 0.95) for k in range(n + 1)]
+    for p, q in zip(pts[:-1], pts[1:]):
+        mem('HR', 'MISC', f'HR-{tag}', 6, p, q, S_RAIL, f'spiral helical rail {tag}')
+# SP1: climbing-zone spiral (model/eco: centre -0.5/75.5, R 1.3, +1.0 -> +6.3 L2 bouldering, ~560 deg ccw, 26 treads)
+spiral('SP1', -0.50, 75.50, 1.30, FFL, 6.3, math.radians(75), math.radians(560), 26, 7.3, 'head tied to the deck girder; base plate on slab')
+# SP2: co-working spiral (model/eco: centre 2.0/95.6, R 1.9, +1.0 -> +4.2, 180 deg cw from south through west, 16 treads)
+spiral('SP2', 2.00, 95.60, 1.90, FFL, 4.2, math.radians(-90), -math.radians(180), 16, 4.2 - 0.016 - SEC[S_BR_B]['h'] / 1000,
+       'column cap carries the bridge south beam')
+'''

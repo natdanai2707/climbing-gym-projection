@@ -2,7 +2,9 @@
 # full structure pipeline: layout -> sizing -> layout -> report -> connections -> assemblies -> clash -> drawings
 set -e
 cd "$(dirname "$0")"
-LOG=../out/run_log.txt; : > $LOG
+# PLAN=eco ./run_all.sh -> economy plan into ../out_eco (default PLAN=full -> ../out)
+export PLAN=${PLAN:-full}; O=../out; [ "$PLAN" = eco ] && O=../out_eco; mkdir -p $O
+LOG=$O/run_log.txt; : > $LOG
 python3 layout.py >> $LOG
 python3 sizing.py >> $LOG
 python3 layout.py >> $LOG
@@ -18,8 +20,8 @@ python3 bom.py >> $LOG
 python3 shopdwg.py >> $LOG 2>&1
 python3 export_ifc.py >> $LOG
 python3 dxf3d.py >> $LOG
-python3 clash_final.py > ../out/clash_final_log.txt 2>&1
-grep -E "^assemblies|^nc1|^saved|^pdf|^ifc|^dxf" $LOG; head -1 ../out/clash_final_log.txt
+python3 clash_final.py > $O/clash_final_log.txt 2>&1
+grep -E "^assemblies|^nc1|^saved|^pdf|^ifc|^dxf" $LOG; head -1 $O/clash_final_log.txt
 python3 deliver.py >> $LOG && tail -2 $LOG
 python3 export_dae.py >> $LOG
-[ -f ../out/INTERNAL/rates_S2000.csv ] && python3 cost.py >> $LOG || echo "cost.py skipped: no out/INTERNAL/rates_S2000.csv" >> $LOG
+[ -f $O/INTERNAL/rates_S2000.csv ] && python3 cost.py >> $LOG || echo "cost.py skipped: no out/INTERNAL/rates_S2000.csv" >> $LOG

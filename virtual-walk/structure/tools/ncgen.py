@@ -1,7 +1,8 @@
 # DSTV NC1 files for CNC drilling / cutting: one file per assembly main profile and one per plate part mark.
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import paths
 import json, os, math
 import numpy as np
-D = os.path.join(os.path.dirname(__file__), '..', 'out'); O = os.path.join(D, 'nc'); os.makedirs(O, exist_ok=True)
+D = paths.OUT; O = os.path.join(D, 'nc'); os.makedirs(O, exist_ok=True)
 L = json.load(open(os.path.join(D, 'layout.json'))); AS = json.load(open(os.path.join(D, 'assemblies.json')))
 SEC = L['sections']; BYID = {m['id']: m for m in L['members']}; MH = AS['member_holes']
 def hdr(mark, grade, qty, prof, code, length, h, b, tf, tw, r, kgm, paint):

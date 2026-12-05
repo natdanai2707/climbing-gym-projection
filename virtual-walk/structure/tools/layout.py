@@ -2,10 +2,12 @@
 # Builds every steel member as a centreline with role, system, assembly, phase and a PRELIMINARY section.
 # Sections here are layout placeholders sized by rule of thumb; phase 3 (sizing.py) replaces them.
 # Coordinates: metres, z-up, same as virtual-walk/model (mz19). Output: structure/out/layout.json
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import paths
 import json, math, os
 import numpy as np
+ECO = paths.ECO                        # PLAN=eco: economy plan (no front L2, light ribbon frame), output out_eco/
 
-OUT = os.path.join(os.path.dirname(__file__), '..', 'out')
+OUT = paths.OUT
 os.makedirs(OUT, exist_ok=True)
 
 # ---------------------------------------------------------------- grids and levels
@@ -57,6 +59,8 @@ def secdef(n):
     if n.startswith('PL'): return PL(iv(v[1]), v[0])
     raise ValueError(n)
 _SZ = os.path.join(OUT, 'sizes.json')
+if ECO and not os.path.exists(_SZ):              # eco before lean: start from the full plan's sized groups
+    _SZ = os.path.join(paths.H, '..', 'out', 'sizes.json')
 SIZES = json.load(open(_SZ)) if os.path.exists(_SZ) and os.environ.get('PRELIM') != '1' else {}
 def G(grp, default):
     return secdef(SIZES[grp]) if grp in SIZES else default
@@ -225,7 +229,7 @@ def deck_tiers(y0, y1):
     lo0, lo1 = tos_floor(lvl(y0)) - SEC[S_FL2_E]['h'] / 1000, tos_floor(lvl(y1 - 0.01)) - SEC[S_FL2_E]['h'] / 1000
     return [(BASE, BASE), (lo0, lo1), (lvl(y0), lvl(y1 - 0.01)), (EAVE_LO, EAVE_LO), (EAVE_HI, EAVE_HI)]
 VB = [('B', 2, EAVE_HI, [(BASE, BASE), (7.6, 7.6), (EAVE_HI, EAVE_HI)]), ('B', 6, EAVE_LO, [(BASE, BASE), (EAVE_LO, EAVE_LO)]),
-      ('A', 2, EAVE_HI, deck_tiers(GY[2], GY[3]))]
+      ('A', 2, EAVE_HI, deck_tiers(GY[2], GY[3]) if not ECO else [(BASE, BASE), (7.6, 7.6), (EAVE_HI, EAVE_HI)])]
 for side, i, E, tiers in VB:
     y0, y1 = GY[i], GY[i + 1]; bn = f'{side}{GN[i]}-{GN[i + 1]}'
     # brace plane just inboard of the inset girts (girt depth + 15 mm + half the brace)
@@ -266,7 +270,7 @@ for x, side in ((XA, 'A'), (XB, 'B')):
         for za in girt_levels(BASE, E):
             if side == 'A':                             # facade below +L2 is the open arcade; first girt clears the L2 counters (top +1.05)
                 mx = max(lvl(yy) for yy in np.linspace(y0 + 0.01, y1 - 0.01, 12))
-                if za < mx + 1.15: continue
+                if (za < mx + 1.15) if not ECO else (za < 3.4): continue
             zk = []                                       # knee stiffener levels (haunch flange) of the two frames
             for yy_ in (y0, y1):
                 fg_ = FSEC[FG[y_name(yy_)]]; hc_ = SEC[fg_[0]]['h'] / 1000; d_ = SEC[fg_[1]]['h'] / 1000
@@ -294,109 +298,114 @@ for xa, xb in zip(posts[:-1], posts[1:]):       # grid 4 clerestory
         mem('G', 'WALL', 'GT4', 2, [xa, GY[3], z], [xb, GY[3], z], S_GIRT, 'clerestory girt 4', web=[0, 1, 0]); z += 1.5
 
 # ================================================================ 4. front L2 mezzanine (phase 3)
-FL2_COLS = []
-for g in GY:
-    x = xe(g) - 0.1
-    if abs(x + 1.97) < 0.12: x = -1.97 + (0.13 if x > -1.97 else -0.13)      # clear of the glass line
-    FL2_COLS.append((round(x, 3), g))
-FL2_COLS += [(-1.85, 91.0), (-1.85, 95.0)]
-FL2_BASE = {67.75: 0.2, 74.65: 0.2, 81.55: 1.0, 88.45: 1.1, 97.45: 1.0, 104.05: 1.0, 110.65: 0.0, 117.25: 0.0, 91.0: 1.0, 95.0: 1.0}
-dX, dE, dJ = SEC[S_FL2_X]['h'] / 1000, SEC[S_FL2_E]['h'] / 1000, SEC[S_FL2_J]['h'] / 1000
-for (x, y) in FL2_COLS:
-    t = tos_floor(lvl(y)); top = t - max(dX, dE) - 0.016          # under the cap plate (16) of the deepest beam it carries
-    mem('C', 'FL2', f'FL2-{y_name(y)}', 3, [x, y, FL2_BASE[y]], [x, y, top], S_FL2_C, f'front L2 inner column {y_name(y)}', web=[1, 0, 0])
-for (x, y) in FL2_COLS:
-    if y not in GY: continue
-    t = tos_floor(lvl(y))
-    mem('B', 'FL2', f'FL2-{y_name(y)}', 3, [XFACE_A + SEC[S_COL_HI if HIGH(y) else S_COL_LO]['h'] / 1000, y, t - dX / 2], [xe(y) - 0.05, y, t - dX / 2], S_FL2_X,
-        f'front L2 cross beam {y_name(y)} (column A flange -> inner edge)', note='end plate to column A flange; inner end on SHS cap plate')
-# edge / step / joist layout per terrace segment
-STEPS = sorted(set([a for a, b, t in TER] + [119.1]))
-# edge-beam segments: cut at terrace steps and at grids, but a grid within 0.5 m of a step is not a cut (the beam runs
-# continuous over that inner column; the step splice sits on the terrace line). Wing zones (outside grids 1 / 8) use the
-# wing cantilevers only.
-TERM = []                                   # terraces with equal level merged (no step -> no cut)
-for a, b, top in TER:
-    if TERM and abs(TERM[-1][2] - top) < 0.01: TERM[-1] = (TERM[-1][0], b, top)
-    else: TERM.append((a, b, top))
-segs = []
-for a, b, top in TERM:
-    a2, b2 = max(a, GY[0]), min(b, GY[-1])
-    if b2 - a2 < 0.01: continue
-    cuts = [a2, b2] + [g for g in GY if a2 < g < b2]
-    cuts = sorted(set(c for c in cuts if c in (a2, b2) or all(abs(c - t) > 0.5 for t in (a, b))))
-    for ya, yb in zip(cuts[:-1], cuts[1:]):
-        segs.append((ya, yb, top))
-# merge a segment shorter than 0.5 m that ends on a grid into its neighbour with the same level
-m_ = []
-for sg in segs:
-    if m_ and sg[1] - sg[0] < 0.5 and abs(m_[-1][2] - sg[2]) < 0.01: m_[-1] = (m_[-1][0], sg[1], sg[2])
-    else: m_.append(sg)
-segs = m_
-SHORT = [sg for sg in segs if sg[1] - sg[0] < 0.5]
-for ya, yb, top in segs:
-    t = tos_floor(top)
-    if 88.4 <= ya < 97.62 and ya >= 88.4:       # entrance bay: outer zone only where the floor exists (courtyard hole)
-        pass
-    # inner edge beam
-    mem('B', 'FL2', f'FL2-T{top:.1f}', 3, [xe(ya) - 0.07, ya, t - dE / 2], [xe(yb) - 0.07, yb, t - dE / 2], S_FL2_E, f'front L2 inner edge beam y{ya:.2f}-{yb:.2f}')
-    # outer edge beam on the column line (skip across the courtyard)
-    cuts_o = sorted(set([ya, yb] + [g for g in GY if ya + 0.05 < g < yb - 0.05]))   # outer beam frames into every column web
-    pieces = list(zip(cuts_o[:-1], cuts_o[1:]))
-    if ya < 90.45 and yb > 95.45: pieces = [(ya, 90.45), (95.45, yb)]          # courtyard: outer stubs only
-    for oa, ob in pieces:
-        if y_name(oa).isdigit(): oa = oa + SEC[FSEC[FG[y_name(oa)]][0]]['tw'] / 2000 + 0.012     # stop at the column web face
-        if y_name(ob).isdigit(): ob = ob - SEC[FSEC[FG[y_name(ob)]][0]]['tw'] / 2000 - 0.012
-        mem('B', 'FL2', f'FL2-T{top:.1f}', 3, [XA, oa, t - dE / 2], [XA, ob, t - dE / 2], S_FL2_E, f'front L2 outer edge beam y{oa:.2f}-{ob:.2f}', web=[0, 0, 1],
-            note='fin plate to column A web side')
-    # joists @ <= 2.3 m (composite deck span); entrance bay: joists at the courtyard ends run full width and carry the
-    # courtyard edge beam (x -1.85, on the two glass-line columns y 91.0 / 95.0)
-    if abs(ya - 88.45) < 0.01 and abs(yb - 97.45) < 0.01:
-        jl = [(90.45, XA), (92.95, -1.85), (95.45, XA)]
-        mem('B', 'FL2', f'FL2-T{top:.1f}', 3, [-1.85, 90.45, t - dE / 2], [-1.85, 95.45, t - dE / 2], S_FL2_E,
-            'front L2 courtyard edge beam y90.45-95.45 (on columns y91.0 / 95.0)', web=[0, 0, 1])
-    else:
-        n = max(1, math.ceil((yb - ya) / 2.3))
-        jl = [(ya + (yb - ya) * j / n, XA) for j in range(1, n)]
-    for yy, xw in jl:
-        mem('J', 'FL2', f'FL2-T{top:.1f}', 3, [xw + 0.1, yy, t - dJ / 2], [xe(yy) - 0.12, yy, t - dJ / 2], S_FL2_J, f'front L2 joist y{yy:.2f}')
-# step beams at terrace changes (not on a grid): beam at the lower level, 200 mm welded upstand carries the upper slab edge
-for (a, b, top), (a2, b2, top2) in zip(TER[:-1], TER[1:]):
-    if abs(top - top2) < 0.01 or any(abs(b - g) < 0.05 for g in GY): continue
-    lo = tos_floor(min(top, top2))
-    dS = SEC[S_FL2_S]['h'] / 1000
-    mem('B', 'FL2', f'FL2-S{b:.2f}', 3, [XA + 0.1, b, lo - dS / 2], [xe(b) - 0.07, b, lo - dS / 2], S_FL2_S,
-        f'front L2 step beam y{b:.2f} (+{min(top,top2):.1f}/+{max(top,top2):.1f})', note='PL10 upstand 200 mm welded on top flange')
-# wings past both end walls (cantilever 1.65 m from grid 1 / grid 8)
-for yg, yw, top in ((GY[0], 66.1, 3.4), (GY[7], 119.1, 3.4)):
-    t = tos_floor(top)
-    for x in (XA, xe(yg) - 0.07):
-        mem('B', 'FL2', 'FL2-WING', 3, [x, yg, t - dE / 2], [x, yw + (0.05 if yw < yg else -0.05), t - dE / 2], S_FL2_W, 'wing cantilever beam',
-            web=[0, 0, 1], note='continuous over grid, back-span to first joist')
-    mem('B', 'FL2', 'FL2-WING', 3, [XF + 0.05, yw + (0.05 if yw < yg else -0.05), t - dE / 2], [xe(yw) - 0.05, yw + (0.05 if yw < yg else -0.05), t - dE / 2], S_FL2_E, 'wing end beam')
-# fascia plate on the facade face + brackets @ 1.2 m
-UND = [(66.1, 2.8), (74.9, 2.8), (80.9, 3.2), (82.4, 3.2), (88.4, 3.6), (97.62, 3.6), (103.62, 3.2), (105.12, 3.2), (111.12, 2.8), (119.1, 2.8)]
-und = lambda y: float(np.interp(y, [u[0] for u in UND], [u[1] for u in UND]))
-yk = [66.1] + [u[0] for u in UND[1:-1]] + [119.1]
-for ya, yb in zip(yk[:-1], yk[1:]):
-    mem('FP', 'FL2', 'FL2-FASCIA', 3, [XF - 0.003, ya, und(ya) + 0.575], [XF - 0.003, yb, und(yb) + 0.575], S_FASC, 'fascia plate 6 mm', web=[0, 0, 1], note='z und+0.35..und+0.80')
-# guard on the inner edge (posts @1.2 m, CHS top rail at +1.1)
-OPEN = [(77.6, 78.6), (95.5, 97.62)]
-for ya, yb, top in segs:
-    n = max(1, math.ceil((yb - ya) / 1.2))
-    for j in range(n):
-        yy = ya + (yb - ya) * (j + 0.5) / n
-        if any(a <= yy <= b for a, b in OPEN): continue
-        mem('HP', 'MISC', 'HR-FL2', 6, [xe(yy) - 0.03, yy, top], [xe(yy) - 0.03, yy, top + 1.1], S_POST, 'guard post front L2', web=[1, 0, 0])
-    if not any(a < (ya + yb) / 2 < b for a, b in OPEN):
-        mem('HR', 'MISC', 'HR-FL2', 6, [xe(ya) - 0.03, ya, top + 1.1], [xe(yb) - 0.03, yb, top + 1.1], S_RAIL, 'top rail front L2')
+if not ECO:
+    FL2_COLS = []
+    for g in GY:
+        x = xe(g) - 0.1
+        if abs(x + 1.97) < 0.12: x = -1.97 + (0.13 if x > -1.97 else -0.13)      # clear of the glass line
+        FL2_COLS.append((round(x, 3), g))
+    FL2_COLS += [(-1.85, 91.0), (-1.85, 95.0)]
+    FL2_BASE = {67.75: 0.2, 74.65: 0.2, 81.55: 1.0, 88.45: 1.1, 97.45: 1.0, 104.05: 1.0, 110.65: 0.0, 117.25: 0.0, 91.0: 1.0, 95.0: 1.0}
+    dX, dE, dJ = SEC[S_FL2_X]['h'] / 1000, SEC[S_FL2_E]['h'] / 1000, SEC[S_FL2_J]['h'] / 1000
+    for (x, y) in FL2_COLS:
+        t = tos_floor(lvl(y)); top = t - max(dX, dE) - 0.016          # under the cap plate (16) of the deepest beam it carries
+        mem('C', 'FL2', f'FL2-{y_name(y)}', 3, [x, y, FL2_BASE[y]], [x, y, top], S_FL2_C, f'front L2 inner column {y_name(y)}', web=[1, 0, 0])
+    for (x, y) in FL2_COLS:
+        if y not in GY: continue
+        t = tos_floor(lvl(y))
+        mem('B', 'FL2', f'FL2-{y_name(y)}', 3, [XFACE_A + SEC[S_COL_HI if HIGH(y) else S_COL_LO]['h'] / 1000, y, t - dX / 2], [xe(y) - 0.05, y, t - dX / 2], S_FL2_X,
+            f'front L2 cross beam {y_name(y)} (column A flange -> inner edge)', note='end plate to column A flange; inner end on SHS cap plate')
+    # edge / step / joist layout per terrace segment
+    STEPS = sorted(set([a for a, b, t in TER] + [119.1]))
+    # edge-beam segments: cut at terrace steps and at grids, but a grid within 0.5 m of a step is not a cut (the beam runs
+    # continuous over that inner column; the step splice sits on the terrace line). Wing zones (outside grids 1 / 8) use the
+    # wing cantilevers only.
+    TERM = []                                   # terraces with equal level merged (no step -> no cut)
+    for a, b, top in TER:
+        if TERM and abs(TERM[-1][2] - top) < 0.01: TERM[-1] = (TERM[-1][0], b, top)
+        else: TERM.append((a, b, top))
+    segs = []
+    for a, b, top in TERM:
+        a2, b2 = max(a, GY[0]), min(b, GY[-1])
+        if b2 - a2 < 0.01: continue
+        cuts = [a2, b2] + [g for g in GY if a2 < g < b2]
+        cuts = sorted(set(c for c in cuts if c in (a2, b2) or all(abs(c - t) > 0.5 for t in (a, b))))
+        for ya, yb in zip(cuts[:-1], cuts[1:]):
+            segs.append((ya, yb, top))
+    # merge a segment shorter than 0.5 m that ends on a grid into its neighbour with the same level
+    m_ = []
+    for sg in segs:
+        if m_ and sg[1] - sg[0] < 0.5 and abs(m_[-1][2] - sg[2]) < 0.01: m_[-1] = (m_[-1][0], sg[1], sg[2])
+        else: m_.append(sg)
+    segs = m_
+    SHORT = [sg for sg in segs if sg[1] - sg[0] < 0.5]
+    for ya, yb, top in segs:
+        t = tos_floor(top)
+        if 88.4 <= ya < 97.62 and ya >= 88.4:       # entrance bay: outer zone only where the floor exists (courtyard hole)
+            pass
+        # inner edge beam
+        mem('B', 'FL2', f'FL2-T{top:.1f}', 3, [xe(ya) - 0.07, ya, t - dE / 2], [xe(yb) - 0.07, yb, t - dE / 2], S_FL2_E, f'front L2 inner edge beam y{ya:.2f}-{yb:.2f}')
+        # outer edge beam on the column line (skip across the courtyard)
+        cuts_o = sorted(set([ya, yb] + [g for g in GY if ya + 0.05 < g < yb - 0.05]))   # outer beam frames into every column web
+        pieces = list(zip(cuts_o[:-1], cuts_o[1:]))
+        if ya < 90.45 and yb > 95.45: pieces = [(ya, 90.45), (95.45, yb)]          # courtyard: outer stubs only
+        for oa, ob in pieces:
+            if y_name(oa).isdigit(): oa = oa + SEC[FSEC[FG[y_name(oa)]][0]]['tw'] / 2000 + 0.012     # stop at the column web face
+            if y_name(ob).isdigit(): ob = ob - SEC[FSEC[FG[y_name(ob)]][0]]['tw'] / 2000 - 0.012
+            mem('B', 'FL2', f'FL2-T{top:.1f}', 3, [XA, oa, t - dE / 2], [XA, ob, t - dE / 2], S_FL2_E, f'front L2 outer edge beam y{oa:.2f}-{ob:.2f}', web=[0, 0, 1],
+                note='fin plate to column A web side')
+        # joists @ <= 2.3 m (composite deck span); entrance bay: joists at the courtyard ends run full width and carry the
+        # courtyard edge beam (x -1.85, on the two glass-line columns y 91.0 / 95.0)
+        if abs(ya - 88.45) < 0.01 and abs(yb - 97.45) < 0.01:
+            jl = [(90.45, XA), (92.95, -1.85), (95.45, XA)]
+            mem('B', 'FL2', f'FL2-T{top:.1f}', 3, [-1.85, 90.45, t - dE / 2], [-1.85, 95.45, t - dE / 2], S_FL2_E,
+                'front L2 courtyard edge beam y90.45-95.45 (on columns y91.0 / 95.0)', web=[0, 0, 1])
+        else:
+            n = max(1, math.ceil((yb - ya) / 2.3))
+            jl = [(ya + (yb - ya) * j / n, XA) for j in range(1, n)]
+        for yy, xw in jl:
+            mem('J', 'FL2', f'FL2-T{top:.1f}', 3, [xw + 0.1, yy, t - dJ / 2], [xe(yy) - 0.12, yy, t - dJ / 2], S_FL2_J, f'front L2 joist y{yy:.2f}')
+    # step beams at terrace changes (not on a grid): beam at the lower level, 200 mm welded upstand carries the upper slab edge
+    for (a, b, top), (a2, b2, top2) in zip(TER[:-1], TER[1:]):
+        if abs(top - top2) < 0.01 or any(abs(b - g) < 0.05 for g in GY): continue
+        lo = tos_floor(min(top, top2))
+        dS = SEC[S_FL2_S]['h'] / 1000
+        mem('B', 'FL2', f'FL2-S{b:.2f}', 3, [XA + 0.1, b, lo - dS / 2], [xe(b) - 0.07, b, lo - dS / 2], S_FL2_S,
+            f'front L2 step beam y{b:.2f} (+{min(top,top2):.1f}/+{max(top,top2):.1f})', note='PL10 upstand 200 mm welded on top flange')
+    # wings past both end walls (cantilever 1.65 m from grid 1 / grid 8)
+    for yg, yw, top in ((GY[0], 66.1, 3.4), (GY[7], 119.1, 3.4)):
+        t = tos_floor(top)
+        for x in (XA, xe(yg) - 0.07):
+            mem('B', 'FL2', 'FL2-WING', 3, [x, yg, t - dE / 2], [x, yw + (0.05 if yw < yg else -0.05), t - dE / 2], S_FL2_W, 'wing cantilever beam',
+                web=[0, 0, 1], note='continuous over grid, back-span to first joist')
+        mem('B', 'FL2', 'FL2-WING', 3, [XF + 0.05, yw + (0.05 if yw < yg else -0.05), t - dE / 2], [xe(yw) - 0.05, yw + (0.05 if yw < yg else -0.05), t - dE / 2], S_FL2_E, 'wing end beam')
+    # fascia plate on the facade face + brackets @ 1.2 m
+    UND = [(66.1, 2.8), (74.9, 2.8), (80.9, 3.2), (82.4, 3.2), (88.4, 3.6), (97.62, 3.6), (103.62, 3.2), (105.12, 3.2), (111.12, 2.8), (119.1, 2.8)]
+    und = lambda y: float(np.interp(y, [u[0] for u in UND], [u[1] for u in UND]))
+    yk = [66.1] + [u[0] for u in UND[1:-1]] + [119.1]
+    for ya, yb in zip(yk[:-1], yk[1:]):
+        mem('FP', 'FL2', 'FL2-FASCIA', 3, [XF - 0.003, ya, und(ya) + 0.575], [XF - 0.003, yb, und(yb) + 0.575], S_FASC, 'fascia plate 6 mm', web=[0, 0, 1], note='z und+0.35..und+0.80')
+    # guard on the inner edge (posts @1.2 m, CHS top rail at +1.1)
+    OPEN = [(77.6, 78.6), (95.5, 97.62)]
+    for ya, yb, top in segs:
+        n = max(1, math.ceil((yb - ya) / 1.2))
+        for j in range(n):
+            yy = ya + (yb - ya) * (j + 0.5) / n
+            if any(a <= yy <= b for a, b in OPEN): continue
+            mem('HP', 'MISC', 'HR-FL2', 6, [xe(yy) - 0.03, yy, top], [xe(yy) - 0.03, yy, top + 1.1], S_POST, 'guard post front L2', web=[1, 0, 0])
+        if not any(a < (ya + yb) / 2 < b for a, b in OPEN):
+            mem('HR', 'MISC', 'HR-FL2', 6, [xe(ya) - 0.03, ya, top + 1.1], [xe(yb) - 0.03, yb, top + 1.1], S_RAIL, 'top rail front L2')
+
+if ECO:
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "layout_eco.py")).read())  # light ribbon frame
 
 # ================================================================ 5. L2 bouldering deck +6.3 (phase 4)
 BD_TOP = 6.3; tb = tos_floor(BD_TOP); dG, dJb = SEC[S_BD_G]['h'] / 1000, SEC[S_BD_J]['h'] / 1000
 BDN = 74.05
-mem('C', 'BD', 'BD', 4, [-1.35, BDN, FFL], [-1.35, BDN, tb - dG - 0.016], S_BD_C, 'bouldering deck column NW', web=[0, 1, 0])
+BDW = 0.05 if ECO else -1.35
+mem('C', 'BD', 'BD', 4, [BDW, BDN, FFL], [BDW, BDN, tb - dG - 0.016], S_BD_C, 'bouldering deck column NW', web=[0, 1, 0])
 mem('C', 'BD', 'BD', 4, [12.10, BDN, FFL], [12.10, BDN, tb - dG - 0.016], S_BD_C, 'bouldering deck column NE', web=[0, 1, 0])
-mem('B', 'BD', 'BD', 4, [-1.35, BDN, tb - dG / 2], [12.10, BDN, tb - dG / 2], S_BD_G, 'bouldering deck north girder (13.45 m)',
+mem('B', 'BD', 'BD', 4, [-1.35, BDN, tb - dG / 2], [12.10, BDN, tb - dG / 2], S_BD_G, 'bouldering deck north girder (13.45 m)' if not ECO else 'bouldering deck north girder (12.05 m + 1.40 cantilever)',
     note='no column in the fall zone; option: SM520 H600x300')
 dS_ = SEC[S_BD_S]['h'] / 1000
 mem('B', 'BD', 'BD', 4, [-1.40, GY[0] + 0.25, tb - dS_ / 2], [12.20, GY[0] + 0.25, tb - dS_ / 2], S_BD_S, 'bouldering deck south beam on gable posts')
@@ -428,52 +437,61 @@ for g in (GY[3], GY[4]):
             note='end plate to main column B flange' if xb > 16 else ('continuous over column, cantilever 1.39 m' if xa == CMW else ''))
 for x in np.linspace(CMW, 16.66, 6):
     mem('B', 'CM', 'CM', 4, [x, GY[3] + 0.1, tc - dB / 2], [x, GY[4] - 0.1, tc - dB / 2], S_CM_B, f'mezz 9.0 m beam x{x:.2f}', web=[0, 0, 1])
-# bridge x -0.09 -> mezz, y 95.5-97.6, level +4.2 (D8: the +4.2 grey slab south of grid 4 is a room roof only, no steel)
-dBr = SEC[S_BR_B]['h'] / 1000
-mem('B', 'BR', 'BR', 4, [-0.19, GY[4], tc - dBr / 2], [CMW, GY[4], tc - dBr / 2], S_BR_B, 'bridge north beam (grid 5)', note='on mezz primary beam cantilever tip')
-mem('B', 'BR', 'BR', 4, [-0.12, 95.55, tc - dBr / 2], [CMW, 95.55, tc - dBr / 2], S_BR_B, 'bridge south beam (y 95.55)', note='ends on front L2 edge beam and mezz edge beam; spiral head tied in')
-for x in (1.6, 3.4, 5.1):
-    mem('J', 'BR', 'BR', 4, [x, 95.6, tc - SEC[S_BR_J]['h'] / 2000], [x, GY[4] - 0.05, tc - SEC[S_BR_J]['h'] / 2000], S_BR_J, 'bridge joist')
-mem('HR', 'MISC', 'HR-BR', 6, [1.27, 95.5, CM_TOP + 1.1], [2.09, 95.5, CM_TOP + 1.1], S_RAIL, 'walkway guard south')
+if not ECO:
+    # bridge x -0.09 -> mezz, y 95.5-97.6, level +4.2 (D8: the +4.2 grey slab south of grid 4 is a room roof only, no steel)
+    dBr = SEC[S_BR_B]['h'] / 1000
+    mem('B', 'BR', 'BR', 4, [-0.19, GY[4], tc - dBr / 2], [CMW, GY[4], tc - dBr / 2], S_BR_B, 'bridge north beam (grid 5)', note='on mezz primary beam cantilever tip')
+    mem('B', 'BR', 'BR', 4, [-0.12, 95.55, tc - dBr / 2], [CMW, 95.55, tc - dBr / 2], S_BR_B, 'bridge south beam (y 95.55)', note='ends on front L2 edge beam and mezz edge beam; spiral head tied in')
+    for x in (1.6, 3.4, 5.1):
+        mem('J', 'BR', 'BR', 4, [x, 95.6, tc - SEC[S_BR_J]['h'] / 2000], [x, GY[4] - 0.05, tc - SEC[S_BR_J]['h'] / 2000], S_BR_J, 'bridge joist')
+    mem('HR', 'MISC', 'HR-BR', 6, [1.27, 95.5, CM_TOP + 1.1], [2.09, 95.5, CM_TOP + 1.1], S_RAIL, 'walkway guard south')
+
+if ECO:
+    exec(ECO_BRIDGE)
 
 # ================================================================ 7. stairs (phase 5)
-# 7a scissor stair (from mz19): lower flight +1.0 -> landing +3.8, upper flight landing -> +6.3
-YT, GO = 74.15, 0.27; YB = YT + 13 * GO; YF = YB - 15 * GO
-for x in (-0.42, 0.47):
-    mem('SS', 'STAIR', 'ST1', 5, [x, YB + 0.2, 3.8 - 0.2], [x, YF - 0.2, FFL + 0.05], S_STR, 'scissor stair lower flight stringer', web=[0, 0, 1])
-for x in (-1.42, -0.53):
-    ys_ = BDN + SEC[S_BD_G]['b'] / 2000 + 0.014                       # stringer stops at the girder flange face (end plate)
-    zs_ = (6.3 - 0.2) + (ys_ - YT) * ((3.8 - 0.2) - (6.3 - 0.2)) / ((YB + 0.2) - YT)
-    mem('SS', 'STAIR', 'ST1', 5, [x, ys_, zs_], [x, YB + 0.2, 3.8 - 0.2], S_STR, 'scissor stair upper flight stringer', web=[0, 0, 1])
-FX0 = xe(YB + 0.45) - 0.02
-for yy in (YB, YB + 0.9):
-    mem('SB', 'STAIR', 'ST1', 5, [FX0, yy, 3.8 - 0.05 - SEC[S_STL]['h'] / 2000], [0.5, yy, 3.8 - 0.05 - SEC[S_STL]['h'] / 2000], S_STL, 'scissor landing beam')
-mem('SC', 'STAIR', 'ST1', 5, [-1.30, YB + 0.82, FFL], [-1.30, YB + 0.82, 3.8 - 0.05 - SEC[S_STL]['h'] / 1000], S_STP, 'landing post', web=[1, 0, 0])
-for x in (-1.45, -0.5):
-    mem('HR', 'MISC', 'HR-ST1', 6, [x, YT, 6.3 + 0.9], [x, YB, 3.8 + 0.9], S_RAIL, 'stair handrail upper')
-for x in (-0.45, 0.5):
-    mem('HR', 'MISC', 'HR-ST1', 6, [x, YB, 3.8 + 0.9], [x, YF, FFL + 0.9], S_RAIL, 'stair handrail lower')
-# 7b spiral (centre column, 18 cantilever treads 220 deg cw, +1.0 -> +4.2)
-CX, CY, R = 1.31, 95.38, 1.4
-mem('SC', 'STAIR', 'ST2', 5, [CX, CY, FFL], [CX, CY, 4.2 + 1.0], S_SPC, 'spiral centre column', web=[1, 0, 0], note='base plate + 4 anchors to slab/footing; head tied to bridge south beam')
-SW = math.radians(220); A0 = math.pi + SW; N = 18; d = SW / N
-for i in range(N):
-    a = A0 - (i + 0.5) * d; z = FFL + (i + 1) * (4.2 - FFL) / N - 0.03
-    mem('TR', 'STAIR', 'ST2', 5, [CX + 0.11 * math.cos(a), CY + 0.11 * math.sin(a), z], [CX + R * math.cos(a), CY + R * math.sin(a), z], S_SPA,
-        f'spiral tread arm {i+1}', note='folded PL6 tread on arm (or PL tread welded to column)')
-pts = [(CX + (R - 0.05) * math.cos(A0 - k * d), CY + (R - 0.05) * math.sin(A0 - k * d), FFL + k * (4.2 - FFL) / N + 0.95) for k in range(N + 1)]
-for p, q in zip(pts[:-1], pts[1:]):
-    mem('HR', 'MISC', 'HR-ST2', 6, p, q, S_RAIL, 'spiral helical rail')
+if not ECO:
+    # 7a scissor stair (from mz19): lower flight +1.0 -> landing +3.8, upper flight landing -> +6.3
+    YT, GO = 74.15, 0.27; YB = YT + 13 * GO; YF = YB - 15 * GO
+    for x in (-0.42, 0.47):
+        mem('SS', 'STAIR', 'ST1', 5, [x, YB + 0.2, 3.8 - 0.2], [x, YF - 0.2, FFL + 0.05], S_STR, 'scissor stair lower flight stringer', web=[0, 0, 1])
+    for x in (-1.42, -0.53):
+        ys_ = BDN + SEC[S_BD_G]['b'] / 2000 + 0.014                       # stringer stops at the girder flange face (end plate)
+        zs_ = (6.3 - 0.2) + (ys_ - YT) * ((3.8 - 0.2) - (6.3 - 0.2)) / ((YB + 0.2) - YT)
+        mem('SS', 'STAIR', 'ST1', 5, [x, ys_, zs_], [x, YB + 0.2, 3.8 - 0.2], S_STR, 'scissor stair upper flight stringer', web=[0, 0, 1])
+    FX0 = xe(YB + 0.45) - 0.02
+    for yy in (YB, YB + 0.9):
+        mem('SB', 'STAIR', 'ST1', 5, [FX0, yy, 3.8 - 0.05 - SEC[S_STL]['h'] / 2000], [0.5, yy, 3.8 - 0.05 - SEC[S_STL]['h'] / 2000], S_STL, 'scissor landing beam')
+    mem('SC', 'STAIR', 'ST1', 5, [-1.30, YB + 0.82, FFL], [-1.30, YB + 0.82, 3.8 - 0.05 - SEC[S_STL]['h'] / 1000], S_STP, 'landing post', web=[1, 0, 0])
+    for x in (-1.45, -0.5):
+        mem('HR', 'MISC', 'HR-ST1', 6, [x, YT, 6.3 + 0.9], [x, YB, 3.8 + 0.9], S_RAIL, 'stair handrail upper')
+    for x in (-0.45, 0.5):
+        mem('HR', 'MISC', 'HR-ST1', 6, [x, YB, 3.8 + 0.9], [x, YF, FFL + 0.9], S_RAIL, 'stair handrail lower')
+    # 7b spiral (centre column, 18 cantilever treads 220 deg cw, +1.0 -> +4.2)
+    CX, CY, R = 1.31, 95.38, 1.4
+    mem('SC', 'STAIR', 'ST2', 5, [CX, CY, FFL], [CX, CY, 4.2 + 1.0], S_SPC, 'spiral centre column', web=[1, 0, 0], note='base plate + 4 anchors to slab/footing; head tied to bridge south beam')
+    SW = math.radians(220); A0 = math.pi + SW; N = 18; d = SW / N
+    for i in range(N):
+        a = A0 - (i + 0.5) * d; z = FFL + (i + 1) * (4.2 - FFL) / N - 0.03
+        mem('TR', 'STAIR', 'ST2', 5, [CX + 0.11 * math.cos(a), CY + 0.11 * math.sin(a), z], [CX + R * math.cos(a), CY + R * math.sin(a), z], S_SPA,
+            f'spiral tread arm {i+1}', note='folded PL6 tread on arm (or PL tread welded to column)')
+    pts = [(CX + (R - 0.05) * math.cos(A0 - k * d), CY + (R - 0.05) * math.sin(A0 - k * d), FFL + k * (4.2 - FFL) / N + 0.95) for k in range(N + 1)]
+    for p, q in zip(pts[:-1], pts[1:]):
+        mem('HR', 'MISC', 'HR-ST2', 6, p, q, S_RAIL, 'spiral helical rail')
+
+if ECO:
+    exec(ECO_STAIRS)
 
 # ================================================================ 8. secondary: glass / partition frames, barrier (phase 6)
-for y in (90.37, 95.53):     # courtyard glass +4.2 -> +8.4: mullion posts @ <=1.5 m between facade and glass line
-    for x in np.linspace(-4.84, -1.99, 3):
-        mem('GF', 'MISC', 'GF-COURT', 6, [x, y, 4.2], [x, y, 8.4], S_GF, 'courtyard glass mullion', web=[1, 0, 0])
-    mem('GF', 'MISC', 'GF-COURT', 6, [-4.84, y, 8.35], [-1.99, y, 8.35], S_GF, 'courtyard glass head')
-for x in np.linspace(-4.84, -0.09, 5):   # glass partition y 97.56 (+4.2 -> +6.3) and gypsum head support
-    mem('GF', 'MISC', 'GF-97', 6, [x, 97.60, 4.2], [x, 97.60, 6.3], S_GF, 'Edge partition post', web=[0, 1, 0])
-mem('GF', 'MISC', 'GF-97', 6, [-4.84, 97.60, 6.30], [16.86, 97.60, 6.30], RHS(100, 50, 3.2), 'partition head beam +6.3 (gypsum above to rafter 5)')
-mem('GF', 'MISC', 'GF-88', 6, [-4.66, 88.40, 4.2 + 2.3], [xe(88.4) - 0.02, 88.40, 4.2 + 2.3], S_GF, 'full-height barrier head (h 2.3)')
+if True:
+    for y in (90.37, 95.53):     # courtyard glass +4.2 -> +8.4: mullion posts @ <=1.5 m between facade and glass line
+        for x in np.linspace(-4.84, -1.99, 3):
+            mem('GF', 'MISC', 'GF-COURT', 6, [x, y, 4.2], [x, y, 8.4], S_GF, 'courtyard glass mullion', web=[1, 0, 0])
+        mem('GF', 'MISC', 'GF-COURT', 6, [-4.84, y, 8.35], [-1.99, y, 8.35], S_GF, 'courtyard glass head')
+    for x in (np.linspace(-4.84, -0.09, 5) if not ECO else []):   # glass partition y 97.56 (+4.2 -> +6.3) and gypsum head support
+        mem('GF', 'MISC', 'GF-97', 6, [x, 97.60, 4.2], [x, 97.60, 6.3], S_GF, 'Edge partition post', web=[0, 1, 0])
+    if not ECO: mem('GF', 'MISC', 'GF-97', 6, [-4.84, 97.60, 6.30], [16.86, 97.60, 6.30], RHS(100, 50, 3.2), 'partition head beam +6.3 (gypsum above to rafter 5)')
+    if not ECO: mem('GF', 'MISC', 'GF-88', 6, [-4.66, 88.40, 4.2 + 2.3], [xe(88.4) - 0.02, 88.40, 4.2 + 2.3], S_GF, 'full-height barrier head (h 2.3)')
 
 # ---------------------------------------------------------------- numbering, lengths, weights
 RHO = 7850.0
@@ -520,7 +538,8 @@ def classify(m):
         if p == 'C': return 'CM_C'
         if '9.0 m' in r: return 'CM_B9'
         return 'CM_P'
-    if s_ == 'BR': return 'BR_J' if p == 'J' else 'BR_B'
+    if s_ == 'BR': return {'J': 'BR_J', 'C': 'BR_P'}.get(p, 'BR_B')
+    if s_ == 'RIB': return {'C': 'RIB_P', 'J': 'RIB_J'}.get(p) or ('RIB_X' if 'bracket' in r else 'RIB_E')
     if s_ == 'STAIR':
         return {'SS': 'ST_STR', 'SB': 'ST_LB', 'TR': 'SP_ARM'}.get(p) or ('SP_COL' if 'spiral' in r else 'ST_POST')
     return 'MISC_' + p

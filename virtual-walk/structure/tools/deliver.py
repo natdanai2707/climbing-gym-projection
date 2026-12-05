@@ -1,6 +1,7 @@
 # Phase 5 summary: deliverable list, final clash tally, PNG previews of key sheets -> out/deliverables.json, out/p5/*.png
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import paths
 import json, os, subprocess, collections
-D = os.path.join(os.path.dirname(__file__), '..', 'out'); P5 = os.path.join(D, 'p5'); os.makedirs(P5, exist_ok=True)
+D = paths.OUT; P5 = os.path.join(D, 'p5'); os.makedirs(P5, exist_ok=True)
 def size(p):
     if os.path.isdir(p): b = sum(os.path.getsize(os.path.join(p, f)) for f in os.listdir(p)); n = len(os.listdir(p)); return f'{n} files · {b/1e6:.1f} MB'
     return f'{os.path.getsize(p)/1e6:.2f} MB'

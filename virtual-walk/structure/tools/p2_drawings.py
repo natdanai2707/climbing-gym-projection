@@ -1,11 +1,12 @@
 # Phase 2 review drawings: member layout over the mz19 architecture (plan per level, frame elevations, long elevations)
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import paths
 import json, os, sys, numpy as np, matplotlib
 matplotlib.use('Agg'); import matplotlib.pyplot as plt
 from archview import tris, view
-D = os.path.join(os.path.dirname(__file__), '..', 'out'); PH = os.environ.get('PH', 'p2'); P = os.path.join(D, PH); os.makedirs(P, exist_ok=True)
+D = paths.OUT; PH = os.environ.get('PH', 'p2'); P = os.path.join(D, PH); os.makedirs(P, exist_ok=True)
 L = json.load(open(os.path.join(D, 'layout.json'))); M = L['members']
 GY = list(L['grids']['y'].values()); GN = list(L['grids']['y'].keys())
-COL = dict(MAIN='#c0392b', ROOF='#2e86c1', BRACE='#16a085', WALL='#7f8c8d', FL2='#d35400', BD='#8e44ad', CM='#b7950b', BR='#b7950b', STAIR='#1e8449', MISC='#5d6d7e')
+COL = dict(MAIN='#c0392b', ROOF='#2e86c1', BRACE='#16a085', WALL='#7f8c8d', FL2='#d35400', BD='#8e44ad', CM='#b7950b', BR='#b7950b', STAIR='#1e8449', MISC='#5d6d7e', RIB='#d35400')
 plt.rcParams.update({'font.size': 8, 'font.family': 'DejaVu Sans'})
 
 def grid(ax, plan=True, zmax=16):
@@ -27,7 +28,7 @@ def lines(ax, sel, ax_i, lw=1.2, label=True, labsel=None):
         if not sel(m): continue
         p, q = np.array(m['p0']), np.array(m['p1'])
         c = COL[m['sys']]
-        w = lw * (1.8 if m['pre'] in ('C', 'R', 'B', 'WP') and m['sys'] in ('MAIN', 'FL2', 'BD', 'CM') else 1)
+        w = lw * (1.8 if m['pre'] in ('C', 'R', 'B', 'WP') and m['sys'] in ('MAIN', 'FL2', 'BD', 'CM', 'RIB') else 1)
         if np.linalg.norm((q - p)[ax_i]) < 1e-3:
             ax.plot(p[ax_i[0]], p[ax_i[1]], 's', color=c, ms=5 if m['pre'] in ('C', 'WP') else 3, zorder=5)
         else:
@@ -56,11 +57,15 @@ def plan(name, z0, z1, sel, title, arch=True, labsel=None):
 plan('P2-01_roof.png', 7, 17, lambda m: m['sys'] in ('ROOF', 'BRACE') and m['pre'] in ('P', 'SR', 'RB', 'ST', 'ES') and m['p0'][2] > 6.5
      or m['pre'] == 'R', 'P2-01  ROOF FRAMING PLAN  (rafters red, purlins blue @ ~1.17 m, X-bracing green dashed, sag rods dashed)',
      arch=False, labsel=lambda m: m['pre'] in ('R',) or (m['pre'] == 'P' and abs(m['p0'][0] - 0.0) < 0.6))
-plan('P2-02_frontL2.png', 2.5, 4.4, lambda m: m['sys'] in ('FL2',) and m['pre'] != 'FP' or (m['sys'] == 'MAIN' and m['pre'] == 'C') or m['sys'] in ('CM', 'BR') or m['ref'] == 'x',
+if paths.ECO:
+    plan('P2-02_ribbon.png', 2.5, 4.4, lambda m: m['sys'] in ('RIB', 'CM', 'BR') or (m['sys'] == 'MAIN' and m['pre'] == 'C') or (m['sys'] == 'STAIR' and m['asm'] == 'SP2'),
+         'P2-02  +2.8..+4.2 FRAMING PLAN (ECO)  ribbon light frame (orange), co-working mezz + walkway (gold), spiral SP2 (green), main columns (red)',
+         labsel=lambda m: m['pre'] in ('B', 'C') and m['sys'] != 'MAIN' and m['sys'] != 'STAIR')
+else: plan('P2-02_frontL2.png', 2.5, 4.4, lambda m: m['sys'] in ('FL2',) and m['pre'] != 'FP' or (m['sys'] == 'MAIN' and m['pre'] == 'C') or m['sys'] in ('CM', 'BR') or m['ref'] == 'x',
      'P2-02  +3.4..+4.2 FRAMING PLAN  front L2 (orange), co-working mezz + bridge (gold), main columns (red)',
      labsel=lambda m: m['pre'] in ('B', 'C') and m['sys'] != 'MAIN')
 plan('P2-03_boulder.png', 4.4, 6.4, lambda m: m['sys'] in ('BD', 'STAIR') or (m['sys'] == 'MAIN' and m['pre'] in ('C', 'WP') and m['p0'][1] < 89),
-     'P2-03  +6.3 L2 BOULDERING DECK + STAIRS  (deck purple, stairs green)', labsel=lambda m: m['pre'] in ('B', 'J', 'C', 'SS', 'SC'))
+     'P2-03  +6.3 L2 BOULDERING DECK + STAIRS  (deck purple, stairs green)' + ('  ECO: spiral SP1 to the deck' if paths.ECO else ''), labsel=lambda m: m['pre'] in ('B', 'J', 'C', 'SS', 'SC'))
 
 def elev(name, sel, ax_i, xl, title, arch_box=None, depth=None, rev=False, figsize=(14, 8), labsel=None):
     f, ax = plt.subplots(figsize=figsize)

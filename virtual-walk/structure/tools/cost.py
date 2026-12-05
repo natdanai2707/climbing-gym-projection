@@ -4,12 +4,13 @@
 #   out/ActiveSpace_Steel_BOQ.xlsx                  JV quote only (unit rates already include OH&P), no cost columns
 # Quantities: out/ActiveSpace_Steel_BOM.xlsx (Members), out/connections.json (plates, bolts, welds, bases),
 #             boq/boq_mz19.json (deck take-off, mz19 placeholder, foundation assumptions).
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import paths
 import csv, json, os, re, statistics, collections
 import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 
-H = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(H, '..', 'out'); INT = os.path.join(OUT, 'INTERNAL')
+H = os.path.dirname(os.path.abspath(__file__)); OUT = paths.OUT; INT = os.path.join(OUT, 'INTERNAL')
 BOQ = os.path.join(H, '..', '..', 'boq', 'boq_mz19.json')
 RATES = {r['รหัส']: r for r in csv.DictReader(open(os.path.join(INT, 'rates_S2000.csv'), encoding='utf-8'))}
 STEEL_T = 77.691

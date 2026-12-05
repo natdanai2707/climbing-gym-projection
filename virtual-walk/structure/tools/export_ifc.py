@@ -1,9 +1,10 @@
 # IFC4 export: members (IfcColumn / IfcBeam / IfcMember / IfcPlate) as profile extrusions, connection plates (IfcPlate),
 # bolts and anchors (IfcMechanicalFastener), shop assemblies (IfcElementAssembly), storeys, material, property set AS_Steel.
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import paths
 import json, os, math, collections, uuid
 import numpy as np
 import ifcopenshell, ifcopenshell.api as api, ifcopenshell.guid
-D = os.path.join(os.path.dirname(__file__), '..', 'out')
+D = paths.OUT
 L = json.load(open(os.path.join(D, 'layout.json'))); CN = json.load(open(os.path.join(D, 'connections.json'))); AS = json.load(open(os.path.join(D, 'assemblies.json')))
 CALC = json.load(open(os.path.join(D, 'calc.json')))['calc']
 SEC = L['sections']; MEM = L['members']; PARTS = {p['id']: p for p in CN['parts']}

@@ -3,10 +3,11 @@
 # shop-welded members (haunch under the rafter) + welded plates. Identical assemblies share a mark (C1, R1, B1 ...).
 # Plates get part marks (p1, p2 ...) by size + hole pattern. Holes come from the bolts that pass through each plate/member.
 # Output: out/assemblies.json
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import paths
 import json, os, math, collections
 import numpy as np
 
-D = os.path.join(os.path.dirname(__file__), '..', 'out')
+D = paths.OUT
 L = json.load(open(os.path.join(D, 'layout.json'))); CN = json.load(open(os.path.join(D, 'connections.json')))
 SEC = L['sections']; MEM = L['members']; BYID = {m['id']: m for m in MEM}
 PARTS = {p['id']: p for p in CN['parts']}; CONN = {c['id']: c for c in CN['connections']}

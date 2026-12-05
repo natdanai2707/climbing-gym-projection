@@ -2,7 +2,8 @@
 import sys,numpy as np,matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 from matplotlib.collections import PolyCollection
 sys.path.insert(0,'../../design/tools'); import geo
-M,C=geo.load('../../model')
+import os as _o; sys.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import paths
+M,C=geo.load(paths.MODEL)
 def tris(layers=None,box=None):
     out=[];cols=[]
     for ch in C:
