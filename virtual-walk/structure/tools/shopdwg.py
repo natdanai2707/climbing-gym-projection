@@ -67,7 +67,7 @@ class Canvas:
         self.rect(x0, y0, 410, 44, lw=0.35)
         for yy in (21, 32): self.line(x0, yy, 410, yy, lw=0.18)
         self.line(355, 10, 355, 44, lw=0.18); self.line(385, 10, 385, 32, lw=0.18)
-        self.text(x0 + 2, 38, PROJECT, h=2.6, bold=True); self.text(x0 + 2, 34, 'Hat Yai, Songkhla · AISC 360-16 LRFD · model mz19', h=1.8)
+        self.text(x0 + 2, 38, PROJECT, h=2.6, bold=True); self.text(x0 + 2, 34, 'Hat Yai, Songkhla · AISC 360-16 LRFD · ' + ('eco plan' if paths.ECO else 'model mz19'), h=1.8)
         self.text(x0 + 2, 25, self.title[:62], h=2.6, bold=True); self.text(x0 + 2, 22.3, self.title[62:124], h=1.9)
         self.text(x0 + 2, 13, f'SCALE {self.scale}' if self.scale else 'SCALE AS SHOWN', h=2.0)
         self.text(357, 13, f'DATE {DATE}', h=1.8); self.text(387, 25, f'REV {REV}', h=2.2); self.text(357, 25, 'A3', h=2.2)
@@ -103,7 +103,7 @@ NOTES = ['GENERAL NOTES',
          '8. Climbing walls: anchors on line B columns / gable posts / +6.3 deck sized for 8 kN per protection point, 12 kN per top anchor',
          '   and per auto-belay. Wall builder to submit the subframe and its connection points for approval.',
          '9. Concrete f\'c 28 MPa assumed for pedestals. Anchor embedment and breakout to ACI 318 ch.17 by the foundation engineer.',
-         '10. Do not scale from drawings. Grids and levels from model mz19 (virtual-walk/model).']
+         '10. Do not scale from drawings. Grids and levels from ' + ('model/eco' if paths.ECO else 'model mz19 (virtual-walk/model)') + '.']
 
 # ================================================================ GA sheets
 COLS = dict(MAIN='#b0281a', ROOF='#1f6fb2', BRACE='#108060', WALL='#6d7a80', FL2='#c2560f', RIB='#d35400', BD='#7a3a9c', CM='#a5830a', BR='#a5830a', STAIR='#237a40', MISC='#55616b')

@@ -30,7 +30,7 @@ rows = [[SYSN[k], round(v / 1000, 3)] for k, v in by_sys.items()]
 rows += [['Connection plates (all)', round(plates / 1000, 3)], ['TOTAL steel (excl. bolts, welds ~1.5 %)', round((sum(by_sys.values()) + plates) / 1000, 3)]]
 sheet(ws, ['System', 'Weight (t)'], rows, [46, 14], {2: '0.000'})
 ws[f'A{len(rows) + 1}'].font = B; ws[f'B{len(rows) + 1}'].font = B
-ws.append([]); ws.append(['Project', 'Active Space Hat Yai · steel structure']); ws.append(['Basis', 'AISC 360-16 LRFD · model mz19 · structure/tools pipeline'])
+ws.append([]); ws.append(['Project', 'Active Space Hat Yai · steel structure']); ws.append(['Basis', 'AISC 360-16 LRFD · ' + ('eco plan (model/eco, lean set V12)' if paths.ECO else 'model mz19') + ' · structure/tools pipeline'])
 ws.append(['Bolts (pcs)', CN['summary']['n_bolts']]); ws.append(['Assemblies (marks / pieces)', f"{len(AS['assemblies'])} / {sum(a['qty'] for a in AS['assemblies'])}"])
 # --- by section
 sec = collections.defaultdict(lambda: [0, 0.0, 0.0])

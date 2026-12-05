@@ -170,26 +170,16 @@ fq = [('ขุดดินฐานราก', RW['02.02']['qty'], 'ลบ.ม.'
       ('คอนกรีต 280 ksc ฐานราก + ตอม่อ', RW['04.02']['qty'] + RW['04.03']['qty'], 'ลบ.ม.', 'L-R1-04'),
       ('เหล็กเสริม SD40 ฐาน 90 + ตอม่อ 160 กก./ลบ.ม. + 7%', (RW['04.02']['qty'] * 90 + RW['04.03']['qty'] * 160) * 1.07, 'กก.', 'L-R2-05'),
       ('ไม้แบบ ฐาน + ตอม่อ', 150, 'ตร.ม.', 'L-R3-02')]
-if ECO:   # pile caps from the final eco frame reactions (service combos, cap weight), same method as the lean study
-    import subprocess, tempfile
-    C_ = json.load(open(os.path.join(OUT, 'calc.json')))['calc']
-    tmp = tempfile.mkdtemp(); sj = os.path.join(tmp, 's.json'); oj = os.path.join(tmp, 'o.json')
-    json.dump({'ECO': dict(env={}, kg_grp={}, sizes={}, reactions={k: v['reactions'] for k, v in C_.items() if v.get('reactions')})}, open(sj, 'w'))
-    subprocess.run([sys.executable, os.path.join(H, '..', 'out', 'INTERNAL', 'lean_cost.py'), sj, oj], check=True, stdout=subprocess.DEVNULL)
-    FD = json.load(open(oj))['rows']['ECO']['fdn']
-    CAPS = {2: (1.30, 0.60, 0.60), 3: (1.40, 1.30, 0.70), 4: (1.40, 1.40, 0.70), 6: (2.10, 1.40, 0.80), 8: (2.80, 1.40, 0.90)}
-    npile = sum(f['piles'] for f in FD); vcap = sum(CAPS[f['piles']][0] * CAPS[f['piles']][1] * CAPS[f['piles']][2] for f in FD)
-    fcap = sum(2 * (CAPS[f['piles']][0] + CAPS[f['piles']][1]) * CAPS[f['piles']][2] for f in FD)
-    vexc = sum((CAPS[f['piles']][0] + 0.6) * (CAPS[f['piles']][1] + 0.6) * (CAPS[f['piles']][2] + 0.3) for f in FD)
-    nsec = nby['BPP']      # secondary bases (BD / CM / wind posts / ribbon / spirals): 2-pile cap each [ASSUMED]
-    npile += 2 * nsec; vcap += nsec * 1.3 * 0.6 * 0.6; fcap += nsec * 2 * 1.9 * 0.6; vexc += nsec * 1.9 * 1.2 * 0.9
-    ped = (len(FD) + nsec) * 0.4 * 0.4 * 1.2
-    sp_ = f'ฐานโครงหลัก {len(FD)} ฐานจากแรงปฏิกิริยา eco (lean) + ฐานรอง {nsec} ฐาน x 2 ต้น [ASSUMED]'
-    fq = [('ขุดดินฐานราก', vexc, 'ลบ.ม.', 'HQ-1.03'), ('เสาเข็ม I-0.22 ยาว 15 ม. รวมตอก (20 ตัน/ต้น)', npile, 'ต้น', 'L-F1-12'), ('ตัดหัวเสาเข็ม', npile, 'ต้น', 'L-F1-04'),
-          ('คอนกรีตหยาบ 5 ซม.', vexc / 0.9 * 0.05 * 0.6, 'ลบ.ม.', 'L-R1-02'), ('คอนกรีต 280 ksc ฐานราก + ตอม่อ', vcap + ped, 'ลบ.ม.', 'L-R1-04'),
-          ('เหล็กเสริม SD40 ฐาน 90 + ตอม่อ 160 กก./ลบ.ม. + 7%', (vcap * 90 + ped * 160) * 1.07, 'กก.', 'L-R2-05'), ('ไม้แบบ ฐาน + ตอม่อ', fcap + (len(FD) + nsec) * 1.6 * 1.2, 'ตร.ม.', 'L-R3-02')]
+if ECO:   # pile caps from the final eco reactions + secondary bases (fdn.py, same rules as boq/eco)
+    import fdn
+    Fq = fdn.quantities(OUT)
+    sp_ = f"ฐานโครงหลัก {Fq['n_main']} ฐาน ({Fq['piles_main']} ต้น) + ฐานรองมีเข็ม {Fq['n_sec_piled']} ฐาน x 2 ต้น + ฐานรองบนคานคอดิน {Fq['n_sec_pad']} ฐาน"
+    fq = [('ขุดดินฐานราก', Fq['exc_m3'], 'ลบ.ม.', 'HQ-1.03'), ('เสาเข็ม I-0.22 ยาว 15 ม. รวมตอก (20 ตัน/ต้น)', Fq['piles'], 'ต้น', 'L-F1-12'),
+          ('ตัดหัวเสาเข็ม', Fq['piles'], 'ต้น', 'L-F1-04'), ('คอนกรีตหยาบ 5 ซม.', Fq['lean_m3'], 'ลบ.ม.', 'L-R1-02'),
+          ('คอนกรีต 280 ksc ฐานราก + ตอม่อ', Fq['cap_m3'] + Fq['ped_m3'], 'ลบ.ม.', 'L-R1-04'),
+          ('เหล็กเสริม SD40 ฐาน 90 + ตอม่อ 160 กก./ลบ.ม. + 7%', Fq['rebar_kg'], 'กก.', 'L-R2-05'), ('ไม้แบบ ฐาน + ตอม่อ', Fq['form_m2'], 'ตร.ม.', 'L-R3-02')]
     for it, q, u, c in fq:
-        m, l = rate(c); add(C11, it, sp_, q, u, m, l, c, 'calc.json reactions', True, 'เสาเข็มรับแรงดึง 5 ตัน และดิน [ASSUMED] รอผลเจาะสำรวจดิน')
+        m, l = rate(c); add(C11, it, sp_, q, u, m, l, c, 'calc.json + connections.json (fdn.py)', True, 'เสาเข็มรับแรงดึง 5 ตัน และดิน [ASSUMED] รอผลเจาะสำรวจดิน')
 else:
   for it, q, u, c in fq:
     m, l = rate(c); add(C11, it, 'ปริมาณจาก boq mz19 (16+16 ฐาน); แบบโครงสร้างมี 43 ฐาน', q, u, m, l, c, 'boq_mz19.json 02-04', True, 'ปริมาณ [ASSUMED] รอออกแบบฐานราก')
