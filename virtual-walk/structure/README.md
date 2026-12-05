@@ -8,7 +8,7 @@ Phase status (28 Nov 2026)
 | 2 Layout | done (r1 reviewed) | `out/p2/*.png` |
 | 3 Sizing | done (accepted, BD fn 6 Hz) | `out/sizes.json`, `out/calc.json`, `out/members_ur.csv`, `out/reactions.csv`, `out/p3/*.png`, `out/clash_P3-r1.csv` |
 | 4 Connections | done | `out/connections.json` (connections, plates, bolts, welds, checks), `out/p4/*.png` |
-| 5 Drawings + export | **for review** | `out/ActiveSpace_Steel_ShopDrawings_A3.pdf`, `out/dwg/*.dxf`, `out/ActiveSpace_Steel_3D.dxf`, `out/ActiveSpace_Steel.ifc`, `out/nc/*.nc1`, `out/ActiveSpace_Steel_BOM.xlsx`, `out/clash_final.csv` |
+| 5 Drawings + export | done | `out/ActiveSpace_Steel_ShopDrawings_A3.pdf`, `out/dwg/*.dxf`, `out/ActiveSpace_Steel_3D.dxf`, `out/ActiveSpace_Steel.ifc`, `out/nc/*.nc1`, `out/ActiveSpace_Steel_BOM.xlsx`, `out/clash_final.csv` |
 
 `model/` is not touched. All structure work lives here.
 
@@ -30,6 +30,7 @@ cd structure/tools
 | drawings | `shopdwg.py` | `out/ActiveSpace_Steel_ShopDrawings_A3.pdf`, `out/dwg/*.dxf` |
 | IFC / DXF / SketchUp | `export_ifc.py`, `dxf3d.py`, `export_dae.py` | `out/ActiveSpace_Steel.ifc`, `out/ActiveSpace_Steel_3D.dxf`, `out/ActiveSpace_Steel_SketchUp*.dae` (steel only) and `out/ActiveSpace_Full_SketchUp.dae` (steel + full mz19 architecture, groups A01..A10) (Collada, Z up, metres, one group per piece) |
 | clash | `clash.py`, `clash_final.py` | `out/clash_P3-r1.csv`, `out/clash_final.csv` |
+| BOQ | `cost.py` | `out/ActiveSpace_Steel_BOQ.xlsx` (JV quote, unit rates incl. OH&P 10 %); internal cost version in `out/INTERNAL/` (git-ignored, needs `out/INTERNAL/rates_S2000.csv`) |
 | summary | `deliver.py` | `out/deliverables.json`, previews `out/p5/` |
 
 Needs numpy, scipy, matplotlib, ezdxf, openpyxl, ifcopenshell; `pdftoppm` for previews. Viewer: serve `virtual-walk/` and open `/structure/viewer/`.
@@ -57,3 +58,11 @@ Needs numpy, scipy, matplotlib, ezdxf, openpyxl, ifcopenshell; `pdftoppm` for pr
 - +4.2 slab south of grid 4 is a room roof: no steel. Edge/WC roof +3.6: light-weight wall system, not steel scope.
 - Girts inset between column flanges (cladding sits on the column face).
 - Bouldering deck girder: 9 Hz target needs 2 columns in the fall zone; criterion set to fn >= 6 Hz + ap/g <= 1.5 % (DG11), girder H800x300.
+
+## Steel BOQ (5 Dec 2026)
+- Unit rates: S-2000 internal cost library (10 past jobs) via the HQ BOQ chat. The cost table, cost workbook and HQ comparison stay in `out/INTERNAL/` (git-ignored; repo is public). Only the JV quote is in git.
+- Waste: H / C / tubes 5 %, plates 10 % [ASSUMED]. Contingency 5 %, OH&P 10 % [ASSUMED], VAT 7 %.
+- Deck 362.6 m2 (front L2 184.9 + bridge/landing 6.3 from boq takeoff; +6.3 deck 82.3 and +4.2 mezz 89.1 from beam extents). Paint 1,601 m2 (all non-galvanised steel incl. plates, epoxy system per S-000 note 5).
+- Red numbers = [ASSUMED]: H > 400 deep (X-01), C galvanising premium (X-02), CHS/RB (X-03), epoxy paint (X-07), F10T (X-08), 4.6/8.8 small bolts (X-09), anchors M24-M36 (X-11), UT (X-13), studs (X-14), stair treads (X-15), crane factor, scaffold, all foundation quantities.
+- Sourced market prices: grout LANKO 701 (HomePro), bolt 8.8 M20 (RS Thailand). Other Thai price sites were not reachable from this environment.
+- Model mz20-mz24 changed climbing panels / holds only (build_model.py, DESIGN_STATE). No steel change; wall DL 0.5 kPa still covers the closed strip of mz24.
