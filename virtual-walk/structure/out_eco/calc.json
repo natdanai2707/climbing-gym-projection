@@ -49,7 +49,7 @@
      "13.4 mm vs L/180"
     ]
    ],
-   "note": "span 6.9 m @ 1.5 m, sag rods at third points, uplift -0.82 kPa (service)"
+   "note": "span 6.9 m @ 1.5 m, Z lapped continuous (wL2/10), 1 sag row, uplift -0.82 kPa (service)"
   },
   "PUR9": {
    "sec": "C200x75x25x4.5",
@@ -76,7 +76,7 @@
      "13.0 mm vs L/180"
     ]
    ],
-   "note": "span 9.0 m @ 1.5 m, sag rods at third points, uplift -0.82 kPa (service)"
+   "note": "span 9.0 m @ 1.5 m, Z lapped continuous (wL2/10), 1 sag row, uplift -0.82 kPa (service)"
   },
   "GIRT": {
    "sec": "C200x75x20x3.2",
@@ -268,7 +268,7 @@
      "fn 189.0 Hz"
     ]
    ],
-   "note": "girder span 6.025 m, 5 joist point loads, Lb 2.24 m (no column in the fall zone)",
+   "note": "girder span 6.025 m, 5 joist point loads, Lb 2.24 m (mid column x 6.08 at the fall-zone edge)",
    "vib_options": [
     [
      "H700x300x13x24",

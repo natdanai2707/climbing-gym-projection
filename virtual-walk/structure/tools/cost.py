@@ -13,7 +13,8 @@ from openpyxl.utils import get_column_letter
 H = os.path.dirname(os.path.abspath(__file__)); OUT = paths.OUT; INT = os.path.join(OUT, 'INTERNAL')
 BOQ = os.path.join(H, '..', '..', 'boq', 'boq_mz19.json')
 RATES = {r['รหัส']: r for r in csv.DictReader(open(os.path.join(INT, 'rates_S2000.csv'), encoding='utf-8'))}
-STEEL_T = 77.691
+ECO = paths.ECO
+STEEL_T = 77.691                           # full plan; eco: recomputed from the BOM below
 WASTE_SEC, WASTE_PL = 0.05, 0.10          # per return prompt ข. [ASSUMED]
 CONT, OHP, VAT = 0.05, 0.10, 0.07
 _HQ = json.load(open(os.path.join(INT, 'hq_ref.json'))); HQ_COST_T, HQ_MKT_T = _HQ['hq_cost_per_t'], _HQ['hq_market_per_t']
@@ -36,6 +37,7 @@ CN = json.load(open(os.path.join(OUT, 'connections.json')))
 pl_kg = sum(p['kg'] for p in CN['parts']); pl_m2 = sum(p['L'] * p['W'] for p in CN['parts'])
 pl_by_t = collections.defaultdict(float)
 for p in CN['parts']: pl_by_t[round(p['t'] * 1000)] += p['kg']
+if ECO: STEEL_T = round((sum(sec_kg.values()) + pl_kg) / 1000, 3)
 bolts = CN['summary']['bolt_list']; welds = CN['summary']['welds']; nby = CN['summary']['by_type']
 B = json.load(open(BOQ)); K = B['key_mz19']; T = K['takeoff']; RW = {x['id']: x for x in B['rows']}
 
@@ -43,7 +45,7 @@ def dims(s):
     return [float(v) for v in re.findall(r'[\d.]+', s)]
 def perim(s):                                  # painted perimeter m/m
     d = dims(s)
-    if s.startswith('H'): h, b, tw = d[0], d[1], d[2]; return (2 * h + 4 * b - 2 * tw) / 1000
+    if s.startswith(('H', 'BH')): h, b, tw = d[0], d[1], d[2]; return (2 * h + 4 * b - 2 * tw) / 1000
     if s.startswith('CHS') or s.startswith('RB'): return 3.1416 * d[0] / 1000
     if s.startswith('SHS'): return 4 * d[0] / 1000
     if s.startswith('RHS'): return 2 * (d[0] + d[1]) / 1000
@@ -56,7 +58,7 @@ def add(cat, item, spec, qty, unit, mat, lab, code, qsrc, assumed=False, note=''
     L.append(dict(cat=cat, item=item, spec=spec, qty=round(qty, 2), unit=unit, mat=round(mat, 2), lab=round(lab, 2), code=code, qsrc=qsrc, a=assumed, note=note))
 
 C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11 = ('1 เหล็กรีดร้อน H', '2 เหล็ก C ชุบ (แป / girt)', '3 ท่อ เหล็กกลม เหล็กกล่อง', '4 แผ่นเหล็ก',
-    '5 สลักเกลียว anchor', '6 สี', '7 เชื่อม UT เกราท์', '8 metal deck + คอนกรีต', '9 เครน ขนส่ง นั่งร้าน', '10 อื่นๆ (ลูกนอนบันได shop drawing)', '11 ฐานราก ตอม่อ เสาเข็ม (แยก ยังไม่ออกแบบ)')
+    '5 สลักเกลียว anchor', '6 สี', '7 เชื่อม UT เกราท์', '8 metal deck + คอนกรีต', '9 เครน ขนส่ง นั่งร้าน', '10 อื่นๆ (ลูกนอนบันได shop drawing)', ('11 ฐานราก ตอม่อ เสาเข็ม (จากแรงปฏิกิริยา eco)' if paths.ECO else '11 ฐานราก ตอม่อ เสาเข็ม (แยก ยังไม่ออกแบบ)'))
 STEEL_CATS = [C1, C2, C3, C4, C5, C6, C7, C9, C10]
 
 WF_BIG, WF_MID, H_SMALL = rate('L-S1-05'), rate('L-S1-02'), rate('L-S1-01')
@@ -68,6 +70,10 @@ for s in sorted([s for s in sec_kg if s.startswith('H')], key=lambda s: -sec_kg[
     big = h > 400
     add(C1, f'เหล็ก {s} SS400', f'{sec_L[s]:.1f} ม. {sec_kg[s]:,.0f} กก. + เผื่อ 5%', sec_kg[s] * (1 + WASTE_SEC), 'กก.', m, l, c + (' / X-01' if big else ''),
         'BOM Members', big, 'X-01: ขนาดเกิน WF400 ใช้ราคา WF400 [ASSUMED] ยังไม่มีราคาตลาด H500/H800 (ค้นแล้วไม่พบราคาไทย)' if big else 'ค่าแรง = ประกอบ + ติดตั้ง (ผู้รับเหมาช่วง)')
+bm, bl = rate('L-S4-09'); BH_LAB = 4.0
+for s in sorted([s for s in sec_kg if s.startswith('BH')], key=lambda s: -sec_kg[s]):     # eco: welded plate I (built-up) frames
+    add(C1, f'เหล็กประกอบ {s} SS400 (ตัดแผ่น + เชื่อม 4 แนว ในโรงงาน)', f'{sec_L[s]:.1f} ม. {sec_kg[s]:,.0f} กก. + เผื่อ 5%', sec_kg[s] * (1 + WASTE_SEC), 'กก.', bm, bl + BH_LAB,
+        'L-S4-09 / X-18', 'BOM Members', True, f'X-18: ราคาแผ่น 9 มม. + ค่าเชื่อมประกอบ/ดัดตรง +{BH_LAB:.0f} บ./กก. [ASSUMED] รอโรงงานยืนยัน')
 cm, cl = med('L-S2'); GALV_C = 3.0
 for s in [s for s in sec_kg if s.startswith('C') and not s.startswith('CHS')]:
     add(C2, f'เหล็ก {s} SSC400 ชุบสังกะสี Z275', f'{sec_L[s]:.1f} ม. {sec_kg[s]:,.0f} กก. + เผื่อ 5%', sec_kg[s] * (1 + WASTE_SEC), 'กก.', cm + GALV_C, cl, 'L-S2 median + X-02',
@@ -126,7 +132,9 @@ add(C7, 'ค่าแรงเกราท์ใต้ฐานเสา', '', n
 
 # deck + concrete + mesh + studs
 bd = (12.2 + 1.4) * (74.05 - 68.0); cm2 = (16.66 - 6.76) * (97.45 - 88.45)
-areas = [('ชั้น 2 แนวหน้า', T['front_L2_floor_total_m2'], 'boq/takeoff (mz19)'), ('สะพาน + ชานพัก', T['bridge_floor_m2'] + T['stair_landing_m2'], 'boq/takeoff (mz19)'),
+if ECO:   # no front L2; walkway x 2.10-6.76 y 95.55-97.45; BD +6.3 = light board floor (not composite)
+    areas = [('สะพาน co-working +4.2', (6.76 - 2.10) * (97.45 - 95.55), 'layout.json eco bridge'), ('co-working +4.2', cm2, 'layout.json ขอบคาน CM')]
+else: areas = [('ชั้น 2 แนวหน้า', T['front_L2_floor_total_m2'], 'boq/takeoff (mz19)'), ('สะพาน + ชานพัก', T['bridge_floor_m2'] + T['stair_landing_m2'], 'boq/takeoff (mz19)'),
          ('ชั้น 2 bouldering +6.3', bd, 'layout.json ขอบคาน BD'), ('co-working +4.2', cm2, 'layout.json ขอบคาน CM')]
 A = sum(a for _, a, _ in areas)
 dm, dl = rate('L-D1-01')
@@ -136,19 +144,24 @@ cm_, cl_ = rate('L-R1-04')
 add(C8, 'คอนกรีต 280 ksc composite slab 120 มม.', f'{A:.1f} ตร.ม. x 0.09 ม. (หนาเฉลี่ย) + 3%', A * 0.09 * 1.03, 'ลบ.ม.', cm_, cl_, 'L-R1-04', 'พื้นที่ deck', False, 'หนาเฉลี่ยตาม boq mz19 04.32')
 mm, ml = rate('HQ-2.30')
 add(C8, 'Wire mesh Ø6 @0.20', 'เผื่อทาบ 10%', A * 1.10, 'ตร.ม.', mm, ml, 'HQ-2.30', 'พื้นที่ deck')
-studL = sum(grp_L[g] for g in ('FL2_J', 'FL2_E', 'FL2_W', 'BD_J', 'BD_G', 'CM_B9', 'CM_P', 'BR_B', 'BR_J'))
+studL = sum(grp_L[g] for g in (('CM_B9', 'CM_P', 'BR_B', 'BR_J') if ECO else ('FL2_J', 'FL2_E', 'FL2_W', 'BD_J', 'BD_G', 'CM_B9', 'CM_P', 'BR_B', 'BR_J')))
 add(C8, 'Shear stud Ø19x100 ยิงผ่าน deck', f'คาน/ตงใต้พื้น {studL:.0f} ม. @0.30', studL / 0.30, 'ตัว', 30, 15, 'X-14', 'BOM Members', True, 'X-14 ปริมาณและราคา [ASSUMED]')
 
+if ECO:
+    U_VIVA = 'https://www.homepro.co.th/p/1109611'
+    add(C8, 'พื้น BD +6.3 เบา: ซีเมนต์บอร์ด 20 มม. 120x240 (32 กก./ตร.ม.) บนตงเหล็ก ยึดสกรู + ยาแนวรอยต่อ', f'{bd:.1f} ตร.ม. + เผื่อ 8%', bd * 1.08, 'ตร.ม.',
+        861 / 1.07 / 2.88, 120, 'X-19', 'layout.json ขอบคาน BD', True, f'วัสดุ HomePro VIVA 20 มม. 861 บ./แผ่น รวม VAT (100+ แผ่น) {U_VIVA}; ค่าแรง + สกรู 120 บ./ตร.ม. [ASSUMED]')
 # crane, transport, scaffold
 cr = num(RATES['HQ-3.36']['ค่าแรง/หน่วย'])
-add(C9, 'เครน + ขนส่งเหล็ก (HQ-3.36 x 1.5)', '77.7 ตัน 1.8 เท่าของ HQ', 1.5, 'งาน', 0, cr, 'HQ-3.36', 'return prompt ง.1', True, 'ตัวคูณ 1.5 [ASSUMED]')
+add(C9, 'เครน + ขนส่งเหล็ก (HQ-3.36 x 1.5)', f'{STEEL_T:.1f} ตัน 1.8 เท่าของ HQ', 1.5, 'งาน', 0, cr, 'HQ-3.36', 'return prompt ง.1', True, 'ตัวคูณ 1.5 [ASSUMED]')
 sm, _ = rate('L-S9-09')
 add(C9, 'นั่งร้าน / รถกระเช้า งานสูง +15 ม.', '', 2, 'งาน', sm, 0, 'L-S9-09', 'return prompt ง.1', True, 'x2 ของงานปกติ [ASSUMED]')
 
 # other
-tread = T['scissor_stair']['upper_flight']['treads'] * 0.85 * 0.27 + T['scissor_stair']['lower_flight']['treads'] * 0.85 * 0.27 + T['stair_landing_m2'] + 3.1416 * 1.4 ** 2 * 220 / 360
+tread_eco = 3.1416 * 1.3 ** 2 * 560 / 360 + 3.1416 * 1.9 ** 2 * 180 / 360   # SP1 + SP2
+tread = tread_eco if ECO else T['scissor_stair']['upper_flight']['treads'] * 0.85 * 0.27 + T['scissor_stair']['lower_flight']['treads'] * 0.85 * 0.27 + T['stair_landing_m2'] + 3.1416 * 1.4 ** 2 * 220 / 360
 tm_, tl_ = rate('HQ-4.22')
-add(C10, 'ลูกนอนเหล็กแผ่นเจาะรู บันไดกรรไกร + ชานพัก + บันไดวน', f'{tread:.1f} ตร.ม. (โครงอยู่ใน BOM)', tread, 'ตร.ม.', tm_, tl_, 'HQ-4.22 / X-15', 'boq/takeoff', True, 'HQ-4.22 เป็นราคาตลาด [ASSUMED] ใน HQ')
+add(C10, ('ลูกนอนเหล็กแผ่นพับ บันไดวน SP1 + SP2' if ECO else 'ลูกนอนเหล็กแผ่นเจาะรู บันไดกรรไกร + ชานพัก + บันไดวน'), f'{tread:.1f} ตร.ม. (โครงอยู่ใน BOM)', tread, 'ตร.ม.', tm_, tl_, 'HQ-4.22 / X-15', 'boq/takeoff', True, 'HQ-4.22 เป็นราคาตลาด [ASSUMED] ใน HQ')
 add(C10, 'Shop drawing / BIM LOD400 / NC files', 'ทำแล้วในโปรเจกต์นี้ (structure/out)', 1, 'งาน', 0, 0, 'X-17', '-', False, 'ไม่คิดเงิน ถ้าผู้รับเหมาทำเองให้เพิ่ม')
 
 # foundations (assumed quantities from mz19 BOQ)
@@ -157,7 +170,28 @@ fq = [('ขุดดินฐานราก', RW['02.02']['qty'], 'ลบ.ม.'
       ('คอนกรีต 280 ksc ฐานราก + ตอม่อ', RW['04.02']['qty'] + RW['04.03']['qty'], 'ลบ.ม.', 'L-R1-04'),
       ('เหล็กเสริม SD40 ฐาน 90 + ตอม่อ 160 กก./ลบ.ม. + 7%', (RW['04.02']['qty'] * 90 + RW['04.03']['qty'] * 160) * 1.07, 'กก.', 'L-R2-05'),
       ('ไม้แบบ ฐาน + ตอม่อ', 150, 'ตร.ม.', 'L-R3-02')]
-for it, q, u, c in fq:
+if ECO:   # pile caps from the final eco frame reactions (service combos, cap weight), same method as the lean study
+    import subprocess, tempfile
+    C_ = json.load(open(os.path.join(OUT, 'calc.json')))['calc']
+    tmp = tempfile.mkdtemp(); sj = os.path.join(tmp, 's.json'); oj = os.path.join(tmp, 'o.json')
+    json.dump({'ECO': dict(env={}, kg_grp={}, sizes={}, reactions={k: v['reactions'] for k, v in C_.items() if v.get('reactions')})}, open(sj, 'w'))
+    subprocess.run([sys.executable, os.path.join(H, '..', 'out', 'INTERNAL', 'lean_cost.py'), sj, oj], check=True, stdout=subprocess.DEVNULL)
+    FD = json.load(open(oj))['rows']['ECO']['fdn']
+    CAPS = {2: (1.30, 0.60, 0.60), 3: (1.40, 1.30, 0.70), 4: (1.40, 1.40, 0.70), 6: (2.10, 1.40, 0.80), 8: (2.80, 1.40, 0.90)}
+    npile = sum(f['piles'] for f in FD); vcap = sum(CAPS[f['piles']][0] * CAPS[f['piles']][1] * CAPS[f['piles']][2] for f in FD)
+    fcap = sum(2 * (CAPS[f['piles']][0] + CAPS[f['piles']][1]) * CAPS[f['piles']][2] for f in FD)
+    vexc = sum((CAPS[f['piles']][0] + 0.6) * (CAPS[f['piles']][1] + 0.6) * (CAPS[f['piles']][2] + 0.3) for f in FD)
+    nsec = nby['BPP']      # secondary bases (BD / CM / wind posts / ribbon / spirals): 2-pile cap each [ASSUMED]
+    npile += 2 * nsec; vcap += nsec * 1.3 * 0.6 * 0.6; fcap += nsec * 2 * 1.9 * 0.6; vexc += nsec * 1.9 * 1.2 * 0.9
+    ped = (len(FD) + nsec) * 0.4 * 0.4 * 1.2
+    sp_ = f'ฐานโครงหลัก {len(FD)} ฐานจากแรงปฏิกิริยา eco (lean) + ฐานรอง {nsec} ฐาน x 2 ต้น [ASSUMED]'
+    fq = [('ขุดดินฐานราก', vexc, 'ลบ.ม.', 'HQ-1.03'), ('เสาเข็ม I-0.22 ยาว 15 ม. รวมตอก (20 ตัน/ต้น)', npile, 'ต้น', 'L-F1-12'), ('ตัดหัวเสาเข็ม', npile, 'ต้น', 'L-F1-04'),
+          ('คอนกรีตหยาบ 5 ซม.', vexc / 0.9 * 0.05 * 0.6, 'ลบ.ม.', 'L-R1-02'), ('คอนกรีต 280 ksc ฐานราก + ตอม่อ', vcap + ped, 'ลบ.ม.', 'L-R1-04'),
+          ('เหล็กเสริม SD40 ฐาน 90 + ตอม่อ 160 กก./ลบ.ม. + 7%', (vcap * 90 + ped * 160) * 1.07, 'กก.', 'L-R2-05'), ('ไม้แบบ ฐาน + ตอม่อ', fcap + (len(FD) + nsec) * 1.6 * 1.2, 'ตร.ม.', 'L-R3-02')]
+    for it, q, u, c in fq:
+        m, l = rate(c); add(C11, it, sp_, q, u, m, l, c, 'calc.json reactions', True, 'เสาเข็มรับแรงดึง 5 ตัน และดิน [ASSUMED] รอผลเจาะสำรวจดิน')
+else:
+  for it, q, u, c in fq:
     m, l = rate(c); add(C11, it, 'ปริมาณจาก boq mz19 (16+16 ฐาน); แบบโครงสร้างมี 43 ฐาน', q, u, m, l, c, 'boq_mz19.json 02-04', True, 'ปริมาณ [ASSUMED] รอออกแบบฐานราก')
 
 for x in L: x['amt'] = x['qty'] * (x['mat'] + x['lab'])

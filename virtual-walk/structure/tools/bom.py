@@ -8,7 +8,7 @@ D = paths.OUT
 L = json.load(open(os.path.join(D, 'layout.json'))); CN = json.load(open(os.path.join(D, 'connections.json'))); AS = json.load(open(os.path.join(D, 'assemblies.json')))
 CALC = json.load(open(os.path.join(D, 'calc.json')))['calc']
 SEC = L['sections']; MEM = L['members']; PARTS = {p['id']: p for p in CN['parts']}
-SYSN = dict(MAIN='Main frames', ROOF='Roof (purlins, sag rods, eave struts)', BRACE='Bracing', WALL='Girts', FL2='Front L2 mezzanine',
+SYSN = dict(MAIN='Main frames', ROOF='Roof (purlins, sag rods, eave struts)', BRACE='Bracing', WALL='Girts', FL2='Front L2 mezzanine', RIB='Front ribbon frame (eco, gypsum box)',
             BD='L2 bouldering deck +6.3', CM='Co-working mezzanine +4.2', BR='Bridge +4.2', STAIR='Stairs', MISC='Rails, glass frames')
 wb = Workbook(); H = Font(bold=True, color='FFFFFF'); HF = PatternFill('solid', fgColor='3D5A6C'); B = Font(bold=True)
 def sheet(ws, header, rows, widths=None, numfmt=None):

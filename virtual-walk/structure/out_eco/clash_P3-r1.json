@@ -1,0 +1,1481 @@
+[
+ {
+  "what": [
+   "*15",
+   "Aluminium-matte",
+   "Aluminum_Anodized_DarkGray#1"
+  ],
+  "member": "C014",
+  "grp": "MF_LO_COL",
+  "sec": "BH550x200x6x10",
+  "role": "portal column B/7",
+  "hits": 3288,
+  "category": "interior",
+  "at": [
+   16.61,
+   110.67,
+   1.91
+  ],
+  "min": [
+   16.46,
+   110.56,
+   0.0
+  ],
+  "max": [
+   16.91,
+   110.74,
+   3.23
+  ]
+ },
+ {
+  "what": [
+   "Aluminum_Anodized_Clear#2",
+   "CarPaint_Matte_Black#2"
+  ],
+  "member": "B058",
+  "grp": "CM_B9",
+  "sec": "H450x200x9x14",
+  "role": "mezz 9.0 m beam x6.76",
+  "hits": 3215,
+  "category": "interior",
+  "at": [
+   6.68,
+   90.75,
+   3.75
+  ],
+  "min": [
+   6.67,
+   90.0,
+   3.63
+  ],
+  "max": [
+   6.71,
+   96.2,
+   4.03
+  ]
+ },
+ {
+  "what": [
+   "FURN_black",
+   "hold_2",
+   "hold_3"
+  ],
+  "member": "G042",
+  "grp": "GIRT",
+  "sec": "C200x75x20x3.2",
+  "role": "girt B 2-3",
+  "hits": 431,
+  "category": "climbing wall",
+  "at": [
+   16.89,
+   76.14,
+   5.2
+  ],
+  "min": [
+   16.87,
+   74.79,
+   5.17
+  ],
+  "max": [
+   16.91,
+   77.03,
+   5.23
+  ]
+ },
+ {
+  "what": [
+   "CW_white",
+   "FURN_black",
+   "hold_1"
+  ],
+  "member": "G037",
+  "grp": "GIRT",
+  "sec": "C200x75x20x3.2",
+  "role": "girt B 1-2",
+  "hits": 405,
+  "category": "climbing wall",
+  "at": [
+   16.88,
+   72.42,
+   11.2
+  ],
+  "min": [
+   16.8,
+   70.31,
+   11.17
+  ],
+  "max": [
+   16.91,
+   74.29,
+   11.23
+  ]
+ },
+ {
+  "what": [
+   "CW_band_red",
+   "hold_0",
+   "hold_1"
+  ],
+  "member": "G034",
+  "grp": "GIRT",
+  "sec": "C200x75x20x3.2",
+  "role": "girt B 1-2",
+  "hits": 356,
+  "category": "climbing wall",
+  "at": [
+   16.88,
+   72.31,
+   6.7
+  ],
+  "min": [
+   16.84,
+   70.79,
+   6.67
+  ],
+  "max": [
+   16.91,
+   74.42,
+   6.73
+  ]
+ },
+ {
+  "what": [
+   "FURN_black",
+   "hold_0",
+   "hold_3"
+  ],
+  "member": "G032",
+  "grp": "GIRT",
+  "sec": "C200x75x20x3.2",
+  "role": "girt B 1-2",
+  "hits": 293,
+  "category": "climbing wall",
+  "at": [
+   16.88,
+   71.47,
+   3.7
+  ],
+  "min": [
+   16.84,
+   69.74,
+   3.67
+  ],
+  "max": [
+   16.91,
+   73.47,
+   3.73
+  ]
+ },
+ {
+  "what": [
+   "FURN_black",
+   "hold_2",
+   "hold_4"
+  ],
+  "member": "G045",
+  "grp": "GIRT",
+  "sec": "C200x75x20x3.2",
+  "role": "girt B 2-3",
+  "hits": 236,
+  "category": "climbing wall",
+  "at": [
+   16.88,
+   76.33,
+   9.7
+  ],
+  "min": [
+   16.79,
+   75.1,
+   9.67
+  ],
+  "max": [
+   16.91,
+   77.34,
+   9.73
+  ]
+ },
+ {
+  "what": [
+   "hold_4",
+   "hold_5",
+   "hold_grey"
+  ],
+  "member": "G041",
+  "grp": "GIRT",
+  "sec": "C200x75x20x3.2",
+  "role": "girt B 2-3",
+  "hits": 216,
+  "category": "climbing wall",
+  "at": [
+   16.88,
+   75.92,
+   3.7
+  ],
+  "min": [
+   16.81,
+   75.02,
+   3.67
+  ],
+  "max": [
+   16.91,
+   76.47,
+   3.73
+  ]
+ },
+ {
+  "what": [
+   "hold_2",
+   "hold_3",
+   "hold_4"
+  ],
+  "member": "J001",
+  "grp": "BD_J",
+  "sec": "H300x150x6.5x9",
+  "role": "bouldering deck joist x-1.35",
+  "hits": 216,
+  "category": "climbing wall",
+  "at": [
+   -1.39,
+   69.18,
+   5.97
+  ],
+  "min": [
+   -1.42,
+   68.29,
+   5.87
+  ],
+  "max": [
+   -1.28,
+   70.32,
+   6.15
+  ]
+ },
+ {
+  "what": [
+   "CW_white",
+   "hold_0",
+   "hold_2"
+  ],
+  "member": "G033",
+  "grp": "GIRT",
+  "sec": "C200x75x20x3.2",
+  "role": "girt B 1-2",
+  "hits": 205,
+  "category": "climbing wall",
+  "at": [
+   16.88,
+   71.81,
+   5.21
+  ],
+  "min": [
+   16.83,
+   69.29,
+   5.17
+  ],
+  "max": [
+   16.91,
+   73.66,
+   5.23
+  ]
+ },
+ {
+  "what": [
+   "CW_band_black",
+   "CW_band_red",
+   "hold_4"
+  ],
+  "member": "G035",
+  "grp": "GIRT",
+  "sec": "C200x75x20x3.2",
+  "role": "girt B 1-2",
+  "hits": 194,
+  "category": "climbing wall",
+  "at": [
+   16.89,
+   71.61,
+   8.21
+  ],
+  "min": [
+   16.83,
+   69.3,
+   8.17
+  ],
+  "max": [
+   16.91,
+   73.99,
+   8.23
+  ]
+ },
+ {
+  "what": [
+   "hold_1",
+   "hold_2",
+   "hold_3"
+  ],
+  "member": "G031",
+  "grp": "GIRT",
+  "sec": "C200x75x20x3.2",
+  "role": "girt B 1-2",
+  "hits": 178,
+  "category": "climbing wall",
+  "at": [
+   16.89,
+   71.57,
+   2.21
+  ],
+  "min": [
+   16.78,
+   69.31,
+   2.17
+  ],
+  "max": [
+   16.91,
+   74.2,
+   2.23
+  ]
+ },
+ {
+  "what": [
+   "hold_2",
+   "hold_4",
+   "hold_5"
+  ],
+  "member": "G043",
+  "grp": "GIRT",
+  "sec": "C200x75x20x3.2",
+  "role": "girt B 2-3",
+  "hits": 172,
+  "category": "climbing wall",
+  "at": [
+   16.89,
+   76.23,
+   6.71
+  ],
+  "min": [
+   16.87,
+   75.34,
+   6.67
+  ],
+  "max": [
+   16.91,
+   76.63,
+   6.73
+  ]
+ },
+ {
+  "what": [
+   "hold_2",
+   "hold_4",
+   "hold_9"
+  ],
+  "member": "G040",
+  "grp": "GIRT",
+  "sec": "C200x75x20x3.2",
+  "role": "girt B 2-3",
+  "hits": 162,
+  "category": "climbing wall",
+  "at": [
+   16.87,
+   76.43,
+   2.19
+  ],
+  "min": [
+   16.84,
+   74.94,
+   2.17
+  ],
+  "max": [
+   16.91,
+   77.23,
+   2.23
+  ]
+ },
+ {
+  "what": [
+   "CW_white",
+   "FURN_black",
+   "hold_4"
+  ],
+  "member": "G046",
+  "grp": "GIRT",
+  "sec": "C200x75x20x3.2",
+  "role": "girt B 2-3",
+  "hits": 131,
+  "category": "climbing wall",
+  "at": [
+   16.89,
+   76.44,
+   11.21
+  ],
+  "min": [
+   16.86,
+   75.78,
+   11.18
+  ],
+  "max": [
+   16.91,
+   77.3,
+   11.23
+  ]
+ },
+ {
+  "what": [
+   "CW_band_coral",
+   "CW_band_red",
+   "hold_5"
+  ],
+  "member": "J002",
+  "grp": "BD_J",
+  "sec": "H300x150x6.5x9",
+  "role": "bouldering deck joist x0.89",
+  "hits": 94,
+  "category": "climbing wall",
+  "at": [
+   0.9,
+   69.4,
+   6.0
+  ],
+  "min": [
+   0.82,
+   68.25,
+   5.91
+  ],
+  "max": [
+   0.96,
+   70.33,
+   6.15
+  ]
+ },
+ {
+  "what": [
+   "CW_band_coral",
+   "hold_1",
+   "hold_2"
+  ],
+  "member": "G036",
+  "grp": "GIRT",
+  "sec": "C200x75x20x3.2",
+  "role": "girt B 1-2",
+  "hits": 71,
+  "category": "climbing wall",
+  "at": [
+   16.87,
+   71.26,
+   9.71
+  ],
+  "min": [
+   16.8,
+   69.3,
+   9.68
+  ],
+  "max": [
+   16.91,
+   74.16,
+   9.73
+  ]
+ },
+ {
+  "what": [
+   "CW_band_black",
+   "CW_band_coral",
+   "CW_white"
+  ],
+  "member": "J003",
+  "grp": "BD_J",
+  "sec": "H300x150x6.5x9",
+  "role": "bouldering deck joist x3.13",
+  "hits": 45,
+  "category": "climbing wall",
+  "at": [
+   3.16,
+   68.37,
+   5.9
+  ],
+  "min": [
+   3.09,
+   68.22,
+   5.87
+  ],
+  "max": [
+   3.2,
+   69.86,
+   6.0
+  ]
+ },
+ {
+  "what": [
+   "CW_white",
+   "hold_0",
+   "hold_4"
+  ],
+  "member": "J005",
+  "grp": "BD_J",
+  "sec": "H300x150x6.5x9",
+  "role": "bouldering deck joist x7.62",
+  "hits": 43,
+  "category": "climbing wall",
+  "at": [
+   7.61,
+   69.13,
+   5.98
+  ],
+  "min": [
+   7.55,
+   68.14,
+   5.87
+  ],
+  "max": [
+   7.68,
+   70.2,
+   6.13
+  ]
+ },
+ {
+  "what": [
+   "hold_1",
+   "hold_2",
+   "hold_4"
+  ],
+  "member": "C004",
+  "grp": "MF_HI_COL",
+  "sec": "BH550x200x6x16",
+  "role": "portal column B/2",
+  "hits": 36,
+  "category": "climbing wall",
+  "at": [
+   16.89,
+   74.66,
+   8.05
+  ],
+  "min": [
+   16.85,
+   74.56,
+   2.63
+  ],
+  "max": [
+   16.91,
+   74.74,
+   11.09
+  ]
+ },
+ {
+  "what": [
+   "hold_5"
+  ],
+  "member": "J006",
+  "grp": "BD_J",
+  "sec": "H300x150x6.5x9",
+  "role": "bouldering deck joist x9.86",
+  "hits": 30,
+  "category": "climbing wall",
+  "at": [
+   9.86,
+   68.35,
+   6.09
+  ],
+  "min": [
+   9.79,
+   68.29,
+   6.04
+  ],
+  "max": [
+   9.93,
+   68.39,
+   6.15
+  ]
+ },
+ {
+  "what": [
+   "CW_white",
+   "hold_1"
+  ],
+  "member": "J007",
+  "grp": "BD_J",
+  "sec": "H300x150x6.5x9",
+  "role": "bouldering deck joist x12.10",
+  "hits": 15,
+  "category": "climbing wall",
+  "at": [
+   12.13,
+   70.3,
+   6.14
+  ],
+  "min": [
+   12.08,
+   70.26,
+   6.1
+  ],
+  "max": [
+   12.17,
+   70.35,
+   6.15
+  ]
+ },
+ {
+  "what": [
+   "COLORBOND_white_0.47",
+   "Material3#1"
+  ],
+  "member": "C007",
+  "grp": "MF_STEP_COL",
+  "sec": "H400x200x8x13",
+  "role": "portal column A/4",
+  "hits": 13,
+  "category": "wall/cladding",
+  "at": [
+   -4.9,
+   88.48,
+   4.55
+  ],
+  "min": [
+   -4.94,
+   88.38,
+   4.2
+  ],
+  "max": [
+   -4.89,
+   88.53,
+   5.47
+  ]
+ },
+ {
+  "what": [
+   "Glass_Window_Neutral#3"
+  ],
+  "member": "C001",
+  "grp": "MF_HI_END_COL",
+  "sec": "BH600x150x6x10",
+  "role": "portal column A/1",
+  "hits": 12,
+  "category": "glass",
+  "at": [
+   -4.39,
+   67.71,
+   6.1
+  ],
+  "min": [
+   -4.39,
+   67.7,
+   3.8
+  ],
+  "max": [
+   -4.39,
+   67.71,
+   8.4
+  ]
+ },
+ {
+  "what": [
+   "COLORBOND_white_0.47",
+   "Material3#1"
+  ],
+  "member": "C005",
+  "grp": "MF_HI_COL",
+  "sec": "BH550x200x6x16",
+  "role": "portal column A/3",
+  "hits": 9,
+  "category": "wall/cladding",
+  "at": [
+   -4.9,
+   81.59,
+   5.24
+  ],
+  "min": [
+   -4.94,
+   81.46,
+   3.8
+  ],
+  "max": [
+   -4.84,
+   81.63,
+   14.98
+  ]
+ },
+ {
+  "what": [
+   "Concrete_Raw"
+  ],
+  "member": "C012",
+  "grp": "MF_LO_COL",
+  "sec": "BH550x200x6x10",
+  "role": "portal column B/6",
+  "hits": 9,
+  "category": "interior",
+  "at": [
+   16.81,
+   104.02,
+   2.47
+  ],
+  "min": [
+   16.71,
+   104.0,
+   0.0
+  ],
+  "max": [
+   16.91,
+   104.07,
+   6.3
+  ]
+ },
+ {
+  "what": [
+   "COLORBOND_white_0.47",
+   "Material3#1",
+   "ZINCALUME_0.42_parapet"
+  ],
+  "member": "C014",
+  "grp": "MF_LO_COL",
+  "sec": "BH550x200x6x10",
+  "role": "portal column B/7",
+  "hits": 9,
+  "category": "wall/cladding",
+  "at": [
+   16.87,
+   110.69,
+   3.83
+  ],
+  "min": [
+   16.85,
+   110.64,
+   0.2
+  ],
+  "max": [
+   16.94,
+   110.71,
+   7.03
+  ]
+ },
+ {
+  "what": [
+   "hold_grey"
+  ],
+  "member": "VB019",
+  "grp": "BD_BR",
+  "sec": "CHS139.8x4.5",
+  "role": "deck side brace (N-S)",
+  "hits": 9,
+  "category": "climbing wall",
+  "at": [
+   -1.41,
+   68.51,
+   1.62
+  ],
+  "min": [
+   -1.45,
+   68.47,
+   1.58
+  ],
+  "max": [
+   -1.39,
+   68.56,
+   1.66
+  ]
+ },
+ {
+  "what": [
+   "COLORBOND_white_0.47",
+   "Material3#1",
+   "ZINCALUME_0.42_parapet"
+  ],
+  "member": "C012",
+  "grp": "MF_LO_COL",
+  "sec": "BH550x200x6x10",
+  "role": "portal column B/6",
+  "hits": 8,
+  "category": "wall/cladding",
+  "at": [
+   16.86,
+   104.09,
+   4.18
+  ],
+  "min": [
+   16.85,
+   104.05,
+   0.2
+  ],
+  "max": [
+   16.86,
+   104.11,
+   7.03
+  ]
+ },
+ {
+  "what": [
+   "COLORBOND_white_0.47",
+   "Material3#1",
+   "ZINCALUME_0.42_parapet"
+  ],
+  "member": "C016",
+  "grp": "MF_LO_END_COL",
+  "sec": "BH500x150x6x10",
+  "role": "portal column B/8",
+  "hits": 8,
+  "category": "wall/cladding",
+  "at": [
+   16.86,
+   117.29,
+   4.18
+  ],
+  "min": [
+   16.85,
+   117.25,
+   0.2
+  ],
+  "max": [
+   16.86,
+   117.31,
+   7.03
+  ]
+ },
+ {
+  "what": [
+   "COLORBOND_white_0.47"
+  ],
+  "member": "G018",
+  "grp": "GIRT",
+  "sec": "C200x75x20x3.2",
+  "role": "girt A 3-4",
+  "hits": 8,
+  "category": "wall/cladding",
+  "at": [
+   -4.89,
+   83.43,
+   5.23
+  ],
+  "min": [
+   -4.89,
+   81.74,
+   5.21
+  ],
+  "max": [
+   -4.89,
+   85.49,
+   5.23
+  ]
+ },
+ {
+  "what": [
+   "COLORBOND_white_0.47",
+   "Concrete_Raw"
+  ],
+  "member": "C008",
+  "grp": "MF_STEP_COL",
+  "sec": "H400x200x8x13",
+  "role": "portal column B/4",
+  "hits": 5,
+  "category": "interior",
+  "at": [
+   16.81,
+   88.44,
+   1.73
+  ],
+  "min": [
+   16.71,
+   88.4,
+   0.0
+  ],
+  "max": [
+   16.91,
+   88.47,
+   4.15
+  ]
+ },
+ {
+  "what": [
+   "Concrete_Raw"
+  ],
+  "member": "C002",
+  "grp": "MF_HI_END_COL",
+  "sec": "BH600x150x6x10",
+  "role": "portal column B/1",
+  "hits": 3,
+  "category": "interior",
+  "at": [
+   16.81,
+   67.77,
+   0.11
+  ],
+  "min": [
+   16.71,
+   67.77,
+   0.0
+  ],
+  "max": [
+   16.91,
+   67.77,
+   0.2
+  ]
+ },
+ {
+  "what": [
+   "Concrete_Raw"
+  ],
+  "member": "C004",
+  "grp": "MF_HI_COL",
+  "sec": "BH550x200x6x16",
+  "role": "portal column B/2",
+  "hits": 3,
+  "category": "interior",
+  "at": [
+   16.81,
+   74.67,
+   0.11
+  ],
+  "min": [
+   16.71,
+   74.67,
+   0.0
+  ],
+  "max": [
+   16.91,
+   74.67,
+   0.2
+  ]
+ },
+ {
+  "what": [
+   "Concrete_Raw"
+  ],
+  "member": "C006",
+  "grp": "MF_HI_COL",
+  "sec": "BH550x200x6x16",
+  "role": "portal column B/3",
+  "hits": 3,
+  "category": "interior",
+  "at": [
+   16.81,
+   81.57,
+   0.11
+  ],
+  "min": [
+   16.71,
+   81.57,
+   0.0
+  ],
+  "max": [
+   16.91,
+   81.57,
+   0.2
+  ]
+ },
+ {
+  "what": [
+   "Concrete_Raw"
+  ],
+  "member": "C010",
+  "grp": "MF_LO_MEZZ_COL",
+  "sec": "BH550x200x6x12",
+  "role": "portal column B/5",
+  "hits": 3,
+  "category": "interior",
+  "at": [
+   16.81,
+   97.47,
+   0.11
+  ],
+  "min": [
+   16.71,
+   97.47,
+   0.0
+  ],
+  "max": [
+   16.91,
+   97.47,
+   0.2
+  ]
+ },
+ {
+  "what": [
+   "Concrete_Raw"
+  ],
+  "member": "C016",
+  "grp": "MF_LO_END_COL",
+  "sec": "BH500x150x6x10",
+  "role": "portal column B/8",
+  "hits": 3,
+  "category": "interior",
+  "at": [
+   16.81,
+   117.27,
+   0.11
+  ],
+  "min": [
+   16.71,
+   117.27,
+   0.0
+  ],
+  "max": [
+   16.91,
+   117.27,
+   0.2
+  ]
+ },
+ {
+  "what": [
+   "COLORBOND_white_0.47"
+  ],
+  "member": "WP011",
+  "grp": "WP_B",
+  "sec": "H148x100x6x9",
+  "role": "wind post B lobby bay",
+  "hits": 3,
+  "category": "wall/cladding",
+  "at": [
+   16.91,
+   92.95,
+   3.01
+  ],
+  "min": [
+   16.91,
+   92.95,
+   1.0
+  ],
+  "max": [
+   16.91,
+   92.95,
+   4.01
+  ]
+ },
+ {
+  "what": [
+   "Material3#1"
+  ],
+  "member": "WP007",
+  "grp": "WP_G1",
+  "sec": "H250x125x6x9",
+  "role": "gable wind post 1",
+  "hits": 2,
+  "category": "wall/cladding",
+  "at": [
+   9.67,
+   67.81,
+   14.99
+  ],
+  "min": [
+   9.67,
+   67.75,
+   14.98
+  ],
+  "max": [
+   9.67,
+   67.87,
+   15.0
+  ]
+ },
+ {
+  "what": [
+   "hold_2"
+  ],
+  "member": "G044",
+  "grp": "GIRT",
+  "sec": "C200x75x20x3.2",
+  "role": "girt B 2-3",
+  "hits": 2,
+  "category": "climbing wall",
+  "at": [
+   16.87,
+   76.26,
+   8.18
+  ],
+  "min": [
+   16.87,
+   76.26,
+   8.18
+  ],
+  "max": [
+   16.87,
+   76.26,
+   8.18
+  ]
+ },
+ {
+  "what": [
+   "Glass_Window_Neutral#3"
+  ],
+  "member": "B034",
+  "grp": "RIB_E",
+  "sec": "RHS150x75x3.2",
+  "role": "ribbon inner edge y110.65-111.12",
+  "hits": 2,
+  "category": "glass",
+  "at": [
+   -1.96,
+   110.83,
+   2.8
+  ],
+  "min": [
+   -1.96,
+   110.83,
+   2.8
+  ],
+  "max": [
+   -1.96,
+   110.83,
+   2.8
+  ]
+ },
+ {
+  "what": [
+   "Aluminum_Anodized_DarkGray"
+  ],
+  "member": "B036",
+  "grp": "RIB_E",
+  "sec": "RHS150x75x3.2",
+  "role": "ribbon inner edge y111.12-117.25",
+  "hits": 2,
+  "category": "interior",
+  "at": [
+   -1.99,
+   114.34,
+   2.78
+  ],
+  "min": [
+   -1.99,
+   114.34,
+   2.78
+  ],
+  "max": [
+   -1.99,
+   114.34,
+   2.78
+  ]
+ },
+ {
+  "what": [
+   "Concrete_Raw"
+  ],
+  "member": "B060",
+  "grp": "CM_B9",
+  "sec": "H450x200x9x14",
+  "role": "mezz 9.0 m beam x10.72",
+  "hits": 2,
+  "category": "interior",
+  "at": [
+   10.71,
+   94.85,
+   4.0
+  ],
+  "min": [
+   10.71,
+   94.85,
+   4.0
+  ],
+  "max": [
+   10.71,
+   94.85,
+   4.0
+  ]
+ },
+ {
+  "what": [
+   "CarPaint_Matte_Black#2"
+  ],
+  "member": "B065",
+  "grp": "BR_B",
+  "sec": "H200x100x5.5x8",
+  "role": "bridge south beam (y 95.55)",
+  "hits": 2,
+  "category": "interior",
+  "at": [
+   6.7,
+   95.56,
+   3.95
+  ],
+  "min": [
+   6.7,
+   95.56,
+   3.88
+  ],
+  "max": [
+   6.71,
+   95.56,
+   4.02
+  ]
+ },
+ {
+  "what": [
+   "COLORBOND_white_0.47"
+  ],
+  "member": "C002",
+  "grp": "MF_HI_END_COL",
+  "sec": "BH600x150x6x10",
+  "role": "portal column B/1",
+  "hits": 1,
+  "category": "wall/cladding",
+  "at": [
+   16.41,
+   67.69,
+   9.11
+  ],
+  "min": [
+   16.41,
+   67.69,
+   9.11
+  ],
+  "max": [
+   16.41,
+   67.69,
+   9.11
+  ]
+ },
+ {
+  "what": [
+   "Material3#1"
+  ],
+  "member": "C003",
+  "grp": "MF_HI_COL",
+  "sec": "BH550x200x6x16",
+  "role": "portal column A/2",
+  "hits": 1,
+  "category": "wall/cladding",
+  "at": [
+   -4.67,
+   74.59,
+   14.98
+  ],
+  "min": [
+   -4.67,
+   74.59,
+   14.98
+  ],
+  "max": [
+   -4.67,
+   74.59,
+   14.98
+  ]
+ },
+ {
+  "what": [
+   "Material3#1"
+  ],
+  "member": "C004",
+  "grp": "MF_HI_COL",
+  "sec": "BH550x200x6x16",
+  "role": "portal column B/2",
+  "hits": 1,
+  "category": "wall/cladding",
+  "at": [
+   16.84,
+   74.59,
+   14.98
+  ],
+  "min": [
+   16.84,
+   74.59,
+   14.98
+  ],
+  "max": [
+   16.84,
+   74.59,
+   14.98
+  ]
+ },
+ {
+  "what": [
+   "Material3#1"
+  ],
+  "member": "C006",
+  "grp": "MF_HI_COL",
+  "sec": "BH550x200x6x16",
+  "role": "portal column B/3",
+  "hits": 1,
+  "category": "wall/cladding",
+  "at": [
+   16.68,
+   81.59,
+   14.98
+  ],
+  "min": [
+   16.68,
+   81.59,
+   14.98
+  ],
+  "max": [
+   16.68,
+   81.59,
+   14.98
+  ]
+ },
+ {
+  "what": [
+   "Material3#1"
+  ],
+  "member": "WP005",
+  "grp": "WP_G1",
+  "sec": "H250x125x6x9",
+  "role": "gable wind post 1",
+  "hits": 1,
+  "category": "wall/cladding",
+  "at": [
+   2.34,
+   67.74,
+   15.0
+  ],
+  "min": [
+   2.34,
+   67.74,
+   15.0
+  ],
+  "max": [
+   2.34,
+   67.74,
+   15.0
+  ]
+ },
+ {
+  "what": [
+   "Concrete_Raw"
+  ],
+  "member": "VB001",
+  "grp": "ROD_WALL_HI",
+  "sec": "CHS114.3x4.5",
+  "role": "wall X-brace B3-4 half",
+  "hits": 1,
+  "category": "interior",
+  "at": [
+   16.71,
+   81.74,
+   0.07
+  ],
+  "min": [
+   16.71,
+   81.74,
+   0.07
+  ],
+  "max": [
+   16.71,
+   81.74,
+   0.07
+  ]
+ },
+ {
+  "what": [
+   "Material3#1"
+  ],
+  "member": "VB008",
+  "grp": "ROD_WALL_HI",
+  "sec": "CHS114.3x4.5",
+  "role": "wall X-brace B3-4 half",
+  "hits": 1,
+  "category": "wall/cladding",
+  "at": [
+   16.68,
+   81.59,
+   14.98
+  ],
+  "min": [
+   16.68,
+   81.59,
+   14.98
+  ],
+  "max": [
+   16.68,
+   81.59,
+   14.98
+  ]
+ },
+ {
+  "what": [
+   "COLORBOND_white_0.47"
+  ],
+  "member": "G056",
+  "grp": "GIRT",
+  "sec": "C200x75x20x3.2",
+  "role": "girt B 3-4",
+  "hits": 1,
+  "category": "wall/cladding",
+  "at": [
+   16.81,
+   81.73,
+   12.67
+  ],
+  "min": [
+   16.81,
+   81.73,
+   12.67
+  ],
+  "max": [
+   16.81,
+   81.73,
+   12.67
+  ]
+ },
+ {
+  "what": [
+   "CW_white"
+  ],
+  "member": "J004",
+  "grp": "BD_J",
+  "sec": "H300x150x6.5x9",
+  "role": "bouldering deck joist x5.38",
+  "hits": 1,
+  "category": "climbing wall",
+  "at": [
+   5.37,
+   69.63,
+   6.0
+  ],
+  "min": [
+   5.37,
+   69.63,
+   6.0
+  ],
+  "max": [
+   5.37,
+   69.63,
+   6.0
+  ]
+ },
+ {
+  "what": [
+   "Concrete_Raw"
+  ],
+  "member": "B061",
+  "grp": "CM_B9",
+  "sec": "H450x200x9x14",
+  "role": "mezz 9.0 m beam x12.70",
+  "hits": 1,
+  "category": "interior",
+  "at": [
+   12.74,
+   94.87,
+   4.0
+  ],
+  "min": [
+   12.74,
+   94.87,
+   4.0
+  ],
+  "max": [
+   12.74,
+   94.87,
+   4.0
+  ]
+ },
+ {
+  "what": [
+   "Concrete_Raw"
+  ],
+  "member": "B062",
+  "grp": "CM_B9",
+  "sec": "H450x200x9x14",
+  "role": "mezz 9.0 m beam x14.68",
+  "hits": 1,
+  "category": "interior",
+  "at": [
+   14.77,
+   94.84,
+   4.0
+  ],
+  "min": [
+   14.77,
+   94.84,
+   4.0
+  ],
+  "max": [
+   14.77,
+   94.84,
+   4.0
+  ]
+ }
+]

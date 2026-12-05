@@ -24,4 +24,4 @@ python3 clash_final.py > $O/clash_final_log.txt 2>&1
 grep -E "^assemblies|^nc1|^saved|^pdf|^ifc|^dxf" $LOG; head -1 $O/clash_final_log.txt
 python3 deliver.py >> $LOG && tail -2 $LOG
 python3 export_dae.py >> $LOG
-[ -f $O/INTERNAL/rates_S2000.csv ] && python3 cost.py >> $LOG || echo "cost.py skipped: no out/INTERNAL/rates_S2000.csv" >> $LOG
+[ -f $O/INTERNAL/rates_S2000.csv ] && python3 cost.py > $O/INTERNAL/cost_log.txt 2>&1 || echo "cost.py skipped: no out/INTERNAL/rates_S2000.csv" >> $LOG

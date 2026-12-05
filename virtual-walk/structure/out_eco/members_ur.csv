@@ -1,0 +1,606 @@
+mark,group,section,grade,length_m,kg,role,UR,governing
+C001,MF_HI_END_COL,BH600x150x6x10,SS400,15.34,780.3,portal column A/1,0.904,"column N+M (H1-1): grid 1 0.9D+1.6W4: Nu 1 kN / φPn 639, Mu 207 / φMn 229 kNm"
+C002,MF_HI_END_COL,BH600x150x6x10,SS400,15.338,780.2,portal column B/1,0.904,"column N+M (H1-1): grid 1 0.9D+1.6W4: Nu 1 kN / φPn 639, Mu 207 / φMn 229 kNm"
+R001,MF_HI_END_RAF,H300x150x6.5x9,SS400,10.42,370.7,rafter A-ridge 1,0.785,"column N+M (H1-1): grid 1 0.9D+1.6W4: Nu 1 kN / φPn 639, Mu 207 / φMn 229 kNm"
+HN001,MF_HI_END_RAF,PL9x150,SS400,2.254,40.5,haunch A/1,0.785,"column N+M (H1-1): grid 1 0.9D+1.6W4: Nu 1 kN / φPn 639, Mu 207 / φMn 229 kNm"
+R002,MF_HI_END_RAF,H300x150x6.5x9,SS400,10.44,371.4,rafter B-ridge 1,0.785,"column N+M (H1-1): grid 1 0.9D+1.6W4: Nu 1 kN / φPn 639, Mu 207 / φMn 229 kNm"
+HN002,MF_HI_END_RAF,PL9x150,SS400,2.254,40.5,haunch B/1,0.785,"column N+M (H1-1): grid 1 0.9D+1.6W4: Nu 1 kN / φPn 639, Mu 207 / φMn 229 kNm"
+C003,MF_HI_COL,BH550x200x6x16,SS400,15.336,1144.7,portal column A/2,0.92,"column N+M (H1-1): grid 2 0.9D+1.6W4: Nu -5 kN / φPn 1455, Mu 398 / φMn 433 kNm"
+C004,MF_HI_COL,BH550x200x6x16,SS400,15.334,1144.5,portal column B/2,0.92,"column N+M (H1-1): grid 2 0.9D+1.6W4: Nu -5 kN / φPn 1455, Mu 398 / φMn 433 kNm"
+R003,MF_HI_RAF,BH450x150x6x10,SS400,10.47,458.6,rafter A-ridge 2,0.827,"column N+M (H1-1): grid 2 0.9D+1.6W4: Nu -5 kN / φPn 1455, Mu 398 / φMn 433 kNm"
+HN003,MF_HI_RAF,PL10x150,SS400,2.292,50.1,haunch A/2,0.827,"column N+M (H1-1): grid 2 0.9D+1.6W4: Nu -5 kN / φPn 1455, Mu 398 / φMn 433 kNm"
+R004,MF_HI_RAF,BH450x150x6x10,SS400,10.49,459.5,rafter B-ridge 2,0.827,"column N+M (H1-1): grid 2 0.9D+1.6W4: Nu -5 kN / φPn 1455, Mu 398 / φMn 433 kNm"
+HN004,MF_HI_RAF,PL10x150,SS400,2.292,50.1,haunch B/2,0.827,"column N+M (H1-1): grid 2 0.9D+1.6W4: Nu -5 kN / φPn 1455, Mu 398 / φMn 433 kNm"
+C005,MF_HI_COL,BH550x200x6x16,SS400,15.336,1144.7,portal column A/3,0.92,"column N+M (H1-1): grid 2 0.9D+1.6W4: Nu -5 kN / φPn 1455, Mu 398 / φMn 433 kNm"
+C006,MF_HI_COL,BH550x200x6x16,SS400,15.334,1144.5,portal column B/3,0.92,"column N+M (H1-1): grid 2 0.9D+1.6W4: Nu -5 kN / φPn 1455, Mu 398 / φMn 433 kNm"
+R005,MF_HI_RAF,BH450x150x6x10,SS400,10.47,458.6,rafter A-ridge 3,0.827,"column N+M (H1-1): grid 2 0.9D+1.6W4: Nu -5 kN / φPn 1455, Mu 398 / φMn 433 kNm"
+HN005,MF_HI_RAF,PL10x150,SS400,2.292,50.1,haunch A/3,0.827,"column N+M (H1-1): grid 2 0.9D+1.6W4: Nu -5 kN / φPn 1455, Mu 398 / φMn 433 kNm"
+R006,MF_HI_RAF,BH450x150x6x10,SS400,10.49,459.5,rafter B-ridge 3,0.827,"column N+M (H1-1): grid 2 0.9D+1.6W4: Nu -5 kN / φPn 1455, Mu 398 / φMn 433 kNm"
+HN006,MF_HI_RAF,PL10x150,SS400,2.292,50.1,haunch B/3,0.827,"column N+M (H1-1): grid 2 0.9D+1.6W4: Nu -5 kN / φPn 1455, Mu 398 / φMn 433 kNm"
+C007,MF_STEP_COL,H400x200x8x13,SS400,15.323,985.4,portal column A/4,0.931,drift: grid 4 W1: 71 mm vs H/200 = 76
+C008,MF_STEP_COL,H400x200x8x13,SS400,15.321,985.3,portal column B/4,0.931,drift: grid 4 W1: 71 mm vs H/200 = 76
+R007,MF_STEP_RAF,H350x175x7x11,SS400,10.62,512.4,rafter A-ridge 4,0.85,drift: grid 4 W1: 71 mm vs H/200 = 76
+HN007,MF_STEP_RAF,PL11x175,SS400,2.266,55.0,haunch A/4,0.85,drift: grid 4 W1: 71 mm vs H/200 = 76
+R008,MF_STEP_RAF,H350x175x7x11,SS400,10.64,513.4,rafter B-ridge 4,0.85,drift: grid 4 W1: 71 mm vs H/200 = 76
+HN008,MF_STEP_RAF,PL11x175,SS400,2.266,55.0,haunch B/4,0.85,drift: grid 4 W1: 71 mm vs H/200 = 76
+R009,MF_STEP_LRAF,H450x200x9x14,SS400,10.62,783.5,"low rafter A-ridge 4 (lobby roof, end plate to high column)",0.85,see MF_STEP_COL
+R010,MF_STEP_LRAF,H450x200x9x14,SS400,10.64,784.9,"low rafter B-ridge 4 (lobby roof, end plate to high column)",0.85,see MF_STEP_COL
+WP001,WP_G4,H250x125x6x9,SS400,7.65,218.7,clerestory wind post 4,0.618,"span 8.2 m wind + axial: Mu 39.2 kNm, Nu 11 kN"
+WP002,WP_G4,H250x125x6x9,SS400,7.65,218.7,clerestory wind post 4,0.618,"span 8.2 m wind + axial: Mu 39.2 kNm, Nu 11 kN"
+WP003,WP_G4,H250x125x6x9,SS400,7.65,218.7,clerestory wind post 4,0.618,"span 8.2 m wind + axial: Mu 39.2 kNm, Nu 11 kN"
+C009,MF_LO_MEZZ_COL,BH550x200x6x12,SS400,7.336,458.1,portal column A/5,0.94,"column N+M (H1-1): grid 5 1.2D+1.6Lr+0.5L: Nu 90 kN / φPn 1150, Mu 308 / φMn 342 kNm"
+C010,MF_LO_MEZZ_COL,BH550x200x6x12,SS400,7.334,458.0,portal column B/5,0.94,"column N+M (H1-1): grid 5 1.2D+1.6Lr+0.5L: Nu 90 kN / φPn 1150, Mu 308 / φMn 342 kNm"
+R011,MF_LO_MEZZ_RAF,BH550x150x6x10,SS400,10.47,507.9,rafter A-ridge 5,0.714,"column N+M (H1-1): grid 5 1.2D+1.6Lr+0.5L: Nu 90 kN / φPn 1150, Mu 308 / φMn 342 kNm"
+HN009,MF_LO_MEZZ_RAF,PL10x150,SS400,2.322,55.6,haunch A/5,0.714,"column N+M (H1-1): grid 5 1.2D+1.6Lr+0.5L: Nu 90 kN / φPn 1150, Mu 308 / φMn 342 kNm"
+R012,MF_LO_MEZZ_RAF,BH550x150x6x10,SS400,10.49,508.9,rafter B-ridge 5,0.714,"column N+M (H1-1): grid 5 1.2D+1.6Lr+0.5L: Nu 90 kN / φPn 1150, Mu 308 / φMn 342 kNm"
+HN010,MF_LO_MEZZ_RAF,PL10x150,SS400,2.322,55.6,haunch B/5,0.714,"column N+M (H1-1): grid 5 1.2D+1.6Lr+0.5L: Nu 90 kN / φPn 1150, Mu 308 / φMn 342 kNm"
+C011,MF_LO_COL,BH550x200x6x10,SS400,7.336,413.5,portal column A/6,0.91,"column N+M (H1-1): grid 7 1.2D+1.6Lr+0.5L: Nu 75 kN / φPn 996, Mu 258 / φMn 296 kNm"
+C012,MF_LO_COL,BH550x200x6x10,SS400,7.334,413.3,portal column B/6,0.91,"column N+M (H1-1): grid 7 1.2D+1.6Lr+0.5L: Nu 75 kN / φPn 996, Mu 258 / φMn 296 kNm"
+R013,MF_LO_RAF,BH400x150x6x10,SS400,10.47,434.0,rafter A-ridge 6,0.892,"column N+M (H1-1): grid 7 1.2D+1.6Lr+0.5L: Nu 75 kN / φPn 996, Mu 258 / φMn 296 kNm"
+HN011,MF_LO_RAF,PL10x150,SS400,2.278,47.3,haunch A/6,0.892,"column N+M (H1-1): grid 7 1.2D+1.6Lr+0.5L: Nu 75 kN / φPn 996, Mu 258 / φMn 296 kNm"
+R014,MF_LO_RAF,BH400x150x6x10,SS400,10.49,434.8,rafter B-ridge 6,0.892,"column N+M (H1-1): grid 7 1.2D+1.6Lr+0.5L: Nu 75 kN / φPn 996, Mu 258 / φMn 296 kNm"
+HN012,MF_LO_RAF,PL10x150,SS400,2.278,47.3,haunch B/6,0.892,"column N+M (H1-1): grid 7 1.2D+1.6Lr+0.5L: Nu 75 kN / φPn 996, Mu 258 / φMn 296 kNm"
+C013,MF_LO_COL,BH550x200x6x10,SS400,7.336,413.5,portal column A/7,0.91,"column N+M (H1-1): grid 7 1.2D+1.6Lr+0.5L: Nu 75 kN / φPn 996, Mu 258 / φMn 296 kNm"
+C014,MF_LO_COL,BH550x200x6x10,SS400,7.334,413.3,portal column B/7,0.91,"column N+M (H1-1): grid 7 1.2D+1.6Lr+0.5L: Nu 75 kN / φPn 996, Mu 258 / φMn 296 kNm"
+R015,MF_LO_RAF,BH400x150x6x10,SS400,10.47,434.0,rafter A-ridge 7,0.892,"column N+M (H1-1): grid 7 1.2D+1.6Lr+0.5L: Nu 75 kN / φPn 996, Mu 258 / φMn 296 kNm"
+HN013,MF_LO_RAF,PL10x150,SS400,2.278,47.3,haunch A/7,0.892,"column N+M (H1-1): grid 7 1.2D+1.6Lr+0.5L: Nu 75 kN / φPn 996, Mu 258 / φMn 296 kNm"
+R016,MF_LO_RAF,BH400x150x6x10,SS400,10.49,434.8,rafter B-ridge 7,0.892,"column N+M (H1-1): grid 7 1.2D+1.6Lr+0.5L: Nu 75 kN / φPn 996, Mu 258 / φMn 296 kNm"
+HN014,MF_LO_RAF,PL10x150,SS400,2.278,47.3,haunch B/7,0.892,"column N+M (H1-1): grid 7 1.2D+1.6Lr+0.5L: Nu 75 kN / φPn 996, Mu 258 / φMn 296 kNm"
+C015,MF_LO_END_COL,BH500x150x6x10,SS400,7.331,338.4,portal column A/8,0.888,"column N+M (H1-1): grid 8 1.2D+1.6Lr+0.5L: Nu 45 kN / φPn 659, Mu 157 / φMn 184 kNm"
+C016,MF_LO_END_COL,BH500x150x6x10,SS400,7.33,338.4,portal column B/8,0.888,"column N+M (H1-1): grid 8 1.2D+1.6Lr+0.5L: Nu 45 kN / φPn 659, Mu 157 / φMn 184 kNm"
+R017,MF_LO_END_RAF,H300x150x6.5x9,SS400,10.52,374.3,rafter A-ridge 8,0.824,"column N+M (H1-1): grid 8 1.2D+1.6Lr+0.5L: Nu 45 kN / φPn 659, Mu 157 / φMn 184 kNm"
+HN015,MF_LO_END_RAF,PL9x150,SS400,2.254,40.5,haunch A/8,0.824,"column N+M (H1-1): grid 8 1.2D+1.6Lr+0.5L: Nu 45 kN / φPn 659, Mu 157 / φMn 184 kNm"
+R018,MF_LO_END_RAF,H300x150x6.5x9,SS400,10.54,375.0,rafter B-ridge 8,0.824,"column N+M (H1-1): grid 8 1.2D+1.6Lr+0.5L: Nu 45 kN / φPn 659, Mu 157 / φMn 184 kNm"
+HN016,MF_LO_END_RAF,PL9x150,SS400,2.254,40.5,haunch B/8,0.824,"column N+M (H1-1): grid 8 1.2D+1.6Lr+0.5L: Nu 45 kN / φPn 659, Mu 157 / φMn 184 kNm"
+WP004,WP_G1,H250x125x6x9,SS400,15.201,434.6,gable wind post 1,0.806,"span 9.4 m wind + axial: Mu 47.7 kNm, Nu 70 kN"
+WP005,WP_G1,H250x125x6x9,SS400,15.525,443.9,gable wind post 1,0.806,"span 9.4 m wind + axial: Mu 47.7 kNm, Nu 70 kN"
+WP006,WP_G1,H250x125x6x9,SS400,15.813,452.1,gable wind post 1,0.806,"span 9.4 m wind + axial: Mu 47.7 kNm, Nu 70 kN"
+WP007,WP_G1,H250x125x6x9,SS400,15.532,444.1,gable wind post 1,0.806,"span 9.4 m wind + axial: Mu 47.7 kNm, Nu 70 kN"
+WP008,WP_G8,H200x100x5.5x8,SS400,7.376,151.2,gable wind post 8,0.893,"span 7.6 m wind + axial: Mu 29.4 kNm, Nu 9 kN"
+WP009,WP_G8,H200x100x5.5x8,SS400,7.813,160.2,gable wind post 8,0.893,"span 7.6 m wind + axial: Mu 29.4 kNm, Nu 9 kN"
+WP010,WP_G8,H200x100x5.5x8,SS400,7.376,151.2,gable wind post 8,0.893,"span 7.6 m wind + axial: Mu 29.4 kNm, Nu 9 kN"
+WP011,WP_B,H148x100x6x9,SS400,6.84,138.5,wind post B lobby bay,0.907,deflection span 7.2: 36 mm vs L/180
+P001,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 1-2,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P002,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 1-2,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P003,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 1-2,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P004,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 1-2,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P005,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 1-2,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P006,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 1-2,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P007,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 1-2,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P008,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 1-2,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P009,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 1-2,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P010,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 1-2,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P011,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 1-2,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P012,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 1-2,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P013,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 1-2,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P014,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 1-2,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P015,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 1-2,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P016,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 1-2,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+SR001,SAG,RB12,SS400,10.299,9.2,sag rod 1-2,,detailing / nominal
+SR002,SAG,RB12,SS400,10.319,9.2,sag rod 1-2,,detailing / nominal
+P017,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 2-3,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P018,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 2-3,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P019,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 2-3,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P020,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 2-3,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P021,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 2-3,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P022,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 2-3,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P023,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 2-3,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P024,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 2-3,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P025,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 2-3,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P026,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 2-3,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P027,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 2-3,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P028,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 2-3,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P029,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 2-3,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P030,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 2-3,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P031,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 2-3,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P032,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 2-3,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+SR003,SAG,RB12,SS400,10.299,9.2,sag rod 2-3,,detailing / nominal
+SR004,SAG,RB12,SS400,10.319,9.2,sag rod 2-3,,detailing / nominal
+P033,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 3-4,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P034,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 3-4,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P035,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 3-4,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P036,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 3-4,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P037,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 3-4,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P038,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 3-4,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P039,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 3-4,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P040,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 3-4,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P041,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 3-4,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P042,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 3-4,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P043,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 3-4,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P044,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 3-4,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P045,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 3-4,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P046,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 3-4,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P047,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 3-4,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P048,PUR,C150x75x20x3.2,SS400,6.9,56.7,purlin bay 3-4,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+SR005,SAG,RB12,SS400,10.299,9.2,sag rod 3-4,,detailing / nominal
+SR006,SAG,RB12,SS400,10.319,9.2,sag rod 3-4,,detailing / nominal
+P049,PUR9,C200x75x25x4.5,SS400,9.0,121.4,purlin bay 4-5,0.818,uplift 0.9D+1.6W (R-factor): Mu 11.21 / φMn 13.72 kNm
+P050,PUR9,C200x75x25x4.5,SS400,9.0,121.4,purlin bay 4-5,0.818,uplift 0.9D+1.6W (R-factor): Mu 11.21 / φMn 13.72 kNm
+P051,PUR9,C200x75x25x4.5,SS400,9.0,121.4,purlin bay 4-5,0.818,uplift 0.9D+1.6W (R-factor): Mu 11.21 / φMn 13.72 kNm
+P052,PUR9,C200x75x25x4.5,SS400,9.0,121.4,purlin bay 4-5,0.818,uplift 0.9D+1.6W (R-factor): Mu 11.21 / φMn 13.72 kNm
+P053,PUR9,C200x75x25x4.5,SS400,9.0,121.4,purlin bay 4-5,0.818,uplift 0.9D+1.6W (R-factor): Mu 11.21 / φMn 13.72 kNm
+P054,PUR9,C200x75x25x4.5,SS400,9.0,121.4,purlin bay 4-5,0.818,uplift 0.9D+1.6W (R-factor): Mu 11.21 / φMn 13.72 kNm
+P055,PUR9,C200x75x25x4.5,SS400,9.0,121.4,purlin bay 4-5,0.818,uplift 0.9D+1.6W (R-factor): Mu 11.21 / φMn 13.72 kNm
+P056,PUR9,C200x75x25x4.5,SS400,9.0,121.4,purlin bay 4-5,0.818,uplift 0.9D+1.6W (R-factor): Mu 11.21 / φMn 13.72 kNm
+P057,PUR9,C200x75x25x4.5,SS400,9.0,121.4,purlin bay 4-5,0.818,uplift 0.9D+1.6W (R-factor): Mu 11.21 / φMn 13.72 kNm
+P058,PUR9,C200x75x25x4.5,SS400,9.0,121.4,purlin bay 4-5,0.818,uplift 0.9D+1.6W (R-factor): Mu 11.21 / φMn 13.72 kNm
+P059,PUR9,C200x75x25x4.5,SS400,9.0,121.4,purlin bay 4-5,0.818,uplift 0.9D+1.6W (R-factor): Mu 11.21 / φMn 13.72 kNm
+P060,PUR9,C200x75x25x4.5,SS400,9.0,121.4,purlin bay 4-5,0.818,uplift 0.9D+1.6W (R-factor): Mu 11.21 / φMn 13.72 kNm
+P061,PUR9,C200x75x25x4.5,SS400,9.0,121.4,purlin bay 4-5,0.818,uplift 0.9D+1.6W (R-factor): Mu 11.21 / φMn 13.72 kNm
+P062,PUR9,C200x75x25x4.5,SS400,9.0,121.4,purlin bay 4-5,0.818,uplift 0.9D+1.6W (R-factor): Mu 11.21 / φMn 13.72 kNm
+SR007,SAG,RB12,SS400,10.299,9.2,sag rod 4-5,,detailing / nominal
+SR008,SAG,RB12,SS400,10.319,9.2,sag rod 4-5,,detailing / nominal
+P063,PUR9,C200x75x25x4.5,SS400,9.0,121.4,courtyard edge purlin,0.818,uplift 0.9D+1.6W (R-factor): Mu 11.21 / φMn 13.72 kNm
+P064,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 5-6,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P065,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 5-6,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P066,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 5-6,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P067,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 5-6,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P068,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 5-6,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P069,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 5-6,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P070,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 5-6,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P071,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 5-6,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P072,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 5-6,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P073,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 5-6,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P074,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 5-6,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P075,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 5-6,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P076,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 5-6,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P077,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 5-6,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P078,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 5-6,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P079,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 5-6,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+SR009,SAG,RB12,SS400,10.299,9.2,sag rod 5-6,,detailing / nominal
+SR010,SAG,RB12,SS400,10.319,9.2,sag rod 5-6,,detailing / nominal
+P080,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 6-7,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P081,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 6-7,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P082,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 6-7,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P083,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 6-7,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P084,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 6-7,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P085,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 6-7,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P086,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 6-7,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P087,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 6-7,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P088,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 6-7,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P089,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 6-7,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P090,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 6-7,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P091,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 6-7,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P092,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 6-7,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P093,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 6-7,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P094,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 6-7,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P095,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 6-7,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+SR011,SAG,RB12,SS400,10.299,9.2,sag rod 6-7,,detailing / nominal
+SR012,SAG,RB12,SS400,10.319,9.2,sag rod 6-7,,detailing / nominal
+P096,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 7-8,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P097,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 7-8,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P098,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 7-8,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P099,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 7-8,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P100,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 7-8,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P101,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 7-8,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P102,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 7-8,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P103,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 7-8,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P104,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 7-8,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P105,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 7-8,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P106,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 7-8,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P107,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 7-8,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P108,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 7-8,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P109,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 7-8,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P110,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 7-8,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+P111,PUR,C150x75x20x3.2,SS400,6.6,54.3,purlin bay 7-8,0.945,uplift 0.9D+1.6W (R-factor): Mu 6.81 / φMn 7.21 kNm
+SR013,SAG,RB12,SS400,10.299,9.2,sag rod 7-8,,detailing / nominal
+SR014,SAG,RB12,SS400,10.319,9.2,sag rod 7-8,,detailing / nominal
+ES001,EAVE_HI,CHS139.8x4.5,SS400,6.9,103.6,eave strut A 1-2,0.721,"compression: Nu 103 kN, L 6.9 m"
+ES002,EAVE_HI,CHS139.8x4.5,SS400,6.9,103.6,eave strut A 2-3,0.721,"compression: Nu 103 kN, L 6.9 m"
+ES003,EAVE_HI,CHS139.8x4.5,SS400,6.9,103.6,eave strut A 3-4,0.721,"compression: Nu 103 kN, L 6.9 m"
+ES004,EAVE_HI,CHS139.8x4.5,SS400,6.9,103.6,eave strut B 1-2,0.721,"compression: Nu 103 kN, L 6.9 m"
+ES005,EAVE_HI,CHS139.8x4.5,SS400,6.9,103.6,eave strut B 2-3,0.721,"compression: Nu 103 kN, L 6.9 m"
+ES006,EAVE_HI,CHS139.8x4.5,SS400,6.9,103.6,eave strut B 3-4,0.721,"compression: Nu 103 kN, L 6.9 m"
+ES007,EAVE_LO,CHS139.8x4.5,SS400,9.0,135.2,eave strut A 4-5,0.94,KL/r ≤ 200: 
+ES008,EAVE_LO,CHS139.8x4.5,SS400,6.6,99.1,eave strut A 5-6,0.94,KL/r ≤ 200: 
+ES009,EAVE_LO,CHS139.8x4.5,SS400,6.6,99.1,eave strut A 6-7,0.94,KL/r ≤ 200: 
+ES010,EAVE_LO,CHS139.8x4.5,SS400,6.6,99.1,eave strut A 7-8,0.94,KL/r ≤ 200: 
+ES011,EAVE_LO,CHS139.8x4.5,SS400,9.0,135.2,eave strut B 4-5,0.94,KL/r ≤ 200: 
+ES012,EAVE_LO,CHS139.8x4.5,SS400,6.6,99.1,eave strut B 5-6,0.94,KL/r ≤ 200: 
+ES013,EAVE_LO,CHS139.8x4.5,SS400,6.6,99.1,eave strut B 6-7,0.94,KL/r ≤ 200: 
+ES014,EAVE_LO,CHS139.8x4.5,SS400,6.6,99.1,eave strut B 7-8,0.94,KL/r ≤ 200: 
+RB001,ROD_ROOF_HI,RB30,SS400,8.787,48.8,roof X-brace 1-2,0.87,"tension (threaded): Tu 131 kN, L 8.8 m"
+RB002,ROD_ROOF_HI,RB30,SS400,8.787,48.8,roof X-brace 1-2,0.87,"tension (threaded): Tu 131 kN, L 8.8 m"
+RB003,ROD_ROOF_HI,RB30,SS400,8.787,48.8,roof X-brace 1-2,0.87,"tension (threaded): Tu 131 kN, L 8.8 m"
+RB004,ROD_ROOF_HI,RB30,SS400,8.787,48.8,roof X-brace 1-2,0.87,"tension (threaded): Tu 131 kN, L 8.8 m"
+RB005,ROD_ROOF_HI,RB30,SS400,8.793,48.8,roof X-brace 1-2,0.87,"tension (threaded): Tu 131 kN, L 8.8 m"
+RB006,ROD_ROOF_HI,RB30,SS400,8.793,48.8,roof X-brace 1-2,0.87,"tension (threaded): Tu 131 kN, L 8.8 m"
+RB007,ROD_ROOF_HI,RB30,SS400,8.793,48.8,roof X-brace 1-2,0.87,"tension (threaded): Tu 131 kN, L 8.8 m"
+RB008,ROD_ROOF_HI,RB30,SS400,8.793,48.8,roof X-brace 1-2,0.87,"tension (threaded): Tu 131 kN, L 8.8 m"
+ST001,STRUT_ROOF,CHS114.3x4.5,SS400,6.87,83.7,roof strut 1-2,0.888,KL/r ≤ 200: 
+ST002,STRUT_ROOF,CHS114.3x4.5,SS400,6.87,83.7,roof strut 1-2,0.888,KL/r ≤ 200: 
+ST003,STRUT_ROOF,CHS114.3x4.5,SS400,6.87,83.7,roof strut 1-2,0.888,KL/r ≤ 200: 
+RB009,ROD_ROOF_HI,RB30,SS400,8.787,48.8,roof X-brace 3-4,0.87,"tension (threaded): Tu 131 kN, L 8.8 m"
+RB010,ROD_ROOF_HI,RB30,SS400,8.787,48.8,roof X-brace 3-4,0.87,"tension (threaded): Tu 131 kN, L 8.8 m"
+RB011,ROD_ROOF_HI,RB30,SS400,8.787,48.8,roof X-brace 3-4,0.87,"tension (threaded): Tu 131 kN, L 8.8 m"
+RB012,ROD_ROOF_HI,RB30,SS400,8.787,48.8,roof X-brace 3-4,0.87,"tension (threaded): Tu 131 kN, L 8.8 m"
+RB013,ROD_ROOF_HI,RB30,SS400,8.793,48.8,roof X-brace 3-4,0.87,"tension (threaded): Tu 131 kN, L 8.8 m"
+RB014,ROD_ROOF_HI,RB30,SS400,8.793,48.8,roof X-brace 3-4,0.87,"tension (threaded): Tu 131 kN, L 8.8 m"
+RB015,ROD_ROOF_HI,RB30,SS400,8.793,48.8,roof X-brace 3-4,0.87,"tension (threaded): Tu 131 kN, L 8.8 m"
+RB016,ROD_ROOF_HI,RB30,SS400,8.793,48.8,roof X-brace 3-4,0.87,"tension (threaded): Tu 131 kN, L 8.8 m"
+ST004,STRUT_ROOF,CHS114.3x4.5,SS400,6.87,83.7,roof strut 3-4,0.888,KL/r ≤ 200: 
+ST005,STRUT_ROOF,CHS114.3x4.5,SS400,6.87,83.7,roof strut 3-4,0.888,KL/r ≤ 200: 
+ST006,STRUT_ROOF,CHS114.3x4.5,SS400,6.87,83.7,roof strut 3-4,0.888,KL/r ≤ 200: 
+RB017,ROD_ROOF_LO,RB20,SS400,10.517,26.0,roof X-brace 4-5,0.877,"tension (threaded): Tu 59 kN, L 8.5 m"
+RB018,ROD_ROOF_LO,RB20,SS400,10.517,26.0,roof X-brace 4-5,0.877,"tension (threaded): Tu 59 kN, L 8.5 m"
+RB019,ROD_ROOF_LO,RB20,SS400,10.517,26.0,roof X-brace 4-5,0.877,"tension (threaded): Tu 59 kN, L 8.5 m"
+RB020,ROD_ROOF_LO,RB20,SS400,10.517,26.0,roof X-brace 4-5,0.877,"tension (threaded): Tu 59 kN, L 8.5 m"
+RB021,ROD_ROOF_LO,RB20,SS400,10.522,26.0,roof X-brace 4-5,0.877,"tension (threaded): Tu 59 kN, L 8.5 m"
+RB022,ROD_ROOF_LO,RB20,SS400,10.522,26.0,roof X-brace 4-5,0.877,"tension (threaded): Tu 59 kN, L 8.5 m"
+RB023,ROD_ROOF_LO,RB20,SS400,10.522,26.0,roof X-brace 4-5,0.877,"tension (threaded): Tu 59 kN, L 8.5 m"
+RB024,ROD_ROOF_LO,RB20,SS400,10.522,26.0,roof X-brace 4-5,0.877,"tension (threaded): Tu 59 kN, L 8.5 m"
+ST007,STRUT_ROOF,CHS114.3x4.5,SS400,8.969,109.3,roof strut 4-5,0.888,KL/r ≤ 200: 
+ST008,STRUT_ROOF,CHS114.3x4.5,SS400,8.969,109.3,roof strut 4-5,0.888,KL/r ≤ 200: 
+ST009,STRUT_ROOF,CHS114.3x4.5,SS400,8.969,109.3,roof strut 4-5,0.888,KL/r ≤ 200: 
+RB025,ROD_ROOF_LO,RB20,SS400,8.553,21.1,roof X-brace 7-8,0.877,"tension (threaded): Tu 59 kN, L 8.5 m"
+RB026,ROD_ROOF_LO,RB20,SS400,8.553,21.1,roof X-brace 7-8,0.877,"tension (threaded): Tu 59 kN, L 8.5 m"
+RB027,ROD_ROOF_LO,RB20,SS400,8.553,21.1,roof X-brace 7-8,0.877,"tension (threaded): Tu 59 kN, L 8.5 m"
+RB028,ROD_ROOF_LO,RB20,SS400,8.553,21.1,roof X-brace 7-8,0.877,"tension (threaded): Tu 59 kN, L 8.5 m"
+RB029,ROD_ROOF_LO,RB20,SS400,8.56,21.1,roof X-brace 7-8,0.877,"tension (threaded): Tu 59 kN, L 8.5 m"
+RB030,ROD_ROOF_LO,RB20,SS400,8.56,21.1,roof X-brace 7-8,0.877,"tension (threaded): Tu 59 kN, L 8.5 m"
+RB031,ROD_ROOF_LO,RB20,SS400,8.56,21.1,roof X-brace 7-8,0.877,"tension (threaded): Tu 59 kN, L 8.5 m"
+RB032,ROD_ROOF_LO,RB20,SS400,8.56,21.1,roof X-brace 7-8,0.877,"tension (threaded): Tu 59 kN, L 8.5 m"
+ST010,STRUT_ROOF,CHS114.3x4.5,SS400,6.57,80.1,roof strut 7-8,0.888,KL/r ≤ 200: 
+ST011,STRUT_ROOF,CHS114.3x4.5,SS400,6.57,80.1,roof strut 7-8,0.888,KL/r ≤ 200: 
+ST012,STRUT_ROOF,CHS114.3x4.5,SS400,6.57,80.1,roof strut 7-8,0.888,KL/r ≤ 200: 
+VB001,ROD_WALL_HI,CHS114.3x4.5,SS400,5.207,63.5,wall X-brace B3-4 half,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
+VB002,ROD_WALL_HI,CHS114.3x4.5,SS400,5.207,63.5,wall X-brace B3-4 half,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
+VB003,ROD_WALL_HI,CHS114.3x4.5,SS400,5.207,63.5,wall X-brace B3-4 half,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
+VB004,ROD_WALL_HI,CHS114.3x4.5,SS400,5.207,63.5,wall X-brace B3-4 half,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
+VB005,ROD_WALL_HI,CHS114.3x4.5,SS400,5.059,61.7,wall X-brace B3-4 half,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
+VB006,ROD_WALL_HI,CHS114.3x4.5,SS400,5.059,61.7,wall X-brace B3-4 half,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
+VB007,ROD_WALL_HI,CHS114.3x4.5,SS400,5.059,61.7,wall X-brace B3-4 half,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
+VB008,ROD_WALL_HI,CHS114.3x4.5,SS400,5.059,61.7,wall X-brace B3-4 half,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
+ST013,STRUT_WALL,CHS165.2x5,SS400,6.9,136.3,wall strut B3-4,0.609,KL/r ≤ 200: 
+VB009,ROD_WALL_LO,RB24,SS400,9.767,34.7,wall X-brace B7-8,0.675,"tension (threaded): Tu 65 kN, L 9.5 m"
+VB010,ROD_WALL_LO,RB24,SS400,9.767,34.7,wall X-brace B7-8,0.675,"tension (threaded): Tu 65 kN, L 9.5 m"
+VB011,ROD_WALL_HI,CHS114.3x4.5,SS400,5.207,63.5,wall X-brace A3-4 half,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
+VB012,ROD_WALL_HI,CHS114.3x4.5,SS400,5.207,63.5,wall X-brace A3-4 half,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
+VB013,ROD_WALL_HI,CHS114.3x4.5,SS400,5.207,63.5,wall X-brace A3-4 half,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
+VB014,ROD_WALL_HI,CHS114.3x4.5,SS400,5.207,63.5,wall X-brace A3-4 half,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
+VB015,ROD_WALL_HI,CHS114.3x4.5,SS400,5.059,61.7,wall X-brace A3-4 half,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
+VB016,ROD_WALL_HI,CHS114.3x4.5,SS400,5.059,61.7,wall X-brace A3-4 half,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
+VB017,ROD_WALL_HI,CHS114.3x4.5,SS400,5.059,61.7,wall X-brace A3-4 half,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
+VB018,ROD_WALL_HI,CHS114.3x4.5,SS400,5.059,61.7,wall X-brace A3-4 half,0.872,"compression diagonal (Lc = L/2): Nu 114 kN, Lc 5.28 m"
+ST014,STRUT_WALL,CHS165.2x5,SS400,6.9,136.3,wall strut A3-4,0.609,KL/r ≤ 200: 
+G001,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt A 1-2,0.864,suction (R-factor): Mu 8.45 kNm
+G002,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt A 1-2,0.864,suction (R-factor): Mu 8.45 kNm
+G003,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt A 1-2,0.864,suction (R-factor): Mu 8.45 kNm
+G004,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt A 1-2,0.864,suction (R-factor): Mu 8.45 kNm
+G005,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt A 1-2,0.864,suction (R-factor): Mu 8.45 kNm
+G006,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt A 1-2,0.864,suction (R-factor): Mu 8.45 kNm
+G007,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt A 1-2,0.864,suction (R-factor): Mu 8.45 kNm
+G008,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt A 1-2,0.864,suction (R-factor): Mu 8.45 kNm
+G009,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt A 2-3,0.864,suction (R-factor): Mu 8.45 kNm
+G010,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt A 2-3,0.864,suction (R-factor): Mu 8.45 kNm
+G011,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt A 2-3,0.864,suction (R-factor): Mu 8.45 kNm
+G012,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt A 2-3,0.864,suction (R-factor): Mu 8.45 kNm
+G013,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt A 2-3,0.864,suction (R-factor): Mu 8.45 kNm
+G014,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt A 2-3,0.864,suction (R-factor): Mu 8.45 kNm
+G015,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt A 2-3,0.864,suction (R-factor): Mu 8.45 kNm
+G016,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt A 2-3,0.864,suction (R-factor): Mu 8.45 kNm
+G017,GIRT,C200x75x20x3.2,SS400,6.873,65.1,girt A 3-4,0.864,suction (R-factor): Mu 8.45 kNm
+G018,GIRT,C200x75x20x3.2,SS400,6.873,65.1,girt A 3-4,0.864,suction (R-factor): Mu 8.45 kNm
+G019,GIRT,C200x75x20x3.2,SS400,6.873,65.1,girt A 3-4,0.864,suction (R-factor): Mu 8.45 kNm
+G020,GIRT,C200x75x20x3.2,SS400,6.873,65.1,girt A 3-4,0.864,suction (R-factor): Mu 8.45 kNm
+G021,GIRT,C200x75x20x3.2,SS400,6.873,65.1,girt A 3-4,0.864,suction (R-factor): Mu 8.45 kNm
+G022,GIRT,C200x75x20x3.2,SS400,6.873,65.1,girt A 3-4,0.864,suction (R-factor): Mu 8.45 kNm
+G023,GIRT,C200x75x20x3.2,SS400,6.873,65.1,girt A 3-4,0.864,suction (R-factor): Mu 8.45 kNm
+G024,GIRT,C200x75x20x3.2,SS400,6.873,65.1,girt A 3-4,0.864,suction (R-factor): Mu 8.45 kNm
+G025,GIRT,C200x75x20x3.2,SS400,6.574,62.3,girt A 5-6,0.864,suction (R-factor): Mu 8.45 kNm
+G026,GIRT,C200x75x20x3.2,SS400,6.574,62.3,girt A 5-6,0.864,suction (R-factor): Mu 8.45 kNm
+G027,GIRT,C200x75x20x3.2,SS400,6.574,62.3,girt A 6-7,0.864,suction (R-factor): Mu 8.45 kNm
+G028,GIRT,C200x75x20x3.2,SS400,6.574,62.3,girt A 6-7,0.864,suction (R-factor): Mu 8.45 kNm
+G029,GIRT,C200x75x20x3.2,SS400,6.574,62.3,girt A 7-8,0.864,suction (R-factor): Mu 8.45 kNm
+G030,GIRT,C200x75x20x3.2,SS400,6.574,62.3,girt A 7-8,0.864,suction (R-factor): Mu 8.45 kNm
+G031,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt B 1-2,0.864,suction (R-factor): Mu 8.45 kNm
+G032,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt B 1-2,0.864,suction (R-factor): Mu 8.45 kNm
+G033,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt B 1-2,0.864,suction (R-factor): Mu 8.45 kNm
+G034,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt B 1-2,0.864,suction (R-factor): Mu 8.45 kNm
+G035,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt B 1-2,0.864,suction (R-factor): Mu 8.45 kNm
+G036,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt B 1-2,0.864,suction (R-factor): Mu 8.45 kNm
+G037,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt B 1-2,0.864,suction (R-factor): Mu 8.45 kNm
+G038,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt B 1-2,0.864,suction (R-factor): Mu 8.45 kNm
+G039,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt B 1-2,0.864,suction (R-factor): Mu 8.45 kNm
+G040,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt B 2-3,0.864,suction (R-factor): Mu 8.45 kNm
+G041,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt B 2-3,0.864,suction (R-factor): Mu 8.45 kNm
+G042,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt B 2-3,0.864,suction (R-factor): Mu 8.45 kNm
+G043,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt B 2-3,0.864,suction (R-factor): Mu 8.45 kNm
+G044,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt B 2-3,0.864,suction (R-factor): Mu 8.45 kNm
+G045,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt B 2-3,0.864,suction (R-factor): Mu 8.45 kNm
+G046,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt B 2-3,0.864,suction (R-factor): Mu 8.45 kNm
+G047,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt B 2-3,0.864,suction (R-factor): Mu 8.45 kNm
+G048,GIRT,C200x75x20x3.2,SS400,6.874,65.1,girt B 2-3,0.864,suction (R-factor): Mu 8.45 kNm
+G049,GIRT,C200x75x20x3.2,SS400,6.873,65.1,girt B 3-4,0.864,suction (R-factor): Mu 8.45 kNm
+G050,GIRT,C200x75x20x3.2,SS400,6.873,65.1,girt B 3-4,0.864,suction (R-factor): Mu 8.45 kNm
+G051,GIRT,C200x75x20x3.2,SS400,6.873,65.1,girt B 3-4,0.864,suction (R-factor): Mu 8.45 kNm
+G052,GIRT,C200x75x20x3.2,SS400,6.873,65.1,girt B 3-4,0.864,suction (R-factor): Mu 8.45 kNm
+G053,GIRT,C200x75x20x3.2,SS400,6.873,65.1,girt B 3-4,0.864,suction (R-factor): Mu 8.45 kNm
+G054,GIRT,C200x75x20x3.2,SS400,6.873,65.1,girt B 3-4,0.864,suction (R-factor): Mu 8.45 kNm
+G055,GIRT,C200x75x20x3.2,SS400,6.873,65.1,girt B 3-4,0.864,suction (R-factor): Mu 8.45 kNm
+G056,GIRT,C200x75x20x3.2,SS400,6.873,65.1,girt B 3-4,0.864,suction (R-factor): Mu 8.45 kNm
+G057,GIRT,C200x75x20x3.2,SS400,6.873,65.1,girt B 3-4,0.864,suction (R-factor): Mu 8.45 kNm
+G058,GIRT,C200x75x20x3.2,SS400,4.466,42.3,girt B 4-5,0.864,suction (R-factor): Mu 8.45 kNm
+G059,GIRT,C200x75x20x3.2,SS400,4.467,42.3,girt B 4-5,0.864,suction (R-factor): Mu 8.45 kNm
+G060,GIRT,C200x75x20x3.2,SS400,4.466,42.3,girt B 4-5,0.864,suction (R-factor): Mu 8.45 kNm
+G061,GIRT,C200x75x20x3.2,SS400,4.467,42.3,girt B 4-5,0.864,suction (R-factor): Mu 8.45 kNm
+G062,GIRT,C200x75x20x3.2,SS400,4.466,42.3,girt B 4-5,0.864,suction (R-factor): Mu 8.45 kNm
+G063,GIRT,C200x75x20x3.2,SS400,4.467,42.3,girt B 4-5,0.864,suction (R-factor): Mu 8.45 kNm
+G064,GIRT,C200x75x20x3.2,SS400,6.574,62.3,girt B 5-6,0.864,suction (R-factor): Mu 8.45 kNm
+G065,GIRT,C200x75x20x3.2,SS400,6.574,62.3,girt B 5-6,0.864,suction (R-factor): Mu 8.45 kNm
+G066,GIRT,C200x75x20x3.2,SS400,6.574,62.3,girt B 5-6,0.864,suction (R-factor): Mu 8.45 kNm
+G067,GIRT,C200x75x20x3.2,SS400,6.574,62.3,girt B 6-7,0.864,suction (R-factor): Mu 8.45 kNm
+G068,GIRT,C200x75x20x3.2,SS400,6.574,62.3,girt B 6-7,0.864,suction (R-factor): Mu 8.45 kNm
+G069,GIRT,C200x75x20x3.2,SS400,6.574,62.3,girt B 6-7,0.864,suction (R-factor): Mu 8.45 kNm
+G070,GIRT,C200x75x20x3.2,SS400,6.574,62.3,girt B 7-8,0.864,suction (R-factor): Mu 8.45 kNm
+G071,GIRT,C200x75x20x3.2,SS400,6.574,62.3,girt B 7-8,0.864,suction (R-factor): Mu 8.45 kNm
+G072,GIRT,C200x75x20x3.2,SS400,6.574,62.3,girt B 7-8,0.864,suction (R-factor): Mu 8.45 kNm
+G073,GIRT,C200x75x20x3.2,SS400,3.44,32.6,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G074,GIRT,C200x75x20x3.2,SS400,3.44,32.6,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G075,GIRT,C200x75x20x3.2,SS400,3.44,32.6,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G076,GIRT,C200x75x20x3.2,SS400,3.44,32.6,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G077,GIRT,C200x75x20x3.2,SS400,3.44,32.6,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G078,GIRT,C200x75x20x3.2,SS400,3.44,32.6,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G079,GIRT,C200x75x20x3.2,SS400,3.44,32.6,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G080,GIRT,C200x75x20x3.2,SS400,3.44,32.6,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G081,GIRT,C200x75x20x3.2,SS400,3.7,35.0,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G082,GIRT,C200x75x20x3.2,SS400,3.7,35.0,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G083,GIRT,C200x75x20x3.2,SS400,3.7,35.0,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G084,GIRT,C200x75x20x3.2,SS400,3.7,35.0,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G085,GIRT,C200x75x20x3.2,SS400,3.7,35.0,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G086,GIRT,C200x75x20x3.2,SS400,3.7,35.0,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G087,GIRT,C200x75x20x3.2,SS400,3.7,35.0,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G088,GIRT,C200x75x20x3.2,SS400,3.7,35.0,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G089,GIRT,C200x75x20x3.2,SS400,3.7,35.0,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G090,GIRT,C200x75x20x3.2,SS400,3.3,31.3,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G091,GIRT,C200x75x20x3.2,SS400,3.3,31.3,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G092,GIRT,C200x75x20x3.2,SS400,3.3,31.3,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G093,GIRT,C200x75x20x3.2,SS400,3.3,31.3,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G094,GIRT,C200x75x20x3.2,SS400,3.3,31.3,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G095,GIRT,C200x75x20x3.2,SS400,3.3,31.3,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G096,GIRT,C200x75x20x3.2,SS400,3.3,31.3,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G097,GIRT,C200x75x20x3.2,SS400,3.3,31.3,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G098,GIRT,C200x75x20x3.2,SS400,3.3,31.3,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G099,GIRT,C200x75x20x3.2,SS400,4.02,38.1,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G100,GIRT,C200x75x20x3.2,SS400,4.02,38.1,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G101,GIRT,C200x75x20x3.2,SS400,4.02,38.1,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G102,GIRT,C200x75x20x3.2,SS400,4.02,38.1,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G103,GIRT,C200x75x20x3.2,SS400,4.02,38.1,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G104,GIRT,C200x75x20x3.2,SS400,4.02,38.1,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G105,GIRT,C200x75x20x3.2,SS400,4.02,38.1,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G106,GIRT,C200x75x20x3.2,SS400,4.02,38.1,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G107,GIRT,C200x75x20x3.2,SS400,4.02,38.1,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G108,GIRT,C200x75x20x3.2,SS400,7.24,68.6,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G109,GIRT,C200x75x20x3.2,SS400,7.24,68.6,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G110,GIRT,C200x75x20x3.2,SS400,7.24,68.6,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G111,GIRT,C200x75x20x3.2,SS400,7.24,68.6,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G112,GIRT,C200x75x20x3.2,SS400,7.24,68.6,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G113,GIRT,C200x75x20x3.2,SS400,7.24,68.6,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G114,GIRT,C200x75x20x3.2,SS400,7.24,68.6,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G115,GIRT,C200x75x20x3.2,SS400,7.24,68.6,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G116,GIRT,C200x75x20x3.2,SS400,7.24,68.6,gable girt 1,0.864,suction (R-factor): Mu 8.45 kNm
+G117,GIRT,C200x75x20x3.2,SS400,5.44,51.5,gable girt 8,0.864,suction (R-factor): Mu 8.45 kNm
+G118,GIRT,C200x75x20x3.2,SS400,5.44,51.5,gable girt 8,0.864,suction (R-factor): Mu 8.45 kNm
+G119,GIRT,C200x75x20x3.2,SS400,5.0,47.4,gable girt 8,0.864,suction (R-factor): Mu 8.45 kNm
+G120,GIRT,C200x75x20x3.2,SS400,5.0,47.4,gable girt 8,0.864,suction (R-factor): Mu 8.45 kNm
+G121,GIRT,C200x75x20x3.2,SS400,5.0,47.4,gable girt 8,0.864,suction (R-factor): Mu 8.45 kNm
+G122,GIRT,C200x75x20x3.2,SS400,5.0,47.4,gable girt 8,0.864,suction (R-factor): Mu 8.45 kNm
+G123,GIRT,C200x75x20x3.2,SS400,5.8,54.9,gable girt 8,0.864,suction (R-factor): Mu 8.45 kNm
+G124,GIRT,C200x75x20x3.2,SS400,5.8,54.9,gable girt 8,0.864,suction (R-factor): Mu 8.45 kNm
+G125,GIRT,C200x75x20x3.2,SS400,5.8,54.9,gable girt 8,0.864,suction (R-factor): Mu 8.45 kNm
+G126,GIRT,C200x75x20x3.2,SS400,5.8,54.9,gable girt 8,0.864,suction (R-factor): Mu 8.45 kNm
+G127,GIRT,C200x75x20x3.2,SS400,5.46,51.7,gable girt 8,0.864,suction (R-factor): Mu 8.45 kNm
+G128,GIRT,C200x75x20x3.2,SS400,5.46,51.7,gable girt 8,0.864,suction (R-factor): Mu 8.45 kNm
+G129,GIRT,C200x75x20x3.2,SS400,5.46,51.7,gable girt 8,0.864,suction (R-factor): Mu 8.45 kNm
+G130,GIRT,C200x75x20x3.2,SS400,5.44,51.5,clerestory girt 4,0.864,suction (R-factor): Mu 8.45 kNm
+G131,GIRT,C200x75x20x3.2,SS400,5.44,51.5,clerestory girt 4,0.864,suction (R-factor): Mu 8.45 kNm
+G132,GIRT,C200x75x20x3.2,SS400,5.44,51.5,clerestory girt 4,0.864,suction (R-factor): Mu 8.45 kNm
+G133,GIRT,C200x75x20x3.2,SS400,5.44,51.5,clerestory girt 4,0.864,suction (R-factor): Mu 8.45 kNm
+G134,GIRT,C200x75x20x3.2,SS400,5.44,51.5,clerestory girt 4,0.864,suction (R-factor): Mu 8.45 kNm
+G135,GIRT,C200x75x20x3.2,SS400,5.0,47.4,clerestory girt 4,0.864,suction (R-factor): Mu 8.45 kNm
+G136,GIRT,C200x75x20x3.2,SS400,5.0,47.4,clerestory girt 4,0.864,suction (R-factor): Mu 8.45 kNm
+G137,GIRT,C200x75x20x3.2,SS400,5.0,47.4,clerestory girt 4,0.864,suction (R-factor): Mu 8.45 kNm
+G138,GIRT,C200x75x20x3.2,SS400,5.0,47.4,clerestory girt 4,0.864,suction (R-factor): Mu 8.45 kNm
+G139,GIRT,C200x75x20x3.2,SS400,5.0,47.4,clerestory girt 4,0.864,suction (R-factor): Mu 8.45 kNm
+G140,GIRT,C200x75x20x3.2,SS400,5.8,54.9,clerestory girt 4,0.864,suction (R-factor): Mu 8.45 kNm
+G141,GIRT,C200x75x20x3.2,SS400,5.8,54.9,clerestory girt 4,0.864,suction (R-factor): Mu 8.45 kNm
+G142,GIRT,C200x75x20x3.2,SS400,5.8,54.9,clerestory girt 4,0.864,suction (R-factor): Mu 8.45 kNm
+G143,GIRT,C200x75x20x3.2,SS400,5.8,54.9,clerestory girt 4,0.864,suction (R-factor): Mu 8.45 kNm
+G144,GIRT,C200x75x20x3.2,SS400,5.8,54.9,clerestory girt 4,0.864,suction (R-factor): Mu 8.45 kNm
+G145,GIRT,C200x75x20x3.2,SS400,5.46,51.7,clerestory girt 4,0.864,suction (R-factor): Mu 8.45 kNm
+G146,GIRT,C200x75x20x3.2,SS400,5.46,51.7,clerestory girt 4,0.864,suction (R-factor): Mu 8.45 kNm
+G147,GIRT,C200x75x20x3.2,SS400,5.46,51.7,clerestory girt 4,0.864,suction (R-factor): Mu 8.45 kNm
+G148,GIRT,C200x75x20x3.2,SS400,5.46,51.7,clerestory girt 4,0.864,suction (R-factor): Mu 8.45 kNm
+G149,GIRT,C200x75x20x3.2,SS400,5.46,51.7,clerestory girt 4,0.864,suction (R-factor): Mu 8.45 kNm
+B001,RIB_E,RHS150x75x3.2,SS400,1.65,18.1,ribbon outer edge y66.10-67.75,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B002,RIB_E,RHS150x75x3.2,SS400,1.65,18.1,ribbon inner edge y66.10-67.75,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B003,RIB_E,RHS150x75x3.2,SS400,6.9,75.8,ribbon outer edge y67.75-74.65,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B004,RIB_E,RHS150x75x3.2,SS400,6.9,75.8,ribbon inner edge y67.75-74.65,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B005,RIB_E,RHS150x75x3.2,SS400,0.25,2.7,ribbon outer edge y74.65-74.90,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B006,RIB_E,RHS150x75x3.2,SS400,0.25,2.7,ribbon inner edge y74.65-74.90,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B007,RIB_E,RHS150x75x3.2,SS400,6.06,66.5,ribbon outer edge y74.90-80.90,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B008,RIB_E,RHS150x75x3.2,SS400,6.06,66.5,ribbon inner edge y74.90-80.90,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B009,RIB_E,RHS150x75x3.2,SS400,0.65,7.1,ribbon outer edge y80.90-81.55,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B010,RIB_E,RHS150x75x3.2,SS400,0.65,7.1,ribbon inner edge y80.90-81.55,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B011,RIB_E,RHS150x75x3.2,SS400,0.85,9.3,ribbon outer edge y81.55-82.40,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B012,RIB_E,RHS150x75x3.2,SS400,0.85,9.3,ribbon inner edge y81.55-82.40,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B013,RIB_E,RHS150x75x3.2,SS400,6.122,67.2,ribbon outer edge y82.40-88.40,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B014,RIB_E,RHS150x75x3.2,SS400,6.122,67.2,ribbon inner edge y82.40-88.40,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B015,RIB_E,RHS150x75x3.2,SS400,0.05,0.5,ribbon outer edge y88.40-88.45,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B016,RIB_E,RHS150x75x3.2,SS400,0.05,0.5,ribbon inner edge y88.40-88.45,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B017,RIB_E,RHS150x75x3.2,SS400,4.5,49.4,ribbon outer edge y88.45-92.95,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B018,RIB_E,RHS150x75x3.2,SS400,4.5,49.4,ribbon inner edge y88.45-92.95,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B019,RIB_E,RHS150x75x3.2,SS400,2.548,28.0,ribbon outer edge y92.95-95.50,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B020,RIB_E,RHS150x75x3.2,SS400,2.548,28.0,ribbon inner edge y92.95-95.50,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B021,RIB_E,RHS150x75x3.2,SS400,1.95,21.4,ribbon outer edge y95.50-97.45,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B022,RIB_E,RHS150x75x3.2,SS400,1.95,21.4,ribbon inner edge y95.50-97.45,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B023,RIB_E,RHS150x75x3.2,SS400,0.17,1.9,ribbon outer edge y97.45-97.62,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B024,RIB_E,RHS150x75x3.2,SS400,0.17,1.9,ribbon inner edge y97.45-97.62,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B025,RIB_E,RHS150x75x3.2,SS400,6.122,67.2,ribbon outer edge y97.62-103.62,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B026,RIB_E,RHS150x75x3.2,SS400,6.122,67.2,ribbon inner edge y97.62-103.62,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B027,RIB_E,RHS150x75x3.2,SS400,0.43,4.7,ribbon outer edge y103.62-104.05,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B028,RIB_E,RHS150x75x3.2,SS400,0.43,4.7,ribbon inner edge y103.62-104.05,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B029,RIB_E,RHS150x75x3.2,SS400,1.07,11.7,ribbon outer edge y104.05-105.12,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B030,RIB_E,RHS150x75x3.2,SS400,1.07,11.7,ribbon inner edge y104.05-105.12,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B031,RIB_E,RHS150x75x3.2,SS400,5.585,61.3,ribbon outer edge y105.12-110.65,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B032,RIB_E,RHS150x75x3.2,SS400,5.585,61.3,ribbon inner edge y105.12-110.65,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B033,RIB_E,RHS150x75x3.2,SS400,0.475,5.2,ribbon outer edge y110.65-111.12,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B034,RIB_E,RHS150x75x3.2,SS400,0.475,5.2,ribbon inner edge y110.65-111.12,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B035,RIB_E,RHS150x75x3.2,SS400,6.13,67.3,ribbon outer edge y111.12-117.25,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B036,RIB_E,RHS150x75x3.2,SS400,6.13,67.3,ribbon inner edge y111.12-117.25,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B037,RIB_E,RHS150x75x3.2,SS400,1.85,20.3,ribbon outer edge y117.25-119.10,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B038,RIB_E,RHS150x75x3.2,SS400,1.85,20.3,ribbon inner edge y117.25-119.10,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B039,RIB_E,RHS150x75x3.2,SS400,1.9,20.9,ribbon step trimmer +4.2,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B040,RIB_E,RHS150x75x3.2,SS400,1.9,20.9,ribbon step trimmer +3.6,0.842,deflection total: 16.1 mm vs 1L/360 = 19.2
+B041,RIB_X,RHS150x75x3.2,SS400,2.39,26.2,ribbon grid bracket 1,0.846,deflection total: 8.5 mm vs 2L/360 = 10.0
+C017,RIB_P,SHS75x75x2.3,SS400,3.038,15.9,ribbon post 1,0.717,KL/r ≤ 200: KL/r 143
+B042,RIB_X,RHS150x75x3.2,SS400,2.39,26.2,ribbon grid bracket 2,0.846,deflection total: 8.5 mm vs 2L/360 = 10.0
+C018,RIB_P,SHS75x75x2.3,SS400,3.038,15.9,ribbon post 2,0.717,KL/r ≤ 200: KL/r 143
+B043,RIB_X,RHS150x75x3.2,SS400,3.14,34.5,ribbon grid bracket 3,0.846,deflection total: 8.5 mm vs 2L/360 = 10.0
+C019,RIB_P,SHS75x75x2.3,SS400,2.638,13.8,ribbon post 3,0.717,KL/r ≤ 200: KL/r 143
+B044,RIB_X,RHS150x75x3.2,SS400,4.29,47.1,ribbon grid bracket 4,0.846,deflection total: 8.5 mm vs 2L/360 = 10.0
+C020,RIB_P,SHS75x75x2.3,SS400,2.938,15.4,ribbon post 4,0.717,KL/r ≤ 200: KL/r 143
+B045,RIB_X,RHS150x75x3.2,SS400,4.29,47.1,ribbon grid bracket 5,0.846,deflection total: 8.5 mm vs 2L/360 = 10.0
+C021,RIB_P,SHS75x75x2.3,SS400,2.438,12.8,ribbon post 5,0.717,KL/r ≤ 200: KL/r 143
+B046,RIB_X,RHS150x75x3.2,SS400,3.14,34.5,ribbon grid bracket 6,0.846,deflection total: 8.5 mm vs 2L/360 = 10.0
+C022,RIB_P,SHS75x75x2.3,SS400,2.038,10.7,ribbon post 6,0.717,KL/r ≤ 200: KL/r 143
+B047,RIB_X,RHS150x75x3.2,SS400,2.449,26.9,ribbon grid bracket 7,0.846,deflection total: 8.5 mm vs 2L/360 = 10.0
+C023,RIB_P,SHS75x75x2.3,SS400,2.668,14.0,ribbon post 7,0.717,KL/r ≤ 200: KL/r 143
+B048,RIB_X,RHS150x75x3.2,SS400,2.39,26.2,ribbon grid bracket 8,0.846,deflection total: 8.5 mm vs 2L/360 = 10.0
+C024,RIB_P,SHS75x75x2.3,SS400,2.638,13.8,ribbon post 8,0.717,KL/r ≤ 200: KL/r 143
+B049,RIB_X,RHS150x75x3.2,SS400,1.9,20.9,ribbon grid bracket y92.95,0.846,deflection total: 8.5 mm vs 2L/360 = 10.0
+C025,RIB_P,SHS75x75x2.3,SS400,3.038,15.9,ribbon post y92.95,0.717,KL/r ≤ 200: KL/r 143
+C026,BD_C,H200x200x8x12,SS400,4.744,231.2,bouldering deck column NW,0.37,"axial + bending: Nu 260 / φPn 923 kN, KL/r 90"
+C027,BD_C,H200x200x8x12,SS400,4.744,231.2,bouldering deck column mid (fall-zone edge),0.37,"axial + bending: Nu 260 / φPn 923 kN, KL/r 90"
+C028,BD_C,H200x200x8x12,SS400,4.744,231.2,bouldering deck column NE,0.37,"axial + bending: Nu 260 / φPn 923 kN, KL/r 90"
+B050,BD_G,H400x200x8x13,SS400,13.45,865.0,bouldering deck north girder (12.05 m + 1.40 cantilever),0.647,flexure 1.2D+1.6L: Mu 189.1 / φMn 292.4 kNm
+B051,BD_S,H250x125x6x9,SS400,13.6,388.8,bouldering deck south beam on gable posts,0.704,flexure 1.2D+1.6L: Mu 56.8 / φMn 80.7 kNm
+C029,BD_P,SHS150x150x4.5,SS400,4.91,100.9,"deck SE post (inside the gable glass, gap glass 67.71 / wall 68.06)",0.099,axial: Nu 39 / φPn 395 kN
+J001,BD_J,H300x150x6.5x9,SS400,5.85,208.1,bouldering deck joist x-1.35,0.931,flexure 1.2D+1.6L: Mu 111.2 / φMn 119.5 kNm
+J002,BD_J,H300x150x6.5x9,SS400,5.85,208.1,bouldering deck joist x0.89,0.931,flexure 1.2D+1.6L: Mu 111.2 / φMn 119.5 kNm
+J003,BD_J,H300x150x6.5x9,SS400,5.85,208.1,bouldering deck joist x3.13,0.931,flexure 1.2D+1.6L: Mu 111.2 / φMn 119.5 kNm
+J004,BD_J,H300x150x6.5x9,SS400,5.85,208.1,bouldering deck joist x5.38,0.931,flexure 1.2D+1.6L: Mu 111.2 / φMn 119.5 kNm
+J005,BD_J,H300x150x6.5x9,SS400,5.85,208.1,bouldering deck joist x7.62,0.931,flexure 1.2D+1.6L: Mu 111.2 / φMn 119.5 kNm
+J006,BD_J,H300x150x6.5x9,SS400,5.85,208.1,bouldering deck joist x9.86,0.931,flexure 1.2D+1.6L: Mu 111.2 / φMn 119.5 kNm
+J007,BD_J,H300x150x6.5x9,SS400,5.85,208.1,bouldering deck joist x12.10,0.931,flexure 1.2D+1.6L: Mu 111.2 / φMn 119.5 kNm
+VB019,BD_BR,CHS139.8x4.5,SS400,7.378,110.8,deck side brace (N-S),0.803,slenderness KL/r ≤ 200: 
+VB020,BD_BR,CHS139.8x4.5,SS400,7.378,110.8,deck side brace (N-S),0.803,slenderness KL/r ≤ 200: 
+HR001,MISC_HR,CHS48.6x3.2,SS400,4.57,16.4,deck guard west (0.84),,detailing / nominal
+HR002,MISC_HR,CHS48.6x3.2,SS400,1.8,6.4,deck guard north (0.84),,detailing / nominal
+C030,CM_C,H194x150x6x9,SS400,2.644,77.9,mezz column 4,0.533,"axial: Nu 312 / φPn 586 kN, KL/r 86"
+C031,CM_C,H194x150x6x9,SS400,2.644,77.9,mezz column 4,0.533,"axial: Nu 312 / φPn 586 kN, KL/r 86"
+B052,CM_P,H400x200x8x13,SS400,1.39,89.4,mezz primary beam 4 (cantilever),0.898,flexure: Mu 263 / φMn 292 kNm
+B053,CM_P,H400x200x8x13,SS400,3.45,221.9,mezz primary beam 4,0.898,flexure: Mu 263 / φMn 292 kNm
+B054,CM_P,H400x200x8x13,SS400,5.0,321.6,mezz primary beam 4,0.898,flexure: Mu 263 / φMn 292 kNm
+C032,CM_C,H194x150x6x9,SS400,2.644,77.9,mezz column 5,0.533,"axial: Nu 312 / φPn 586 kN, KL/r 86"
+C033,CM_C,H194x150x6x9,SS400,2.644,77.9,mezz column 5,0.533,"axial: Nu 312 / φPn 586 kN, KL/r 86"
+B055,CM_P,H400x200x8x13,SS400,1.39,89.4,mezz primary beam 5 (cantilever),0.898,flexure: Mu 263 / φMn 292 kNm
+B056,CM_P,H400x200x8x13,SS400,3.45,221.9,mezz primary beam 5,0.898,flexure: Mu 263 / φMn 292 kNm
+B057,CM_P,H400x200x8x13,SS400,4.85,311.9,mezz primary beam 5,0.898,flexure: Mu 263 / φMn 292 kNm
+B058,CM_B9,H450x200x9x14,SS400,8.8,649.2,mezz 9.0 m beam x6.76,0.757,flexure 1.2D+1.6L: Mu 280.1 / φMn 370.2 kNm
+B059,CM_B9,H450x200x9x14,SS400,8.8,649.2,mezz 9.0 m beam x8.74,0.757,flexure 1.2D+1.6L: Mu 280.1 / φMn 370.2 kNm
+B060,CM_B9,H450x200x9x14,SS400,8.8,649.2,mezz 9.0 m beam x10.72,0.757,flexure 1.2D+1.6L: Mu 280.1 / φMn 370.2 kNm
+B061,CM_B9,H450x200x9x14,SS400,8.8,649.2,mezz 9.0 m beam x12.70,0.757,flexure 1.2D+1.6L: Mu 280.1 / φMn 370.2 kNm
+B062,CM_B9,H450x200x9x14,SS400,8.8,649.2,mezz 9.0 m beam x14.68,0.757,flexure 1.2D+1.6L: Mu 280.1 / φMn 370.2 kNm
+B063,CM_B9,H450x200x9x14,SS400,8.8,649.2,mezz 9.0 m beam x16.66,0.757,flexure 1.2D+1.6L: Mu 280.1 / φMn 370.2 kNm
+B064,BR_B,H200x100x5.5x8,SS400,4.66,95.5,bridge north beam (grid 5),0.837,deflection total: 16.2 mm vs 1L/240 = 19.4
+B065,BR_B,H200x100x5.5x8,SS400,4.66,95.5,bridge south beam (y 95.55),0.837,deflection total: 16.2 mm vs 1L/240 = 19.4
+B066,BR_B,H200x100x5.5x8,SS400,1.9,39.0,bridge west end beam (x 2.10),0.837,deflection total: 16.2 mm vs 1L/240 = 19.4
+C034,BR_P,SHS100x100x3.2,SS400,2.844,27.7,bridge NW post,,detailing / nominal
+J008,BR_J,H150x75x5x7,SS400,1.8,24.4,bridge joist,0.473,flexure 1.2D+1.6L: Mu 10.6 / φMn 22.5 kNm
+J009,BR_J,H150x75x5x7,SS400,1.8,24.4,bridge joist,0.473,flexure 1.2D+1.6L: Mu 10.6 / φMn 22.5 kNm
+HR003,MISC_HR,CHS48.6x3.2,SS400,0.9,3.2,walkway guard south,,detailing / nominal
+SC001,SP_COL,CHS165.2x5,SS400,6.3,124.4,spiral centre column SP1,0.395,"axial + overturning: Nu 38 kN, Mu 9.5 kNm (propped head)"
+TR001,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 1,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR002,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 2,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR003,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 3,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR004,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 4,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR005,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 5,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR006,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 6,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR007,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 7,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR008,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 8,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR009,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 9,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR010,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 10,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR011,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 11,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR012,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 12,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR013,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 13,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR014,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 14,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR015,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 15,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR016,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 16,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR017,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 17,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR018,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 18,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR019,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 19,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR020,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 20,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR021,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 21,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR022,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 22,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR023,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 23,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR024,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 24,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR025,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 25,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR026,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 26,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+HR004,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR005,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR006,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR007,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR008,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR009,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR010,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR011,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR012,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR013,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR014,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR015,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR016,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR017,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR018,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR019,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR020,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR021,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR022,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR023,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR024,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR025,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR026,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR027,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR028,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+HR029,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,,detailing / nominal
+SC002,SP_COL,CHS165.2x5,SS400,2.984,58.9,spiral centre column SP2,0.395,"axial + overturning: Nu 38 kN, Mu 9.5 kNm (propped head)"
+TR027,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 1,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR028,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 2,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR029,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 3,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR030,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 4,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR031,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 5,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR032,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 6,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR033,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 7,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR034,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 8,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR035,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 9,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR036,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 10,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR037,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 11,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR038,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 12,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR039,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 13,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR040,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 14,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR041,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 15,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+TR042,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 16,0.206,cantilever arm: Mu 4.27 kNm (tread + 1.3 kN point at tip)
+HR030,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,,detailing / nominal
+HR031,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,,detailing / nominal
+HR032,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,,detailing / nominal
+HR033,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,,detailing / nominal
+HR034,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,,detailing / nominal
+HR035,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,,detailing / nominal
+HR036,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,,detailing / nominal
+HR037,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,,detailing / nominal
+HR038,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,,detailing / nominal
+HR039,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,,detailing / nominal
+HR040,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,,detailing / nominal
+HR041,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,,detailing / nominal
+HR042,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,,detailing / nominal
+HR043,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,,detailing / nominal
+HR044,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,,detailing / nominal
+HR045,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,,detailing / nominal
+GF001,MISC_GF,RHS100x50x3.2,SS400,4.2,30.3,courtyard glass mullion,,detailing / nominal
+GF002,MISC_GF,RHS100x50x3.2,SS400,4.2,30.3,courtyard glass mullion,,detailing / nominal
+GF003,MISC_GF,RHS100x50x3.2,SS400,4.2,30.3,courtyard glass mullion,,detailing / nominal
+GF004,MISC_GF,RHS100x50x3.2,SS400,2.85,20.5,courtyard glass head,,detailing / nominal
+GF005,MISC_GF,RHS100x50x3.2,SS400,4.2,30.3,courtyard glass mullion,,detailing / nominal
+GF006,MISC_GF,RHS100x50x3.2,SS400,4.2,30.3,courtyard glass mullion,,detailing / nominal
+GF007,MISC_GF,RHS100x50x3.2,SS400,4.2,30.3,courtyard glass mullion,,detailing / nominal
+GF008,MISC_GF,RHS100x50x3.2,SS400,2.85,20.5,courtyard glass head,,detailing / nominal

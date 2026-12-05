@@ -1,0 +1,803 @@
+[
+{
+"kind": "member",
+"a": "C001",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 12,
+"at": [
+-4.392,
+67.706,
+6.1
+],
+"label": "C11 portal column A/1",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "C002",
+"b": [
+"COLORBOND_white_0.47 [wall]",
+"Concrete_Raw [interior]"
+],
+"n": 4,
+"at": [
+16.708,
+67.75,
+2.361
+],
+"label": "C12 portal column B/1",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "C003",
+"b": [
+"Material3#1 [wall]"
+],
+"n": 1,
+"at": [
+-4.667,
+74.587,
+14.98
+],
+"label": "C7 portal column A/2",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "C004",
+"b": [
+"Concrete_Raw [interior]",
+"Material3#1 [wall]",
+"hold_1 [climb]"
+],
+"n": 40,
+"at": [
+16.878,
+74.656,
+7.629
+],
+"label": "C8 portal column B/2",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "C005",
+"b": [
+"COLORBOND_white_0.47 [wall]",
+"Material3#1 [wall]"
+],
+"n": 9,
+"at": [
+-4.897,
+81.589,
+5.244
+],
+"label": "C9 portal column A/3",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "C006",
+"b": [
+"Concrete_Raw [interior]",
+"Material3#1 [wall]"
+],
+"n": 4,
+"at": [
+16.775,
+81.575,
+3.828
+],
+"label": "C10 portal column B/3",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "C007",
+"b": [
+"COLORBOND_white_0.47 [wall]",
+"Material3#1 [wall]"
+],
+"n": 13,
+"at": [
+-4.899,
+88.483,
+4.547
+],
+"label": "C16 portal column A/4",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "C008",
+"b": [
+"COLORBOND_white_0.47 [interior]",
+"Concrete_Raw [interior]"
+],
+"n": 5,
+"at": [
+16.809,
+88.441,
+1.727
+],
+"label": "C15 portal column B/4",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "C010",
+"b": [
+"Concrete_Raw [interior]"
+],
+"n": 3,
+"at": [
+16.808,
+97.469,
+0.111
+],
+"label": "C6 portal column B/5",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "C012",
+"b": [
+"COLORBOND_white_0.47 [wall]",
+"Concrete_Raw [interior]",
+"Material3#1 [wall]"
+],
+"n": 17,
+"at": [
+16.831,
+104.057,
+3.277
+],
+"label": "C4 portal column B/6",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "C014",
+"b": [
+"*15 [interior]",
+"Aluminium-matte [interior]",
+"Aluminum_Anodized_DarkGray#1 [interior]"
+],
+"n": 3297,
+"at": [
+16.615,
+110.667,
+1.911
+],
+"label": "C4 portal column B/7",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "C016",
+"b": [
+"COLORBOND_white_0.47 [wall]",
+"Concrete_Raw [interior]",
+"Material3#1 [wall]"
+],
+"n": 11,
+"at": [
+16.843,
+117.286,
+3.073
+],
+"label": "C2 portal column B/8",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "WP005",
+"b": [
+"Material3#1 [wall]"
+],
+"n": 1,
+"at": [
+2.342,
+67.736,
+15.0
+],
+"label": "WP8 gable wind post 1",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "WP007",
+"b": [
+"Material3#1 [wall]"
+],
+"n": 2,
+"at": [
+9.671,
+67.808,
+14.99
+],
+"label": "WP9 gable wind post 1",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "WP011",
+"b": [
+"COLORBOND_white_0.47 [wall]"
+],
+"n": 3,
+"at": [
+16.908,
+92.951,
+3.008
+],
+"label": "WP1 wind post B lobby bay",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "VB001",
+"b": [
+"Concrete_Raw [interior]"
+],
+"n": 1,
+"at": [
+16.708,
+81.736,
+0.067
+],
+"label": "VB2 wall X-brace B3-4 half",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "VB008",
+"b": [
+"Material3#1 [wall]"
+],
+"n": 1,
+"at": [
+16.677,
+81.593,
+14.98
+],
+"label": "VB1 wall X-brace B3-4 half",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "G018",
+"b": [
+"COLORBOND_white_0.47 [wall]"
+],
+"n": 8,
+"at": [
+-4.892,
+83.429,
+5.225
+],
+"label": "G11 girt A 3-4",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "G031",
+"b": [
+"hold_1 [climb]",
+"hold_2 [climb]",
+"hold_3 [climb]"
+],
+"n": 178,
+"at": [
+16.889,
+71.574,
+2.206
+],
+"label": "G11 girt B 1-2",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "G032",
+"b": [
+"FURN_black [climb]",
+"hold_0 [climb]",
+"hold_3 [climb]"
+],
+"n": 293,
+"at": [
+16.879,
+71.47,
+3.7
+],
+"label": "G11 girt B 1-2",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "G033",
+"b": [
+"CW_white [climb]",
+"hold_0 [climb]",
+"hold_2 [climb]"
+],
+"n": 205,
+"at": [
+16.883,
+71.813,
+5.211
+],
+"label": "G11 girt B 1-2",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "G034",
+"b": [
+"CW_band_red [climb]",
+"hold_0 [climb]",
+"hold_1 [climb]"
+],
+"n": 356,
+"at": [
+16.88,
+72.312,
+6.701
+],
+"label": "G11 girt B 1-2",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "G035",
+"b": [
+"CW_band_black [climb]",
+"CW_band_red [climb]",
+"hold_4 [climb]"
+],
+"n": 194,
+"at": [
+16.885,
+71.614,
+8.207
+],
+"label": "G11 girt B 1-2",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "G036",
+"b": [
+"CW_band_coral [climb]",
+"hold_1 [climb]",
+"hold_2 [climb]"
+],
+"n": 71,
+"at": [
+16.873,
+71.257,
+9.711
+],
+"label": "G11 girt B 1-2",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "G037",
+"b": [
+"CW_white [climb]",
+"FURN_black [climb]",
+"hold_1 [climb]"
+],
+"n": 405,
+"at": [
+16.884,
+72.417,
+11.2
+],
+"label": "G11 girt B 1-2",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "G040",
+"b": [
+"hold_2 [climb]",
+"hold_4 [climb]",
+"hold_9 [climb]"
+],
+"n": 162,
+"at": [
+16.873,
+76.434,
+2.193
+],
+"label": "G11 girt B 2-3",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "G041",
+"b": [
+"hold_4 [climb]",
+"hold_5 [climb]",
+"hold_grey [climb]"
+],
+"n": 216,
+"at": [
+16.882,
+75.916,
+3.697
+],
+"label": "G11 girt B 2-3",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "G042",
+"b": [
+"FURN_black [climb]",
+"hold_2 [climb]",
+"hold_3 [climb]"
+],
+"n": 431,
+"at": [
+16.893,
+76.142,
+5.196
+],
+"label": "G11 girt B 2-3",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "G043",
+"b": [
+"hold_2 [climb]",
+"hold_4 [climb]",
+"hold_5 [climb]"
+],
+"n": 172,
+"at": [
+16.889,
+76.234,
+6.706
+],
+"label": "G11 girt B 2-3",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "G044",
+"b": [
+"hold_2 [climb]"
+],
+"n": 2,
+"at": [
+16.873,
+76.26,
+8.177
+],
+"label": "G11 girt B 2-3",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "G045",
+"b": [
+"FURN_black [climb]",
+"hold_2 [climb]",
+"hold_4 [climb]"
+],
+"n": 236,
+"at": [
+16.875,
+76.33,
+9.697
+],
+"label": "G11 girt B 2-3",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "G046",
+"b": [
+"CW_white [climb]",
+"FURN_black [climb]",
+"hold_4 [climb]"
+],
+"n": 131,
+"at": [
+16.886,
+76.439,
+11.211
+],
+"label": "G11 girt B 2-3",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "G056",
+"b": [
+"COLORBOND_white_0.47 [wall]"
+],
+"n": 1,
+"at": [
+16.808,
+81.734,
+12.675
+],
+"label": "G11 girt B 3-4",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B034",
+"b": [
+"Glass_Window_Neutral#3 [wall]"
+],
+"n": 2,
+"at": [
+-1.963,
+110.83,
+2.8
+],
+"label": "B18 ribbon inner edge y110.65-111.12",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B036",
+"b": [
+"Aluminum_Anodized_DarkGray [interior]"
+],
+"n": 2,
+"at": [
+-1.992,
+114.342,
+2.775
+],
+"label": "B35 ribbon inner edge y111.12-117.25",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J001",
+"b": [
+"hold_2 [climb]",
+"hold_3 [climb]",
+"hold_4 [climb]"
+],
+"n": 216,
+"at": [
+-1.386,
+69.179,
+5.968
+],
+"label": "J2 bouldering deck joist x-1.35",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J002",
+"b": [
+"CW_band_coral [climb]",
+"CW_band_red [climb]",
+"hold_5 [climb]"
+],
+"n": 94,
+"at": [
+0.899,
+69.403,
+5.997
+],
+"label": "J2 bouldering deck joist x0.89",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J003",
+"b": [
+"CW_band_black [climb]",
+"CW_band_coral [climb]",
+"CW_white [climb]"
+],
+"n": 45,
+"at": [
+3.161,
+68.373,
+5.903
+],
+"label": "J2 bouldering deck joist x3.13",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J004",
+"b": [
+"CW_white [climb]"
+],
+"n": 1,
+"at": [
+5.368,
+69.632,
+6.0
+],
+"label": "J2 bouldering deck joist x5.38",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J005",
+"b": [
+"CW_white [climb]",
+"hold_0 [climb]",
+"hold_4 [climb]"
+],
+"n": 43,
+"at": [
+7.613,
+69.128,
+5.981
+],
+"label": "J2 bouldering deck joist x7.62",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J006",
+"b": [
+"hold_5 [climb]"
+],
+"n": 30,
+"at": [
+9.856,
+68.352,
+6.092
+],
+"label": "J2 bouldering deck joist x9.86",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "J007",
+"b": [
+"CW_white [climb]",
+"hold_1 [climb]"
+],
+"n": 15,
+"at": [
+12.128,
+70.305,
+6.137
+],
+"label": "J2 bouldering deck joist x12.10",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "VB019",
+"b": [
+"hold_grey [climb]"
+],
+"n": 9,
+"at": [
+-1.415,
+68.506,
+1.625
+],
+"label": "VB3 deck side brace (N-S)",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B058",
+"b": [
+"Aluminum_Anodized_Clear#2 [interior]",
+"CarPaint_Matte_Black#2 [interior]"
+],
+"n": 3215,
+"at": [
+6.68,
+90.746,
+3.748
+],
+"label": "B12 mezz 9.0 m beam x6.76",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B060",
+"b": [
+"Concrete_Raw [interior]"
+],
+"n": 2,
+"at": [
+10.708,
+94.852,
+4.0
+],
+"label": "B13 mezz 9.0 m beam x10.72",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B061",
+"b": [
+"Concrete_Raw [interior]"
+],
+"n": 1,
+"at": [
+12.742,
+94.869,
+4.0
+],
+"label": "B13 mezz 9.0 m beam x12.70",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B062",
+"b": [
+"Concrete_Raw [interior]"
+],
+"n": 1,
+"at": [
+14.775,
+94.836,
+4.0
+],
+"label": "B13 mezz 9.0 m beam x14.68",
+"group": "arch"
+},
+{
+"kind": "member",
+"a": "B065",
+"b": [
+"CarPaint_Matte_Black#2 [interior]"
+],
+"n": 2,
+"at": [
+6.703,
+95.561,
+3.951
+],
+"label": "B3 bridge south beam (y 95.55)",
+"group": "arch"
+},
+{
+"kind": "plate",
+"a": "KN-012/column stiffener z7.03",
+"b": [
+"COLORBOND_white_0.47 [wall]",
+"ZINCALUME_0.42_parapet [wall]"
+],
+"n": 2,
+"at": [
+16.853,
+104.112,
+7.03
+],
+"label": "p45 column stiffener z7.03",
+"group": "arch"
+},
+{
+"kind": "plate",
+"a": "KN-014/column stiffener z7.03",
+"b": [
+"COLORBOND_white_0.47 [wall]",
+"ZINCALUME_0.42_parapet [wall]"
+],
+"n": 2,
+"at": [
+16.853,
+110.712,
+7.03
+],
+"label": "p45 column stiffener z7.03",
+"group": "arch"
+}
+]

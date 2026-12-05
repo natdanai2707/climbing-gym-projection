@@ -10,3 +10,170 @@ BR         6 members     0.31 t
 STAIR     44 members     0.99 t
 TOTAL 605 members 56.6 t (preliminary, no connections)
 frame HI_END: col BH600x150x6x10 raf H300x150x6.5x9  UR 0.90 (32 tried)
+frame HI: col BH550x200x6x16 raf BH450x150x6x10  UR 0.92 (967 tried)
+frame STEP: col H400x200x8x13 raf H350x175x7x11 H450x200x9x14 UR 0.93 (2560 tried)
+frame LO_MEZZ: col BH550x200x6x12 raf BH550x150x6x10  UR 0.94 (922 tried)
+frame LO: col BH550x200x6x10 raf BH400x150x6x10  UR 0.91 (341 tried)
+frame LO_END: col BH500x150x6x10 raf H300x150x6.5x9  UR 0.89 (28 tried)
+q 0.469 kPa, qh_hi 0.515, qh_lo 0.448
+PUR              C150x75x20x3.2       UR 0.94  span 6.9 m @ 1.5 m, Z lapped continuous (wL2/10), 1 sag row, uplift -0
+PUR9             C200x75x25x4.5       UR 0.82  span 9.0 m @ 1.5 m, Z lapped continuous (wL2/10), 1 sag row, uplift -0
+GIRT             C200x75x20x3.2       UR 0.86  span 6.9 m @ 1.5 m, wind 0.54 / -0.59 kPa (service)
+RIB_E            RHS150x75x3.2        UR 0.84  edge beam span 6.9 m (9.0 m entrance bay has a mid post), half ribbon 
+RIB_X            RHS150x75x3.2        UR 0.85  grid bracket: cantilever 1.8 m past the post, inner edge beam reaction
+RIB_P            SHS75x75x2.3         UR 0.72  post H 4.3 m max
+BD_J             H300x150x6.5x9       UR 0.93  joist span 6.15 m @ 2.24 m + upper wall line load
+BD_G             H400x200x8x13        UR 0.65  girder span 6.025 m, 5 joist point loads, Lb 2.24 m (mid column x 6.08
+BD_S             H250x125x6x9         UR 0.70  span 3.7 m between gable posts, UDL from joists + wall
+BD_C             H200x200x8x12        UR 0.37  H 4.5 m, girder end reaction D 43 / L 130 kN
+BD_P             SHS150x150x4.5       UR 0.10  SE post, H 5.0 m
+BD_BR            CHS139.8x4.5         UR 0.80  deck lateral 30.5 kN (2.5 % gravity + climbers), 2 planes
+CM_B9            H450x200x9x14        UR 0.76  span 9.0 m @ 1.98 m, simple
+CM_P             H400x200x8x13        UR 0.90  continuous over columns x 8.15 / 11.60, cantilever 1.39 m to x 6.76
+CM_C             H194x150x6x9         UR 0.53  H 3.1 m, two 9 m beam reactions x 1.25 continuity
+BR_B             H200x100x5.5x8       UR 0.84  span 4.66 m, trib 1.0 m + glass partition 0.65 kN/m + guard
+BR_J             H150x75x5x7          UR 0.47  span 1.95 m @ 1.8 m
+ST_STR           H150x75x5x7          UR 0.74  lower flight horizontal span 4.45 m (upper 3.71 m), plan loads
+ST_LB            H150x75x5x7          UR 0.49  landing beam span 2.1 m with 2 stringer reactions
+ST_POST          SHS100x100x3.2       UR 0.10  landing post H 2.7 m
+SP_COL           CHS165.2x5           UR 0.40  CHS centre column, head tied to the bridge south beam
+SP_ARM           H150x75x5x7          UR 0.21  tread arm cantilever 1.29 m
+WP_G1            H250x125x6x9         UR 0.81  spans [6.2, 9.4], trib 3.7 m, wind 0.54 kPa
+WP_G8            H200x100x5.5x8       UR 0.89  spans [7.6000000000000005], trib 5.4 m, wind 0.47 kPa
+WP_G4            H250x125x6x9         UR 0.62  spans [8.2], trib 5.4 m, wind 0.54 kPa
+WP_B             H148x100x6x9         UR 0.91  spans [7.2], trib 4.5 m, wind 0.47 kPa
+MF_HI_END_COL    BH600x150x6x10       UR 0.90  frame HI_END: grids [1], base fixed
+MF_HI_END_RAF    H300x150x6.5x9       UR 0.79  see MF_HI_END_COL
+MF_HI_COL        BH550x200x6x16       UR 0.92  frame HI: grids [2, 3], base fixed
+MF_HI_RAF        BH450x150x6x10       UR 0.83  see MF_HI_COL
+MF_STEP_COL      H400x200x8x13        UR 0.93  frame STEP: grids [4], base fixed
+MF_STEP_RAF      H350x175x7x11        UR 0.85  see MF_STEP_COL
+MF_STEP_LRAF     H450x200x9x14        UR 0.85  see MF_STEP_COL
+MF_LO_MEZZ_COL   BH550x200x6x12       UR 0.94  frame LO_MEZZ: grids [5], base pinned
+MF_LO_MEZZ_RAF   BH550x150x6x10       UR 0.71  see MF_LO_MEZZ_COL
+MF_LO_COL        BH550x200x6x10       UR 0.91  frame LO: grids [6, 7], base pinned
+MF_LO_RAF        BH400x150x6x10       UR 0.89  see MF_LO_COL
+MF_LO_END_COL    BH500x150x6x10       UR 0.89  frame LO_END: grids [8], base pinned
+MF_LO_END_RAF    H300x150x6.5x9       UR 0.82  see MF_LO_END_COL
+ROD_ROOF_HI      RB30                 UR 0.87  high roof X-brace: gable force 376 kN, 55 % to roof, panel shear 103 k
+ROD_ROOF_LO      RB20                 UR 0.88  low roof X-brace: gable 8 force 165 kN
+ROD_WALL_HI      CHS114.3x4.5         UR 0.87  CHS X-brace bay 3-4 (A and B), tension + compression: eave 103 kN + lo
+ROD_WALL_LO      RB24                 UR 0.68  wall X-brace line B bay 7-8
+STRUT_ROOF       CHS114.3x4.5         UR 0.89  roof strut at panel points (gable post reactions)
+STRUT_WALL       CHS165.2x5           UR 0.61  wall strut at +7.0 / +7.6 tiers
+EAVE_HI          CHS139.8x4.5         UR 0.72  eave strut grid 1 -> bay 3-4 (compression from roof bracing)
+EAVE_LO          CHS139.8x4.5         UR 0.94  low eave strut line A, 4 bays (9.0 m lobby bay governs) into node A/4
+MAIN      61 members    23.84 t
+ROOF     139 members     8.76 t
+BRACE     64 members     3.57 t
+WALL     149 members     8.02 t
+RIB       58 members     1.63 t
+BD        15 members     3.73 t
+MISC      53 members     0.32 t
+CM        16 members     5.46 t
+BR         6 members     0.31 t
+STAIR     44 members     0.99 t
+TOTAL 605 members 56.6 t (preliminary, no connections)
+frame HI_END: col BH600x150x6x10 raf H300x150x6.5x9  UR 0.90 (32 tried)
+frame HI: col BH550x200x6x16 raf BH450x150x6x10  UR 0.92 (967 tried)
+frame STEP: col H400x200x8x13 raf H350x175x7x11 H450x200x9x14 UR 0.93 (2560 tried)
+frame LO_MEZZ: col BH550x200x6x12 raf BH550x150x6x10  UR 0.94 (922 tried)
+frame LO: col BH550x200x6x10 raf BH400x150x6x10  UR 0.91 (341 tried)
+frame LO_END: col BH500x150x6x10 raf H300x150x6.5x9  UR 0.89 (28 tried)
+figs ['P3-F_HI_END.png', 'P3-F_HI.png', 'P3-F_STEP.png', 'P3-F_LO_MEZZ.png', 'P3-F_LO.png', 'P3-F_LO_END.png'] members 605 total t 56.6
+frame HI_END: col BH600x150x6x10 raf H300x150x6.5x9  UR 0.90 (32 tried)
+frame HI: col BH550x200x6x16 raf BH450x150x6x10  UR 0.92 (967 tried)
+frame STEP: col H400x200x8x13 raf H350x175x7x11 H450x200x9x14 UR 0.93 (2560 tried)
+frame LO_MEZZ: col BH550x200x6x12 raf BH550x150x6x10  UR 0.94 (922 tried)
+frame LO: col BH550x200x6x10 raf BH400x150x6x10  UR 0.91 (341 tried)
+frame LO_END: col BH500x150x6x10 raf H300x150x6.5x9  UR 0.89 (28 tried)
+{'BPF': 8, 'BPP': 36, 'KN': 16, 'AP': 8, 'EP': 4, 'FP': 36, 'CP': 8, 'SB': 4, 'XC': 4, 'SE': 56, 'GU': 20, 'CL': 520, 'WT': 11, 'SP': 10}
+bolts 1830 plates 847 3.02 t
+AP   n=   8 URmax 0.98 AP-005 apex grid 5: BH550x150x6x10 {'end_plates': '2-PL16x170x740', 'bolts': '8-M20 F10T pretensioned'}
+BPF  n=   8 URmax 0.98 BPF-007 fixed base H400x200x8x13, grid 4/A {'plate': 'PL36x600x300', 'anchors': '6-M27 SS400, embed 486 mm, plate washer PL12x80x80', 'grout': '50 mm non-shrink', 'lug': 'PL20x200x150'}
+BPP  n=  36 URmax 0.97 BPP-026 base bouldering deck column NW (H200x200x8x12) {'plate': 'PL12x300x300', 'anchors': '4-M20 SS400, embed 300 mm', 'grout': '30-50 mm non-shrink'}
+CL   n= 520 URmax 0.00 CL-001 purlin cleat PL6 
+CP   n=   8 URmax 0.70 CP-005 cap plate mezz column 4 {'cap': 'PL16x300x250', 'bolts': '4-M20 8.8 + bearing stiffeners PL10 under beams'}
+EP   n=   4 URmax 0.18 EP-001 low rafter 4 to column A/4 (pinned) {'end_plate': 'PL12x200x150', 'bolts': '4-M20 8.8'}
+FP   n=  36 URmax 0.86 FP-015 fin plate mezz 9.0 m beam x6.76 -> mezz primary beam web {'fin': 'PL10x110x150', 'bolts': '2-M20 8.8', 'gap': '12 mm'}
+GU   n=  20 URmax 0.30 GU-001 gusset wall X-brace B3-4 half {'gusset': 'PL12x300x220', 'welds': '4 x FW6 x 100', 'tube': 'slotted end + end cap PL6'}
+KN   n=  16 URmax 0.97 KN-008 knee grid 4/B: H350x175x7x11 + haunch to H400x200x8x13 {'end_plate': 'PL12x220x825', 'bolts': '10-M20 F10T pretensioned', 'stiffeners': '4-PL12', 'doubler': '-'}
+SB   n=   4 URmax 0.54 SB-001 seat bracket gable wind post 1 x-1.40 under +6.3 south beam {'seat': 'PL20x200x180 + PL12 stiffener', 'bolts': '2-M20 8.8 through beam flange'}
+SE   n=  56 URmax 0.41 SE-053 strut end plate wall strut B3-4 {'end_plate': 'PL10x250x250', 'bolts': '4-M16 8.8 through rafter / column web'}
+SP   n=  10 URmax 0.00 SP-001 shop CJP splice portal column A/1 (15.34 m > 12 m stock) {'weld': 'CJP flanges + web, full strength, UT 100 %'}
+WT   n=  11 URmax 0.09 WT-001 wind post top clerestory wind post 4 (vertical slots, no gra {'cleat': 'PL10x160x260, vertical slots 22x50', 'bolts': '2-M20 8.8 snug'}
+XC   n=   4 URmax 0.30 XC-001 CHS X-brace crossing plate {'plate': 'PL12x420x420', 'welds': '4 tube ends x 4 x FW6 x 100'}
+assemblies 136 pieces 594 {'B': 36, 'C': 24, 'ES': 3, 'G': 12, 'GF': 2, 'HR': 5, 'J': 2, 'P': 4, 'R': 16, 'RB': 6, 'SC': 2, 'SR': 2, 'ST': 4, 'TR': 2, 'VB': 4, 'WP': 10, 'LP': 2}
+part marks 56 plates 815 loose 5 unhosted check 5
+total kg 59554
+55 clash groups; Counter({np.str_('climbing wall'): 23, np.str_('interior'): 15, np.str_('wall/cladding'): 15, np.str_('glass'): 2})
+C014   MF_LO_COL      portal column B/7                    interior      n=3288 at [16.61, 110.67, 1.91] [np.str_('*15'), np.str_('Aluminium-matte'), np.str_('Aluminum_Anodized_DarkGray#1')]
+B058   CM_B9          mezz 9.0 m beam x6.76                interior      n=3215 at [6.68, 90.75, 3.75] [np.str_('Aluminum_Anodized_Clear#2'), np.str_('CarPaint_Matte_Black#2')]
+G042   GIRT           girt B 2-3                           climbing wall n= 431 at [16.89, 76.14, 5.2] [np.str_('FURN_black'), np.str_('hold_2'), np.str_('hold_3')]
+G037   GIRT           girt B 1-2                           climbing wall n= 405 at [16.88, 72.42, 11.2] [np.str_('CW_white'), np.str_('FURN_black'), np.str_('hold_1')]
+G034   GIRT           girt B 1-2                           climbing wall n= 356 at [16.88, 72.31, 6.7] [np.str_('CW_band_red'), np.str_('hold_0'), np.str_('hold_1')]
+G032   GIRT           girt B 1-2                           climbing wall n= 293 at [16.88, 71.47, 3.7] [np.str_('FURN_black'), np.str_('hold_0'), np.str_('hold_3')]
+G045   GIRT           girt B 2-3                           climbing wall n= 236 at [16.88, 76.33, 9.7] [np.str_('FURN_black'), np.str_('hold_2'), np.str_('hold_4')]
+G041   GIRT           girt B 2-3                           climbing wall n= 216 at [16.88, 75.92, 3.7] [np.str_('hold_4'), np.str_('hold_5'), np.str_('hold_grey')]
+J001   BD_J           bouldering deck joist x-1.35         climbing wall n= 216 at [-1.39, 69.18, 5.97] [np.str_('hold_2'), np.str_('hold_3'), np.str_('hold_4')]
+G033   GIRT           girt B 1-2                           climbing wall n= 205 at [16.88, 71.81, 5.21] [np.str_('CW_white'), np.str_('hold_0'), np.str_('hold_2')]
+G035   GIRT           girt B 1-2                           climbing wall n= 194 at [16.89, 71.61, 8.21] [np.str_('CW_band_black'), np.str_('CW_band_red'), np.str_('hold_4')]
+G031   GIRT           girt B 1-2                           climbing wall n= 178 at [16.89, 71.57, 2.21] [np.str_('hold_1'), np.str_('hold_2'), np.str_('hold_3')]
+G043   GIRT           girt B 2-3                           climbing wall n= 172 at [16.89, 76.23, 6.71] [np.str_('hold_2'), np.str_('hold_4'), np.str_('hold_5')]
+G040   GIRT           girt B 2-3                           climbing wall n= 162 at [16.87, 76.43, 2.19] [np.str_('hold_2'), np.str_('hold_4'), np.str_('hold_9')]
+G046   GIRT           girt B 2-3                           climbing wall n= 131 at [16.89, 76.44, 11.21] [np.str_('CW_white'), np.str_('FURN_black'), np.str_('hold_4')]
+J002   BD_J           bouldering deck joist x0.89          climbing wall n=  94 at [0.9, 69.4, 6.0] [np.str_('CW_band_coral'), np.str_('CW_band_red'), np.str_('hold_5')]
+G036   GIRT           girt B 1-2                           climbing wall n=  71 at [16.87, 71.26, 9.71] [np.str_('CW_band_coral'), np.str_('hold_1'), np.str_('hold_2')]
+J003   BD_J           bouldering deck joist x3.13          climbing wall n=  45 at [3.16, 68.37, 5.9] [np.str_('CW_band_black'), np.str_('CW_band_coral'), np.str_('CW_white')]
+J005   BD_J           bouldering deck joist x7.62          climbing wall n=  43 at [7.61, 69.13, 5.98] [np.str_('CW_white'), np.str_('hold_0'), np.str_('hold_4')]
+C004   MF_HI_COL      portal column B/2                    climbing wall n=  36 at [16.89, 74.66, 8.05] [np.str_('hold_1'), np.str_('hold_2'), np.str_('hold_4')]
+J006   BD_J           bouldering deck joist x9.86          climbing wall n=  30 at [9.86, 68.35, 6.09] [np.str_('hold_5')]
+J007   BD_J           bouldering deck joist x12.10         climbing wall n=  15 at [12.13, 70.3, 6.14] [np.str_('CW_white'), np.str_('hold_1')]
+C007   MF_STEP_COL    portal column A/4                    wall/cladding n=  13 at [-4.9, 88.48, 4.55] [np.str_('COLORBOND_white_0.47'), np.str_('Material3#1')]
+C001   MF_HI_END_COL  portal column A/1                    glass         n=  12 at [-4.39, 67.71, 6.1] [np.str_('Glass_Window_Neutral#3')]
+C005   MF_HI_COL      portal column A/3                    wall/cladding n=   9 at [-4.9, 81.59, 5.24] [np.str_('COLORBOND_white_0.47'), np.str_('Material3#1')]
+C012   MF_LO_COL      portal column B/6                    interior      n=   9 at [16.81, 104.02, 2.47] [np.str_('Concrete_Raw')]
+C014   MF_LO_COL      portal column B/7                    wall/cladding n=   9 at [16.87, 110.69, 3.83] [np.str_('COLORBOND_white_0.47'), np.str_('Material3#1'), np.str_('ZINCALUME_0.42_parapet')]
+VB019  BD_BR          deck side brace (N-S)                climbing wall n=   9 at [-1.41, 68.51, 1.62] [np.str_('hold_grey')]
+C012   MF_LO_COL      portal column B/6                    wall/cladding n=   8 at [16.86, 104.09, 4.18] [np.str_('COLORBOND_white_0.47'), np.str_('Material3#1'), np.str_('ZINCALUME_0.42_parapet')]
+C016   MF_LO_END_COL  portal column B/8                    wall/cladding n=   8 at [16.86, 117.29, 4.18] [np.str_('COLORBOND_white_0.47'), np.str_('Material3#1'), np.str_('ZINCALUME_0.42_parapet')]
+G018   GIRT           girt A 3-4                           wall/cladding n=   8 at [-4.89, 83.43, 5.23] [np.str_('COLORBOND_white_0.47')]
+C008   MF_STEP_COL    portal column B/4                    interior      n=   5 at [16.81, 88.44, 1.73] [np.str_('COLORBOND_white_0.47'), np.str_('Concrete_Raw')]
+C002   MF_HI_END_COL  portal column B/1                    interior      n=   3 at [16.81, 67.77, 0.11] [np.str_('Concrete_Raw')]
+C004   MF_HI_COL      portal column B/2                    interior      n=   3 at [16.81, 74.67, 0.11] [np.str_('Concrete_Raw')]
+C006   MF_HI_COL      portal column B/3                    interior      n=   3 at [16.81, 81.57, 0.11] [np.str_('Concrete_Raw')]
+C010   MF_LO_MEZZ_COL portal column B/5                    interior      n=   3 at [16.81, 97.47, 0.11] [np.str_('Concrete_Raw')]
+C016   MF_LO_END_COL  portal column B/8                    interior      n=   3 at [16.81, 117.27, 0.11] [np.str_('Concrete_Raw')]
+WP011  WP_B           wind post B lobby bay                wall/cladding n=   3 at [16.91, 92.95, 3.01] [np.str_('COLORBOND_white_0.47')]
+WP007  WP_G1          gable wind post 1                    wall/cladding n=   2 at [9.67, 67.81, 14.99] [np.str_('Material3#1')]
+G044   GIRT           girt B 2-3                           climbing wall n=   2 at [16.87, 76.26, 8.18] [np.str_('hold_2')]
+B034   RIB_E          ribbon inner edge y110.65-111.12     glass         n=   2 at [-1.96, 110.83, 2.8] [np.str_('Glass_Window_Neutral#3')]
+B036   RIB_E          ribbon inner edge y111.12-117.25     interior      n=   2 at [-1.99, 114.34, 2.78] [np.str_('Aluminum_Anodized_DarkGray')]
+B060   CM_B9          mezz 9.0 m beam x10.72               interior      n=   2 at [10.71, 94.85, 4.0] [np.str_('Concrete_Raw')]
+B065   BR_B           bridge south beam (y 95.55)          interior      n=   2 at [6.7, 95.56, 3.95] [np.str_('CarPaint_Matte_Black#2')]
+C002   MF_HI_END_COL  portal column B/1                    wall/cladding n=   1 at [16.41, 67.69, 9.11] [np.str_('COLORBOND_white_0.47')]
+C003   MF_HI_COL      portal column A/2                    wall/cladding n=   1 at [-4.67, 74.59, 14.98] [np.str_('Material3#1')]
+C004   MF_HI_COL      portal column B/2                    wall/cladding n=   1 at [16.84, 74.59, 14.98] [np.str_('Material3#1')]
+C006   MF_HI_COL      portal column B/3                    wall/cladding n=   1 at [16.68, 81.59, 14.98] [np.str_('Material3#1')]
+WP005  WP_G1          gable wind post 1                    wall/cladding n=   1 at [2.34, 67.74, 15.0] [np.str_('Material3#1')]
+VB001  ROD_WALL_HI    wall X-brace B3-4 half               interior      n=   1 at [16.71, 81.74, 0.07] [np.str_('Concrete_Raw')]
+VB008  ROD_WALL_HI    wall X-brace B3-4 half               wall/cladding n=   1 at [16.68, 81.59, 14.98] [np.str_('Material3#1')]
+G056   GIRT           girt B 3-4                           wall/cladding n=   1 at [16.81, 81.73, 12.67] [np.str_('COLORBOND_white_0.47')]
+J004   BD_J           bouldering deck joist x5.38          climbing wall n=   1 at [5.37, 69.63, 6.0] [np.str_('CW_white')]
+B061   CM_B9          mezz 9.0 m beam x12.70               interior      n=   1 at [12.74, 94.87, 4.0] [np.str_('Concrete_Raw')]
+B062   CM_B9          mezz 9.0 m beam x14.68               interior      n=   1 at [14.77, 94.84, 4.0] [np.str_('Concrete_Raw')]
+drawings in /home/user/climbing-gym-projection/virtual-walk/structure/tools/../out_eco/p3
+assemblies 136 pieces 594 {'B': 36, 'C': 24, 'ES': 3, 'G': 12, 'GF': 2, 'HR': 5, 'J': 2, 'P': 4, 'R': 16, 'RB': 6, 'SC': 2, 'SR': 2, 'ST': 4, 'TR': 2, 'VB': 4, 'WP': 10, 'LP': 2}
+part marks 56 plates 815 loose 5 unhosted check 5
+total kg 59554
+nc1 files 190
+saved /home/user/climbing-gym-projection/virtual-walk/structure/tools/../out_eco/ActiveSpace_Steel_BOM.xlsx 59.66 t
+pdf /home/user/climbing-gym-projection/virtual-walk/structure/tools/../out_eco/ActiveSpace_Steel_ShopDrawings_A3.pdf sheets 66
+ifc /home/user/climbing-gym-projection/virtual-walk/structure/tools/../out_eco/ActiveSpace_Steel.ifc products 3896 beams 409 columns 47 plates 879 fasteners 1830 assemblies 589
+dxf /home/user/climbing-gym-projection/virtual-walk/structure/tools/../out_eco/ActiveSpace_Steel_3D.dxf
+66 sheets A3 · 136 assembly marks / 594 pieces · 56 plate part marks / 847 plates · 1830 bolts + anchors · steel 59.6 t incl. plates
+[['architecture', 'member', 48, 'coordination items for the architect (list in clash_final.csv): furniture at columns, glass heads at L2 beams, downlights, wall tops; see P3 table'], ['architecture', 'plate', 2, 'L2 splice plate at the grid 8 glass corner: glass head stops under the steel (interface)'], ['steel vs steel', 'member-member', 0, 'resolved (rods offset, CHS X on crossing plates, outer edge beams stop at column webs)'], ['steel vs steel', 'plate-member', 0, 'resolved (end plates on the beam side, caps under beams, girts trimmed, strut plates below flanges)']]
+ActiveSpace_Steel_SketchUp.dae 4.1 MB
+ActiveSpace_Steel_SketchUp_lite.dae 1.8 MB
+ActiveSpace_Full_SketchUp.dae 15.6 MB
+nodes 2159 932
