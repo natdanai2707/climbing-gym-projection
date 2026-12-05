@@ -4,7 +4,7 @@
 import os,geo,climbwall,ribbon_eco,envelope_eco,steel_eco
 SRC=os.environ.get('SRC',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','base')); OUT=os.environ.get('OUT','out_eco')
 mats,C=geo.load(SRC)
-print('front ribbon -> steel frame + painted gypsum:',ribbon_eco.apply(mats,C))
+print('front ribbon -> closed gypsum bulkhead:',ribbon_eco.apply(mats,C))
 climbwall.apply(mats,C)
 print('cladding: Colorbond white walls, Zincalume parapets:',envelope_eco.apply(mats,C))
 print('lean steel V12 from structure/out_eco:',steel_eco.apply(mats,C))

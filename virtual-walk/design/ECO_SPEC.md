@@ -23,4 +23,4 @@ Every internal wall except toilets and wash rooms is a light wall:
 - this covers the office, store rooms (incl. the climbing-zone store room), the Edge store and lining, and any other partitions
 - Edge lining that faces the cladding: one face only
 - Toilets and wash rooms stay AAC block 7.5 cm, plastered, tiled to 2.6 m.
-- Front ribbon (walkway panel): light steel frame + 12 mm gypsum board painted on top (`ribbon_eco.py`). The two ends that project outside the building use moisture-resistant board or fibre cement. [proposal]
+- Front ribbon (walkway panel): closed 12 mm gypsum bulkhead on a light steel frame, painted red (`ribbon_eco.py`, eco5). Underside + 0.6 m sides; no top board where the facade soffit lies on it (no double ceiling). The glass head meets the underside, so the AC envelope is sealed (airtight.py: SEALED). The two ends that project outside the building use moisture-resistant board or fibre cement. [proposal]
