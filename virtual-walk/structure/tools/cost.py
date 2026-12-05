@@ -300,7 +300,7 @@ def build(path, internal):
 
 os.makedirs(INT, exist_ok=True)
 build(os.path.join(INT, 'ActiveSpace_Steel_BOQ_cost.xlsx'), True)
-build(os.path.join(INT if ECO else OUT, 'ActiveSpace_Steel_BOQ.xlsx'), False)   # eco JV quote kept local until Surf approves a push
+build(os.path.join(OUT, 'ActiveSpace_Steel_BOQ.xlsx'), False)
 
 f = (1 + CONT) * (1 + VAT)
 res = dict(cost_sub=sub, steel_sub=steel_sub, deck=sub[C8], fdn=sub[C11], mz19_steel=mz19_steel, deck_m2=A, paint_m2=area,
