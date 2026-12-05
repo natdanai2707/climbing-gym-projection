@@ -16,9 +16,12 @@ def widths(ws, w):
 def hdr(ws):
     for c in ws[ws.max_row]: c.font = BOLD; c.fill = HDR
 def tot(rows, f=lambda r: True): return sum(r['total'] for r in rows if f(r))
-def clean(s):   # public text: no internal rate codes / prior-job references
-    s = re.sub(r'S-2000 ต้นทุนภายใน\s*', 'S-2000 ', s or '')
-    s = re.sub(r'\b(HQ|L)-[A-Z0-9.\-]+', '', s); s = re.sub(r'\bP\d{1,2}\b', '', s); s = re.sub(r'CB\[\d+\]', '', s)
+def clean(s):   # public text: no internal rate codes / prior-job references / cost basis
+    s = s or ''
+    if 'S-2000' in s or s.startswith('BOQ mz19') or 'ค่าเผื่อ' in s and 'Surf' in s:
+        s = 'ราคาผู้รับเหมา' + (' [ASSUMED]' if 'ASSUMED' in s else '')
+    s = re.sub(r'\b(HQ|L)-[A-Z0-9.\-]+', '', s); s = re.sub(r'\bHQ\b', '', s); s = re.sub(r'\bP\d{1,2}\b', '', s); s = re.sub(r'CB\[\d+\]', '', s)
+    s = re.sub(r'ต้นทุน\S*|ขาย', '', s)
     return re.sub(r'\s{2,}', ' ', s).strip(' ·;')
 
 E = P['eco']; byE = {r['id']: r for r in E}; byF = {r['id']: r for r in P['full']}; byP = {r['id']: r for r in P['pre']}

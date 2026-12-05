@@ -201,6 +201,23 @@ def build(plan):
             note='lean V12: fn >= 5 Hz ไม่ composite')
     return rows
 
+# fills for lines with no S-2000 / mz19 / market price (all plans)
+_HQ604 = sum(rate('HQ-6.04'))
+FILL = {
+    '08.02': lambda: (round(MKT['N09']['mat'] * 1.5, 2), round(MKT['N09']['lab'] * 1.5, 2), 'ประตูกระจกเปลือยบานคู่ = ตลาด N09 x 1.5 [ASSUMED]'),
+    '09.05': lambda: (num(MKT['N04']['mat']), num(MKT['N04']['lab']), f"ตลาด {MKT['N04']['src']} (ผนังบุหน้าเดียว) [ASSUMED]"),
+    '10.31': lambda: (*rate('HQ-4.17'), f'{S2K} HQ-4.17 แทนผิวพื้นสีแดง 20 มม. [ASSUMED]'),
+    '13.10': lambda: (num(MKT['19.07']['mat']), num(MKT['19.07']['lab']), f"ตลาด {MKT['19.07']['src']} {MKT['19.07']['url']} ฐานเดียวกับกระจกเงา 19.07 [ASSUMED]"),
+    '13.13': lambda: (round(_HQ604 * 0.2 / 21, 2), 0.0, f'{S2K} HQ-6.04 x 20% / 21 ชุด (ส่วนอุปกรณ์เล็ก) [ASSUMED]'),
+    '14.03': lambda: (20000.0, 5000.0, 'ค่าเผื่อ ท่อเมน + ค่าติดตั้งมาตร กปภ. รอใบประมาณการจาก กปภ. หาดใหญ่ https://pwa.co.th/contents/files/about/policy-strategy/7.คู่มือลูกค้าใหม่2569.pdf [ASSUMED]'),
+    '14.06': lambda: (0.0, 0.0, f'{S2K} รวมใน 14.05 (HQ-6.02 ระบายน้ำรอบอาคาร บ่อพัก ท่อ ถังบำบัด)'),
+    '15.03': lambda: (round(8880 / 1.07 + 6000, 2), 3000.0, 'HomePro Schneider QO3-100EZ24G/SN 8,880 รวม VAT https://www.homepro.co.th/p/252887 + เบรกเกอร์ 6,000 + ค่าแรง 3,000 [ASSUMED]'),
+    '15.12': lambda: (900.0, 600.0, 'เต้ารับคู่ + สาย VAF 2x2.5 ~15 ม. + ท่อ; ค่าแรง ว480 2569 https://www.yotathai.com/labor-rates/electrical [ASSUMED]'),
+    '19.31': lambda: (round(num(MKT['19.09']['mat']) * 0.525 / 1.12, 2), num(MKT['19.09']['lab']), 'ตลาด 19.09 ปรับตามพื้นที่โต๊ะ 0.525/1.12 [ASSUMED]'),
+    '19.32': lambda: (num(MKT['19.11']['mat']), num(MKT['19.11']['lab']), 'ตลาด 19.11 เก้าอี้ชนิดเดียวกัน [ASSUMED]'),
+    '19.33': lambda: (round(num(MKT['19.08']['mat']) / 2.4, 2), round(num(MKT['19.08']['lab']) / 2.4, 2), 'ตลาด 19.08 ต่อเมตร [ASSUMED]'),
+    '19.34': lambda: (num(MKT['19.11']['mat']), num(MKT['19.11']['lab']), 'ตลาด 19.11 [ASSUMED]'),
+}
 # ------------------------------------------------------------------ pricing
 def price(rows, plan):
     miss = []
@@ -222,9 +239,12 @@ def price(rows, plan):
             m, l, src = r['mat'] or 0.0, r['lab'] or 0.0, r.get('psrc') or 'BOQ mz19'
         elif r['id'] in MKT:
             x = MKT[r['id']]; m, l, src = num(x['mat']), num(x['lab']), f"ตลาด {x['src']} {x.get('url','')} {x.get('note','')}".strip()
+        if m is None and r['id'] in FILL: m, l, src = FILL[r['id']]()
         if m is None and ('นับ' in (r.get('note') or '') or r['id'] == '04.13'):
             m, l, src = 0.0, 0.0, 'รวมในรายการอื่น' if r['id'] == '04.13' else 'รายการนับจำนวน ราคาอยู่ในน้ำหนักเหล็ก'
-        if m is None: miss.append(r['id']); m = l = 0.0
+        if m is None:
+            if not r.get('elec_allow'): miss.append(r['id'])
+            m = l = 0.0
         r['mat'], r['lab'], r['psrc'] = round(m, 2), round(l, 2), src
         r['assumed'] = ('ASSUMED' in src) or src.startswith('ตลาด') and 'ASSUMED' in src
         r['total'] = round(r['qty'] * (m + l), 2)
