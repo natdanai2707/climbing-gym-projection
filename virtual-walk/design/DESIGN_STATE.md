@@ -106,3 +106,6 @@ Surf: keep the economy plan, cheapest materials possible; the front ribbon (walk
 - 44 cross joists 50x100 @ 1.2 m under the board; no bottom skin (frame exposed from below);
 - 66 vertices of posts/items that met the old underside raised to the new frame underside.
 The old climbing-zone spiral inside the ribbon box is left untouched. Cache tag eco2.
+
+## Economy plan eco3 (5 Dec 2026)
+Cladding per Surf: walls BlueScope COLORBOND white 0.47 mm, parapets / gable infill above the roof line BlueScope ZINCALUME 0.42 mm (`envelope_eco.py`, split along the roof line). Glass and internal wall spec in `design/ECO_SPEC.md` (thinnest safe tempered glass; every internal wall except toilets / wash rooms is metal stud + gypsum). Cache tag eco3.
