@@ -1014,5 +1014,1022 @@
    "EAVE_HI": "eave strut grid 1 -> bay 3-4 (compression from roof bracing)",
    "EAVE_LO": "low eave strut line A, 4 bays (9.0 m lobby bay governs) into node A/4"
   }
+ },
+ "V12_combo_bu": {
+  "env": {
+   "PUR": "Z",
+   "PUR_SP": "1.5",
+   "BD": "col",
+   "BD_FLOOR": "light",
+   "FRAME": "built"
+  },
+  "kg_sys": {
+   "MAIN": 23837.0,
+   "ROOF": 8764.4,
+   "BRACE": 3571.6,
+   "WALL": 8021.0,
+   "RIB": 1630.8,
+   "BD": 3726.6,
+   "MISC": 319.6,
+   "CM": 5462.9,
+   "BR": 306.5,
+   "STAIR": 993.3
+  },
+  "kg_grp": {
+   "MF_HI_END_COL": 1560.5,
+   "MF_HI_END_RAF": 823.1,
+   "MF_HI_COL": 4578.4,
+   "MF_HI_RAF": 2036.6,
+   "MF_STEP_COL": 1970.7,
+   "MF_STEP_RAF": 1135.8,
+   "MF_STEP_LRAF": 1568.4,
+   "WP_G4": 656.1,
+   "MF_LO_MEZZ_COL": 916.1,
+   "MF_LO_MEZZ_RAF": 1128.0,
+   "MF_LO_COL": 1653.6,
+   "MF_LO_RAF": 1926.8,
+   "MF_LO_END_COL": 676.8,
+   "MF_LO_END_RAF": 830.3,
+   "WP_G1": 1774.7,
+   "WP_G8": 462.6,
+   "WP_B": 138.5,
+   "PUR": 5328.0,
+   "SAG": 128.8,
+   "PUR9": 1821.0,
+   "EAVE_HI": 621.6,
+   "EAVE_LO": 865.0,
+   "ROD_ROOF_HI": 780.8,
+   "STRUT_ROOF": 1070.4,
+   "ROD_ROOF_LO": 376.8,
+   "ROD_WALL_HI": 1001.6,
+   "STRUT_WALL": 272.6,
+   "ROD_WALL_LO": 69.4,
+   "GIRT": 8021.0,
+   "RIB_E": 1213.0,
+   "RIB_X": 289.6,
+   "RIB_P": 128.2,
+   "BD_C": 693.6,
+   "BD_G": 865.0,
+   "BD_S": 388.8,
+   "BD_P": 100.9,
+   "BD_J": 1456.7,
+   "BD_BR": 221.6,
+   "MISC_HR": 96.8,
+   "CM_C": 311.6,
+   "CM_P": 1256.1,
+   "CM_B9": 3895.2,
+   "BR_B": 230.0,
+   "BR_P": 27.7,
+   "BR_J": 48.8,
+   "SP_COL": 183.3,
+   "SP_ARM": 810.0,
+   "MISC_GF": 222.8
+  },
+  "total_kg": 56633.7,
+  "sizes": {
+   "PUR": "C150x75x20x3.2",
+   "PUR9": "C200x75x25x4.5",
+   "GIRT": "C200x75x20x3.2",
+   "RIB_E": "RHS150x75x3.2",
+   "RIB_X": "RHS150x75x3.2",
+   "RIB_P": "SHS75x75x2.3",
+   "BD_J": "H300x150x6.5x9",
+   "BD_G": "H400x200x8x13",
+   "BD_S": "H250x125x6x9",
+   "BD_C": "H200x200x8x12",
+   "BD_P": "SHS150x150x4.5",
+   "BD_BR": "CHS139.8x4.5",
+   "CM_B9": "H450x200x9x14",
+   "CM_P": "H400x200x8x13",
+   "CM_C": "H194x150x6x9",
+   "BR_B": "H200x100x5.5x8",
+   "BR_J": "H150x75x5x7",
+   "ST_STR": "H150x75x5x7",
+   "ST_LB": "H150x75x5x7",
+   "ST_POST": "SHS100x100x3.2",
+   "SP_COL": "CHS165.2x5",
+   "SP_ARM": "H150x75x5x7",
+   "WP_G1": "H250x125x6x9",
+   "WP_G8": "H200x100x5.5x8",
+   "WP_G4": "H250x125x6x9",
+   "WP_B": "H148x100x6x9",
+   "MF_HI_END_COL": "BH600x150x6x10",
+   "MF_HI_END_RAF": "H300x150x6.5x9",
+   "MF_HI_COL": "BH550x200x6x16",
+   "MF_HI_RAF": "BH450x150x6x10",
+   "MF_STEP_COL": "H400x200x8x13",
+   "MF_STEP_RAF": "H350x175x7x11",
+   "MF_STEP_LRAF": "H450x200x9x14",
+   "MF_LO_MEZZ_COL": "BH550x200x6x12",
+   "MF_LO_MEZZ_RAF": "BH550x150x6x10",
+   "MF_LO_COL": "BH550x200x6x10",
+   "MF_LO_RAF": "BH400x150x6x10",
+   "MF_LO_END_COL": "BH500x150x6x10",
+   "MF_LO_END_RAF": "H300x150x6.5x9",
+   "ROD_ROOF_HI": "RB30",
+   "ROD_ROOF_LO": "RB20",
+   "ROD_WALL_HI": "CHS114.3x4.5",
+   "ROD_WALL_LO": "RB24",
+   "STRUT_ROOF": "CHS114.3x4.5",
+   "STRUT_WALL": "CHS165.2x5",
+   "EAVE_HI": "CHS139.8x4.5",
+   "EAVE_LO": "CHS139.8x4.5"
+  },
+  "ur": {
+   "PUR": 0.945,
+   "PUR9": 0.818,
+   "GIRT": 0.864,
+   "RIB_E": 0.842,
+   "RIB_X": 0.846,
+   "RIB_P": 0.717,
+   "BD_J": 0.931,
+   "BD_G": 0.647,
+   "BD_S": 0.704,
+   "BD_C": 0.37,
+   "BD_P": 0.099,
+   "BD_BR": 0.803,
+   "CM_B9": 0.757,
+   "CM_P": 0.898,
+   "CM_C": 0.533,
+   "BR_B": 0.837,
+   "BR_J": 0.473,
+   "ST_STR": 0.736,
+   "ST_LB": 0.486,
+   "ST_POST": 0.095,
+   "SP_COL": 0.395,
+   "SP_ARM": 0.206,
+   "WP_G1": 0.806,
+   "WP_G8": 0.893,
+   "WP_G4": 0.618,
+   "WP_B": 0.907,
+   "MF_HI_END_COL": 0.904,
+   "MF_HI_END_RAF": 0.785,
+   "MF_HI_COL": 0.92,
+   "MF_HI_RAF": 0.827,
+   "MF_STEP_COL": 0.931,
+   "MF_STEP_RAF": 0.85,
+   "MF_STEP_LRAF": 0.85,
+   "MF_LO_MEZZ_COL": 0.94,
+   "MF_LO_MEZZ_RAF": 0.714,
+   "MF_LO_COL": 0.91,
+   "MF_LO_RAF": 0.892,
+   "MF_LO_END_COL": 0.888,
+   "MF_LO_END_RAF": 0.824,
+   "ROD_ROOF_HI": 0.87,
+   "ROD_ROOF_LO": 0.877,
+   "ROD_WALL_HI": 0.872,
+   "ROD_WALL_LO": 0.675,
+   "STRUT_ROOF": 0.888,
+   "STRUT_WALL": 0.609,
+   "EAVE_HI": 0.721,
+   "EAVE_LO": 0.94
+  },
+  "reactions": {
+   "MF_HI_END_COL": {
+    "67.75": {
+     "D": {
+      "A": [
+       7.5,
+       36.9,
+       -43.6
+      ],
+      "B": [
+       -5.3,
+       34.5,
+       28.3
+      ]
+     },
+     "L": {
+      "A": [
+       2.3,
+       0.9,
+       -25.7
+      ],
+      "B": [
+       1.7,
+       14.4,
+       -23.1
+      ]
+     },
+     "Lr": {
+      "A": [
+       4.0,
+       11.1,
+       -22.1
+      ],
+      "B": [
+       -4.0,
+       11.1,
+       22.1
+      ]
+     },
+     "W1": {
+      "A": [
+       -22.4,
+       -29.9,
+       135.9
+      ],
+      "B": [
+       -11.4,
+       -19.4,
+       59.0
+      ]
+     },
+     "W2": {
+      "A": [
+       -28.5,
+       -18.5,
+       145.0
+      ],
+      "B": [
+       -5.3,
+       -8.0,
+       49.9
+      ]
+     },
+     "W3": {
+      "A": [
+       11.4,
+       -19.4,
+       -58.9
+      ],
+      "B": [
+       22.4,
+       -29.9,
+       -135.9
+      ]
+     },
+     "W4": {
+      "A": [
+       5.3,
+       -8.0,
+       -49.8
+      ],
+      "B": [
+       28.5,
+       -18.5,
+       -145.0
+      ]
+     },
+     "W5": {
+      "A": [
+       6.0,
+       -30.4,
+       7.5
+      ],
+      "B": [
+       -6.0,
+       -30.4,
+       -7.5
+      ]
+     }
+    }
+   },
+   "MF_HI_COL": {
+    "74.65": {
+     "D": {
+      "A": [
+       13.3,
+       65.2,
+       -75.4
+      ],
+      "B": [
+       -8.8,
+       61.6,
+       46.1
+      ]
+     },
+     "L": {
+      "A": [
+       4.5,
+       2.3,
+       -45.0
+      ],
+      "B": [
+       3.3,
+       27.7,
+       -39.8
+      ]
+     },
+     "Lr": {
+      "A": [
+       7.7,
+       22.2,
+       -40.9
+      ],
+      "B": [
+       -7.7,
+       22.2,
+       40.9
+      ]
+     },
+     "W1": {
+      "A": [
+       -43.9,
+       -60.7,
+       254.9
+      ],
+      "B": [
+       -23.3,
+       -38.2,
+       114.4
+      ]
+     },
+     "W2": {
+      "A": [
+       -56.2,
+       -37.8,
+       274.6
+      ],
+      "B": [
+       -11.0,
+       -15.4,
+       94.7
+      ]
+     },
+     "W3": {
+      "A": [
+       23.3,
+       -38.2,
+       -114.2
+      ],
+      "B": [
+       43.9,
+       -60.7,
+       -254.9
+      ]
+     },
+     "W4": {
+      "A": [
+       11.0,
+       -15.4,
+       -94.5
+      ],
+      "B": [
+       56.2,
+       -37.9,
+       -274.6
+      ]
+     },
+     "W5": {
+      "A": [
+       12.6,
+       -60.9,
+       9.1
+      ],
+      "B": [
+       -12.6,
+       -60.9,
+       -9.0
+      ]
+     }
+    },
+    "81.55": {
+     "D": {
+      "A": [
+       12.8,
+       65.0,
+       -70.2
+      ],
+      "B": [
+       -10.6,
+       61.9,
+       56.0
+      ]
+     },
+     "L": {
+      "A": [
+       0.5,
+       0.3,
+       -5.5
+      ],
+      "B": [
+       0.4,
+       3.4,
+       -4.8
+      ]
+     },
+     "Lr": {
+      "A": [
+       7.7,
+       22.2,
+       -40.9
+      ],
+      "B": [
+       -7.7,
+       22.2,
+       40.9
+      ]
+     },
+     "W1": {
+      "A": [
+       -43.9,
+       -60.7,
+       254.9
+      ],
+      "B": [
+       -23.3,
+       -38.2,
+       114.4
+      ]
+     },
+     "W2": {
+      "A": [
+       -56.2,
+       -37.8,
+       274.6
+      ],
+      "B": [
+       -11.0,
+       -15.4,
+       94.7
+      ]
+     },
+     "W3": {
+      "A": [
+       23.3,
+       -38.2,
+       -114.2
+      ],
+      "B": [
+       43.9,
+       -60.7,
+       -254.9
+      ]
+     },
+     "W4": {
+      "A": [
+       11.0,
+       -15.4,
+       -94.5
+      ],
+      "B": [
+       56.2,
+       -37.9,
+       -274.6
+      ]
+     },
+     "W5": {
+      "A": [
+       12.6,
+       -60.9,
+       9.1
+      ],
+      "B": [
+       -12.6,
+       -60.9,
+       -9.0
+      ]
+     }
+    }
+   },
+   "MF_STEP_COL": {
+    "88.45": {
+     "D": {
+      "A": [
+       7.7,
+       70.1,
+       -42.5
+      ],
+      "B": [
+       -7.7,
+       150.8,
+       24.5
+      ]
+     },
+     "L": {
+      "A": [
+       2.1,
+       0.2,
+       -12.0
+      ],
+      "B": [
+       -2.1,
+       84.4,
+       -6.8
+      ]
+     },
+     "Lr": {
+      "A": [
+       2.7,
+       25.7,
+       -15.6
+      ],
+      "B": [
+       -2.7,
+       25.7,
+       15.6
+      ]
+     },
+     "W1": {
+      "A": [
+       -24.3,
+       -70.8,
+       133.5
+      ],
+      "B": [
+       -9.4,
+       -59.0,
+       46.7
+      ]
+     },
+     "W2": {
+      "A": [
+       -25.1,
+       -44.3,
+       122.4
+      ],
+      "B": [
+       -8.6,
+       -32.5,
+       57.8
+      ]
+     },
+     "W3": {
+      "A": [
+       9.4,
+       -59.0,
+       -46.6
+      ],
+      "B": [
+       24.3,
+       -70.8,
+       -133.4
+      ]
+     },
+     "W4": {
+      "A": [
+       8.6,
+       -32.5,
+       -57.7
+      ],
+      "B": [
+       25.1,
+       -44.3,
+       -122.4
+      ]
+     },
+     "W5": {
+      "A": [
+       1.8,
+       -61.3,
+       21.4
+      ],
+      "B": [
+       -1.8,
+       -61.3,
+       -21.4
+      ]
+     }
+    }
+   },
+   "MF_LO_MEZZ_COL": {
+    "97.45": {
+     "D": {
+      "A": [
+       20.7,
+       56.8,
+       0.0
+      ],
+      "B": [
+       -20.7,
+       135.4,
+       0.0
+      ]
+     },
+     "L": {
+      "A": [
+       2.0,
+       1.4,
+       0.0
+      ],
+      "B": [
+       -2.0,
+       83.2,
+       -0.0
+      ]
+     },
+     "Lr": {
+      "A": [
+       11.6,
+       25.1,
+       0.0
+      ],
+      "B": [
+       -11.6,
+       25.1,
+       0.0
+      ]
+     },
+     "W1": {
+      "A": [
+       -34.8,
+       -58.7,
+       0.0
+      ],
+      "B": [
+       5.2,
+       -38.7,
+       0.0
+      ]
+     },
+     "W2": {
+      "A": [
+       -31.9,
+       -36.3,
+       -0.0
+      ],
+      "B": [
+       2.3,
+       -16.2,
+       -0.0
+      ]
+     },
+     "W3": {
+      "A": [
+       -5.2,
+       -38.7,
+       -0.0
+      ],
+      "B": [
+       34.8,
+       -58.8,
+       0.0
+      ]
+     },
+     "W4": {
+      "A": [
+       -2.3,
+       -16.2,
+       -0.0
+      ],
+      "B": [
+       31.9,
+       -36.3,
+       0.0
+      ]
+     },
+     "W5": {
+      "A": [
+       -15.2,
+       -59.9,
+       0.0
+      ],
+      "B": [
+       15.2,
+       -59.9,
+       0.0
+      ]
+     }
+    }
+   },
+   "MF_LO_COL": {
+    "104.05": {
+     "D": {
+      "A": [
+       16.6,
+       47.4,
+       0.0
+      ],
+      "B": [
+       -16.6,
+       44.8,
+       0.0
+      ]
+     },
+     "L": {
+      "A": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "B": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "Lr": {
+      "A": [
+       10.3,
+       21.2,
+       0.0
+      ],
+      "B": [
+       -10.3,
+       21.2,
+       0.0
+      ]
+     },
+     "W1": {
+      "A": [
+       -30.4,
+       -49.8,
+       -0.0
+      ],
+      "B": [
+       5.1,
+       -32.6,
+       -0.0
+      ]
+     },
+     "W2": {
+      "A": [
+       -27.7,
+       -30.8,
+       -0.0
+      ],
+      "B": [
+       2.4,
+       -13.6,
+       0.0
+      ]
+     },
+     "W3": {
+      "A": [
+       -5.1,
+       -32.6,
+       -0.0
+      ],
+      "B": [
+       30.4,
+       -49.8,
+       0.0
+      ]
+     },
+     "W4": {
+      "A": [
+       -2.4,
+       -13.6,
+       -0.0
+      ],
+      "B": [
+       27.7,
+       -30.8,
+       -0.0
+      ]
+     },
+     "W5": {
+      "A": [
+       -13.7,
+       -50.7,
+       0.0
+      ],
+      "B": [
+       13.7,
+       -50.7,
+       0.0
+      ]
+     }
+    },
+    "110.65": {
+     "D": {
+      "A": [
+       16.6,
+       47.4,
+       0.0
+      ],
+      "B": [
+       -16.6,
+       44.8,
+       0.0
+      ]
+     },
+     "L": {
+      "A": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "B": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "Lr": {
+      "A": [
+       10.3,
+       21.2,
+       0.0
+      ],
+      "B": [
+       -10.3,
+       21.2,
+       0.0
+      ]
+     },
+     "W1": {
+      "A": [
+       -30.4,
+       -49.8,
+       -0.0
+      ],
+      "B": [
+       5.1,
+       -32.6,
+       -0.0
+      ]
+     },
+     "W2": {
+      "A": [
+       -27.7,
+       -30.8,
+       0.0
+      ],
+      "B": [
+       2.4,
+       -13.6,
+       0.0
+      ]
+     },
+     "W3": {
+      "A": [
+       -5.1,
+       -32.6,
+       -0.0
+      ],
+      "B": [
+       30.4,
+       -49.8,
+       0.0
+      ]
+     },
+     "W4": {
+      "A": [
+       -2.4,
+       -13.6,
+       -0.0
+      ],
+      "B": [
+       27.7,
+       -30.8,
+       -0.0
+      ]
+     },
+     "W5": {
+      "A": [
+       -13.7,
+       -50.7,
+       -0.0
+      ],
+      "B": [
+       13.7,
+       -50.7,
+       -0.0
+      ]
+     }
+    }
+   },
+   "MF_LO_END_COL": {
+    "117.25": {
+     "D": {
+      "A": [
+       10.3,
+       29.7,
+       0.0
+      ],
+      "B": [
+       -10.3,
+       27.7,
+       0.0
+      ]
+     },
+     "L": {
+      "A": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "B": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "Lr": {
+      "A": [
+       6.0,
+       12.2,
+       0.0
+      ],
+      "B": [
+       -6.0,
+       12.2,
+       0.0
+      ]
+     },
+     "W1": {
+      "A": [
+       -16.8,
+       -28.4,
+       -0.0
+      ],
+      "B": [
+       4.2,
+       -19.1,
+       -0.0
+      ]
+     },
+     "W2": {
+      "A": [
+       -14.8,
+       -17.4,
+       -0.0
+      ],
+      "B": [
+       2.1,
+       -8.2,
+       0.0
+      ]
+     },
+     "W3": {
+      "A": [
+       -4.2,
+       -19.2,
+       0.0
+      ],
+      "B": [
+       16.8,
+       -28.4,
+       0.0
+      ]
+     },
+     "W4": {
+      "A": [
+       -2.1,
+       -8.2,
+       -0.0
+      ],
+      "B": [
+       14.8,
+       -17.4,
+       -0.0
+      ]
+     },
+     "W5": {
+      "A": [
+       -8.8,
+       -29.3,
+       -0.0
+      ],
+      "B": [
+       8.8,
+       -29.3,
+       -0.0
+      ]
+     }
+    }
+   }
+  },
+  "notes": {
+   "PUR": "span 6.9 m @ 1.5 m, sag rods at third points, uplift -0.82 kPa (service)",
+   "PUR9": "span 9.0 m @ 1.5 m, sag rods at third points, uplift -0.82 kPa (service)",
+   "GIRT": "span 6.9 m @ 1.5 m, wind 0.54 / -0.59 kPa (service)",
+   "RIB_E": "edge beam span 6.9 m (9.0 m entrance bay has a mid post), half ribbon width 1.0 m, DL 0.35 kPa, L/360 total",
+   "RIB_X": "grid bracket: cantilever 1.8 m past the post, inner edge beam reaction 3.6 kN",
+   "RIB_P": "post H 4.3 m max",
+   "BD_J": "joist span 6.15 m @ 2.24 m + upper wall line load",
+   "BD_G": "girder span 6.025 m, 5 joist point loads, Lb 2.24 m (no column in the fall zone)",
+   "BD_S": "span 3.7 m between gable posts, UDL from joists + wall",
+   "BD_C": "H 4.5 m, girder end reaction D 43 / L 130 kN",
+   "BD_P": "SE post, H 5.0 m",
+   "BD_BR": "deck lateral 30.5 kN (2.5 % gravity + climbers), 2 planes",
+   "CM_B9": "span 9.0 m @ 1.98 m, simple",
+   "CM_P": "continuous over columns x 8.15 / 11.60, cantilever 1.39 m to x 6.76",
+   "CM_C": "H 3.1 m, two 9 m beam reactions x 1.25 continuity",
+   "BR_B": "span 4.66 m, trib 1.0 m + glass partition 0.65 kN/m + guard",
+   "BR_J": "span 1.95 m @ 1.8 m",
+   "ST_STR": "lower flight horizontal span 4.45 m (upper 3.71 m), plan loads",
+   "ST_LB": "landing beam span 2.1 m with 2 stringer reactions",
+   "ST_POST": "landing post H 2.7 m",
+   "SP_COL": "CHS centre column, head tied to the bridge south beam",
+   "SP_ARM": "tread arm cantilever 1.29 m",
+   "WP_G1": "spans [6.2, 9.4], trib 3.7 m, wind 0.54 kPa",
+   "WP_G8": "spans [7.6000000000000005], trib 5.4 m, wind 0.47 kPa",
+   "WP_G4": "spans [8.2], trib 5.4 m, wind 0.54 kPa",
+   "WP_B": "spans [7.2], trib 4.5 m, wind 0.47 kPa",
+   "MF_HI_END_COL": "frame HI_END: grids [1], base fixed",
+   "MF_HI_END_RAF": "see MF_HI_END_COL",
+   "MF_HI_COL": "frame HI: grids [2, 3], base fixed",
+   "MF_HI_RAF": "see MF_HI_COL",
+   "MF_STEP_COL": "frame STEP: grids [4], base fixed",
+   "MF_STEP_RAF": "see MF_STEP_COL",
+   "MF_STEP_LRAF": "see MF_STEP_COL",
+   "MF_LO_MEZZ_COL": "frame LO_MEZZ: grids [5], base pinned",
+   "MF_LO_MEZZ_RAF": "see MF_LO_MEZZ_COL",
+   "MF_LO_COL": "frame LO: grids [6, 7], base pinned",
+   "MF_LO_RAF": "see MF_LO_COL",
+   "MF_LO_END_COL": "frame LO_END: grids [8], base pinned",
+   "MF_LO_END_RAF": "see MF_LO_END_COL",
+   "ROD_ROOF_HI": "high roof X-brace: gable force 376 kN, 55 % to roof, panel shear 103 kN",
+   "ROD_ROOF_LO": "low roof X-brace: gable 8 force 165 kN",
+   "ROD_WALL_HI": "CHS X-brace bay 3-4 (A and B), tension + compression: eave 103 kN + low-zone line A 45 kN",
+   "ROD_WALL_LO": "wall X-brace line B bay 7-8",
+   "STRUT_ROOF": "roof strut at panel points (gable post reactions)",
+   "STRUT_WALL": "wall strut at +7.0 / +7.6 tiers",
+   "EAVE_HI": "eave strut grid 1 -> bay 3-4 (compression from roof bracing)",
+   "EAVE_LO": "low eave strut line A, 4 bays (9.0 m lobby bay governs) into node A/4"
+  }
  }
 }

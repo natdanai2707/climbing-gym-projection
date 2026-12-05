@@ -27,7 +27,7 @@ for name, env in V.items():
     for f in ('sizes.json', 'calc.json'):
         if os.path.exists(os.path.join(d, f)): os.remove(os.path.join(d, f))
     json.dump(json.load(open(SEED)), open(os.path.join(d, 'layout.json'), 'w'))
-    e = dict(os.environ, PLAN='eco', OUTDIR=d, **env)
+    e = dict(os.environ, PLAN='eco', OUTDIR=d, LEAN_STUDY='1', **env)
     log = open(os.path.join(d, 'log.txt'), 'w')
     for step in ('sizing.py', 'layout.py', 'sizing.py', 'layout.py'):
         subprocess.run([sys.executable, os.path.join(H, step)], env=e, stdout=log, stderr=subprocess.STDOUT, check=True)

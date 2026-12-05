@@ -1,0 +1,12 @@
+MAIN      61 members    23.84 t
+ROOF     139 members     8.76 t
+BRACE     64 members     3.57 t
+WALL     149 members     8.02 t
+RIB       58 members     1.63 t
+BD        15 members     3.73 t
+MISC      53 members     0.32 t
+CM        16 members     5.46 t
+BR         6 members     0.31 t
+STAIR     44 members     0.99 t
+TOTAL 605 members 56.6 t (preliminary, no connections)
+frame HI_END: col BH600x150x6x10 raf H300x150x6.5x9  UR 0.90 (32 tried)

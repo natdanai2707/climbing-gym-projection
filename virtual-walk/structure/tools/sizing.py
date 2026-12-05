@@ -180,7 +180,7 @@ def purlin(span, sp, grp):
                 ('deflection D+Lr', dL / (span / 180), f'{dL*1000:.1f} mm vs L/180'),
                 ('deflection W', dW / (span / 180), f'{dW*1000:.1f} mm vs L/180')]
     s, ch = pick(C_ALL + [h for h in H_ALL if LIB[h]['h'] <= 200], fn)
-    record(grp, s, ch, f'span {span} m @ {sp} m, sag rods at third points, uplift {wW/sp:.2f} kPa (service)')
+    record(grp, s, ch, f'span {span} m @ {sp} m, ' + ('Z lapped continuous (wL2/10), 1 sag row' if OPT['PUR'] == 'Z' else 'simple C, sag rods at third points') + f', uplift {wW/sp:.2f} kPa (service)')
 purlin(6.9, OPT['PUR_SP'], 'PUR')
 purlin(9.0, OPT['PUR_SP'], 'PUR9')
 
@@ -291,7 +291,7 @@ def bd():
         fn_, ap_, _ = vib(J, Lj_bd, sj_bd, g_, Lg_bd, wD_bd, 13.45); opts.append((g_, round(fn_, 1), round(ap_ * 100, 2)))
     for g_ in ['H350x175x7x11']:
         fn_, ap_, _ = vib(J, Lj_bd, sj_bd, g_, 4.5, wD_bd, 13.45); opts.append(('2 extra columns + ' + g_, round(fn_, 1), round(ap_ * 100, 2)))
-    record('BD_G', s, ch, f'girder span {Lg_bd} m, 5 joist point loads, Lb {sj_bd:.2f} m (no column in the fall zone)',
+    record('BD_G', s, ch, f'girder span {Lg_bd} m, 5 joist point loads, Lb {sj_bd:.2f} m ' + ('(mid column x 6.08 at the fall-zone edge)' if OPT['BD'] == 'col' else '(no column in the fall zone)'),
            extra=dict(vib_options=opts))
     G_ = s
     # south beam on gable posts: span 3.7, joist reactions near the wall (wall line load mostly here)
