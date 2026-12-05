@@ -1,0 +1,8 @@
+# Economy design (Surf, 5 Dec 2026): the building as it was BEFORE the front-L2 redesign (design/base = model of commit
+# 1f2e6e9: no front L2 mezzanine, original red ribbon, original climbing-zone spiral to the L2 bouldering deck)
+# + the climbing-wall finish of mz20..mz24 (climbwall.py). Output goes to model/eco/ ; the full design stays in model/.
+import os,geo,climbwall
+SRC=os.environ.get('SRC',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','base')); OUT=os.environ.get('OUT','out_eco')
+mats,C=geo.load(SRC)
+climbwall.apply(mats,C)
+os.makedirs(OUT,exist_ok=True); geo.save(OUT,mats,C); print('saved',OUT)

@@ -19,5 +19,12 @@ button.on{background:#f2f0ea;color:#111214;border-color:#f2f0ea}
 <div id="views" class="panel"></div>
 <div id="layers" class="panel"></div>
 <div id="cutbox" class="panel">ตัดระดับ <input id="cut" type="range" min="1" max="15" step=".1" value="15"> <span id="cutv">ไม่ตัด</span></div>
+<script>(function(){var q=new URLSearchParams(location.search).get('plan');window.PLAN=(q==='full')?'full':'eco';
+window.PLANP=window.PLAN==='eco'?'eco/':'';window.PLANV=window.PLAN==='eco'?'eco1':'mz24';})();</script>
+
+<script>(function(){var t=document.getElementById('title'),e=window.PLAN==='eco';
+var s='padding:3px 8px;margin:6px 4px 0 0;display:inline-block;text-decoration:none;font-size:12px;border:1px solid #777;';
+t.innerHTML='ACTIVE SPACE HAT YAI · โมเดล 3D<br><a href="?plan=eco" style="'+s+(e?'background:#fff;color:#111':'color:inherit')+'">แบบประหยัด · ไม่มีชั้น 2 แนวหน้า</a><a href="?plan=full" style="'+s+(!e?'background:#fff;color:#111':'color:inherit')+'">แบบเต็ม · มีชั้น 2 แนวหน้า</a>';
+var f=function(){document.getElementById('views').style.top=(t.offsetTop+t.offsetHeight+6)+'px';};f();addEventListener('resize',f);})();</script>
 <div id="status">กำลังโหลดโมเดล…</div>
-<script src="app.js?v=mz24"></script><script src="walk3d.js?v=14"></script></body></html>
+<script src="app.js?v=mz24p"></script><script src="walk3d.js?v=15"></script></body></html>

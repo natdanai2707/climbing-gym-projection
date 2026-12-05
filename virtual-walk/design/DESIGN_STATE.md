@@ -90,3 +90,10 @@ Surf's reference photo (real gym): paint in big diagonal bands across the panels
 
 ## mz24 (30 Nov 2026)
 Surf: "why does it go through here, the climbing wall must all connect". The wall above the L2 bouldering deck had an open diagonal strip (already missing in design/base): about 13 m long, x -1.45..12.25, y 69.1..70.5, z 6.7..10.0, between the panel edges listed in GAP_U / GAP_L in build_model.py. It is now closed with CW_white faces (zipper triangulation on the neighbouring panels' vertices), then painted and given holds like the rest. Open-edge check of all climbing panels (boundary edges not covered by a collinear edge): 0 left.
+
+## Two plans (5 Dec 2026)
+Surf: the front-L2 design is too expensive; go back to the version before the front L2, kept as an extra ECONOMY plan, and keep the front-L2 plan in case it is needed.
+- ECONOMY (default on the model page, `/model/` or `/model/?plan=eco`): `model/eco/` = design/base (the model of commit 1f2e6e9, before the front-L2 redesign: original red ribbon, no front mezzanine, original climbing-zone spiral to the L2 bouldering deck) + the climbing-wall finish of mz20..mz24. Built by `design/tools/build_eco.py`; walk colliders `model/eco/walk.json` from walk-tools/mkwalk_m.py. Cache tag `eco1`.
+- FULL (`/model/?plan=full`): `model/` = mz24, unchanged, still built by build_model.py (output byte-identical after the refactor).
+- The climbing-wall steps now live in `design/tools/climbwall.py` (`apply(mats,C)`), shared by both builds.
+- Not done for the economy plan: walk mode / 360 renders (root site), the iso Colour Studio page (still loads the full model), steel BIM and BOQ (structure/ was designed on the front-L2 model).
