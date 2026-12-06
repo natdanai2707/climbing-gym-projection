@@ -415,6 +415,10 @@ for m in L['members']:
         for e in (0, 1): fin_plate(m, e, Vu_from_calc(g), 'girder / south beam web')
     elif g == 'CM_B9':
         for e in (0, 1): fin_plate(m, e, Vu_from_calc(g), 'mezz primary beam web')
+    elif g == 'CM_J':
+        for e in (0, 1): fin_plate(m, e, Vu_from_calc(g), 'mezz beam web')
+    elif g in ('CM_E', 'CM_N') and 'column B' in m['note']:
+        shear_end_plate(m, 1, Vu_from_calc(g), LIB[S.SIZES['MF_LO_MEZZ_COL']]['tf'], label=f'{m["role"]}: end plate to column B flange')
     elif g == 'BR_B':
         for e in (0, 1): fin_plate(m, e, Vu_from_calc(g), 'support beam web')
     elif g == 'CM_P' and m['p1'][0] > 15:
@@ -438,6 +442,7 @@ for col in fl2_cols:
 for m in L['members']:
     if m['grp'] == 'BD_C': cap_plate(m, [x['id'] for x in L['members'] if x['grp'] == 'BD_G'], 1.2 * 92 + 1.6 * 104)
     if m['grp'] == 'CM_C': cap_plate(m, [], 320.0)
+    if m['grp'] == 'CM_CS': cap_plate(m, [], S.BASE_R['CM_CS'][0])
     if m['grp'] == 'BD_P': cap_plate(m, [], 60.0)
 
 # BD south beam on gable posts: seat brackets

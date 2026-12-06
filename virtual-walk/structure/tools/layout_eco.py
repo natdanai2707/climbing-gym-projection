@@ -44,12 +44,52 @@ for g in GY + [92.95]:                                                          
         note='base plate + 4 anchors on the slab / footing')
     RIB_POSTS.append((xp, g))
 
+ECO_MEZZ = r'''
+# eco co-working mezz +4.2 (Surf 6 Dec 2026: columns inside the ground-floor walls, shortest spans, least steel).
+# E-W beams on 4 lines: grid 4, the WC/locker wall y 91.67, the shower wall y 94.85, grid 5. SHS columns stand inside the
+# 100 mm walls (x 8.56 / 10.66 full-length partitions, WC walls). N-S joists framed between the lines (span <= 3.22 m),
+# top flush with the beams. West edge x 6.81 open to the lobby: the beam lines cantilever 1.75 m past the x 8.56 wall.
+S_CM_J = G('CM_J', H(200, 100, 5.5, 8)); S_CM_E = G('CM_E', H(150, 75, 5, 7)); S_CM_N = G('CM_N', H(300, 150, 6.5, 9))
+S_CM_K = G('CM_K', H(250, 125, 6, 9)); S_CM_K1 = G('CM_K1', H(250, 125, 6, 9)); S_CM_CS = G('CM_CS', SHS(100, 4.5))
+# columns under every joist line east of the lobby (walls: x 8.56 / 10.66 partitions, grid 4 wall, WC wall y 91.67, shower
+# wall y 94.85); grid 5 has no wall east of x 10.66 on the line (WC wall at y 97.58) -> one 5.8 m span to column B/5
+CM_LINES = [(GY[3], [8.56, 10.66, 12.57, 14.49], 'grid 4'), (91.67, [8.56, 10.66, 12.57, 14.49, 16.40], 'y91.67'),
+            (94.85, [8.56, 10.66, 12.57, 14.49, 16.40], 'y94.85'), (GY[4], [8.56, 10.66], 'grid 5')]
+CM_JX = [CMW, 8.56, 10.66, 12.57, 14.49, 16.40]
+def _cm_sec(lab, xa=99):   # cantilever + first back span (x < 10): CM_K on the lines that carry the bridge ends, CM_K1 on the others
+    if xa < 10.0: return S_CM_K if lab in ('y94.85', 'grid 5') else S_CM_K1
+    return S_CM_N if lab == 'grid 5' else S_CM_E
+for y_, cols, lab in CM_LINES:
+    if lab.startswith('grid'):
+        fr = 'STEP' if lab == 'grid 4' else 'LO_MEZZ'
+        xend = xcol(FSEC[fr][0], 'B') - SEC[FSEC[fr][0]]['h'] / 2000
+    else:
+        xend = 16.40 + SEC[S_CM_J]['b'] / 2000 + 0.005
+    pts = [CMW - SEC[S_CM_J]['b'] / 2000] + cols + ([xend] if xend - cols[-1] > 0.05 else [])
+    for xa, xb in zip(pts[:-1], pts[1:]):
+        sb = _cm_sec(lab, xa); dE = SEC[sb]['h'] / 1000
+        nt = 'cantilever 1.75 m past the x 8.56 wall column, continuous over the cap' if xa < CMW else \
+             ('end plate to column B inner flange' if xb > 16.42 and lab.startswith('grid') else 'continuous over the column caps')
+        kind = ' cantilever' if xa < 10.0 else ''
+        mem('B', 'CM', f'CM-{lab}', 4, [xa, y_, tc - dE / 2], [xb, y_, tc - dE / 2], sb, f'mezz beam {lab}{kind}', note=nt)
+    for x in cols:
+        dE = max(SEC[_cm_sec(lab, x - 0.01)]['h'], SEC[_cm_sec(lab, x + 0.01)]['h']) / 1000
+        mem('C', 'CM', f'CM-{lab}', 4, [x, y_, FFL], [x, y_, tc - dE - 0.012], S_CM_CS, f'mezz column in wall {lab} x{x:.2f}', web=[1, 0, 0],
+            note='mezz column inside the 100 mm wall; base plate on a single-pile cap; cap plate under the beam')
+for (ya, _, la), (yb, _, lb) in zip(CM_LINES[:-1], CM_LINES[1:]):
+    dJ = SEC[S_CM_J]['h'] / 1000
+    for x in CM_JX:
+        ha = SEC[_cm_sec(la, x - 0.01)]['b'] / 2000 + 0.01; hb = SEC[_cm_sec(lb, x - 0.01)]['b'] / 2000 + 0.01
+        mem('J', 'CM', 'CM', 4, [x, ya + ha, tc - dJ / 2], [x, yb - hb, tc - dJ / 2], S_CM_J, f'mezz joist x{x:.2f} {la} -> {lb}',
+            note='fin plates to the beam webs, top flush', web=[0, 0, 1])
+'''
+
 ECO_BRIDGE = r'''
 # eco: walkway +4.2 from the old spiral head (x ~2.0) to the mezz edge (x 6.81), y 95.55-97.45. West end on the spiral
 # centre column (south) and one post (north). No front L2 to bear on.
 dBr = SEC[S_BR_B]['h'] / 1000
 XW0 = 2.10
-mem('B', 'BR', 'BR', 4, [XW0, GY[4], tc - dBr / 2], [CMW, GY[4], tc - dBr / 2], S_BR_B, 'bridge north beam (grid 5)', note='on mezz primary beam cantilever tip')
+mem('B', 'BR', 'BR', 4, [XW0, GY[4], tc - dBr / 2], [CMW, GY[4], tc - dBr / 2], S_BR_B, 'bridge north beam (grid 5)', note='on the mezz grid 5 beam cantilever tip')
 mem('B', 'BR', 'BR', 4, [XW0, 95.55, tc - dBr / 2], [CMW, 95.55, tc - dBr / 2], S_BR_B, 'bridge south beam (y 95.55)', note='west end on the spiral centre column cap')
 mem('B', 'BR', 'BR', 4, [XW0, 95.55, tc - dBr / 2], [XW0, GY[4], tc - dBr / 2], S_BR_B, 'bridge west end beam (x 2.10)')
 mem('C', 'BR', 'BR', 4, [XW0, GY[4], FFL], [XW0, GY[4], tc - dBr - 0.016], S_STP, 'bridge NW post', web=[1, 0, 0])
@@ -62,24 +102,23 @@ guard_run('HR-CM', [CMW, GY[3] + 0.15], [CMW, 95.55], tc, CM_TOP + 1.1 - tc, 'me
 
 ECO_STAIRS = r'''
 def spiral(tag, cx, cy, r, z0, z1, a0, sweep, n, ctop, note):
+    # n risers, n - 1 treads: the last riser lands on the floor (no tread at floor level). Tread = PL6 chequer folded,
+    # seated on the arm top: arm top = tread level - 6 mm (Surf 6 Dec 2026: the arms stood above the mezz floor).
     mem('SC', 'STAIR', tag, 5, [cx, cy, FFL], [cx, cy, ctop], S_SPC, f'spiral centre column {tag}', web=[1, 0, 0], note=note)
-    d_ = sweep / n
-    for i in range(n):
-        a = a0 + (i + 0.5) * d_; z = z0 + (i + 1) * (z1 - z0) / n - 0.03
+    d_ = sweep / n; dA = SEC[S_SPA]['h'] / 1000; rise = (z1 - z0) / n; tops = []
+    for i in range(n - 1):
+        a = a0 + (i + 0.5) * d_; zs = z0 + (i + 1) * rise; z = zs - 0.006 - dA / 2
         mem('TR', 'STAIR', tag, 5, [cx + 0.11 * math.cos(a), cy + 0.11 * math.sin(a), z], [cx + r * math.cos(a), cy + r * math.sin(a), z], S_SPA,
-            f'spiral tread arm {tag} {i+1}', note='folded PL tread on arm')
-    # balusters on every tread tip (arm top, r - 0.05), top rail through the baluster heads 0.90 above the tread (rail span = one tread)
-    dA = SEC[S_SPA]['h'] / 1000; tops = []
-    for i in range(n):
-        a = a0 + (i + 0.5) * d_; zt = z0 + (i + 1) * (z1 - z0) / n - 0.03 + dA / 2
-        p = (cx + (r - 0.05) * math.cos(a), cy + (r - 0.05) * math.sin(a))
+            f'spiral tread arm {tag} {i+1}', note='RHS arm welded to the column, folded PL6 chequer tread on top', web=[0, 0, 1])
+        # baluster on the arm tip, rail 0.90 above the tread nosing line
+        p = (cx + (r - 0.05) * math.cos(a), cy + (r - 0.05) * math.sin(a)); zt = zs - 0.006
         mem('HP', 'MISC', f'HR-{tag}', 6, [p[0], p[1], zt], [p[0], p[1], zt + 0.90], S_POST, f'spiral baluster {tag} {i+1}', web=[1, 0, 0],
             note='welded to the tread arm tip; rail continuous over the balusters')
         tops.append((p[0], p[1], zt + 0.90))
     for p, q in zip(tops[:-1], tops[1:]):
         mem('HR', 'MISC', f'HR-{tag}', 6, p, q, S_RAIL, f'spiral helical rail {tag}')
 # SP1: climbing-zone spiral (model/eco: centre -0.5/75.5, R 1.3, +1.0 -> +6.3 L2 bouldering, ~560 deg ccw, 26 treads)
-spiral('SP1', -0.50, 75.50, 1.30, FFL, 6.3, math.radians(75), math.radians(560), 26, 6.35, 'head tied to the deck girder; base plate on slab')
+spiral('SP1', -0.50, 75.50, 1.30, FFL, 6.3, math.radians(75), math.radians(560), 26, 6.3 - (6.3 - FFL) / 26 - 0.006, 'head tied to the deck girder; base plate on slab')
 # SP1 head tie: column -> deck north girder web (girder centreline level), props the column top
 S_SPT = G('SP_TIE', SHS(100, 4.5)); zt_ = tb - dG / 2
 mem('ST', 'STAIR', 'SP1', 5, [-0.50, 75.50 - SEC[S_SPC]['h'] / 2000 - 0.005, zt_], [-0.50, BDN + SEC[S_BD_G]['tw'] / 2000 + 0.01, zt_], S_SPT,

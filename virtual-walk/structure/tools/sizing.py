@@ -360,9 +360,128 @@ def cm():
         return [('axial', Nu / Pc, f'Nu {Nu:.0f} / φPn {Pc:.0f} kN, KL/r {kl:.0f}')]
     s, ch = pick(H_ALL, fc, minb=150); record('CM_C', s, ch, 'H 3.1 m, two 9 m beam reactions x 1.25 continuity')
     return PD, PL
-CM_PD, CM_PL = cm()
-# reaction of the mezz on column B/4, B/5 (primary beam end, 1 beam line at x 14.6 + half of the edge line)
-CM_ON_B = (CM_PD * 2 * 0.5 + CM_PD * 2 * 0.45, CM_PL * 2 * 0.5 + CM_PL * 2 * 0.45)
+def cm_eco():
+    # eco (Surf 6 Dec 2026): E-W beam lines on the wall lines, SHS columns inside the walls, N-S joists span <= 3.22 m
+    BRR = ((DL_SLAB + DL_SDL) * 1.0 + 0.95 + 0.3) * 4.71 / 2, LL_CM * 1.0 * 4.71 / 2          # bridge beam end reaction D, L
+    lines = {}
+    for m in MEM:
+        if m['sys'] != 'CM': continue
+        if m['pre'] == 'B':
+            lab = m['role'].replace('mezz beam ', '').replace(' cantilever', ''); L_ = lines.setdefault(lab, dict(y=m['p0'][1], x=set(), cols=[], sec=m['sec']))
+            L_['x'] |= {round(m['p0'][0], 3), round(m['p1'][0], 3)}
+        elif m['pre'] == 'C': lines.setdefault(m['role'].split('in wall ')[1].split(' x')[0], dict(y=m['p0'][1], x=set(), cols=[], sec=None))['cols'].append(round(m['p0'][0], 3))
+    labs = sorted(lines, key=lambda k: lines[k]['y']); Ys = [lines[k]['y'] for k in labs]
+    JX = sorted({round(m['p0'][0], 3) for m in MEM if m['sys'] == 'CM' and m['pre'] == 'J'})
+    XEDGE = 16.90                                                                    # slab edge at the wall line B
+    trib = {x: ((JX[i + 1] if i + 1 < len(JX) else XEDGE) - (JX[i - 1] if i else x)) / 2 + (0 if i else 0.0) for i, x in enumerate(JX)}
+    trib[JX[0]] = (JX[1] - JX[0]) / 2; trib[JX[-1]] = (JX[-1] - JX[-2]) / 2 + (XEDGE - JX[-1])
+    edge_D = 0.65 + 0.3                                                              # west edge: glass partition + guard kN/m
+    girder = lines[labs[1]]['sec']
+    # ---- joists: every (x, bay) case; the west edge joist of the north bay takes the bridge south beam end (y 95.55)
+    cases = []
+    for ya, yb in zip(Ys[:-1], Ys[1:]):
+        Lj = yb - ya
+        for x in JX:
+            pD = pL = ()
+            if x == JX[0] and ya < 95.55 < yb: pD, pL = [((95.55 - ya) / Lj, BRR[0])], [((95.55 - ya) / Lj, BRR[1])]
+            cases.append((x, ya, yb, Lj, wD_cm * trib[x] + (edge_D if x == JX[0] else 0), LL_CM * trib[x], pD, pL))
+    def fj(s):
+        out = []
+        for x, ya, yb, Lj, wD, wL, pD, pL in cases:
+            out += [(f'{n} (x {x:.2f}, span {Lj:.2f})', u, t) for n, u, t in beam_check(s, Lj, wD, wL, Lb=0.6, pD=pD, pL=pL)]
+        Lmax = max(c[3] for c in cases); Smax = max(trib[x] for x in JX[1:-1])
+        fn, ap, W = vib(s, Lmax, Smax, girder, 3.43, DL_SLAB + DL_SDL, 9.0)
+        out.append(('vibration walking ap/g ≤ 0.5 %', ap / 0.005, f'fn {fn:.1f} Hz, W {W:.0f} kN, ap/g {ap*100:.2f} % (girder {girder} 3.43 m)'))
+        return out
+    sj, ch = pick(H_ALL, fj, maxdepth=400); record('CM_J', sj, ch, f'N-S joists, spans {", ".join(f"{yb-ya:.2f}" for ya, yb in zip(Ys[:-1], Ys[1:]))} m, x {JX}')
+    swj = LIB[sj]['kgm'] * g9
+    # ---- beam lines: continuous, joist reactions at JX, pinned supports at the wall columns (+ column B face on grids 4 / 5)
+    RJ = {}                                                                          # joist end reactions on each line (D, L)
+    for x, ya, yb, Lj, wD, wL, pD, pL in cases:
+        RD = (wD + swj) * Lj / 2; RL = wL * Lj / 2
+        for (a, P) in pD: RD += P * (1 - a) if True else 0
+        for (a, P) in pL: RL += P * (1 - a)
+        RDb = (wD + swj) * Lj / 2 + sum(P * a for a, P in pD); RLb = wL * Lj / 2 + sum(P * a for a, P in pL)
+        for y_, d_, l_ in ((ya, RD, RL), (yb, RDb, RLb)):
+            k = (round(y_, 3), x); o = RJ.get(k, (0, 0)); RJ[k] = (o[0] + d_, o[1] + l_)
+    RES = {}
+    SECOF_L = {m['grp']: m['sec'] for m in MEM if m['sys'] == 'CM'}
+    GMAP = lambda lab, xm: (('CM_K' if lab in ('y94.85', 'grid 5') else 'CM_K1') if xm < 10.0 else ('CM_N' if lab == 'grid 5' else 'CM_E'))
+    SECK = {g: SECOF_L.get(g, 'H250x125x6x9') for g in ('CM_K', 'CM_K1', 'CM_E', 'CM_N')}
+    def line_checks(lab, s, grp):
+        """s = trial section of design group grp; the other parts of the line keep their current sections"""
+        L_ = lines[lab]; y_ = L_['y']; xs = sorted(L_['x']); cols = sorted(L_['cols'])
+        secx = lambda xm: s if GMAP(lab, xm) == grp else SECK[GMAP(lab, xm)]
+        sup = cols + ([xs[-1]] if lab.startswith('grid') else [])
+        f = Frame(); nodes = sorted(set([round(v, 3) for v in xs + cols + JX if xs[0] - 1e-6 <= v <= xs[-1] + 1e-6]))
+        nid = [f.node(v, 0) for v in nodes]; els = []; esec = []
+        for a, b, va, vb in zip(nid[:-1], nid[1:], nodes[:-1], nodes[1:]):
+            p = LIB[secx((va + vb) / 2)]; els.append(f.elem(a, b, E * 1e3, p['A'] * 1e-6, p['Ix'] * 1e-12)); esec.append(((va + vb) / 2, p))
+        for v in sup: f.support(f.node(round(v, 3), 0), True, True, False)
+        for x in JX:
+            if (round(y_, 3), x) in RJ and xs[0] - 1e-6 <= x <= xs[-1] + 1e-6:
+                d_, l_ = RJ[(round(y_, 3), x)]; f.load_node('D', f.node(round(x, 3), 0), fz=-d_); f.load_node('L', f.node(round(x, 3), 0), fz=-l_)
+        if lab == 'grid 5': f.load_node('D', f.node(round(JX[0], 3), 0), fz=-BRR[0]); f.load_node('L', f.node(round(JX[0], 3), 0), fz=-BRR[1])
+        for e, (xm, p) in zip(els, esec): f.udl('D', e, wz=-p['kgm'] * g9)
+        urM = urV = 0; txt = ''
+        for combo in ({'D': 1.4}, {'D': 1.2, 'L': 1.6}, {'D': 1.2}):
+            r = f.solve(combo, pdelta=False, red=1.0)
+            for ei, (xm, p) in enumerate(esec):
+                if GMAP(lab, xm) != grp: continue
+                Mc = flex_I(p, FY, 2.1e3); Vc = shear_I(p, FY)
+                for st in f.stations(ei, r, combo, 5):
+                    if abs(st[3]) / Mc > urM: urM = abs(st[3]) / Mc; txt = f'Mu {abs(st[3]):.0f} / φMn {Mc:.0f} kNm, segment around x {xm:.2f}'
+                    urV = max(urV, abs(st[2]) / Vc)
+        rL = f.solve({'L': 1.0}, pdelta=False, red=1.0); U = rL['U'][1::3]
+        dr = 0.0
+        for v, u in zip(nodes, U):
+            if GMAP(lab, v) != grp: continue
+            if v < cols[0]: lim = 2 * (cols[0] - xs[0]) / 360
+            else:
+                a_ = max([c for c in sup if c <= v + 1e-6]); b_ = min([c for c in sup if c >= v - 1e-6] or [a_ + 1])
+                lim = max(b_ - a_, 0.5) / 360
+            dr = max(dr, abs(u) / lim)
+        return [(f'{lab} flexure', urM, txt), (f'{lab} shear', urV, ''), (f'{lab} deflection live', dr, 'cantilever 2L/360, spans L/360')]
+    NOTE = dict(CM_K='cantilever 1.75 m + back span to the x 10.66 column, lines y 94.85 / grid 5 (bridge beam ends at the tip)',
+                CM_K1='cantilever 1.75 m + back span to the x 10.66 column, lines grid 4 / y 91.67',
+                CM_E='x 10.66 -> 16.45 on grid 4, y 91.67, y 94.85: columns under every joist line (ties, joist seats)',
+                CM_N='grid 5, x 10.66 -> column B/5 face, 5.8 m span (no wall on the line)')
+    for it in range(2):
+        for grp in ('CM_K', 'CM_K1', 'CM_E', 'CM_N'):
+            labs_g = [l for l in labs if any(GMAP(l, xm) == grp for xm in (9.0, 12.0))]
+            sg, ch = pick(H_ALL, lambda s: sum((line_checks(l, s, grp) for l in labs_g), []), maxdepth=400); SECK[grp] = sg
+            if it == 1: record(grp, sg, ch, NOTE[grp])
+    # support reactions by statics fallback: tributary of the joist reactions (if the frame does not return R)
+    def trib_R(lab, v):
+        L_ = lines[lab]; y_ = round(L_['y'], 3); sup = sorted(L_['cols'] + ([max(L_['x'])] if lab.startswith('grid') else []))
+        i = sup.index(v); lo = (sup[i - 1] + v) / 2 if i else min(L_['x']) - 1; hi = (sup[i + 1] + v) / 2 if i + 1 < len(sup) else 99
+        D_ = sum(d for (yy, x), (d, l) in RJ.items() if yy == y_ and lo < x <= hi); Lr_ = sum(l for (yy, x), (d, l) in RJ.items() if yy == y_ and lo < x <= hi)
+        if lab == 'grid 5' and lo < JX[0] <= hi: D_ += BRR[0]; Lr_ += BRR[1]
+        return 1.25 * D_, 1.25 * Lr_                                                 # 1.25: continuity over the cap
+    RC = {}
+    for l in labs:
+        for v in lines[l]['cols'] + ([max(lines[l]['x'])] if l.startswith('grid') else []):
+            r_ = RES.get((l, v), {})
+            RC[(l, v)] = (r_['D'], r_['L']) if r_.get('D') is not None else trib_R(l, v)
+    colR = {k: v for k, v in RC.items() if k[1] in lines[k[0]]['cols']}
+    Nmax = max(1.2 * d + 1.6 * l for d, l in colR.values()); Hc = max(m['L'] if 'L' in m else np.linalg.norm(np.subtract(m['p1'], m['p0']))
+                                                                       for m in MEM if m['sys'] == 'CM' and m['pre'] == 'C')
+    def fc(s):
+        p = LIB[s]; Pc, kl = comp_simple(p, FY, Hc * 1e3); Mc = flex_hss(p, FY); Mu = Nmax * 0.025            # 25 mm cap eccentricity (bearing stiffeners over the column)
+        return [('axial + cap eccentricity', interact(Nmax, Pc, Mu, Mc), f'Nu {Nmax:.0f} / φPn {Pc:.0f} kN, Mu {Mu:.1f} / φMn {Mc:.1f} kNm, L {Hc:.2f} m'),
+                ('KL/r ≤ 200', kl / 200, f'KL/r {kl:.0f}')]
+    sc, ch = pick([x for x in SHS_ALL if LIB[x]['h'] == LIB[x]['b'] and LIB[x]['h'] <= 100], fc)
+    record('CM_CS', sc, ch, f'SHS inside the 100 mm walls, {len(colR)} columns, worst Nu {Nmax:.0f} kN')
+    BASE_R['CM_CS'] = (Nmax, 0.0, 0.02 * Nmax)
+    onB = [v for k, v in RC.items() if k[1] not in lines[k[0]]['cols']]
+    return max(d for d, l in onB), max(l for d, l in onB)
+BASE_R = globals().get('BASE_R', {})
+if ECO:
+    CM_ON_B = cm_eco(); CM_PD = CM_PL = 0.0                                          # mezz no longer on the lobby wind post
+else:
+    CM_PD, CM_PL = cm()
+    # reaction of the mezz on column B/4, B/5 (primary beam end, 1 beam line at x 14.6 + half of the edge line)
+    CM_ON_B = (CM_PD * 2 * 0.5 + CM_PD * 2 * 0.45, CM_PL * 2 * 0.5 + CM_PL * 2 * 0.45)
 
 # --- bridge
 def br():
@@ -695,7 +814,7 @@ strut('EAVE_LO', eave_lo, 9.0, CHS_ALL + SHS_ALL, 'low eave strut line A, 4 bays
 
 # ================================================================ 4. secondary members (every member built must have a check)
 SECOF = {}
-BASE_R = {}                  # factored base reactions (N max, N min, V) of the secondary posts -> connections base plates
+BASE_R = dict(BASE_R)                 # factored base reactions (N max, N min, V) of the secondary posts -> connections base plates
 for m_ in MEM: SECOF.setdefault(m_['grp'], m_['sec'])
 GRPS = set(SECOF)
 def verify(grp, checks, note):
@@ -756,23 +875,24 @@ if ECO and 'SP_COL' in GRPS:
         pc_, pa_ = LIB[scol], LIB[sarm]
         for tag, r_, n_, sw_, H_, Pcap in (('SP1', 1.30, 26, 560, 6.3, 0.0), ('SP2', 1.90, 16, 180, 3.2, (1.2 * 3.6 + 1.6 * LL_CM) * (6.81 - 2.10) * 1.90 / 3)):
             At = 0.5 * r_ ** 2 * math.radians(sw_) / n_
-            n180 = min(n_, n_ * 180 / sw_)                                         # worst pattern: half a turn loaded
-            Ptot = n_ * At * wt + Pcap + 1.2 * pc_['kgm'] * g9 * (H_ + 1.0)
+            n180 = min(n_ - 1, n_ * 180 / sw_)                                     # worst pattern: half a turn loaded (n - 1 treads)
+            Ptot = (n_ - 1) * At * wt + Pcap + 1.2 * pc_['kgm'] * g9 * (H_ + 1.0)
             Mov = n180 * At * wt * (2 / 3 * r_) * (2 / math.pi) * 0.6               # head propped (tie to girder / walkway)
             Pc, kl = comp_simple(pc_, FY_STK, H_ * 1e3); Mc = flex_hss(pc_, FY_STK)
             BASE_R['SP_COL'] = max(BASE_R.get('SP_COL', (0, 0, 0)), (Ptot, 0.0, 1.5 * Mov / H_ + 0.02 * Ptot))
             cs.append((f'{tag} axial + overturning', interact(Ptot, Pc, Mov, Mc), f'Nu {Ptot:.0f} / φPn {Pc:.0f} kN, Mu {Mov:.1f} / φMn {Mc:.1f} kNm, L {H_} m'))
             La = r_ - 0.11; Mu = wt * At * (2 / 3 * La) + 1.6 * 1.3 * La + 1.6 * GP * 0.0
-            Ma = flex_I(pa_, FY, La * 1e3, 1.0)
+            Ma = flex_hss(pa_, FY) if pa_['t'] == 'SHS' else flex_I(pa_, FY, La * 1e3, 1.0)
             EI = E * pa_['Ix'] * 1e-9; d = (1.2 * At + 1.3) * La ** 3 / (3 * EI)
             ar += [(f'{tag} arm flexure', Mu / Ma, f'Mu {Mu:.2f} / φMn {Ma:.2f} kNm, cantilever {La:.2f} m (tread + 1.3 kN at tip)'),
                    (f'{tag} arm deflection', d / (2 * La / 360), f'{d*1000:.1f} mm vs 2L/360')]
         return cs, ar
-    sa_ = SECOF['SP_ARM']
+    # arms: RHS (Surf 6 Dec 2026: tube / plate cheaper per kg than rolled H), depth <= 150 under the tread
+    sa_, _ = pick([x for x in SHS_ALL if LIB[x]['h'] <= 150 and LIB[x]['h'] >= LIB[x]['b']], lambda x: sp_checks(SECOF['SP_COL'], x)[1])
     sc_, cs = pick([x for x in CHS_ALL if LIB[x]['h'] >= 160], lambda x: sp_checks(x, sa_)[0])
     ar = sp_checks(sc_, sa_)[1]
     record('SP_COL', sc_, cs, 'eco spirals SP1 / SP2 (model/eco geometry), half-turn pattern load, head propped')
-    record('SP_ARM', SECOF['SP_ARM'], ar, 'eco spiral tread arms, SP2 governs (R 1.9)')
+    record('SP_ARM', sa_, ar, 'eco spiral tread arms (RHS), SP2 governs (R 1.9)')
 
 # 4f SP1 head tie (column top prop -> deck north girder): prop force of the half-turn pattern + 2 % of the column load
 if ECO and 'SP_TIE' in GRPS:

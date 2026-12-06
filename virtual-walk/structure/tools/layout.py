@@ -450,7 +450,9 @@ CM_TOP = 4.2; tc = tos_floor(CM_TOP); dB = SEC[S_CM_B]['h'] / 1000; dP = SEC[S_C
 CMX = [8.15, 11.60]            # P3: clear spots on grid 4 / 5 (checked against the mz19 ground floor: counter, WC partitions)
 CMW = 6.81                     # mezz west edge beam: flange face (b 200) flush with the slab edge / box wall face x 6.71
 XBC = xcol(FSEC['LO_MEZZ'][0], 'B') - SEC[FSEC['LO_MEZZ'][0]]['h'] / 2000     # inner flange face of column B/4, B/5
-for g in (GY[3], GY[4]):
+if ECO:
+    exec(ECO_MEZZ)
+for g in ((GY[3], GY[4]) if not ECO else ()):
     for x in CMX:
         mem('C', 'CM', f'CM-{y_name(g)}', 4, [x, g, FFL], [x, g, tc - dP - 0.016], S_CM_C, f'mezz column {y_name(g)}', web=[1, 0, 0])
     xcb = xcol(FSEC['STEP' if g == GY[3] else 'LO_MEZZ'][0], 'B') - SEC[FSEC['STEP' if g == GY[3] else 'LO_MEZZ'][0]]['h'] / 2000
@@ -459,7 +461,7 @@ for g in (GY[3], GY[4]):
         mem('B', 'CM', f'CM-{y_name(g)}', 4, [xa, g, tc - dP / 2], [xb, g, tc - dP / 2], S_CM_P,
             f'mezz primary beam {y_name(g)}' + (' (cantilever)' if xa == CMW else ''),
             note='end plate to main column B flange' if xb > 16 else ('continuous over column, cantilever 1.34 m' if xa == CMW else ''))
-for x in np.linspace(CMW, 16.66, 6):
+for x in (np.linspace(CMW, 16.66, 6) if not ECO else ()):
     mem('B', 'CM', 'CM', 4, [x, GY[3] + 0.1, tc - dB / 2], [x, GY[4] - 0.1, tc - dB / 2], S_CM_B, f'mezz 9.0 m beam x{x:.2f}', web=[0, 0, 1])
 if not ECO:
     # bridge x -0.09 -> mezz, y 95.5-97.6, level +4.2 (D8: the +4.2 grey slab south of grid 4 is a room roof only, no steel)
@@ -601,7 +603,11 @@ def classify(m):
         if p == 'J': return 'BD_J'
         if p == 'VB': return 'BD_BR'
     if s_ == 'CM':
-        if p == 'C': return 'CM_C'
+        if p == 'C': return 'CM_CS' if 'in wall' in r else 'CM_C'
+        if p == 'J': return 'CM_J'
+        if 'mezz beam' in r:
+            if 'cantilever' in r: return 'CM_K' if ('y94.85' in r or 'grid 5' in r) else 'CM_K1'
+            return 'CM_N' if 'grid 5' in r else 'CM_E'
         if '9.0 m' in r: return 'CM_B9'
         return 'CM_P'
     if s_ == 'BR': return {'J': 'BR_J', 'C': 'BR_P'}.get(p, 'BR_B')

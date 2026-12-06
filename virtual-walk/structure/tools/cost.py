@@ -173,7 +173,7 @@ fq = [('ขุดดินฐานราก', RW['02.02']['qty'], 'ลบ.ม.'
 if ECO:   # pile caps from the final eco reactions + secondary bases (fdn.py, same rules as boq/eco)
     import fdn
     Fq = fdn.quantities(OUT)
-    sp_ = f"ฐานโครงหลัก {Fq['n_main']} ฐาน ({Fq['piles_main']} ต้น) + ฐานรองมีเข็ม {Fq['n_sec_piled']} ฐาน x 2 ต้น + ฐานรองบนคานคอดิน {Fq['n_sec_pad']} ฐาน"
+    sp_ = f"ฐานโครงหลัก {Fq['n_main']} ฐาน ({Fq['piles_main']} ต้น) + ฐานรองมีเข็ม {Fq['n_sec_piled']} ฐาน x 2 ต้น + ฐานเสาในผนังเข็มเดี่ยว {Fq['n_sec_pile1']} ฐาน + ฐานรองบนคานคอดิน {Fq['n_sec_pad']} ฐาน"
     fq = [('ขุดดินฐานราก', Fq['exc_m3'], 'ลบ.ม.', 'HQ-1.03'), ('เสาเข็ม I-0.22 ยาว 15 ม. รวมตอก (20 ตัน/ต้น)', Fq['piles'], 'ต้น', 'L-F1-12'),
           ('ตัดหัวเสาเข็ม', Fq['piles'], 'ต้น', 'L-F1-04'), ('คอนกรีตหยาบ 5 ซม.', Fq['lean_m3'], 'ลบ.ม.', 'L-R1-02'),
           ('คอนกรีต 280 ksc ฐานราก + ตอม่อ', Fq['cap_m3'] + Fq['ped_m3'], 'ลบ.ม.', 'L-R1-04'),

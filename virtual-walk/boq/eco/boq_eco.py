@@ -139,7 +139,7 @@ def build(plan):
     by['01.06']['price'] = (round(X['crane'], 2), 0.0, f'{S2K} HQ-3.36 x 1.5 + นั่งร้าน L-S9-09 x 2')
     # ---- foundations from reactions (fdn.py), same method all plans
     Q = F[plan]; mz = by['04.09']; rest_rb = 17990.36 - 12.29 * 90 - 7.39 * 160; rest_form = 511.5 - 131.0; rest_lean = 7.68 - 1.07
-    fs = f"ฐานโครงหลัก {Q['n_main']} ฐาน {Q['piles_main']} ต้น + ฐานรองมีเข็ม {Q['n_sec_piled']} ฐาน + ฐานรองบนคานคอดิน {Q['n_sec_pad']} ฐาน"
+    fs = f"ฐานโครงหลัก {Q['n_main']} ฐาน {Q['piles_main']} ต้น + ฐานรองมีเข็ม {Q['n_sec_piled']} ฐาน + ฐานเสาในผนังเข็มเดี่ยว {Q.get('n_sec_pile1', 0)} ฐาน + ฐานรองบนคานคอดิน {Q['n_sec_pad']} ฐาน"
     for i, q, sp in (('02.02', Q['exc_m3'], fs), ('03.01', Q['piles'], fs), ('03.03', Q['piles'], ''), ('04.02', Q['cap_m3'], fs), ('04.03', Q['ped_m3'], 'ตอม่อ 0.4x0.4 สูง 1.2 ม.'),
                      ('04.01', rest_lean + Q['lean_m3'], 'ฐานราก + คาน'), ('04.09', rest_rb + Q['rebar_kg'], mz['spec']), ('04.11', rest_form + Q['form_m2'], 'ฐานราก ตอม่อ ข้างคาน ขอบพื้น')):
         r = by[i]; r['old_spec'] = f"{r['spec']} | {r['qty']} {r['unit']}"; r['qty'] = round(q, 2); r['spec'] = sp; r['chg'] = 'แก้'

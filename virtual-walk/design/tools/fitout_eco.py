@@ -10,6 +10,8 @@
 #  3. holds that still intersect a steel member are taken off (re-set elsewhere by the route setter).
 #  4. Edge zone rack run along the rear wall (y 108.2-117.0): it stood inside column B/7 (y 110.65); the whole run moves
 #     forward clear of the inner flange (wall mirrors stay on the wall).
+#  5. ground-floor walls under the co-working mezz stop at the underside of the mezz beams above them (eco mezz 6 Dec 2026:
+#     beams on the wall lines, columns inside the walls).
 import os, json, numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
@@ -132,4 +134,18 @@ def apply(mats, C):
             if s is not None: ch['v'] = ch['v'].copy(); ch['v'][s, 0] += shift
             else: ch['inst'] = ch['inst'].copy(); ch['inst'][i, 0] += shift
         rep['rack_parts_moved'] = len(parts); rep['rack_shift'] = round(shift, 3)
+    # ---- 5. wall tops under the mezz beams
+    nw = 0
+    for m in L['members']:
+        if m['sys'] != 'CM' or m['pre'] not in ('B', 'J'): continue
+        s_ = SEC[m['sec']]; p0 = np.array(m['p0']); p1 = np.array(m['p1']); ax = 0 if abs(p1[0] - p0[0]) > abs(p1[1] - p0[1]) else 1
+        zt_ = p0[2] + s_['h'] / 2000; zb_ = p0[2] - s_['h'] / 2000; c_ = p0[1 - ax]; hb = s_['b'] / 2000 + 0.06
+        lo, hi = min(p0[ax], p1[ax]), max(p0[ax], p1[ax])
+        for ch in C:
+            if not ch['k'].startswith('interior') or ch['inst'] is not None or len(ch['v']) == 0: continue
+            nm = _name(mats, ch['k'])
+            if any(t in nm for t in ('Glass', 'Cristal', 'Mirror')): continue
+            V = ch['v']; sel = (np.abs(V[:, 1 - ax] - c_) < hb) & (V[:, ax] >= lo - 0.5) & (V[:, ax] <= hi + 0.5) & (V[:, 2] > zb_ + 0.002) & (V[:, 2] < zt_ - 0.005) & (V[:, 2] > 3.3)
+            if sel.any(): ch['v'] = V.copy(); ch['v'][sel, 2] = zb_; nw += int(sel.sum())
+    rep['wall_tops_to_mezz_beams'] = nw
     return rep
