@@ -239,6 +239,22 @@
 },
 {
 "kind": "member",
+"a": "P049",
+"b": [
+"COLORBOND_white_0.47 [wall]",
+"ZINCALUME_0.42_parapet [wall]"
+],
+"n": 2,
+"at": [
+-4.38,
+90.202,
+7.071
+],
+"label": "P4 strip purlin bay 4-5 (rafter -> courtyard frame)",
+"group": "arch"
+},
+{
+"kind": "member",
 "a": "VB001",
 "b": [
 "Concrete_Raw [interior]"
@@ -279,7 +295,7 @@
 83.429,
 5.225
 ],
-"label": "G11 girt A 3-4",
+"label": "G16 girt A 3-4",
 "group": "arch"
 },
 {
@@ -296,7 +312,7 @@
 71.574,
 2.206
 ],
-"label": "G11 girt B 1-2",
+"label": "G16 girt B 1-2",
 "group": "arch"
 },
 {
@@ -313,7 +329,7 @@
 71.47,
 3.7
 ],
-"label": "G11 girt B 1-2",
+"label": "G16 girt B 1-2",
 "group": "arch"
 },
 {
@@ -330,7 +346,7 @@
 71.813,
 5.211
 ],
-"label": "G11 girt B 1-2",
+"label": "G16 girt B 1-2",
 "group": "arch"
 },
 {
@@ -347,7 +363,7 @@
 72.312,
 6.701
 ],
-"label": "G11 girt B 1-2",
+"label": "G16 girt B 1-2",
 "group": "arch"
 },
 {
@@ -364,7 +380,7 @@
 71.614,
 8.207
 ],
-"label": "G11 girt B 1-2",
+"label": "G16 girt B 1-2",
 "group": "arch"
 },
 {
@@ -381,7 +397,7 @@
 71.257,
 9.711
 ],
-"label": "G11 girt B 1-2",
+"label": "G16 girt B 1-2",
 "group": "arch"
 },
 {
@@ -398,7 +414,7 @@
 72.417,
 11.2
 ],
-"label": "G11 girt B 1-2",
+"label": "G16 girt B 1-2",
 "group": "arch"
 },
 {
@@ -415,7 +431,7 @@
 76.434,
 2.193
 ],
-"label": "G11 girt B 2-3",
+"label": "G16 girt B 2-3",
 "group": "arch"
 },
 {
@@ -432,7 +448,7 @@
 75.916,
 3.697
 ],
-"label": "G11 girt B 2-3",
+"label": "G16 girt B 2-3",
 "group": "arch"
 },
 {
@@ -449,7 +465,7 @@
 76.142,
 5.196
 ],
-"label": "G11 girt B 2-3",
+"label": "G16 girt B 2-3",
 "group": "arch"
 },
 {
@@ -466,7 +482,7 @@
 76.234,
 6.706
 ],
-"label": "G11 girt B 2-3",
+"label": "G16 girt B 2-3",
 "group": "arch"
 },
 {
@@ -481,7 +497,7 @@
 76.26,
 8.177
 ],
-"label": "G11 girt B 2-3",
+"label": "G16 girt B 2-3",
 "group": "arch"
 },
 {
@@ -498,7 +514,7 @@
 76.33,
 9.697
 ],
-"label": "G11 girt B 2-3",
+"label": "G16 girt B 2-3",
 "group": "arch"
 },
 {
@@ -515,7 +531,7 @@
 76.439,
 11.211
 ],
-"label": "G11 girt B 2-3",
+"label": "G16 girt B 2-3",
 "group": "arch"
 },
 {
@@ -530,7 +546,7 @@
 81.734,
 12.675
 ],
-"label": "G11 girt B 3-4",
+"label": "G16 girt B 3-4",
 "group": "arch"
 },
 {
@@ -560,7 +576,7 @@
 114.342,
 2.775
 ],
-"label": "B35 ribbon inner edge y111.12-117.25",
+"label": "B38 ribbon inner edge y111.12-117.25",
 "group": "arch"
 },
 {
@@ -781,7 +797,7 @@
 104.112,
 7.03
 ],
-"label": "p45 column stiffener z7.03",
+"label": "p47 column stiffener z7.03",
 "group": "arch"
 },
 {
@@ -797,7 +813,7 @@
 110.712,
 7.03
 ],
-"label": "p45 column stiffener z7.03",
+"label": "p47 column stiffener z7.03",
 "group": "arch"
 }
 ]

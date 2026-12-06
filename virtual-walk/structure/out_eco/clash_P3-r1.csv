@@ -38,6 +38,7 @@ C010,MF_LO_MEZZ_COL,BH550x200x6x12,"portal column B/5",interior,Concrete_Raw,3,1
 C016,MF_LO_END_COL,BH500x150x6x10,"portal column B/8",interior,Concrete_Raw,3,16.81,117.27,0.11,16.71,117.27,0.0,16.91,117.27,0.2
 WP011,WP_B,H148x100x6x9,"wind post B lobby bay",wall/cladding,COLORBOND_white_0.47,3,16.91,92.95,3.01,16.91,92.95,1.0,16.91,92.95,4.01
 WP007,WP_G1,H250x125x6x9,"gable wind post 1",wall/cladding,Material3#1,2,9.67,67.81,14.99,9.67,67.75,14.98,9.67,67.87,15.0
+P049,PUR9,C200x75x25x4.5,"strip purlin bay 4-5 (rafter -> courtyard frame)",wall/cladding,COLORBOND_white_0.47/ZINCALUME_0.42_parapet,2,-4.38,90.2,7.07,-4.38,90.2,7.07,-4.38,90.2,7.07
 G044,GIRT,C200x75x20x3.2,"girt B 2-3",climbing wall,hold_2,2,16.87,76.26,8.18,16.87,76.26,8.18,16.87,76.26,8.18
 B034,RIB_E,RHS150x75x3.2,"ribbon inner edge y110.65-111.12",glass,Glass_Window_Neutral#3,2,-1.96,110.83,2.8,-1.96,110.83,2.8,-1.96,110.83,2.8
 B036,RIB_E,RHS150x75x3.2,"ribbon inner edge y111.12-117.25",interior,Aluminum_Anodized_DarkGray,2,-1.99,114.34,2.78,-1.99,114.34,2.78,-1.99,114.34,2.78

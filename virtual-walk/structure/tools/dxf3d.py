@@ -6,7 +6,7 @@ D = paths.OUT
 L = json.load(open(os.path.join(D, 'layout.json'))); CN = json.load(open(os.path.join(D, 'connections.json'))); AS = json.load(open(os.path.join(D, 'assemblies.json')))
 SEC = L['sections']
 doc = ezdxf.new('R2013'); doc.units = ezdxf.units.MM; msp = doc.modelspace()
-COL = dict(MAIN=1, ROOF=5, BRACE=3, WALL=8, FL2=30, RIB=30, BD=6, CM=40, BR=40, STAIR=94, MISC=9, PLATE=250, BOLT=2)
+COL = dict(MAIN=1, ROOF=5, BRACE=3, WALL=8, FL2=30, RIB=30, BD=6, CM=40, BR=40, STAIR=94, MISC=9, CY=4, PLATE=250, BOLT=2)
 for k, c in COL.items(): doc.layers.add(f'S-{k}', color=c)
 def unit(v): v = np.asarray(v, float); return v / np.linalg.norm(v)
 BOXF = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 2, 6, 4), (1, 5, 7, 3), (0, 4, 5, 1), (2, 3, 7, 6)]

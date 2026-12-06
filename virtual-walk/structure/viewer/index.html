@@ -180,7 +180,7 @@ code{font-family:var(--f-mono);font-size:.85em}
 const SET=new URLSearchParams(location.search).get('set')==='full'?'full':'eco',OUT=SET==='eco'?'../out_eco/':'../out/',MP=SET==='eco'?'eco/':'';
 if(SET==='eco')addEventListener('DOMContentLoaded',()=>{const h=document.querySelector('h1'),t=h&&h.nextElementSibling;if(h)h.textContent='Active Space Hat Yai · โครงเหล็ก eco lean V12';if(t)t.innerHTML='ไม่มีชั้น 2 แนวหน้า · 59.6 ตัน · สีตาม UR · <a href="?set=full">ดูแบบเต็ม</a>'});
 const SYS={MAIN:['โครงหลัก','#b23a26'],ROOF:['แป / sag rod','#2e7fb8'],BRACE:['Bracing / strut','#14957a'],WALL:['Girt','#7b8a90'],
-  FL2:['Front L2','#d9661c'],BD:['พื้น bouldering +6.3','#8a46ad'],CM:['Co-working mezz','#b8930b'],BR:['ทางเชื่อม','#c9a21a'],STAIR:['บันได','#2a8a4a'],MISC:['ราว / กรอบกระจก','#5d6d7e']};
+  FL2:['Front L2','#d9661c'],BD:['พื้น bouldering +6.3','#8a46ad'],CM:['Co-working mezz','#b8930b'],BR:['ทางเชื่อม','#c9a21a'],STAIR:['บันได','#2a8a4a'],MISC:['ราว / กรอบกระจก','#5d6d7e'],CY:['โครงคอร์ทยาร์ด','#2a8f99']};
 const PH={1:'1 โครงหลัก',2:'2 หลังคา/ผนัง',3:'3 Front L2',4:'4 พื้น/mezz',5:'5 บันได',6:'6 งานรอง'};
 const ALAY=['wall','climb','interior','duct','roof','services','structure'];
 const IMGS=[['P3-F_HI.png','frame กริด 2–3 M envelope'],['P3-F_HI_END.png','frame กริด 1'],['P3-F_STEP.png','frame กริด 4 (step)'],['P3-F_LO_MEZZ.png','frame กริด 5'],
@@ -212,7 +212,7 @@ const C0=T(6,92.5,6);
 const VIEWS={'3D':[T(-38,52,34),C0],'แปลน':[T(6.01,92.5,110),T(6,92.5,0)],'หน้า A':[T(-70,92.5,7),T(6,92.5,7)],'กริด 1':[T(6,30,8),T(6,92,8)],'L2 ซูม':[T(-16,70,12),T(-2,80,3.5)],'Knee A/2':[T(-1.5,71.0,12.6),T(-4.2,74.65,14.3)],'ฐาน A/2':[T(-2.6,72.6,1.6),T(-4.7,74.65,0.3)],'Apex 2':[T(8.2,72.2,15.0),T(6,74.65,15.4)],'Brace B3-4':[T(13.5,79.5,2.0),T(16.7,81.55,1.0)]};
 function setView(k){const [p,t]=VIEWS[k];cam.position.copy(p);ctl.target.copy(t);ctl.update()}
 for(const k in VIEWS){const b=document.createElement('button');b.textContent=k;b.onclick=()=>setView(k);$('views').append(b)}
-setView('3D');
+setView('3D');window.VW={cam,ctl,S,R,T};
 
 let L=null, meshes={}, ranges=[], members=[], clashGroup=new THREE.Group(), archGroup=new THREE.Group();S.add(clashGroup);S.add(archGroup);
 const onSys=new Set(Object.keys(SYS)),onPh=new Set(Object.keys(PH).map(Number));

@@ -19,7 +19,7 @@
  "ST_STR": "H150x75x5x7",
  "ST_LB": "H150x75x5x7",
  "ST_POST": "SHS100x100x3.2",
- "SP_COL": "CHS165.2x5",
+ "SP_COL": "CHS165.2x7.1",
  "SP_ARM": "H150x75x5x7",
  "WP_G1": "H250x125x6x9",
  "WP_G8": "H200x100x5.5x8",
@@ -45,5 +45,16 @@
  "STRUT_ROOF": "CHS114.3x4.5",
  "STRUT_WALL": "CHS165.2x5",
  "EAVE_HI": "CHS139.8x4.5",
- "EAVE_LO": "CHS139.8x4.5"
+ "EAVE_LO": "CHS139.8x4.5",
+ "SAG": "RB12",
+ "MISC_HR": "CHS48.6x3.2",
+ "MISC_HP": "SHS50x50x3.2",
+ "MISC_HB": "SHS50x50x3.2",
+ "BR_P": "SHS100x100x3.2",
+ "SP_TIE": "SHS100x100x4.5",
+ "CY_P": "SHS125x125x4.5",
+ "CY_G": "C150x50x20x3.2",
+ "CY_R": "SHS75x75x2.3",
+ "CY_RB": "RB12",
+ "CY_PS": "SHS75x75x2.3"
 }

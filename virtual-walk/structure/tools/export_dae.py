@@ -10,10 +10,10 @@ D = paths.OUT
 L = json.load(open(os.path.join(D, 'layout.json'))); CN = json.load(open(os.path.join(D, 'connections.json'))); AS = json.load(open(os.path.join(D, 'assemblies.json')))
 SEC = L['sections']
 COL = dict(MAIN=(0.70, 0.16, 0.10), ROOF=(0.18, 0.44, 0.70), BRACE=(0.06, 0.55, 0.45), WALL=(0.48, 0.54, 0.56), FL2=(0.80, 0.37, 0.10), RIB=(0.83, 0.33, 0.0),
-           BD=(0.50, 0.25, 0.65), CM=(0.68, 0.55, 0.05), BR=(0.75, 0.62, 0.10), STAIR=(0.15, 0.52, 0.27), MISC=(0.35, 0.40, 0.45),
+           BD=(0.50, 0.25, 0.65), CM=(0.68, 0.55, 0.05), BR=(0.75, 0.62, 0.10), STAIR=(0.15, 0.52, 0.27), MISC=(0.35, 0.40, 0.45), CY=(0.20, 0.55, 0.60),
            PLATE=(0.27, 0.30, 0.33), BOLT=(0.85, 0.70, 0.25))
 SYSN = dict(MAIN='01 Main frames', ROOF='02 Roof purlins', BRACE='03 Bracing', WALL='04 Girts', FL2='05 Front L2', RIB='05 Front ribbon (eco)', BD='06 Bouldering deck +6.3',
-            CM='07 Co-working mezz +4.2', BR='08 Bridge', STAIR='09 Stairs', MISC='10 Rails + glass frames', PLATE='11 Connection plates', BOLT='12 Bolts + anchors')
+            CM='07 Co-working mezz +4.2', BR='08 Bridge', STAIR='09 Stairs', MISC='10 Rails + glass frames', CY='10b Courtyard frame', PLATE='11 Connection plates', BOLT='12 Bolts + anchors')
 def unit(v): v = np.asarray(v, float); return v / np.linalg.norm(v)
 BOXF = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 2, 6, 4), (1, 5, 7, 3), (0, 4, 5, 1), (2, 3, 7, 6)]
 

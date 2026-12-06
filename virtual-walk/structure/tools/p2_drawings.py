@@ -6,7 +6,7 @@ from archview import tris, view
 D = paths.OUT; PH = os.environ.get('PH', 'p2'); P = os.path.join(D, PH); os.makedirs(P, exist_ok=True)
 L = json.load(open(os.path.join(D, 'layout.json'))); M = L['members']
 GY = list(L['grids']['y'].values()); GN = list(L['grids']['y'].keys())
-COL = dict(MAIN='#c0392b', ROOF='#2e86c1', BRACE='#16a085', WALL='#7f8c8d', FL2='#d35400', BD='#8e44ad', CM='#b7950b', BR='#b7950b', STAIR='#1e8449', MISC='#5d6d7e', RIB='#d35400')
+COL = dict(MAIN='#c0392b', ROOF='#2e86c1', BRACE='#16a085', WALL='#7f8c8d', FL2='#d35400', BD='#8e44ad', CM='#b7950b', BR='#b7950b', STAIR='#1e8449', MISC='#5d6d7e', RIB='#d35400', CY='#2a8f99')
 plt.rcParams.update({'font.size': 8, 'font.family': 'DejaVu Sans'})
 
 def grid(ax, plan=True, zmax=16):

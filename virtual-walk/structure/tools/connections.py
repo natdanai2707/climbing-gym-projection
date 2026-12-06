@@ -205,11 +205,21 @@ def col_reac(m):
     if g == 'CM_C': return 320.0, 0.0, 8.0
     if g.startswith('WP_'): return 60.0, -10.0, 1.6 * 0.54 * 3.7 * 15.4 / 2
     if g == 'ST_POST': return 25.0, 0.0, 3.0
+    if g in getattr(S, 'BASE_R', {}): return S.BASE_R[g]                 # factored reactions from sizing (CY_P, SP_COL, BR_P)
+    if g == 'RIB_P' and hasattr(S, 'RIB_P_'): return 1.2 * (2 * S.RIB_P_ + 1.0), 0.0, 2.0
     if g == 'SP_COL': return 40.0, 0.0, 6.0
     return 20.0, 0.0, 3.0
 for m in L['members']:
     if m['pre'] in ('C', 'WP', 'SC') and not (m['sys'] == 'MAIN' and m['pre'] == 'C'):
         if m['pre'] == 'WP' and m['grp'] == 'WP_G4': continue          # clerestory posts sit on the low rafter
+        if m['grp'] == 'CY_PS':                                         # parapet stub post bolted to the column cap plate
+            b0 = np.array(m['p0']); c = new_conn('GP', b0, [m['id']], 'parapet stub post base on column A/5 cap')
+            ck = S.CALC['CY_PS']['checks'][0]; Mu = float(ck[2].split('Mu ')[1].split(' ')[0])
+            chk(c, f'base plate bending + 4-M16 tension, Mu {Mu:.2f} kNm', max(Mu / (0.9 * 245 * 0.2 * 0.012 ** 2 / 4 * 1e3 * 2), Mu / 0.14 / 2 / (0.75 * 620 * 157 / 1e3)), 'PL12x200x200, 4-M16 8.8')
+            plate(c, b0 + np.array([0, 0, -0.006]), [1, 0, 0], [0, 1, 0], 0.20, 0.20, 0.012, 'base plate')
+            for sx in (-1, 1):
+                for sy in (-1, 1): bolt(c, b0 + np.array([sx * 0.07, sy * 0.07, -0.01]), [0, 0, 1], 0.016, 0.04, '8.8')
+            weld(c, 'FW', 6, 0.4, 'post all round'); continue
         Pm, Pn, V = col_reac(m)
         base_pinned(m, Pm, Pn, V, f'base {m["role"]} ({m["sec"]})')
 
@@ -583,11 +593,19 @@ for m in L['members']:
         c['spec'] = dict(cleat='PL10x160x260, vertical slots 22x50', bolts='2-M20 8.8 snug')
 for m in L['members']:
     if m['pre'] == 'HP':
-        b0 = np.array(m['p0'])
+        b0 = np.array(m['p0']); h_ = m['L']
+        if 'baluster' in m['role']:          # spiral baluster: welded all round to the tread arm top flange (no plate)
+            c = new_conn('GP', b0, [m['id']], 'baluster weld to tread arm')
+            Mu = 1.6 * 0.9 * h_; Sw = (0.05 * 0.05 + 0.05 ** 2 / 3) * 0.0035 * 1e9          # box fillet weld SHS50, throat 3.5 mm
+            chk(c, f'fillet weld all round, Mu {Mu:.2f} kNm (0.9 kN at {h_:.2f} m)', Mu / (0.75 * 0.6 * 480 * Sw / 1e6), 'FW5 all round SHS50 to the arm flange')
+            weld(c, 'FW', 5, 0.2, 'baluster all round to arm top flange')
+            continue
         c = new_conn('GP', b0, [m['id']], 'guard post base')
-        chk(c, 'post base moment (0.75 kN/m x 1.2 m at 1.1 m)', 1.6 * 0.75 * 1.2 * 1.1 / (0.9 * 245 * 10 * 100 ** 2 / 6 / 1e6), 'PL10x100x150, 2-M12 8.8')
-        plate(c, b0 + np.array([0, 0, -0.005]), [1, 0, 0], [0, 1, 0], 0.15, 0.10, 0.01, 'base plate')
-        for sx in (-1, 1): bolt(c, b0 + np.array([sx * 0.05, 0, -0.01]), [0, 0, 1], 0.012, 0.03, '8.8')
+        Mu = 1.6 * max(0.75 * 1.2, 0.9) * h_
+        chk(c, f'post base moment ({h_:.2f} m, 0.75 kN/m x 1.2 m / 0.9 kN)', Mu / (0.9 * 245 * 10 * 100 ** 2 / 6 / 1e6), 'PL10x100x150, 2-M12 8.8')
+        chk(c, 'bolt tension (lever arm 0.10 m, 2-M12 8.8 on one side)', Mu / 0.10 / 2 / (0.75 * 620 * 84.3 / 1e3), '2-M12 8.8')
+        plate(c, b0 + np.array([0, 0, 0.0055]), [1, 0, 0], [0, 1, 0], 0.15, 0.10, 0.01, 'base plate')   # sits on the beam top flange
+        for sx in (-1, 1): bolt(c, b0 + np.array([sx * 0.05, 0, 0.0]), [0, 0, 1], 0.012, 0.03, '8.8')
         weld(c, 'FW', 5, 0.2, 'post all round')
 
 # ================================================================ 6. shop splices (members longer than 12 m stock)

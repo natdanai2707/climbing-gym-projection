@@ -240,8 +240,11 @@ def rib():
     # eco ribbon (Surf 5 Dec 2026): gypsum box on light-gauge ceiling frame, self weight only (no access, no maintenance LL)
     # gypsum 12 mm top + sides + underside 0.25, C-line frame 0.07, paint 0.03 kPa on plan -> 0.35 kPa, ribbon 2.0 m wide
     wR = 0.35
-    s, ch = pick(SHS_ALL, lambda s: beam_check(s, 6.9, wR * 1.0, 0.0, lim_T=360), maxdepth=150)
-    record('RIB_E', s, ch, 'edge beam span 6.9 m (9.0 m entrance bay has a mid post), half ribbon width 1.0 m, DL 0.35 kPa, L/360 total')
+    fe = lambda s: beam_check(s, 6.9, wR * 1.0, 0.0, lim_T=360) + [(f'cantilever end {c[0]}', c[1], c[2]) for c in
+                   beam_check(s, 1.85, wR * 1.0, 0.0, cant=True, lim_T=360, pD=[(1.0, wR * 2.0 * 0.15)])]
+    s, ch = pick(SHS_ALL, fe, maxdepth=150)
+    record('RIB_E', s, ch, 'edge beam span 6.9 m (9.0 m entrance bay has a mid post), half ribbon width 1.0 m, DL 0.35 kPa, L/360 total; '
+           'cantilever ends 1.65 m (y 66.1) / 1.85 m (y 119.1) past grids 1 / 8 + end cap')
     P = wR * 1.0 * 7.8 + LIB[s]['kgm'] * g9 * 7.8
     s2, ch = pick(SHS_ALL, lambda x: beam_check(x, 1.8, 0.0, 0.0, cant=True, pD=[(1.0, P)], lim_T=360), maxdepth=150)
     record('RIB_X', s2, ch, f'grid bracket: cantilever 1.8 m past the post, inner edge beam reaction {P:.1f} kN')
@@ -689,6 +692,179 @@ strut('STRUT_ROOF', eave_hi / 2, 6.9, CHS_ALL, 'roof strut at panel points (gabl
 strut('STRUT_WALL', eave_hi + eave_lo, 6.9, CHS_ALL + SHS_ALL, 'wall strut at +7.0 / +7.6 tiers')
 strut('EAVE_HI', eave_hi, 6.9, CHS_ALL + SHS_ALL, 'eave strut grid 1 -> bay 3-4 (compression from roof bracing)')
 strut('EAVE_LO', eave_lo, 9.0, CHS_ALL + SHS_ALL, 'low eave strut line A, 4 bays (9.0 m lobby bay governs) into node A/4')
+
+# ================================================================ 4. secondary members (every member built must have a check)
+SECOF = {}
+BASE_R = {}                  # factored base reactions (N max, N min, V) of the secondary posts -> connections base plates
+for m_ in MEM: SECOF.setdefault(m_['grp'], m_['sec'])
+GRPS = set(SECOF)
+def verify(grp, checks, note):
+    if grp in GRPS: record(grp, SECOF[grp], checks, note)
+# 4a sag rods (Z / C purlins): downslope component + Z-section lateral thrust (~0.10 W, AISI D6.3.1 order) accumulated eave -> ridge
+if 'SAG' in GRPS:
+    sp_ = OPT['PUR_SP']; n_p = math.ceil(10.84 / math.cos(math.radians(5)) / sp_)
+    w_g = 1.2 * ((0.15 + 0.20) * sp_ + LIB[SIZES.get('PUR9', 'C200x75x25x4.5')]['kgm'] * g9) + 1.6 * 0.30 * sp_
+    ns_ = 1 if OPT['PUR'] == 'Z' else 2
+    Wp = w_g * 9.0 * (0.625 if ns_ == 1 else 0.367)              # purlin reaction at the sag line, 9.0 m bay governs
+    T_ = n_p * Wp * (math.sin(math.radians(5)) + 0.10)
+    w_u = 1.6 * (1.3 + CPI) * qh_hi * sp_ - 0.9 * (0.15 + 0.20) * sp_
+    Tu_ = n_p * w_u * 9.0 * (0.625 if ns_ == 1 else 0.367) * 0.10
+    p_ = LIB[SECOF['SAG']]; Tc = tension(p_, FY_ROD, FU_ROD, True)
+    verify('SAG', [('tension gravity 1.2D+1.6Lr', T_ / Tc, f'Tu {T_:.1f} / φTn {Tc:.1f} kN ({n_p} purlins x {Wp:.1f} kN x (sin5° + 0.10))'),
+                   ('tension uplift 0.9D+1.6W', Tu_ / Tc, f'Tu {Tu_:.1f} kN (Z thrust 0.10 W)')],
+           f'{ns_} sag row(s), eave -> ridge, ridge ends tied across (balanced), threaded ends')
+# 4b guards (มยผ./ASCE 7-16 4.5: 0.75 kN/m or 0.9 kN point at the top, any direction; factored as L 1.6)
+GL, GP = 0.75, 0.9
+if 'MISC_HR' in GRPS:
+    p_ = LIB[SECOF['MISC_HR']]; Mc = 0.9 * FY_STK * p_['Zx'] / 1e6; spn = 1.2
+    Mu1 = 1.6 * GL * spn ** 2 / 8; Mu2 = 1.6 * GP * spn / 4
+    EI = E * p_['Ix'] * 1e-9; dl = max(GL * spn ** 4 * 5 / 384, GP * spn ** 3 / 48) / EI
+    verify('MISC_HR', [('flexure line load', Mu1 / Mc, f'Mu {Mu1:.2f} / φMn {Mc:.2f} kNm, post spacing {spn} m'),
+                       ('flexure point load', Mu2 / Mc, f'Mu {Mu2:.2f} kNm'), ('deflection', dl / (spn / 120), f'{dl*1000:.1f} mm vs L/120')],
+           'top rail continuous over posts @ <= 1.2 m (deck, walkway) / one tread (spiral, 0.41-0.51 m); checked as simple span 1.2 m')
+def guard_post(grp, h, sp, note):
+    if grp not in GRPS: return
+    p_ = LIB[SECOF[grp]]; Mc = flex_hss(p_, FY)
+    Mu = 1.6 * max(GL * sp, GP) * h
+    EI = E * p_['Ix'] * 1e-9; d = max(GL * sp, GP) * h ** 3 / (3 * EI)
+    verify(grp, [('cantilever flexure', Mu / Mc, f'Mu {Mu:.2f} / φMn {Mc:.2f} kNm, h {h} m'), ('deflection top', d / (h / 60), f'{d*1000:.1f} mm vs h/60')], note)
+def _len(m): return float(np.linalg.norm(np.subtract(m['p1'], m['p0'])))
+hHP = max([_len(m) for m in MEM if m['grp'] == 'MISC_HP'] or [1.1]); hHB = max([_len(m) for m in MEM if m['grp'] == 'MISC_HB'] or [0.95])
+sHB = max([_len(m) for m in MEM if m['grp'] == 'MISC_HR' and 'helical' in m['role']] or [0.51])
+guard_post('MISC_HP', round(hHP, 2), 1.2, f'guard post cantilever from the beam / joist top flange, h {hHP:.2f} m max (top of steel -> rail), posts @ <= 1.2 m (base plate checked in connections)')
+guard_post('MISC_HB', round(hHB, 2), round(sHB, 2), f'spiral baluster on each tread arm tip, h {hHB:.2f} m, rail span {sHB:.2f} m; the tread plate welded to arm + column takes the base torsion')
+# 4c courtyard glass frame (wind normal to the glass, depth normal to the glass)
+if 'MISC_GF' in GRPS:
+    p_ = LIB[SECOF['MISC_GF']]; qg = (0.75 + CPI) * q * Ce(8.4) * 1.15; Mc = flex_hss(p_, FY)
+    out_ = []
+    for nm, Lg, trib in (('mullion', 4.2, 1.425), ('head', 2.85, 2.1)):
+        w = qg * trib; Mu = 1.6 * w * Lg ** 2 / 8; EI = E * p_['Ix'] * 1e-9; d = 5 * w * Lg ** 4 / (384 * EI)
+        out_ += [(f'{nm} flexure 1.6W', Mu / Mc, f'Mu {Mu:.2f} / φMn {Mc:.2f} kNm, L {Lg} m, trib {trib} m'), (f'{nm} deflection W', d / (Lg / 175), f'{d*1000:.1f} mm vs L/175')]
+    verify('MISC_GF', out_, f'courtyard glass +4.2 -> +8.4, wind {qg:.2f} kPa (wall + internal, edge 1.15), glass dead load on the sill')
+# 4d bridge NW post
+if 'BR_P' in GRPS:
+    p_ = LIB[SECOF['BR_P']]; A_ = (6.76 - 2.10) * 1.90 / 3
+    Nu = (1.2 * (DL_SLAB + DL_SDL) + 1.6 * LL_CM) * A_ + 1.2 * 0.95 * 4.66 / 2; BASE_R['BR_P'] = (Nu, 0.0, 0.02 * Nu)
+    Pc, kl = comp_simple(p_, FY, 2.85e3)
+    verify('BR_P', [('axial', Nu / Pc, f'Nu {Nu:.0f} / φPn {Pc:.0f} kN, L 2.85 m'), ('KL/r ≤ 200', kl / 200, f'KL/r {kl:.0f}')],
+           f'trib 1/3 of the walkway {A_:.1f} m2 + guard')
+# 4e eco spirals: geometry of model/eco (SP1 R 1.3, 26 treads, 560°, +1.0 -> +6.3; SP2 R 1.9, 16 treads, 180°, +1.0 -> +4.2 + walkway)
+if ECO and 'SP_COL' in GRPS:
+    wt = 1.2 * 1.2 + 1.6 * LL
+    def sp_checks(scol, sarm):
+        cs, ar = [], []
+        pc_, pa_ = LIB[scol], LIB[sarm]
+        for tag, r_, n_, sw_, H_, Pcap in (('SP1', 1.30, 26, 560, 6.3, 0.0), ('SP2', 1.90, 16, 180, 3.2, (1.2 * 3.6 + 1.6 * LL_CM) * (6.76 - 2.10) * 1.90 / 3)):
+            At = 0.5 * r_ ** 2 * math.radians(sw_) / n_
+            n180 = min(n_, n_ * 180 / sw_)                                         # worst pattern: half a turn loaded
+            Ptot = n_ * At * wt + Pcap + 1.2 * pc_['kgm'] * g9 * (H_ + 1.0)
+            Mov = n180 * At * wt * (2 / 3 * r_) * (2 / math.pi) * 0.6               # head propped (tie to girder / walkway)
+            Pc, kl = comp_simple(pc_, FY_STK, H_ * 1e3); Mc = flex_hss(pc_, FY_STK)
+            BASE_R['SP_COL'] = max(BASE_R.get('SP_COL', (0, 0, 0)), (Ptot, 0.0, 1.5 * Mov / H_ + 0.02 * Ptot))
+            cs.append((f'{tag} axial + overturning', interact(Ptot, Pc, Mov, Mc), f'Nu {Ptot:.0f} / φPn {Pc:.0f} kN, Mu {Mov:.1f} / φMn {Mc:.1f} kNm, L {H_} m'))
+            La = r_ - 0.11; Mu = wt * At * (2 / 3 * La) + 1.6 * 1.3 * La + 1.6 * GP * 0.0
+            Ma = flex_I(pa_, FY, La * 1e3, 1.0)
+            EI = E * pa_['Ix'] * 1e-9; d = (1.2 * At + 1.3) * La ** 3 / (3 * EI)
+            ar += [(f'{tag} arm flexure', Mu / Ma, f'Mu {Mu:.2f} / φMn {Ma:.2f} kNm, cantilever {La:.2f} m (tread + 1.3 kN at tip)'),
+                   (f'{tag} arm deflection', d / (2 * La / 360), f'{d*1000:.1f} mm vs 2L/360')]
+        return cs, ar
+    sa_ = SECOF['SP_ARM']
+    sc_, cs = pick([x for x in CHS_ALL if LIB[x]['h'] >= 160], lambda x: sp_checks(x, sa_)[0])
+    ar = sp_checks(sc_, sa_)[1]
+    record('SP_COL', sc_, cs, 'eco spirals SP1 / SP2 (model/eco geometry), half-turn pattern load, head propped')
+    record('SP_ARM', SECOF['SP_ARM'], ar, 'eco spiral tread arms, SP2 governs (R 1.9)')
+
+# 4f SP1 head tie (column top prop -> deck north girder): prop force of the half-turn pattern + 2 % of the column load
+if ECO and 'SP_TIE' in GRPS:
+    pc_ = LIB[SIZES['SP_COL']]; r_, n_, sw_, H_ = 1.30, 26, 560, 6.3
+    At = 0.5 * r_ ** 2 * math.radians(sw_) / n_; n180 = n_ * 180 / sw_
+    M0 = n180 * At * (1.2 * 1.2 + 1.6 * LL) * (2 / 3 * r_) * (2 / math.pi)
+    Ptot = n_ * At * (1.2 * 1.2 + 1.6 * LL) + 1.2 * pc_['kgm'] * g9 * (H_ + 1.0)
+    Nt = 1.5 * M0 / H_ + 0.02 * Ptot                                         # propped cantilever: prop = 3M/(2H)
+    p_ = LIB[SECOF['SP_TIE']]; Lt = 1.35
+    Pc, kl = comp_simple(p_, FY_STK, Lt * 1e3)
+    verify('SP_TIE', [('axial (tension / compression)', Nt / Pc, f'Nu {Nt:.1f} / φPn {Pc:.0f} kN, L {Lt} m'), ('KL/r ≤ 200', kl / 200, f'KL/r {kl:.0f}')],
+           f'SP1 column head prop: overturning of the half-turn pattern {M0:.1f} kNm over H {H_} m + 2 % of Nu {Ptot:.0f} kN')
+# 4g eco courtyard frame CY (side walls sheet + fins +4.2 -> +8.4, sheet panel on the glass line +4.25 -> +7.42)
+BASE_Z = -0.20                                                             # top of pedestal (layout BASE)
+def beam1d(zA, zB, zT, loads, EI):
+    """beam on pins at zA, zB with overhang to zT; loads = [(z0, z1, w)] kN/m. returns Mmax, RA, RB, max deflection (span or tip)"""
+    z = np.linspace(zA, zT, 801); dz = z[1] - z[0]
+    w = np.zeros_like(z)
+    for a, b, q_ in loads: w += np.where((z >= a) & (z <= b), q_, 0.0)
+    W = np.trapezoid(w, z); Mw = np.trapezoid(w * (z - zA), z)
+    RB = Mw / (zB - zA); RA = W - RB
+    V = RA - np.concatenate([[0], np.cumsum((w[1:] + w[:-1]) / 2 * dz)]) + np.where(z > zB, RB, 0.0)
+    M = np.concatenate([[0], np.cumsum((V[1:] + V[:-1]) / 2 * dz)])
+    th = np.concatenate([[0], np.cumsum((M[1:] + M[:-1]) / 2 * dz)]) / EI
+    y = np.concatenate([[0], np.cumsum((th[1:] + th[:-1]) / 2 * dz)])
+    iB = np.argmin(abs(z - zB)); y = y - y[iB] * (z - zA) / (zB - zA)
+    sp = z <= zB
+    return float(abs(M).max()), RA, RB, float(abs(y[sp]).max()), float(abs(y[-1]))
+if ECO and 'CY_P' in GRPS:
+    z84 = Ce(8.4); p_side = 1.5 * q * z84                                   # free-standing wall, net Cf 1.5 (open front)
+    p_back = (0.75 + CPI) * q * z84 * 1.15                                 # glass-line panel, edge zone
+    L_side, L_back, L_fr, L_ov = 2.24 - 0.13, 5.02, 1.85, 0.37            # post faces -4.56 .. -2.32, back girts 90.42 .. 95.48, front overhang
+    zP, zT = 7.05, 8.35                                                    # roof-level prop, post top
+    # posts: y from the side wall (half the 2.24 m span + the 0.37 m front overhang), x on the back posts (half the 5.06 m panel)
+    # and on the front posts (line A return girts, half of 1.85 m)
+    def fpost(sn):
+        p_ = LIB[sn]; EI = E * p_['Ix'] * 1e-9; Mc = flex_hss(p_, FY); out, R = [], []
+        for nm, ty, tx in (('front', 1.12 + 0.37, 0.93), ('back', 1.12, 2.53)):
+            My, Ry_b, Ry, dy, dyt = beam1d(BASE_Z, zP, zT, [(4.2, 8.4, p_side * ty)], EI)
+            Mx, Rx_b, Rx, dx, dxt = beam1d(BASE_Z, zP, zT, [(4.25, 7.42 if nm == 'back' else 8.4, p_back * tx)], EI)
+            G_ = 0.25 * ty * 4.2 + 0.15 * tx * 3.2 + (0.15 + 0.10) * 1.3 * 0.93 + p_['kgm'] * g9 * 8.6 + 3 * LIB[SECOF['CY_G']]['kgm'] * g9 * 1.5
+            Lr = 0.30 * 1.3 * 0.93
+            Nu = 1.2 * G_ + 0.5 * Lr; Pc, kl = comp_simple(p_, FY, zP * 1e3 - BASE_Z * 1e3)
+            out += [(f'{nm} axial + biaxial 1.2D + 1.6W', interact(Nu, Pc, 1.6 * Mx, Mc, 1.6 * My, Mc), f'Nu {Nu:.1f} / φPn {Pc:.0f} kN, Mux {1.6*Mx:.1f} Muy {1.6*My:.1f} / φMn {Mc:.1f} kNm'),
+                    (f'{nm} gravity 1.2D + 1.6Lr', (1.2 * G_ + 1.6 * Lr) / Pc, f'Nu {1.2*G_+1.6*Lr:.1f} kN'),
+                    (f'{nm} deflection span W', max(dx, dy) / ((zP - BASE_Z) / 150), f'{max(dx,dy)*1000:.1f} mm vs H/150'),
+                    (f'{nm} deflection top W', max(dxt, dyt) / (2 * (zT - zP) / 150), f'{max(dxt,dyt)*1000:.1f} mm vs 2L/150')]
+            R.append((Ry, Rx, 1.2 * G_ + 1.6 * Lr, 1.6 * math.hypot(Ry_b, Rx_b)))
+        out.append(('KL/r ≤ 200', kl / 200, f'KL/r {kl:.0f}'))
+        return out, R
+    scp, chp = pick([x for x in SHS_ALL if LIB[x]['h'] == LIB[x]['b']], lambda x: fpost(x)[0], maxdepth=125)
+    Rf, Rb = fpost(scp)[1]; Ry_ = Rf[0]; Rx_ = Rb[1]; BASE_R['CY_P'] = (max(Rf[2], Rb[2]), 0.0, max(Rf[3], Rb[3]))
+    record('CY_P', scp, chp, f'4 corner posts (front inside the pier box, 125 max: eave strut clearance), pinned base -0.2, propped at +{zP} '
+           f'(front y: cleat to the eave strut; back y and all x: roof-level beam + strip X-rods), top +{zT}; side wall {p_side:.2f} kPa (Cf 1.5), '
+           f'panel / returns {p_back:.2f} kPa; props front Ry {Ry_:.1f} kN, back Rx {Rx_:.1f} kN (service)')
+    # girts: wind about the strong axis, sheet restrains the outer flange; suction with the R-factor
+    def fgirt(sn):
+        p_ = LIB[sn]; EI = E * p_['Ix'] * 1e-9; Mc = flex_C(p_, FY_CF, True); Mcs = flex_C(p_, FY_CF, False); out = []
+        for nm, Lg, w, cant in (('side', L_side, p_side * 1.4, False), ('side front overhang', L_ov, p_side * 1.4, True), ('back', L_back, p_back * 1.56, False),
+                                ('front return', L_fr, p_back * 1.4, False)):
+            Mu = 1.6 * w * Lg ** 2 / (2 if cant else 8); d = w * Lg ** 4 / (8 * EI) if cant else 5 * w * Lg ** 4 / (384 * EI)
+            out += [(f'{nm} flexure 1.6W', Mu / Mcs, f'Mu {Mu:.2f} kNm, L {Lg:.2f} m, w {w:.2f} kN/m (suction: R-factor)'),
+                    (f'{nm} deflection W', d / ((2 if cant else 1) * Lg / 150), f'{d*1000:.1f} mm')]
+        Nr = 1.6 * p_back * 1.4 * L_fr / 2; Pc_ = comp_C(p_, FY_CF, L_ov * 1e3, L_ov * 1e3)[0]
+        out.append(('side overhang axial (return girt reaction)', Nr / Pc_, f'Nu {Nr:.1f} / φPn {Pc_:.0f} kN'))
+        return out
+    sg, chg = pick(C_ALL, fgirt, maxdepth=150)
+    record('CY_G', sg, chg, 'courtyard girts: side walls, glass-line panel, line A front returns (top girt N cantilevers 1.8 m past the post)')
+    # roof-level beam: strip purlin reactions (gravity) + side wall wind (weak axis) + prop of the back post (axial)
+    def froof(sn):
+        p_ = LIB[sn]; Lb_ = L_side; Mcx = flex_hss(p_, FY); Mcy = 0.9 * FY * p_['Zy'] / 1e6
+        wD = (0.15 + 0.10) * 0.93 + p_['kgm'] * g9; wL = 0.30 * 0.93; wW = p_side * 0.95
+        Mx = max((1.2 * wD + 1.6 * wL) * Lb_ ** 2 / 8, (1.2 * wD + 1.6 * wL) * L_ov ** 2 / 2)
+        My = max(1.6 * wW * Lb_ ** 2 / 8 + 1.6 * Ry_ * 0.25, 1.6 * wW * L_ov ** 2 / 2)
+        Nu = 1.6 * max(Rx_, p_back * 1.4 * L_fr / 2); Pc, kl = comp_simple(p_, FY, Lb_ * 1e3)
+        d = 5 * (wD + wL) * Lb_ ** 4 / (384 * E * p_['Ix'] * 1e-9)
+        return [('axial + biaxial', interact(Nu, Pc, Mx, Mcx, My, Mcy), f'Nu {Nu:.1f} kN, Mux {Mx:.2f} / {Mcx:.1f}, Muy {My:.2f} / {Mcy:.1f} kNm'),
+                ('deflection D+L', d / (Lb_ / 360), f'{d*1000:.1f} mm')]
+    sr, chr_ = pick(SHS_ALL, froof, maxdepth=150, minb=75)                 # 75 min: bearing for the purlin cleats
+    record('CY_R', sr, chr_, 'roof-level beam of each side wall: strip purlins (span 1.85 m) on top, side wall wind, back-post prop into the strip X-rod panel')
+    # strip X-rods: x prop of the back post as panel shear (1.47 x 1.85 m panel), tension-only diagonal
+    th = math.atan2(1.85, 1.466); T_ = 1.6 * Rx_ / math.cos(th)
+    rod_pick('CY_RB', T_, math.hypot(1.85, 1.466), f'courtyard strip X-rod: back-post prop Rx {Rx_:.1f} kN (1.6W) as panel shear into rafter 4 / 5')
+    # parapet stub post on the A/5 column cap: top return girt N (span 1.85 m, trib 0.7 m) + its own 0.9 m strip of facade +7.0 .. +8.4
+    def fstub(sn):
+        p_ = LIB[sn]; h_ = 8.35 - 7.02; Mc = flex_hss(p_, FY); P_ = p_back * 0.7 * L_fr / 2; w_ = p_back * 0.9
+        Mu = 1.6 * (P_ * (8.30 - 7.02) + w_ * h_ ** 2 / 2); d = (P_ * (8.30 - 7.02) ** 3 / 3 + w_ * h_ ** 4 / 8) / (E * p_['Ix'] * 1e-9)
+        return [('cantilever flexure 1.6W', Mu / Mc, f'Mu {Mu:.2f} / φMn {Mc:.2f} kNm, h {h_:.2f} m'), ('deflection top W', d / (2 * h_ / 150), f'{d*1000:.1f} mm vs 2h/150')]
+    ss_, chs_ = pick([x for x in SHS_ALL if LIB[x]['h'] == LIB[x]['b']], fstub, maxdepth=125, mindepth=75)   # 75 min: girt cleat face
+    record('CY_PS', ss_, chs_, 'parapet stub post on the column A/5 cap (base plate PL12 + 4-M16), carries the courtyard return top girt N')
+    # the front-post y props load the low eave strut (same longitudinal wind case)
+    strut('EAVE_LO', eave_lo + 1.6 * 2 * Ry_, 9.0, CHS_ALL + SHS_ALL, f'low eave strut line A, 4 bays (9.0 m lobby bay governs) into node A/4; + courtyard front-post props 2 x {1.6*Ry_:.1f} kN')
 
 # ================================================================ output
 json.dump(SIZES, open(os.path.join(D, 'sizes.json'), 'w'), indent=1)

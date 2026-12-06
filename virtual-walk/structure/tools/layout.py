@@ -173,6 +173,16 @@ for g, n, xs, E in ((GY[0], '1', GP1, EAVE_HI), (GY[7], '8', GP8, EAVE_LO)):
 # lobby rear wall: 9.0 m bay on grid B gets a mid wind post for the girts
 mem('WP', 'MAIN', 'WB', 1, [XB, 92.95, BASE], [XB, 92.95, EAVE_LO - 0.36], S_GPB, 'wind post B lobby bay', web=[1, 0, 0])
 
+def guard_run(asm, a, b, zb, h, role, sp=1.2, skip=()):
+    """guard: SHS50 posts @ <= sp standing on the steel top zb (both ends included, 'skip' = end index shared with another run)
+    + CHS48.6 top rail at zb + h, continuous over the posts"""
+    a, b = np.asarray(a, float), np.asarray(b, float); n = max(1, int(math.ceil(np.linalg.norm(b - a) / sp - 1e-6)))
+    for k in range(n + 1):
+        if k in [n if j == -1 else j for j in skip]: continue
+        q = a + (b - a) * k / n
+        mem('HP', 'MISC', asm, 6, [q[0], q[1], zb], [q[0], q[1], zb + h], S_POST, f'guard post {role}', web=[1, 0, 0], note='base plate PL10 + 2-M12 on the floor edge member')
+    mem('HR', 'MISC', asm, 6, [a[0], a[1], zb + h], [b[0], b[1], zb + h], S_RAIL, role)
+
 # ================================================================ 2. roof: purlins, sag rods, eave struts, bracing (phase 2)
 def purlin_xs():
     # eave purlins just inside the deepest column face (columns rise to the rafter top + end-plate extension)
@@ -182,6 +192,8 @@ def purlin_xs():
     return [round(x, 3) for x in xs]
 PX = purlin_xs()
 COURT = (88.75, 95.5)                    # open courtyard roof cut-out west of the glass line (x < -1.98)
+CY_YS, CY_YN, CY_XF, CY_XB = 90.30, 95.60, -4.56, -2.32   # eco courtyard frame: post lines behind the side-wall sheets (y 90.4 / 95.5);
+CY_X0 = -4.93                                             # front post inside the pier box (x -4.89..-3.99), clear of the eave strut
 def roof_bays():
     out = []
     for i in range(7):
@@ -192,14 +204,19 @@ for y0, y1, E, bn in roof_bays():
     sp = S_PUR9 if (y1 - y0) > 8 else S_PUR
     hp = SEC[sp]['h'] / 1000
     for x in PX:
-        if bn == '4-5' and x < -1.98: continue      # courtyard open to sky
         z = tos_roof(x, E) + hp / 2
+        if bn == '4-5' and x < -1.98:               # courtyard open to sky; eco: strip roofs either side span rafter -> courtyard frame
+            if ECO:
+                for ya, yb in ((y0, CY_YS), (CY_YN, y1)):
+                    mem('P', 'ROOF', f'RF{bn}', 2, [x, ya, z], [x, yb, z], sp, f'strip purlin bay {bn} (rafter -> courtyard frame)',
+                        web=[-math.sin(math.radians(5)) * np.sign(x - XR) or 0, 0, 1])
+            continue
         mem('P', 'ROOF', f'RF{bn}', 2, [x, y0, z], [x, y1, z], sp, f'purlin bay {bn}', web=[-math.sin(math.radians(5)) * np.sign(x - XR) or 0, 0, 1])
     # sag rods: 1 line at mid-span (2 lines at third points for 9 m), each slope eave->ridge
     ns = 1 if (ECO and os.environ.get('PUR') == 'Z') else 2   # lapped Z: one sag row; C: sag rods at third points (uplift: R-factor method needs them)
     for k in range(1, ns + 1):
         ys = y0 + (y1 - y0) * k / (ns + 1)
-        for xa, xb in ((PX[0], PX[len(PX) // 2 - 1]), (PX[len(PX) // 2], PX[-1])):
+        for xa, xb in ((PX[0] if bn != '4-5' else -1.80, PX[len(PX) // 2 - 1]), (PX[len(PX) // 2], PX[-1])):
             mem('SR', 'ROOF', f'RF{bn}', 2, [xa, ys, tos_roof(xa, E) + hp / 2], [xb, ys, tos_roof(xb, E) + hp / 2], S_SAG, f'sag rod {bn}')
     if bn == '4-5':    # trimmer on the courtyard edge
         mem('P', 'ROOF', 'RF4-5', 2, [-1.80, y0, tos_roof(-1.80, E) + hp / 2], [-1.80, y1, tos_roof(-1.80, E) + hp / 2], S_PUR9, 'courtyard edge purlin')
@@ -424,8 +441,9 @@ for x in (-1.40, 12.15):    # N-S bracing in the deck side planes (inside the wa
 for x0, x1 in ((-1.45, 12.26),):
     for xx in np.arange(-1.40, 12.26, 1.2):
         if -1.45 <= xx <= -0.5 or -0.5 < xx < 1.32 and False: pass
-    mem('HR', 'MISC', 'HR-BD', 6, [-1.475, 69.56, BD_TOP + 0.84], [-1.475, 74.13, BD_TOP + 0.84], S_RAIL, 'deck guard west (0.84)')
-    mem('HR', 'MISC', 'HR-BD', 6, [-0.48, 74.13, BD_TOP + 0.84], [1.32, 74.13, BD_TOP + 0.84], S_RAIL, 'deck guard north (0.84)')
+    # posts stand on the steel: west run over the edge joist x -1.35 (last post on the north girder), north run on the girder
+    guard_run('HR-BD', [-1.35, 69.70], [-1.35, BDN], tb, BD_TOP + 0.84 - tb, 'deck guard west (0.84)')   # starts past the climbing wall end (holds to y 69.57)
+    guard_run('HR-BD', [-0.48, BDN], [1.32, BDN], tb, BD_TOP + 0.84 - tb, 'deck guard north (0.84)')
 
 # ================================================================ 6. co-working mezzanine +4.2 and bridge (phase 4)
 CM_TOP = 4.2; tc = tos_floor(CM_TOP); dB = SEC[S_CM_B]['h'] / 1000; dP = SEC[S_CM_P]['h'] / 1000
@@ -489,11 +507,52 @@ if ECO:
     exec(ECO_STAIRS)
 
 # ================================================================ 8. secondary: glass / partition frames, barrier (phase 6)
-if True:
+if ECO:
+    # courtyard (x -5.0 .. -1.9, y 90.4 .. 95.5): side walls of sheet + fins +4.2 -> +8.4, sheet panel box on the glass line
+    # +4.25 -> +7.42, front returns on line A (x -4.99, A/4 -> side wall, side wall -> A/5, up to +8.4).
+    # Four corner posts from the pedestal (pinned bases), propped at roof level: front y by a cleat to the eave strut, back y and
+    # all x by the roof-level beam into the strip X-rod panels (rafters 4 / 5). Side girts + roof-level beam cantilever 0.37 m to
+    # the facade and carry the line A return girts; the return top girt N ends on a parapet stub post on the A/5 column cap.
+    S_CYP = G('CY_P', SHS(125, 4.5)); S_CYG = G('CY_G', CL(150, 65, 20, 3.2)); S_CYR = G('CY_R', SHS(100, 3.2)); S_CYB = G('CY_RB', RB(12))
+    S_CYS = G('CY_PS', SHS(100, 4.5))
+    bp = SEC[S_CYP]['b'] / 1000; hg = SEC[S_CYG]['h'] / 1000; bg = SEC[S_CYG]['b'] / 1000; dR = SEC[S_CYR]['h'] / 1000
+    xb0 = CY_XB - bp / 2 - 0.005
+    ZR = lambda x: tos_roof(x, EAVE_LO) - dR / 2
+    for y, t in ((CY_YS, 'S'), (CY_YN, 'N')):
+        for x in (CY_XF, CY_XB):
+            mem('C', 'CY', f'CY-{t}', 6, [x, y, BASE], [x, y, 8.35], S_CYP, f'courtyard corner post {t}', web=[1, 0, 0],
+                note='pinned base PL + 4 anchors on a pad footing; ' + ('cleat to the eave strut' if x == CY_XF else 'roof-level beam end plate'))
+        for z in (4.30, 5.70, 8.30):
+            mem('G', 'CY', f'CY-{t}', 6, [CY_X0, y, z], [xb0, y, z], S_CYG, f'courtyard side girt {t} (cantilever 0.37 m past the front post)',
+                web=[0, 1, 0], note='continuous past the front post (cleat), cleat to the back post face')
+        mem('R', 'CY', f'CY-{t}', 6, [CY_X0, y, ZR(CY_X0)], [xb0, y, ZR(xb0)], S_CYR,
+            f'courtyard roof-level beam {t} (strip purlins on top)', note='through the front post (fin plates), end plate to the back post; chord of the strip X-rod panel')
+        ya, yb = (GY[3], CY_YS) if t == 'S' else (CY_YN, GY[4])
+        xa_, xb_ = PX[0], PX[1]
+        za, zb = ZR(xa_) + 0.008, ZR(xb_) + 0.008; dr = SEC[S_CYB]['h'] / 1000 + 0.004     # rods inside the roof-level beam depth
+        mem('RB', 'CY', f'CY-{t}', 6, [xa_, ya, za], [xb_, yb, zb], S_CYB, f'courtyard strip X-rod {t}')
+        mem('RB', 'CY', f'CY-{t}', 6, [xa_, yb, za - dr], [xb_, ya, zb - dr], S_CYB, f'courtyard strip X-rod {t}')
+    # back girts: panel box on the glass line (x -2.08 .. -1.89), between the side sheets; end cleats through the sheet line to the back posts
+    xg = CY_XB + bp / 2 + hg / 2
+    for z in (4.30, 5.80):
+        mem('G', 'CY', 'CY-B', 6, [xg, 90.44, z], [xg, 95.46, z], S_CYG, 'courtyard back girt', web=[1, 0, 0],
+            note='end cleats PL8 welded to the back post faces, passing the side-wall sheet line')
+    # line A returns (inset like the facade girts), landing on the side girt / roof-level beam tips at the facade
+    xo = -4.89 + 0.005 + hg / 2                     # behind the inner sheet of the return box (x -4.99 .. -4.89), between the column flanges
+    tw4 = SEC[FSEC[FG['4']][0]]['tw'] / 2000 + 0.01; tw5 = SEC[FSEC[FG['5']][0]]['tw'] / 2000 + 0.01
+    zs5 = max(m_['p1'][2] for m_ in M if m_['role'] == 'portal column A/5') + 0.025          # on the cap plate
+    mem('C', 'CY', 'CY-F', 6, [xo, GY[4], zs5], [xo, GY[4], 8.35], S_CYS, 'parapet stub post A/5 (courtyard front return)', web=[0, 1, 0],
+        note='base plate PL12 + 4-M16 to the column A/5 cap plate')
+    for z in (4.30, 5.70, 'R', 8.30):
+        zs = ZR(xo) if z == 'R' else z; ws = (dR / 2 if z == 'R' else bg / 2) + 0.005
+        mem('G', 'CY', 'CY-F', 6, [xo, GY[3] + tw4, zs], [xo, CY_YS - ws, zs], S_CYG, 'courtyard front return girt S', web=[1, 0, 0])
+        mem('G', 'CY', 'CY-F', 6, [xo, CY_YN + ws, zs], [xo, GY[4] - (tw5 if z != 8.30 else SEC[S_CYS]['h'] / 2000 + 0.005), zs], S_CYG,
+            'courtyard front return girt N', web=[1, 0, 0])
+if not ECO:
     for y in (90.37, 95.53):     # courtyard glass +4.2 -> +8.4: mullion posts @ <=1.5 m between facade and glass line
         for x in np.linspace(-4.84, -1.99, 3):
-            mem('GF', 'MISC', 'GF-COURT', 6, [x, y, 4.2], [x, y, 8.4], S_GF, 'courtyard glass mullion', web=[1, 0, 0])
-        mem('GF', 'MISC', 'GF-COURT', 6, [-4.84, y, 8.35], [-1.99, y, 8.35], S_GF, 'courtyard glass head')
+            mem('GF', 'MISC', 'GF-COURT', 6, [x, y, 4.2], [x, y, 8.4], S_GF, 'courtyard glass mullion', web=[0, 1, 0])
+        mem('GF', 'MISC', 'GF-COURT', 6, [-4.84, y, 8.35], [-1.99, y, 8.35], S_GF, 'courtyard glass head', web=[0, 1, 0])
     for x in (np.linspace(-4.84, -0.09, 5) if not ECO else []):   # glass partition y 97.56 (+4.2 -> +6.3) and gypsum head support
         mem('GF', 'MISC', 'GF-97', 6, [x, 97.60, 4.2], [x, 97.60, 6.3], S_GF, 'Edge partition post', web=[0, 1, 0])
     if not ECO: mem('GF', 'MISC', 'GF-97', 6, [-4.84, 97.60, 6.30], [16.86, 97.60, 6.30], RHS(100, 50, 3.2), 'partition head beam +6.3 (gypsum above to rafter 5)')
@@ -512,6 +571,7 @@ def area_mm2(s):
 for s in SEC: SEC[s]['A'] = round(area_mm2(s), 1); SEC[s]['kgm'] = round(SEC[s]['A'] * 1e-6 * RHO, 2)
 def classify(m):
     r, p, s_, a = m['role'], m['pre'], m['sys'], m['asm']
+    if s_ == 'CY': return 'CY_PS' if 'stub' in r else {'C': 'CY_P', 'RB': 'CY_RB', 'R': 'CY_R'}.get(p, 'CY_G')
     if s_ == 'MAIN':
         if p in ('C', 'R', 'HN'):
             n = a[2:]; k = FG.get(n, 'X')
@@ -547,7 +607,9 @@ def classify(m):
     if s_ == 'BR': return {'J': 'BR_J', 'C': 'BR_P'}.get(p, 'BR_B')
     if s_ == 'RIB': return {'C': 'RIB_P', 'J': 'RIB_J'}.get(p) or ('RIB_X' if 'bracket' in r else 'RIB_E')
     if s_ == 'STAIR':
+        if 'head tie' in r: return 'SP_TIE'
         return {'SS': 'ST_STR', 'SB': 'ST_LB', 'TR': 'SP_ARM'}.get(p) or ('SP_COL' if 'spiral' in r else 'ST_POST')
+    if p == 'HP' and 'baluster' in r: return 'MISC_HB'
     return 'MISC_' + p
 cnt = {}
 for m in M:

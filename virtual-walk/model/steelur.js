@@ -51,7 +51,7 @@ function mat(c){if(mats[c])return mats[c];const m=T.mat.clone();
 async function build(){
   if(G)return true;
   T=findProto();if(!T){status('ยังโหลดโมเดลไม่เสร็จ');return false}
-  if(!D){status('กำลังโหลดโครงเหล็ก…');D=await fetch('eco/steel_ur.json?v='+(window.PLANV||'')).then(r=>r.json()).catch(()=>null);
+  if(!D){status('กำลังโหลดโครงเหล็ก…');D=await fetch('eco/steel_ur.json?v='+(window.PLANV||'')+'u5').then(r=>r.json()).catch(()=>null);
     if(!D){status('โหลด steel_ur.json ไม่ได้');return false}}
   G=new T.Obj();G.name='steelUR';
   for(const m of D.members){const g=new T.Geo();g.setAttribute('position',new T.Attr(geom(m),3));g.computeVertexNormals();g.computeBoundingSphere();
@@ -65,7 +65,7 @@ function status(t){info.innerHTML=t}
 function summary(){
   const us=D.members.map(m=>m.u).filter(u=>u!=null),n=c=>D.members.filter(m=>BAND(m.u)===c).length;
   legend.innerHTML='utilization: '+BANDS.map(([c,t])=>`<span style="color:${hex(c)}">■</span> ${t} (${n(c)})`).join(' ')+
-    `<br>เกิน 1.00 (ไม่ผ่าน): <b>${us.filter(u=>u>1).length}</b> ชิ้น · <span style="color:#9CA3AF">■</span> sag rod ขนาดตามรายละเอียด (${D.members.length-us.length})<br>${D.members.length} ชิ้น · ${(D.kg/1000).toFixed(1)} ตัน · UR สูงสุด <b>${Math.max(...us).toFixed(2)}</b> · คลิกชิ้นเหล็กดูค่า`;
+    `<br>เกิน 1.00 (ไม่ผ่าน): <b>${us.filter(u=>u>1).length}</b> ชิ้น${D.members.length>us.length?` · <span style="color:#9CA3AF">■</span> ไม่มีค่า UR (${D.members.length-us.length})`:''}<br>${D.members.length} ชิ้น · ${(D.kg/1000).toFixed(1)} ตัน · UR สูงสุด <b>${Math.max(...us).toFixed(2)}</b> · คลิกชิ้นเหล็กดูค่า`;
   legend.style.display='block'}
 async function setUtil(v){
   if(v&&!(await build()))return;

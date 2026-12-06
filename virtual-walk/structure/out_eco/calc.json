@@ -133,9 +133,39 @@
      "deflection total",
      0.842,
      "16.1 mm vs 1L/360 = 19.2"
+    ],
+    [
+     "cantilever end flexure 1.4D",
+     0.091,
+     "Mu 1.4 / φMn 15.0 kNm"
+    ],
+    [
+     "cantilever end shear 1.4D",
+     0.01,
+     "Vu 1.3 / φVn 127.0 kN"
+    ],
+    [
+     "cantilever end flexure 1.2D+1.6L",
+     0.078,
+     "Mu 1.2 / φMn 15.0 kNm"
+    ],
+    [
+     "cantilever end shear 1.2D+1.6L",
+     0.009,
+     "Vu 1.1 / φVn 127.0 kN"
+    ],
+    [
+     "cantilever end deflection live",
+     0.0,
+     "0.0 mm vs 2L/360 = 10.3"
+    ],
+    [
+     "cantilever end deflection total",
+     0.104,
+     "1.1 mm vs 2L/360 = 10.3"
     ]
    ],
-   "note": "edge beam span 6.9 m (9.0 m entrance bay has a mid post), half ribbon width 1.0 m, DL 0.35 kPa, L/360 total"
+   "note": "edge beam span 6.9 m (9.0 m entrance bay has a mid post), half ribbon width 1.0 m, DL 0.35 kPa, L/360 total; cantilever ends 1.65 m (y 66.1) / 1.85 m (y 119.1) past grids 1 / 8 + end cap"
   },
   "RIB_X": {
    "sec": "RHS150x75x3.2",
@@ -607,28 +637,48 @@
    "note": "landing post H 2.7 m"
   },
   "SP_COL": {
-   "sec": "CHS165.2x5",
-   "ur": 0.395,
+   "sec": "CHS165.2x7.1",
+   "ur": 0.762,
    "checks": [
     [
-     "axial + overturning",
-     0.395,
-     "Nu 38 kN, Mu 9.5 kNm (propped head)"
+     "SP1 axial + overturning",
+     0.399,
+     "Nu 80 / φPn 397 kN, Mu 8.3 / φMn 37.6 kNm, L 6.3 m"
+    ],
+    [
+     "SP2 axial + overturning",
+     0.762,
+     "Nu 91 / φPn 634 kN, Mu 25.9 / φMn 37.6 kNm, L 3.2 m"
     ]
    ],
-   "note": "CHS centre column, head tied to the bridge south beam"
+   "note": "eco spirals SP1 / SP2 (model/eco geometry), half-turn pattern load, head propped"
   },
   "SP_ARM": {
    "sec": "H150x75x5x7",
-   "ur": 0.206,
+   "ur": 0.411,
    "checks": [
     [
-     "cantilever arm",
-     0.206,
-     "Mu 4.27 kNm (tread + 1.3 kN point at tip)"
+     "SP1 arm flexure",
+     0.23,
+     "Mu 4.85 / φMn 21.10 kNm, cantilever 1.19 m (tread + 1.3 kN at tip)"
+    ],
+    [
+     "SP1 arm deflection",
+     0.107,
+     "0.7 mm vs 2L/360"
+    ],
+    [
+     "SP2 arm flexure",
+     0.411,
+     "Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
+    ],
+    [
+     "SP2 arm deflection",
+     0.249,
+     "2.5 mm vs 2L/360"
     ]
    ],
-   "note": "tread arm cantilever 1.29 m"
+   "note": "eco spiral tread arms, SP2 governs (R 1.9)"
   },
   "WP_G1": {
    "sec": "H250x125x6x9",
@@ -1943,8 +1993,8 @@
    "checks": [
     [
      "compression",
-     0.54,
-     "Nu 45 kN, L 9.0 m"
+     0.682,
+     "Nu 57 kN, L 9.0 m"
     ],
     [
      "KL/r ≤ 200",
@@ -1952,7 +2002,264 @@
      ""
     ]
    ],
-   "note": "low eave strut line A, 4 bays (9.0 m lobby bay governs) into node A/4"
+   "note": "low eave strut line A, 4 bays (9.0 m lobby bay governs) into node A/4; + courtyard front-post props 2 x 6.0 kN"
+  },
+  "SAG": {
+   "sec": "RB12",
+   "ur": 0.526,
+   "checks": [
+    [
+     "tension gravity 1.2D+1.6Lr",
+     0.526,
+     "Tu 12.7 / φTn 24.2 kN (8 purlins x 8.5 kN x (sin5° + 0.10))"
+    ],
+    [
+     "tension uplift 0.9D+1.6W",
+     0.28,
+     "Tu 6.8 kN (Z thrust 0.10 W)"
+    ]
+   ],
+   "note": "1 sag row(s), eave -> ridge, ridge ends tied across (balanced), threaded ends"
+  },
+  "MISC_HR": {
+   "sec": "CHS48.6x3.2",
+   "ur": 0.309,
+   "checks": [
+    [
+     "flexure line load",
+     0.155,
+     "Mu 0.22 / φMn 1.40 kNm, post spacing 1.2 m"
+    ],
+    [
+     "flexure point load",
+     0.309,
+     "Mu 0.43 kNm"
+    ],
+    [
+     "deflection",
+     0.137,
+     "1.4 mm vs L/120"
+    ]
+   ],
+   "note": "top rail continuous over posts @ <= 1.2 m (deck, walkway) / one tread (spiral, 0.41-0.51 m); checked as simple span 1.2 m"
+  },
+  "MISC_HP": {
+   "sec": "SHS50x50x3.2",
+   "ur": 0.769,
+   "checks": [
+    [
+     "cantilever flexure",
+     0.769,
+     "Mu 1.79 / φMn 2.32 kNm, h 1.24 m"
+    ],
+    [
+     "deflection top",
+     0.63,
+     "13.0 mm vs h/60"
+    ]
+   ],
+   "note": "guard post cantilever from the beam / joist top flange, h 1.24 m max (top of steel -> rail), posts @ <= 1.2 m (base plate checked in connections)"
+  },
+  "MISC_HB": {
+   "sec": "SHS50x50x3.2",
+   "ur": 0.558,
+   "checks": [
+    [
+     "cantilever flexure",
+     0.558,
+     "Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+    ],
+    [
+     "deflection top",
+     0.332,
+     "5.0 mm vs h/60"
+    ]
+   ],
+   "note": "spiral baluster on each tread arm tip, h 0.90 m, rail span 0.51 m; the tread plate welded to arm + column takes the base torsion"
+  },
+  "BR_P": {
+   "sec": "SHS100x100x3.2",
+   "ur": 0.357,
+   "checks": [
+    [
+     "axial",
+     0.19,
+     "Nu 39 / φPn 205 kN, L 2.85 m"
+    ],
+    [
+     "KL/r ≤ 200",
+     0.357,
+     "KL/r 71"
+    ]
+   ],
+   "note": "trib 1/3 of the walkway 3.0 m2 + guard"
+  },
+  "SP_TIE": {
+   "sec": "SHS100x100x4.5",
+   "ur": 0.17,
+   "checks": [
+    [
+     "axial (tension / compression)",
+     0.015,
+     "Nu 4.9 / φPn 333 kN, L 1.35 m"
+    ],
+    [
+     "KL/r ≤ 200",
+     0.17,
+     "KL/r 34"
+    ]
+   ],
+   "note": "SP1 column head prop: overturning of the half-turn pattern 13.8 kNm over H 6.3 m + 2 % of Nu 80 kN"
+  },
+  "CY_P": {
+   "sec": "SHS125x125x4.5",
+   "ur": 0.727,
+   "checks": [
+    [
+     "front axial + biaxial 1.2D + 1.6W",
+     0.244,
+     "Nu 5.0 / φPn 156 kN, Mux 1.6 Muy 3.3 / φMn 21.6 kNm"
+    ],
+    [
+     "front gravity 1.2D + 1.6Lr",
+     0.035,
+     "Nu 5.4 kN"
+    ],
+    [
+     "front deflection span W",
+     0.185,
+     "8.9 mm vs H/150"
+    ],
+    [
+     "front deflection top W",
+     0.292,
+     "5.1 mm vs 2L/150"
+    ],
+    [
+     "back axial + biaxial 1.2D + 1.6W",
+     0.389,
+     "Nu 5.5 / φPn 156 kN, Mux 5.5 Muy 2.5 / φMn 21.6 kNm"
+    ],
+    [
+     "back gravity 1.2D + 1.6Lr",
+     0.038,
+     "Nu 5.9 kN"
+    ],
+    [
+     "back deflection span W",
+     0.313,
+     "15.1 mm vs H/150"
+    ],
+    [
+     "back deflection top W",
+     0.595,
+     "10.3 mm vs 2L/150"
+    ],
+    [
+     "KL/r ≤ 200",
+     0.727,
+     "KL/r 145"
+    ]
+   ],
+   "note": "4 corner posts (front inside the pier box, 125 max: eave strut clearance), pinned base -0.2, propped at +7.05 (front y: cleat to the eave strut; back y and all x: roof-level beam + strip X-rods), top +8.35; side wall 0.68 kPa (Cf 1.5), panel / returns 0.55 kPa; props front Ry 3.8 kN, back Rx 3.6 kN (service)"
+  },
+  "CY_G": {
+   "sec": "C150x50x20x3.2",
+   "ur": 0.77,
+   "checks": [
+    [
+     "side flexure 1.6W",
+     0.152,
+     "Mu 0.85 kNm, L 2.11 m, w 0.95 kN/m (suction: R-factor)"
+    ],
+    [
+     "side deflection W",
+     0.03,
+     "0.4 mm"
+    ],
+    [
+     "side front overhang flexure 1.6W",
+     0.019,
+     "Mu 0.10 kNm, L 0.37 m, w 0.95 kN/m (suction: R-factor)"
+    ],
+    [
+     "side front overhang deflection W",
+     0.001,
+     "0.0 mm"
+    ],
+    [
+     "back flexure 1.6W",
+     0.77,
+     "Mu 4.30 kNm, L 5.02 m, w 0.85 kN/m (suction: R-factor)"
+    ],
+    [
+     "back deflection W",
+     0.358,
+     "12.0 mm"
+    ],
+    [
+     "front return flexure 1.6W",
+     0.094,
+     "Mu 0.52 kNm, L 1.85 m, w 0.77 kN/m (suction: R-factor)"
+    ],
+    [
+     "front return deflection W",
+     0.016,
+     "0.2 mm"
+    ],
+    [
+     "side overhang axial (return girt reaction)",
+     0.007,
+     "Nu 1.1 / φPn 154 kN"
+    ]
+   ],
+   "note": "courtyard girts: side walls, glass-line panel, line A front returns (top girt N cantilevers 1.8 m past the post)"
+  },
+  "CY_R": {
+   "sec": "SHS75x75x2.3",
+   "ur": 0.651,
+   "checks": [
+    [
+     "axial + biaxial",
+     0.651,
+     "Nu 5.8 kN, Mux 0.44 / 4.0, Muy 2.07 / 4.0 kNm"
+    ],
+    [
+     "deflection D+L",
+     0.21,
+     "1.2 mm"
+    ]
+   ],
+   "note": "roof-level beam of each side wall: strip purlins (span 1.85 m) on top, side wall wind, back-post prop into the strip X-rod panel"
+  },
+  "CY_RB": {
+   "sec": "RB12",
+   "ur": 0.388,
+   "checks": [
+    [
+     "tension (threaded)",
+     0.388,
+     "Tu 9 kN, L 2.4 m"
+    ]
+   ],
+   "note": "courtyard strip X-rod: back-post prop Rx 3.6 kN (1.6W) as panel shear into rafter 4 / 5"
+  },
+  "CY_PS": {
+   "sec": "SHS75x75x2.3",
+   "ur": 0.353,
+   "checks": [
+    [
+     "cantilever flexure 1.6W",
+     0.353,
+     "Mu 1.42 / φMn 4.02 kNm, h 1.33 m"
+    ],
+    [
+     "deflection top W",
+     0.21,
+     "3.7 mm vs 2h/150"
+    ]
+   ],
+   "note": "parapet stub post on the column A/5 cap (base plate PL12 + 4-M16), carries the courtyard return top girt N"
   }
  }
 }

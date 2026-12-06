@@ -1064,6 +1064,33 @@
  },
  {
   "what": [
+   "COLORBOND_white_0.47",
+   "ZINCALUME_0.42_parapet"
+  ],
+  "member": "P049",
+  "grp": "PUR9",
+  "sec": "C200x75x25x4.5",
+  "role": "strip purlin bay 4-5 (rafter -> courtyard frame)",
+  "hits": 2,
+  "category": "wall/cladding",
+  "at": [
+   -4.38,
+   90.2,
+   7.07
+  ],
+  "min": [
+   -4.38,
+   90.2,
+   7.07
+  ],
+  "max": [
+   -4.38,
+   90.2,
+   7.07
+  ]
+ },
+ {
+  "what": [
    "hold_2"
   ],
   "member": "G044",

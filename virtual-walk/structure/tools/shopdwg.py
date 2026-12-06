@@ -106,8 +106,8 @@ NOTES = ['GENERAL NOTES',
          '10. Do not scale from drawings. Grids and levels from ' + ('model/eco' if paths.ECO else 'model mz19 (virtual-walk/model)') + '.']
 
 # ================================================================ GA sheets
-COLS = dict(MAIN='#b0281a', ROOF='#1f6fb2', BRACE='#108060', WALL='#6d7a80', FL2='#c2560f', RIB='#d35400', BD='#7a3a9c', CM='#a5830a', BR='#a5830a', STAIR='#237a40', MISC='#55616b')
-LAYER = dict(MAIN='STEEL', ROOF='SECONDARY', BRACE='BRACE', WALL='SECONDARY', FL2='STEEL', RIB='STEEL', BD='STEEL', CM='STEEL', BR='STEEL', STAIR='STEEL', MISC='SECONDARY')
+COLS = dict(MAIN='#b0281a', ROOF='#1f6fb2', BRACE='#108060', WALL='#6d7a80', FL2='#c2560f', RIB='#d35400', BD='#7a3a9c', CM='#a5830a', BR='#a5830a', STAIR='#237a40', MISC='#55616b', CY='#2a8f99')
+LAYER = dict(MAIN='STEEL', ROOF='SECONDARY', BRACE='BRACE', WALL='SECONDARY', FL2='STEEL', RIB='STEEL', BD='STEEL', CM='STEEL', BR='STEEL', STAIR='STEEL', MISC='SECONDARY', CY='STEEL')
 def ga_plan(no, title, sel, scale, origin, zcut=None, marks=True, extra=None):
     cv = Canvas(title, no, f'1:{scale}', dxf=True); s = 1000 / scale
     ox, oy = origin
