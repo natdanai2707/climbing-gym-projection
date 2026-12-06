@@ -177,6 +177,8 @@ code{font-family:var(--f-mono);font-size:.85em}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
+const SET=new URLSearchParams(location.search).get('set')==='full'?'full':'eco',OUT=SET==='eco'?'../out_eco/':'../out/',MP=SET==='eco'?'eco/':'';
+if(SET==='eco')addEventListener('DOMContentLoaded',()=>{const h=document.querySelector('h1'),t=h&&h.nextElementSibling;if(h)h.textContent='Active Space Hat Yai · โครงเหล็ก eco lean V12';if(t)t.innerHTML='ไม่มีชั้น 2 แนวหน้า · 59.6 ตัน · สีตาม UR · <a href="?set=full">ดูแบบเต็ม</a>'});
 const SYS={MAIN:['โครงหลัก','#b23a26'],ROOF:['แป / sag rod','#2e7fb8'],BRACE:['Bracing / strut','#14957a'],WALL:['Girt','#7b8a90'],
   FL2:['Front L2','#d9661c'],BD:['พื้น bouldering +6.3','#8a46ad'],CM:['Co-working mezz','#b8930b'],BR:['ทางเชื่อม','#c9a21a'],STAIR:['บันได','#2a8a4a'],MISC:['ราว / กรอบกระจก','#5d6d7e']};
 const PH={1:'1 โครงหลัก',2:'2 หลังคา/ผนัง',3:'3 Front L2',4:'4 พื้น/mezz',5:'5 บันได',6:'6 งานรอง'};
@@ -191,7 +193,7 @@ const $=id=>document.getElementById(id);
 // gallery
 const gal=$('gal');
 for(const [f,c] of IMGS){const fig=document.createElement('figure');const im=document.createElement('img');im.loading='lazy';im.alt=c;
-  im.src='img/'+f; im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src='../out/p3/'+f}};
+  im.src='img/'+f; im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src=OUT+'p3/'+f}};
   im.onclick=()=>{$('zimg').src=im.src;$('zoom').hidden=false};fig.append(im);const cap=document.createElement('figcaption');cap.textContent=f.replace('.png','')+' · '+c;fig.append(cap);gal.append(fig)}
 $('zoom').onclick=()=>{$('zoom').hidden=true};
 
@@ -280,7 +282,7 @@ function urColor(m){const u=urOf(m);if(u==null)return '#9aa3a6';return u<.5?'#3c
 $('urm').onchange=()=>rebuild();
 // arch overlay
 async function loadArch(){
-  const meta=await getJSON(['arch/geo.json','../../model/geo.json']);const buf=await getBuf(['arch/geo.wasm','../../model/geo.bin']);
+  const meta=await getJSON(['arch/geo.json','../../model/'+MP+'geo.json']);const buf=await getBuf(['arch/geo.wasm','../../model/'+MP+'geo.bin']);
   if(!meta||!buf){$('status').textContent='โหลดโมเดลสถาปัตย์ไม่ได้ (แสดงเฉพาะเหล็ก)';return}
   const byL={};
   for(const ch of meta.chunks){if(ch.t!==undefined)continue;const lay=ch.k.split('#')[0];if(!ALAY.includes(lay))continue;
@@ -316,13 +318,13 @@ function show(m){const s=L.sections[m.sec];const c=$('card');c.hidden=false;hl(m
   <dt>Assembly</dt><dd>${AS&&AS.amark[m.id]?AS.amark[m.id]:'-'}</dd><dt>กลุ่ม</dt><dd>${m.grp||'-'}</dd><dt>UR</dt><dd>${urOf(m)!=null?urOf(m).toFixed(2):'– (nominal / detailing)'}</dd>${UR[m.grp]&&UR[m.grp].checks.length?`<dt>คุม</dt><dd>${(()=>{const c=UR[m.grp].checks.reduce((a,b)=>b[1]>a[1]?b:a);return c[0]+': '+c[2]})()}</dd>`:''}
   <dt>ระบบ</dt><dd>${SYS[m.sys][0]}</dd><dt>Phase</dt><dd>${PH[m.ph]}</dd><dt>จุดเริ่ม</dt><dd>${f(m.p0)}</dd><dt>จุดจบ</dt><dd>${f(m.p1)}</dd>${m.note?`<dt>หมายเหตุ</dt><dd>${m.note}</dd>`:''}</dl>`}
 (async()=>{
-  L=await getJSON(['data/layout.json','../out/layout.json']);
+  L=await getJSON(['data/layout.json',OUT+'layout.json']);
   if(!L){$('status').textContent='โหลด layout.json ไม่ได้';return}
-  UR=await getJSON(['data/ur.json','../out/ur.json'])||{};members=L.members;rebuild();report();
-  CN=await getJSON(['data/connections.json','../out/connections.json']);buildConn();reportConn();
-  AS=await getJSON(['data/assemblies.json','../out/assemblies.json']);report5();
+  UR=await getJSON(['data/ur.json',OUT+'ur.json'])||{};members=L.members;if(new URLSearchParams(location.search).get('ur')!=='0'&&SET==='eco')$('urm').checked=true;rebuild();report();
+  CN=await getJSON(['data/connections.json',OUT+'connections.json']);buildConn();reportConn();
+  AS=await getJSON(['data/assemblies.json',OUT+'assemblies.json']);report5();
   
-  const cl=await getJSON(['data/clash.json','../out/clash_P3-r1.json'])||[];$('ncl').textContent=cl.length;
+  const cl=await getJSON(['data/clash.json',OUT+'clash_P3-r1.json'])||[];$('ncl').textContent=cl.length;
   const sg=new THREE.SphereGeometry(.18,10,8),sm=new THREE.MeshBasicMaterial({color:0xff2a2a,depthTest:false});
   for(const c of cl){const s=new THREE.Mesh(sg,sm);s.position.copy(T(...c.at));s.renderOrder=8;clashGroup.add(s)}
   $('status').textContent='กำลังโหลดโมเดลสถาปัตย์ mz19…';loadArch()})();
@@ -369,20 +371,20 @@ function reportConn(){if(!CN)return;const by={};for(const c of CN.connections)(b
   const urmax=Math.max(...CN.connections.map(c=>c.ur));
   $('cnsum').innerHTML=`${CN.connections.length} จุดต่อ · แผ่นเหล็ก ${CN.parts.length} แผ่น <b>${(S.plates_kg/1000).toFixed(2)} ตัน</b> · สลักเกลียว + anchor ${S.n_bolts} ตัว · UR สูงสุด ${urmax.toFixed(2)} · รอยเชื่อม ${wl}<br>คลิกแผ่นเหล็กสีเทาใน 3D เพื่อดูการตรวจของจุดต่อนั้น · มุมมองสำเร็จรูป Knee A/2, ฐาน A/2, Apex 2, Brace B3-4`;
   const g=$('gal4');g.innerHTML='';for(const [f,c] of [['P4-01_knee.png','Knee: haunch end plate + F10T + stiffener'],['P4-02_base_fixed.png','ฐาน fixed: PL + anchor + stiffener + shear lug'],['P4-03_apex.png','Apex end plate'],['P4-04_brace_gusset.png','Gusset CHS X-brace bay 3–4']]){
-    const fig=document.createElement('figure');const im=document.createElement('img');im.loading='lazy';im.alt=c;im.src='img/'+f;im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src='../out/p4/'+f}};
+    const fig=document.createElement('figure');const im=document.createElement('img');im.loading='lazy';im.alt=c;im.src='img/'+f;im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src=OUT+'p4/'+f}};
     im.onclick=()=>{$('zimg').src=im.src;$('zoom').hidden=false};fig.append(im);const cap=document.createElement('figcaption');cap.textContent=c;fig.append(cap);g.append(fig)}}
-async function report5(){const X=await getJSON(['data/deliverables.json','../out/deliverables.json']);if(!X)return;
+async function report5(){const X=await getJSON(['data/deliverables.json',OUT+'deliverables.json']);if(!X)return;
   const h=['<thead><tr><th>ไฟล์</th><th>เนื้อหา</th><th>ขนาด</th></tr></thead><tbody>'];
   for(const d of X.files)h.push(`<tr><td class="m">${d.name}</td><td>${d.what}</td><td class="m">${d.size}</td></tr>`);
   $('tdl').innerHTML=h.join('')+'</tbody>';
-  const pdfURL=await fetch('ShopDrawings_A3.pdf',{method:'HEAD'}).then(r=>r.ok?'ShopDrawings_A3.pdf':'../out/ActiveSpace_Steel_ShopDrawings_A3.pdf').catch(()=>'../out/ActiveSpace_Steel_ShopDrawings_A3.pdf');
+  const pdfURL=await fetch('ShopDrawings_A3.pdf',{method:'HEAD'}).then(r=>r.ok?'ShopDrawings_A3.pdf':OUT+'ActiveSpace_Steel_ShopDrawings_A3.pdf').catch(()=>OUT+'ActiveSpace_Steel_ShopDrawings_A3.pdf');
   $('p5sum').innerHTML=X.summary+`<br><a href="${pdfURL}" target="_blank" rel="noopener">เปิด shop drawing PDF (A3)</a> · ไฟล์ IFC / DXF / NC1 / Excel อยู่ใน repo <code>virtual-walk/structure/out/</code>`;
   const tb=['<thead><tr><th>กลุ่ม</th><th>ชนิด</th><th>จำนวน</th><th>สถานะ</th></tr></thead><tbody>'];for(const r of X.clash)tb.push(`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="m">${r[2]}</td><td>${r[3]}</td></tr>`);
   $('tcf').innerHTML=tb.join('')+'</tbody>';
   const g=$('gal5');g.innerHTML='';for(const [f,c] of X.pages){const fig=document.createElement('figure');const im=document.createElement('img');im.loading='lazy';im.alt=c;im.src='img/'+f;
-    im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src='../out/p5/'+f}};im.onclick=()=>{$('zimg').src=im.src;$('zoom').hidden=false};fig.append(im);const cap=document.createElement('figcaption');cap.textContent=c;fig.append(cap);g.append(fig)}}
+    im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src=OUT+'p5/'+f}};im.onclick=()=>{$('zimg').src=im.src;$('zoom').hidden=false};fig.append(im);const cap=document.createElement('figcaption');cap.textContent=c;fig.append(cap);g.append(fig)}}
 async function report(){
-  const C=await getJSON(['data/calc.json','../out/calc.json']);const P3=await getJSON(['data/p3_summary.json','../out/p3_summary.json']);
+  const C=await getJSON(['data/calc.json',OUT+'calc.json']);const P3=await getJSON(['data/p3_summary.json',OUT+'p3_summary.json']);
   if(!C||!P3)return;const c=C.calc;const f2=x=>(+x).toFixed(2);
   $('q').textContent=f2(C.q);$('qh').textContent=f2(C.qh_hi);$('ql').textContent=f2(C.qh_lo);
   const pill=u=>`<span class="pill ${u>1.0?'bad':u>0.95?'ask':'rec'}">${f2(u)}</span>`;
