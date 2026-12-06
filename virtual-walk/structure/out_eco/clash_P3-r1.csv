@@ -1,6 +1,5 @@
 member,group,section,role,category,object,hits,x,y,z,xmin,ymin,zmin,xmax,ymax,zmax
 C014,MF_LO_COL,BH550x200x6x10,"portal column B/7",interior,*15/Aluminium-matte/Aluminum_Anodized_DarkGray#1,3288,16.61,110.67,1.91,16.46,110.56,0.0,16.91,110.74,3.23
-B058,CM_B9,H450x200x9x14,"mezz 9.0 m beam x6.76",interior,Aluminum_Anodized_Clear#2/CarPaint_Matte_Black#2,3215,6.68,90.75,3.75,6.67,90.0,3.63,6.71,96.2,4.03
 G042,GIRT,C200x75x20x3.2,"girt B 2-3",climbing wall,FURN_black/hold_2/hold_3,431,16.89,76.14,5.2,16.87,74.79,5.17,16.91,77.03,5.23
 G037,GIRT,C200x75x20x3.2,"girt B 1-2",climbing wall,CW_white/FURN_black/hold_1,405,16.88,72.42,11.2,16.8,70.31,11.17,16.91,74.29,11.23
 G034,GIRT,C200x75x20x3.2,"girt B 1-2",climbing wall,CW_band_red/hold_0/hold_1,356,16.88,72.31,6.7,16.84,70.79,6.67,16.91,74.42,6.73
@@ -26,7 +25,6 @@ C001,MF_HI_END_COL,BH600x150x6x10,"portal column A/1",glass,Glass_Window_Neutral
 C005,MF_HI_COL,BH550x200x6x16,"portal column A/3",wall/cladding,COLORBOND_white_0.47/Material3#1,9,-4.9,81.59,5.24,-4.94,81.46,3.8,-4.84,81.63,14.98
 C012,MF_LO_COL,BH550x200x6x10,"portal column B/6",interior,Concrete_Raw,9,16.81,104.02,2.47,16.71,104.0,0.0,16.91,104.07,6.3
 C014,MF_LO_COL,BH550x200x6x10,"portal column B/7",wall/cladding,COLORBOND_white_0.47/Material3#1/ZINCALUME_0.42_parapet,9,16.87,110.69,3.83,16.85,110.64,0.2,16.94,110.71,7.03
-VB019,BD_BR,CHS139.8x4.5,"deck side brace (N-S)",climbing wall,hold_grey,9,-1.41,68.51,1.62,-1.45,68.47,1.58,-1.39,68.56,1.66
 C012,MF_LO_COL,BH550x200x6x10,"portal column B/6",wall/cladding,COLORBOND_white_0.47/Material3#1/ZINCALUME_0.42_parapet,8,16.86,104.09,4.18,16.85,104.05,0.2,16.86,104.11,7.03
 C016,MF_LO_END_COL,BH500x150x6x10,"portal column B/8",wall/cladding,COLORBOND_white_0.47/Material3#1/ZINCALUME_0.42_parapet,8,16.86,117.29,4.18,16.85,117.25,0.2,16.86,117.31,7.03
 G018,GIRT,C200x75x20x3.2,"girt A 3-4",wall/cladding,COLORBOND_white_0.47,8,-4.89,83.43,5.23,-4.89,81.74,5.21,-4.89,85.49,5.23
@@ -42,7 +40,7 @@ P049,PUR9,C200x75x25x4.5,"strip purlin bay 4-5 (rafter -> courtyard frame)",wall
 G044,GIRT,C200x75x20x3.2,"girt B 2-3",climbing wall,hold_2,2,16.87,76.26,8.18,16.87,76.26,8.18,16.87,76.26,8.18
 B034,RIB_E,RHS150x75x3.2,"ribbon inner edge y110.65-111.12",glass,Glass_Window_Neutral#3,2,-1.96,110.83,2.8,-1.96,110.83,2.8,-1.96,110.83,2.8
 B036,RIB_E,RHS150x75x3.2,"ribbon inner edge y111.12-117.25",interior,Aluminum_Anodized_DarkGray,2,-1.99,114.34,2.78,-1.99,114.34,2.78,-1.99,114.34,2.78
-B060,CM_B9,H450x200x9x14,"mezz 9.0 m beam x10.72",interior,Concrete_Raw,2,10.71,94.85,4.0,10.71,94.85,4.0,10.71,94.85,4.0
+B060,CM_B9,H400x200x8x13,"mezz 9.0 m beam x10.75",interior,Concrete_Raw,2,10.71,94.85,4.0,10.71,94.85,4.0,10.71,94.85,4.0
 B065,BR_B,H200x100x5.5x8,"bridge south beam (y 95.55)",interior,CarPaint_Matte_Black#2,2,6.7,95.56,3.95,6.7,95.56,3.88,6.71,95.56,4.02
 C002,MF_HI_END_COL,BH600x150x6x10,"portal column B/1",wall/cladding,COLORBOND_white_0.47,1,16.41,67.69,9.11,16.41,67.69,9.11,16.41,67.69,9.11
 C003,MF_HI_COL,BH550x200x6x16,"portal column A/2",wall/cladding,Material3#1,1,-4.67,74.59,14.98,-4.67,74.59,14.98,-4.67,74.59,14.98
@@ -53,5 +51,5 @@ VB001,ROD_WALL_HI,CHS114.3x4.5,"wall X-brace B3-4 half",interior,Concrete_Raw,1,
 VB008,ROD_WALL_HI,CHS114.3x4.5,"wall X-brace B3-4 half",wall/cladding,Material3#1,1,16.68,81.59,14.98,16.68,81.59,14.98,16.68,81.59,14.98
 G056,GIRT,C200x75x20x3.2,"girt B 3-4",wall/cladding,COLORBOND_white_0.47,1,16.81,81.73,12.67,16.81,81.73,12.67,16.81,81.73,12.67
 J004,BD_J,H300x150x6.5x9,"bouldering deck joist x5.38",climbing wall,CW_white,1,5.37,69.63,6.0,5.37,69.63,6.0,5.37,69.63,6.0
-B061,CM_B9,H450x200x9x14,"mezz 9.0 m beam x12.70",interior,Concrete_Raw,1,12.74,94.87,4.0,12.74,94.87,4.0,12.74,94.87,4.0
-B062,CM_B9,H450x200x9x14,"mezz 9.0 m beam x14.68",interior,Concrete_Raw,1,14.77,94.84,4.0,14.77,94.84,4.0,14.77,94.84,4.0
+B061,CM_B9,H400x200x8x13,"mezz 9.0 m beam x12.72",interior,Concrete_Raw,1,12.74,94.87,4.0,12.74,94.87,4.0,12.74,94.87,4.0
+B062,CM_B9,H400x200x8x13,"mezz 9.0 m beam x14.69",interior,Concrete_Raw,1,14.77,94.84,4.0,14.77,94.84,4.0,14.77,94.84,4.0

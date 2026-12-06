@@ -401,77 +401,77 @@
    "note": "deck lateral 30.5 kN (2.5 % gravity + climbers), 2 planes"
   },
   "CM_B9": {
-   "sec": "H450x200x9x14",
-   "ur": 0.757,
+   "sec": "H400x200x8x13",
+   "ur": 0.949,
    "checks": [
     [
      "flexure 1.4D",
-     0.377,
-     "Mu 139.7 / φMn 370.2 kNm"
+     0.471,
+     "Mu 137.6 / φMn 292.4 kNm"
     ],
     [
      "shear 1.4D",
-     0.104,
-     "Vu 62.1 / φVn 595.4 kN"
+     0.13,
+     "Vu 61.2 / φVn 470.4 kN"
     ],
     [
      "flexure 1.2D+1.6L",
-     0.757,
-     "Mu 280.1 / φMn 370.2 kNm"
+     0.949,
+     "Mu 277.5 / φMn 292.4 kNm"
     ],
     [
      "shear 1.2D+1.6L",
-     0.209,
-     "Vu 124.5 / φVn 595.4 kN"
+     0.262,
+     "Vu 123.4 / φVn 470.4 kN"
     ],
     [
      "deflection live",
-     0.506,
-     "12.6 mm vs 1L/360 = 25.0"
+     0.71,
+     "17.7 mm vs 1L/360 = 25.0"
     ],
     [
      "deflection total",
-     0.673,
-     "25.2 mm vs 1L/240 = 37.5"
+     0.94,
+     "35.2 mm vs 1L/240 = 37.5"
     ],
     [
      "vibration walking ap/g ≤ 0.5 %",
-     0.31,
-     "fn 9.2 Hz, W 247 kN, ap/g 0.16 %"
+     0.478,
+     "fn 8.0 Hz, W 244 kN, ap/g 0.24 %"
     ]
    ],
-   "note": "span 9.0 m @ 1.98 m, simple"
+   "note": "span 9.0 m @ 1.97 m, simple"
   },
   "CM_P": {
-   "sec": "H400x200x8x13",
-   "ur": 0.898,
+   "sec": "H450x200x9x14",
+   "ur": 0.895,
    "checks": [
     [
      "flexure",
-     0.898,
-     "Mu 263 / φMn 292 kNm"
+     0.895,
+     "Mu 331 / φMn 370 kNm"
     ],
     [
      "shear",
-     0.704,
-     "Vu 331 / φVn 470 kN"
+     0.538,
+     "Vu 320 / φVn 595 kN"
     ],
     [
      "deflection live (cantilever tip / span)",
-     0.424,
-     "3.3 mm"
+     0.399,
+     "3.0 mm"
     ]
    ],
-   "note": "continuous over columns x 8.15 / 11.60, cantilever 1.39 m to x 6.76"
+   "note": "continuous over columns x 8.15 / 11.60, cantilever 1.34 m to x 6.81"
   },
   "CM_C": {
    "sec": "H194x150x6x9",
-   "ur": 0.533,
+   "ur": 0.528,
    "checks": [
     [
      "axial",
-     0.533,
-     "Nu 312 / φPn 586 kN, KL/r 86"
+     0.528,
+     "Nu 310 / φPn 586 kN, KL/r 86"
     ]
    ],
    "note": "H 3.1 m, two 9 m beam reactions x 1.25 continuity"
@@ -648,7 +648,7 @@
     [
      "SP2 axial + overturning",
      0.762,
-     "Nu 91 / φPn 634 kN, Mu 25.9 / φMn 37.6 kNm, L 3.2 m"
+     "Nu 92 / φPn 634 kN, Mu 25.9 / φMn 37.6 kNm, L 3.2 m"
     ]
    ],
    "note": "eco spirals SP1 / SP2 (model/eco geometry), half-turn pattern load, head propped"
@@ -767,7 +767,7 @@
    "checks": [
     [
      "span 7.2 m wind + axial",
-     0.846,
+     0.845,
      "Mu 22.0 kNm, Nu 45 kN"
     ],
     [
@@ -777,8 +777,8 @@
     ],
     [
      "gravity 1.2D+1.6L",
-     0.239,
-     "Nu 70 kN"
+     0.237,
+     "Nu 69 kN"
     ]
    ],
    "note": "spans [7.2], trib 4.5 m, wind 0.47 kPa"
@@ -1183,13 +1183,13 @@
    "checks": [
     [
      "column N+M (H1-1)",
-     0.72,
-     "grid 4 1.2D+1.6W3+0.5L+0.5Lr: Nu 123 kN / φPn 1211, Mu 181 / φMn 270 kNm"
+     0.719,
+     "grid 4 1.2D+1.6W3+0.5L+0.5Lr: Nu 121 kN / φPn 1211, Mu 181 / φMn 270 kNm"
     ],
     [
      "column shear",
      0.071,
-     "grid 4 0.9D+1.6W2: Vu 33 / φVn 470 kN"
+     "grid 4 0.9D+1.6W2: Vu 34 / φVn 470 kN"
     ],
     [
      "rafter N+M",
@@ -1227,26 +1227,26 @@
     "88.45": {
      "D": {
       "A": [
-       7.7,
+       7.6,
        70.1,
-       -42.5
+       -42.3
       ],
       "B": [
-       -7.7,
-       150.8,
-       24.5
+       -7.6,
+       149.6,
+       24.6
       ]
      },
      "L": {
       "A": [
        2.1,
        0.2,
-       -12.0
+       -11.9
       ],
       "B": [
        -2.1,
-       84.4,
-       -6.8
+       84.0,
+       -6.7
       ]
      },
      "Lr": {
@@ -1362,7 +1362,7 @@
     ],
     [
      "haunch N+M",
-     0.714,
+     0.713,
      "grid 5 1.2D+1.6Lr+0.5L: Nu 51 kN / φPn 794, Mu 217 / φMn 319 kNm"
     ],
     [
@@ -1381,13 +1381,13 @@
     "97.45": {
      "D": {
       "A": [
-       20.7,
+       20.6,
        56.8,
        0.0
       ],
       "B": [
-       -20.7,
-       135.4,
+       -20.6,
+       134.2,
        0.0
       ]
      },
@@ -1399,8 +1399,8 @@
       ],
       "B": [
        -2.0,
-       83.2,
-       -0.0
+       82.8,
+       0.0
       ]
      },
      "Lr": {
@@ -1480,7 +1480,7 @@
   },
   "MF_LO_MEZZ_RAF": {
    "sec": "BH550x150x6x10",
-   "ur": 0.714,
+   "ur": 0.713,
    "checks": [],
    "note": "see MF_LO_MEZZ_COL"
   },
@@ -2083,7 +2083,7 @@
    "checks": [
     [
      "axial",
-     0.19,
+     0.192,
      "Nu 39 / φPn 205 kN, L 2.85 m"
     ],
     [

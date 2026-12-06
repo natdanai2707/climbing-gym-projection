@@ -29,33 +29,6 @@
  },
  {
   "what": [
-   "Aluminum_Anodized_Clear#2",
-   "CarPaint_Matte_Black#2"
-  ],
-  "member": "B058",
-  "grp": "CM_B9",
-  "sec": "H450x200x9x14",
-  "role": "mezz 9.0 m beam x6.76",
-  "hits": 3215,
-  "category": "interior",
-  "at": [
-   6.68,
-   90.75,
-   3.75
-  ],
-  "min": [
-   6.67,
-   90.0,
-   3.63
-  ],
-  "max": [
-   6.71,
-   96.2,
-   4.03
-  ]
- },
- {
-  "what": [
    "FURN_black",
    "hold_2",
    "hold_3"
@@ -747,32 +720,6 @@
  },
  {
   "what": [
-   "hold_grey"
-  ],
-  "member": "VB019",
-  "grp": "BD_BR",
-  "sec": "CHS139.8x4.5",
-  "role": "deck side brace (N-S)",
-  "hits": 9,
-  "category": "climbing wall",
-  "at": [
-   -1.41,
-   68.51,
-   1.62
-  ],
-  "min": [
-   -1.45,
-   68.47,
-   1.58
-  ],
-  "max": [
-   -1.39,
-   68.56,
-   1.66
-  ]
- },
- {
-  "what": [
    "COLORBOND_white_0.47",
    "Material3#1",
    "ZINCALUME_0.42_parapet"
@@ -1173,8 +1120,8 @@
   ],
   "member": "B060",
   "grp": "CM_B9",
-  "sec": "H450x200x9x14",
-  "role": "mezz 9.0 m beam x10.72",
+  "sec": "H400x200x8x13",
+  "role": "mezz 9.0 m beam x10.75",
   "hits": 2,
   "category": "interior",
   "at": [
@@ -1459,8 +1406,8 @@
   ],
   "member": "B061",
   "grp": "CM_B9",
-  "sec": "H450x200x9x14",
-  "role": "mezz 9.0 m beam x12.70",
+  "sec": "H400x200x8x13",
+  "role": "mezz 9.0 m beam x12.72",
   "hits": 1,
   "category": "interior",
   "at": [
@@ -1485,8 +1432,8 @@
   ],
   "member": "B062",
   "grp": "CM_B9",
-  "sec": "H450x200x9x14",
-  "role": "mezz 9.0 m beam x14.68",
+  "sec": "H400x200x8x13",
+  "role": "mezz 9.0 m beam x14.69",
   "hits": 1,
   "category": "interior",
   "at": [

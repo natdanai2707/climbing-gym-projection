@@ -17,7 +17,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LAYOUT = os.path.join(HERE, '..', '..', 'structure', 'out_eco', 'layout.json')
 XW = 16.908                       # inner face of the rear wall as drawn
 REAR_Y = (69.25, 77.35)
-LEDGE = (-1.5, 12.3, 68.0, 69.85, 5.95, 6.175, 6.18)
+LEDGE = (-1.5, 12.3, 68.0, 70.40, 5.95, 6.175, 6.18)   # ledge + foot of the wall above the deck (y 69.9-70.35)
+XR = 16.77                        # back edge of the returns: stop at the girt inner face (C200, 16.78), fixed to the girts
 RACK = (15.6, 16.95, 108.2, 117.0, 0.95, 3.5)          # the whole rack run along the rear wall (moves as one)
 RACK_SKIP = ('Mirror', 'WC_', 'Concrete')
 
@@ -69,6 +70,11 @@ def apply(mats, C):
         F2 = F.copy(); F2[rear] = remap[F[rear]]
         ch['v'] = np.concatenate([V, new]); ch['f'] = F2; moved += int(rear.sum())
     rep['rear_faces_moved'] = moved
+    nr = 0                                              # returns stop in front of the girts (no notching on site)
+    for ch in CW:
+        V = ch['v']; sel = (V[:, 0] >= XW - 0.06) & (V[:, 1] >= REAR_Y[0]) & (V[:, 1] <= REAR_Y[1])
+        if sel.any(): ch['v'] = V.copy(); ch['v'][sel, 0] = XR; nr += int(sel.sum())
+    rep['return_verts_to_girt'] = nr
     dx = XN - XW; nh = 0
     for ch in HOLD:
         lab = _comps(ch['v'], ch['f']); V = ch['v'] = ch['v'].copy()

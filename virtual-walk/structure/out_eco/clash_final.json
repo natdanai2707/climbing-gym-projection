@@ -50,14 +50,13 @@
 "a": "C004",
 "b": [
 "Concrete_Raw [interior]",
-"Material3#1 [wall]",
-"hold_1 [climb]"
+"Material3#1 [wall]"
 ],
-"n": 40,
+"n": 4,
 "at": [
-16.878,
-74.656,
-7.629
+16.817,
+74.648,
+3.828
 ],
 "label": "C8 portal column B/2",
 "group": "arch"
@@ -162,15 +161,15 @@
 "kind": "member",
 "a": "C014",
 "b": [
-"*15 [interior]",
-"Aluminium-matte [interior]",
-"Aluminum_Anodized_DarkGray#1 [interior]"
+"COLORBOND_white_0.47 [wall]",
+"Concrete_Raw [interior]",
+"Material3#1 [wall]"
 ],
-"n": 3297,
+"n": 13,
 "at": [
-16.615,
-110.667,
-1.911
+16.848,
+110.678,
+2.826
 ],
 "label": "C4 portal column B/7",
 "group": "arch"
@@ -300,242 +299,6 @@
 },
 {
 "kind": "member",
-"a": "G031",
-"b": [
-"hold_1 [climb]",
-"hold_2 [climb]",
-"hold_3 [climb]"
-],
-"n": 178,
-"at": [
-16.889,
-71.574,
-2.206
-],
-"label": "G16 girt B 1-2",
-"group": "arch"
-},
-{
-"kind": "member",
-"a": "G032",
-"b": [
-"FURN_black [climb]",
-"hold_0 [climb]",
-"hold_3 [climb]"
-],
-"n": 293,
-"at": [
-16.879,
-71.47,
-3.7
-],
-"label": "G16 girt B 1-2",
-"group": "arch"
-},
-{
-"kind": "member",
-"a": "G033",
-"b": [
-"CW_white [climb]",
-"hold_0 [climb]",
-"hold_2 [climb]"
-],
-"n": 205,
-"at": [
-16.883,
-71.813,
-5.211
-],
-"label": "G16 girt B 1-2",
-"group": "arch"
-},
-{
-"kind": "member",
-"a": "G034",
-"b": [
-"CW_band_red [climb]",
-"hold_0 [climb]",
-"hold_1 [climb]"
-],
-"n": 356,
-"at": [
-16.88,
-72.312,
-6.701
-],
-"label": "G16 girt B 1-2",
-"group": "arch"
-},
-{
-"kind": "member",
-"a": "G035",
-"b": [
-"CW_band_black [climb]",
-"CW_band_red [climb]",
-"hold_4 [climb]"
-],
-"n": 194,
-"at": [
-16.885,
-71.614,
-8.207
-],
-"label": "G16 girt B 1-2",
-"group": "arch"
-},
-{
-"kind": "member",
-"a": "G036",
-"b": [
-"CW_band_coral [climb]",
-"hold_1 [climb]",
-"hold_2 [climb]"
-],
-"n": 71,
-"at": [
-16.873,
-71.257,
-9.711
-],
-"label": "G16 girt B 1-2",
-"group": "arch"
-},
-{
-"kind": "member",
-"a": "G037",
-"b": [
-"CW_white [climb]",
-"FURN_black [climb]",
-"hold_1 [climb]"
-],
-"n": 405,
-"at": [
-16.884,
-72.417,
-11.2
-],
-"label": "G16 girt B 1-2",
-"group": "arch"
-},
-{
-"kind": "member",
-"a": "G040",
-"b": [
-"hold_2 [climb]",
-"hold_4 [climb]",
-"hold_9 [climb]"
-],
-"n": 162,
-"at": [
-16.873,
-76.434,
-2.193
-],
-"label": "G16 girt B 2-3",
-"group": "arch"
-},
-{
-"kind": "member",
-"a": "G041",
-"b": [
-"hold_4 [climb]",
-"hold_5 [climb]",
-"hold_grey [climb]"
-],
-"n": 216,
-"at": [
-16.882,
-75.916,
-3.697
-],
-"label": "G16 girt B 2-3",
-"group": "arch"
-},
-{
-"kind": "member",
-"a": "G042",
-"b": [
-"FURN_black [climb]",
-"hold_2 [climb]",
-"hold_3 [climb]"
-],
-"n": 431,
-"at": [
-16.893,
-76.142,
-5.196
-],
-"label": "G16 girt B 2-3",
-"group": "arch"
-},
-{
-"kind": "member",
-"a": "G043",
-"b": [
-"hold_2 [climb]",
-"hold_4 [climb]",
-"hold_5 [climb]"
-],
-"n": 172,
-"at": [
-16.889,
-76.234,
-6.706
-],
-"label": "G16 girt B 2-3",
-"group": "arch"
-},
-{
-"kind": "member",
-"a": "G044",
-"b": [
-"hold_2 [climb]"
-],
-"n": 2,
-"at": [
-16.873,
-76.26,
-8.177
-],
-"label": "G16 girt B 2-3",
-"group": "arch"
-},
-{
-"kind": "member",
-"a": "G045",
-"b": [
-"FURN_black [climb]",
-"hold_2 [climb]",
-"hold_4 [climb]"
-],
-"n": 236,
-"at": [
-16.875,
-76.33,
-9.697
-],
-"label": "G16 girt B 2-3",
-"group": "arch"
-},
-{
-"kind": "member",
-"a": "G046",
-"b": [
-"CW_white [climb]",
-"FURN_black [climb]",
-"hold_4 [climb]"
-],
-"n": 131,
-"at": [
-16.886,
-76.439,
-11.211
-],
-"label": "G16 girt B 2-3",
-"group": "arch"
-},
-{
-"kind": "member",
 "a": "G056",
 "b": [
 "COLORBOND_white_0.47 [wall]"
@@ -581,147 +344,18 @@
 },
 {
 "kind": "member",
-"a": "J001",
-"b": [
-"hold_2 [climb]",
-"hold_3 [climb]",
-"hold_4 [climb]"
-],
-"n": 216,
-"at": [
--1.386,
-69.179,
-5.968
-],
-"label": "J2 bouldering deck joist x-1.35",
-"group": "arch"
-},
-{
-"kind": "member",
 "a": "J002",
 "b": [
 "CW_band_coral [climb]",
-"CW_band_red [climb]",
-"hold_5 [climb]"
+"CW_band_red [climb]"
 ],
-"n": 94,
+"n": 4,
 "at": [
-0.899,
-69.403,
-5.997
+0.834,
+69.252,
+6.027
 ],
 "label": "J2 bouldering deck joist x0.89",
-"group": "arch"
-},
-{
-"kind": "member",
-"a": "J003",
-"b": [
-"CW_band_black [climb]",
-"CW_band_coral [climb]",
-"CW_white [climb]"
-],
-"n": 45,
-"at": [
-3.161,
-68.373,
-5.903
-],
-"label": "J2 bouldering deck joist x3.13",
-"group": "arch"
-},
-{
-"kind": "member",
-"a": "J004",
-"b": [
-"CW_white [climb]"
-],
-"n": 1,
-"at": [
-5.368,
-69.632,
-6.0
-],
-"label": "J2 bouldering deck joist x5.38",
-"group": "arch"
-},
-{
-"kind": "member",
-"a": "J005",
-"b": [
-"CW_white [climb]",
-"hold_0 [climb]",
-"hold_4 [climb]"
-],
-"n": 43,
-"at": [
-7.613,
-69.128,
-5.981
-],
-"label": "J2 bouldering deck joist x7.62",
-"group": "arch"
-},
-{
-"kind": "member",
-"a": "J006",
-"b": [
-"hold_5 [climb]"
-],
-"n": 30,
-"at": [
-9.856,
-68.352,
-6.092
-],
-"label": "J2 bouldering deck joist x9.86",
-"group": "arch"
-},
-{
-"kind": "member",
-"a": "J007",
-"b": [
-"CW_white [climb]",
-"hold_1 [climb]"
-],
-"n": 15,
-"at": [
-12.128,
-70.305,
-6.137
-],
-"label": "J2 bouldering deck joist x12.10",
-"group": "arch"
-},
-{
-"kind": "member",
-"a": "VB019",
-"b": [
-"hold_grey [climb]"
-],
-"n": 9,
-"at": [
--1.415,
-68.506,
-1.625
-],
-"label": "VB3 deck side brace (N-S)",
-"group": "arch"
-},
-{
-"kind": "member",
-"a": "B058",
-"b": [
-"Aluminum_Anodized_Clear#2 [interior]",
-"CarPaint_Matte_Black#2 [interior]"
-],
-"n": 3215,
-"at": [
-6.68,
-90.746,
-3.748
-],
-"label": "B12 mezz 9.0 m beam x6.76",
 "group": "arch"
 },
 {
@@ -736,7 +370,7 @@
 94.852,
 4.0
 ],
-"label": "B13 mezz 9.0 m beam x10.72",
+"label": "B6 mezz 9.0 m beam x10.75",
 "group": "arch"
 },
 {
@@ -751,7 +385,7 @@
 94.869,
 4.0
 ],
-"label": "B13 mezz 9.0 m beam x12.70",
+"label": "B6 mezz 9.0 m beam x12.72",
 "group": "arch"
 },
 {
@@ -766,7 +400,7 @@
 94.836,
 4.0
 ],
-"label": "B13 mezz 9.0 m beam x14.68",
+"label": "B6 mezz 9.0 m beam x14.69",
 "group": "arch"
 },
 {

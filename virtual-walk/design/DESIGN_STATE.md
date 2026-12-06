@@ -109,3 +109,16 @@ The old climbing-zone spiral inside the ribbon box is left untouched. Cache tag 
 
 ## Economy plan eco3 (5 Dec 2026)
 Cladding per Surf: walls BlueScope COLORBOND white 0.47 mm, parapets / gable infill above the roof line BlueScope ZINCALUME 0.42 mm (`envelope_eco.py`, split along the roof line). Glass and internal wall spec in `design/ECO_SPEC.md` (thinnest safe tempered glass; every internal wall except toilets / wash rooms is metal stud + gypsum). Cache tag eco3.
+
+## Construction audit eco6 (6 Dec 2026)
+Audit of the economy model for real-construction faults (AC leaks, missing ceiling, overlaps, floating members).
+Tools: `airtight.py` (AC envelope), `audit_support.py` (new: every part must reach the ground through touching parts, exact second pass), `structure/tools/clash_final.py`.
+- AC envelope: SEALED. Eco plan has no suspended ceilings (gypsum ribbon bulkhead closed in eco5).
+- Floating items fixed by `services_eco.py`: 19 pendant LEDs, 5 suspended AC units, lobby track lights, 11 WC bars. M10 galv rods to rafter flanges or 41x41 strut across two purlins; WC bars on wall brackets. Remaining "unsupported" = 75 fridge display stock (FF&E, not built).
+- Clashes fixed by `fitout_eco.py` and structure layout:
+  - rear climbing face moved forward to x 16.38 (column B inner flange - 70 mm), returns stop at the girt inner face 16.77, holds follow;
+  - ledge and foot of the wall above the deck raised to +6.18 over the H300 deck joists (top 6.16), lip holds follow; holds on steel removed;
+  - Edge rack run shifted -0.374 m clear of column B/7;
+  - mezz west edge beam CMW 6.76 -> 6.81 (flush with the WC box wall), N-S deck bracing x -1.40 -> -1.30 (clear of the west panel).
+- clash_final 49 -> 29. Remaining accepted as modelling tolerance (0.1 m solid arch walls vs columns/girts/glass, slab vs mezz beams, one joist end at the ledge slope): trim on site.
+- Frame UR max 0.949 after resizing. Cache tag eco6.
