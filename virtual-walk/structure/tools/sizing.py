@@ -449,7 +449,7 @@ def cm_eco():
     for it in range(2):
         for grp in ('CM_K', 'CM_K1', 'CM_E', 'CM_N'):
             labs_g = [l for l in labs if any(GMAP(l, xm) == grp for xm in (9.0, 12.0))]
-            sg, ch = pick(H_ALL, lambda s: sum((line_checks(l, s, grp) for l in labs_g), []), maxdepth=400); SECK[grp] = sg
+            sg, ch = pick(H_ALL, lambda s: sum((line_checks(l, s, grp) for l in labs_g), []), maxdepth=400, mindepth=LIB[sj]['h']); SECK[grp] = sg   # joists frame in: beam >= joist depth
             if it == 1: record(grp, sg, ch, NOTE[grp])
     # support reactions by statics fallback: tributary of the joist reactions (if the frame does not return R)
     def trib_R(lab, v):

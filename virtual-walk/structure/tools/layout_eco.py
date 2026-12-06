@@ -53,9 +53,9 @@ S_CM_J = G('CM_J', H(200, 100, 5.5, 8)); S_CM_E = G('CM_E', H(150, 75, 5, 7)); S
 S_CM_K = G('CM_K', H(250, 125, 6, 9)); S_CM_K1 = G('CM_K1', H(250, 125, 6, 9)); S_CM_CS = G('CM_CS', SHS(100, 4.5))
 # columns under every joist line east of the lobby (walls: x 8.56 / 10.66 partitions, grid 4 wall, WC wall y 91.67, shower
 # wall y 94.85); grid 5 has no wall east of x 10.66 on the line (WC wall at y 97.58) -> one 5.8 m span to column B/5
-CM_LINES = [(GY[3], [8.56, 10.66, 12.57, 14.49], 'grid 4'), (91.67, [8.56, 10.66, 12.57, 14.49, 16.40], 'y91.67'),
-            (94.85, [8.56, 10.66, 12.57, 14.49, 16.40], 'y94.85'), (GY[4], [8.56, 10.66], 'grid 5')]
-CM_JX = [CMW, 8.56, 10.66, 12.57, 14.49, 16.40]
+CM_LINES = [(GY[3], [8.56, 10.66, 12.57, 14.49], 'grid 4'), (91.67, [8.56, 10.66, 12.57, 14.49, 16.30], 'y91.67'),
+            (94.85, [8.56, 10.66, 12.57, 14.49, 16.30], 'y94.85'), (GY[4], [8.56, 10.66], 'grid 5')]
+CM_JX = [CMW, 8.56, 10.66, 12.57, 14.49, 16.30]   # east joist clear of the column B flange (fin plate)
 def _cm_sec(lab, xa=99):   # cantilever + first back span (x < 10): CM_K on the lines that carry the bridge ends, CM_K1 on the others
     if xa < 10.0: return S_CM_K if lab in ('y94.85', 'grid 5') else S_CM_K1
     return S_CM_N if lab == 'grid 5' else S_CM_E
@@ -64,16 +64,17 @@ for y_, cols, lab in CM_LINES:
         fr = 'STEP' if lab == 'grid 4' else 'LO_MEZZ'
         xend = xcol(FSEC[fr][0], 'B') - SEC[FSEC[fr][0]]['h'] / 2000
     else:
-        xend = 16.40 + SEC[S_CM_J]['b'] / 2000 + 0.005
+        xend = 16.30 + SEC[S_CM_J]['b'] / 2000 + 0.005
     pts = [CMW - SEC[S_CM_J]['b'] / 2000] + cols + ([xend] if xend - cols[-1] > 0.05 else [])
     for xa, xb in zip(pts[:-1], pts[1:]):
         sb = _cm_sec(lab, xa); dE = SEC[sb]['h'] / 1000
         nt = 'cantilever 1.75 m past the x 8.56 wall column, continuous over the cap' if xa < CMW else \
+             ('end plate to the deeper beam end over the x 10.66 column cap' if abs(xa - 10.66) < 0.01 and _cm_sec(lab, 9.0) != sb else None) or \
              ('end plate to column B inner flange' if xb > 16.42 and lab.startswith('grid') else 'continuous over the column caps')
         kind = ' cantilever' if xa < 10.0 else ''
         mem('B', 'CM', f'CM-{lab}', 4, [xa, y_, tc - dE / 2], [xb, y_, tc - dE / 2], sb, f'mezz beam {lab}{kind}', note=nt)
-    for x in cols:
-        dE = max(SEC[_cm_sec(lab, x - 0.01)]['h'], SEC[_cm_sec(lab, x + 0.01)]['h']) / 1000
+    for i, x in enumerate(cols):
+        j = pts.index(x); dE = max(SEC[_cm_sec(lab, pts[j - 1])]['h'], SEC[_cm_sec(lab, x)]['h'] if j + 1 < len(pts) else 0) / 1000   # cap under the deeper beam
         mem('C', 'CM', f'CM-{lab}', 4, [x, y_, FFL], [x, y_, tc - dE - 0.012], S_CM_CS, f'mezz column in wall {lab} x{x:.2f}', web=[1, 0, 0],
             note='mezz column inside the 100 mm wall; base plate on a single-pile cap; cap plate under the beam')
 for (ya, _, la), (yb, _, lb) in zip(CM_LINES[:-1], CM_LINES[1:]):

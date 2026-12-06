@@ -122,3 +122,16 @@ Tools: `airtight.py` (AC envelope), `audit_support.py` (new: every part must rea
   - mezz west edge beam CMW 6.76 -> 6.81 (flush with the WC box wall), N-S deck bracing x -1.40 -> -1.30 (clear of the west panel).
 - clash_final 49 -> 29. Remaining accepted as modelling tolerance (0.1 m solid arch walls vs columns/girts/glass, slab vs mezz beams, one joist end at the ledge slope): trim on site.
 - Frame UR max 0.949 after resizing. Cache tag eco6.
+
+## Mezz + spiral re-design eco7 (6 Dec 2026)
+Surf: mezz beams too big; add columns where the walls are; spirals with plate / tube instead of H; check spiral levels.
+- Co-working mezz +4.2 (`structure/tools/layout_eco.py` ECO_MEZZ, `sizing.py` cm_eco): E-W beams on grid 4, WC wall y 91.67,
+  shower wall y 94.85, grid 5; 16 SHS100x100x4.5 columns inside the 100 mm walls (x 8.56 / 10.66 partitions, x 12.57 / 14.49 /
+  16.30 on the WC / shower / grid 4 walls); N-S joists H200x100 span <= 3.22 m (fn 16 Hz). Beams: cantilever 1.75 m to the
+  lobby edge + back span CM_K H244x175 (lines with the bridge ends) / CM_K1 H300x150, the rest CM_E H200x100 (= joist depth),
+  grid 5 5.8 m span CM_N H250x125. Mezz steel 5.1 t -> 2.7 t. Columns on 1-pile caps (fdn.py).
+- Spirals: tread arms RHS150x50x2.3 (was H150x75), n risers / n-1 treads, arm top = tread - 6 mm (the top arm stood 45 mm
+  above the mezz floor), SP1 column top at the top tread (was 50 mm above the deck). Stair arms 810 -> 400 kg.
+- Castellated / cellular / truss: not used, spans <= 3.2 m except grid 5 (5.8 m, H250).
+- Members 57.5 t -> 54.6 t. Trade-off: 16 more pile caps and more connection plates offset most of the steel saving.
+- Walls under the mezz beams stop at the beam underside (fitout_eco step 5). Cache tag eco7.

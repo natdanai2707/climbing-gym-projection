@@ -19,21 +19,21 @@ R006,MF_HI_RAF,BH450x150x6x10,SS400,10.49,459.5,rafter B-ridge 3,0.827,"column N
 HN006,MF_HI_RAF,PL10x150,SS400,2.292,50.1,haunch B/3,0.827,"column N+M (H1-1): grid 2 0.9D+1.6W4: Nu -5 kN / φPn 1455, Mu 398 / φMn 433 kNm"
 C007,MF_STEP_COL,H400x200x8x13,SS400,15.323,985.4,portal column A/4,0.931,drift: grid 4 W1: 71 mm vs H/200 = 76
 C008,MF_STEP_COL,H400x200x8x13,SS400,15.321,985.3,portal column B/4,0.931,drift: grid 4 W1: 71 mm vs H/200 = 76
-R007,MF_STEP_RAF,H350x175x7x11,SS400,10.62,512.4,rafter A-ridge 4,0.85,drift: grid 4 W1: 71 mm vs H/200 = 76
-HN007,MF_STEP_RAF,PL11x175,SS400,2.266,55.0,haunch A/4,0.85,drift: grid 4 W1: 71 mm vs H/200 = 76
-R008,MF_STEP_RAF,H350x175x7x11,SS400,10.64,513.4,rafter B-ridge 4,0.85,drift: grid 4 W1: 71 mm vs H/200 = 76
-HN008,MF_STEP_RAF,PL11x175,SS400,2.266,55.0,haunch B/4,0.85,drift: grid 4 W1: 71 mm vs H/200 = 76
-R009,MF_STEP_LRAF,H450x200x9x14,SS400,10.62,783.5,"low rafter A-ridge 4 (lobby roof, end plate to high column)",0.85,see MF_STEP_COL
-R010,MF_STEP_LRAF,H450x200x9x14,SS400,10.64,784.9,"low rafter B-ridge 4 (lobby roof, end plate to high column)",0.85,see MF_STEP_COL
+R007,MF_STEP_RAF,H350x175x7x11,SS400,10.62,512.4,rafter A-ridge 4,0.855,drift: grid 4 W1: 71 mm vs H/200 = 76
+HN007,MF_STEP_RAF,PL11x175,SS400,2.266,55.0,haunch A/4,0.855,drift: grid 4 W1: 71 mm vs H/200 = 76
+R008,MF_STEP_RAF,H350x175x7x11,SS400,10.64,513.4,rafter B-ridge 4,0.855,drift: grid 4 W1: 71 mm vs H/200 = 76
+HN008,MF_STEP_RAF,PL11x175,SS400,2.266,55.0,haunch B/4,0.855,drift: grid 4 W1: 71 mm vs H/200 = 76
+R009,MF_STEP_LRAF,H450x200x9x14,SS400,10.62,783.5,"low rafter A-ridge 4 (lobby roof, end plate to high column)",0.855,see MF_STEP_COL
+R010,MF_STEP_LRAF,H450x200x9x14,SS400,10.64,784.9,"low rafter B-ridge 4 (lobby roof, end plate to high column)",0.855,see MF_STEP_COL
 WP001,WP_G4,H250x125x6x9,SS400,7.65,218.7,clerestory wind post 4,0.618,"span 8.2 m wind + axial: Mu 39.2 kNm, Nu 11 kN"
 WP002,WP_G4,H250x125x6x9,SS400,7.65,218.7,clerestory wind post 4,0.618,"span 8.2 m wind + axial: Mu 39.2 kNm, Nu 11 kN"
 WP003,WP_G4,H250x125x6x9,SS400,7.65,218.7,clerestory wind post 4,0.618,"span 8.2 m wind + axial: Mu 39.2 kNm, Nu 11 kN"
-C009,MF_LO_MEZZ_COL,BH550x200x6x12,SS400,7.336,458.1,portal column A/5,0.94,"column N+M (H1-1): grid 5 1.2D+1.6Lr+0.5L: Nu 90 kN / φPn 1150, Mu 308 / φMn 342 kNm"
-C010,MF_LO_MEZZ_COL,BH550x200x6x12,SS400,7.334,458.0,portal column B/5,0.94,"column N+M (H1-1): grid 5 1.2D+1.6Lr+0.5L: Nu 90 kN / φPn 1150, Mu 308 / φMn 342 kNm"
-R011,MF_LO_MEZZ_RAF,BH550x150x6x10,SS400,10.47,507.9,rafter A-ridge 5,0.713,"column N+M (H1-1): grid 5 1.2D+1.6Lr+0.5L: Nu 90 kN / φPn 1150, Mu 308 / φMn 342 kNm"
-HN009,MF_LO_MEZZ_RAF,PL10x150,SS400,2.322,55.6,haunch A/5,0.713,"column N+M (H1-1): grid 5 1.2D+1.6Lr+0.5L: Nu 90 kN / φPn 1150, Mu 308 / φMn 342 kNm"
-R012,MF_LO_MEZZ_RAF,BH550x150x6x10,SS400,10.49,508.9,rafter B-ridge 5,0.713,"column N+M (H1-1): grid 5 1.2D+1.6Lr+0.5L: Nu 90 kN / φPn 1150, Mu 308 / φMn 342 kNm"
-HN010,MF_LO_MEZZ_RAF,PL10x150,SS400,2.322,55.6,haunch B/5,0.713,"column N+M (H1-1): grid 5 1.2D+1.6Lr+0.5L: Nu 90 kN / φPn 1150, Mu 308 / φMn 342 kNm"
+C009,MF_LO_MEZZ_COL,BH600x200x6x10,SS400,7.34,431.0,portal column A/5,0.934,"column N+M (H1-1): grid 5 1.2D+1.6Lr+0.5L: Nu 89 kN / φPn 990, Mu 293 / φMn 330 kNm"
+C010,MF_LO_MEZZ_COL,BH600x200x6x10,SS400,7.338,430.9,portal column B/5,0.934,"column N+M (H1-1): grid 5 1.2D+1.6Lr+0.5L: Nu 89 kN / φPn 990, Mu 293 / φMn 330 kNm"
+R011,MF_LO_MEZZ_RAF,BH550x150x6x10,SS400,10.42,505.5,rafter A-ridge 5,0.67,"column N+M (H1-1): grid 5 1.2D+1.6Lr+0.5L: Nu 89 kN / φPn 990, Mu 293 / φMn 330 kNm"
+HN009,MF_LO_MEZZ_RAF,PL10x150,SS400,2.322,55.6,haunch A/5,0.67,"column N+M (H1-1): grid 5 1.2D+1.6Lr+0.5L: Nu 89 kN / φPn 990, Mu 293 / φMn 330 kNm"
+R012,MF_LO_MEZZ_RAF,BH550x150x6x10,SS400,10.44,506.4,rafter B-ridge 5,0.67,"column N+M (H1-1): grid 5 1.2D+1.6Lr+0.5L: Nu 89 kN / φPn 990, Mu 293 / φMn 330 kNm"
+HN010,MF_LO_MEZZ_RAF,PL10x150,SS400,2.322,55.6,haunch B/5,0.67,"column N+M (H1-1): grid 5 1.2D+1.6Lr+0.5L: Nu 89 kN / φPn 990, Mu 293 / φMn 330 kNm"
 C011,MF_LO_COL,BH550x200x6x10,SS400,7.336,413.5,portal column A/6,0.91,"column N+M (H1-1): grid 7 1.2D+1.6Lr+0.5L: Nu 75 kN / φPn 996, Mu 258 / φMn 296 kNm"
 C012,MF_LO_COL,BH550x200x6x10,SS400,7.334,413.3,portal column B/6,0.91,"column N+M (H1-1): grid 7 1.2D+1.6Lr+0.5L: Nu 75 kN / φPn 996, Mu 258 / φMn 296 kNm"
 R013,MF_LO_RAF,BH400x150x6x10,SS400,10.47,434.0,rafter A-ridge 6,0.892,"column N+M (H1-1): grid 7 1.2D+1.6Lr+0.5L: Nu 75 kN / φPn 996, Mu 258 / φMn 296 kNm"
@@ -464,7 +464,7 @@ B043,RIB_X,RHS150x75x3.2,SS400,3.135,34.4,ribbon grid bracket 3,0.846,deflection
 C019,RIB_P,SHS75x75x2.3,SS400,2.638,13.8,ribbon post 3,0.717,KL/r ≤ 200: KL/r 143
 B044,RIB_X,RHS150x75x3.2,SS400,4.435,48.7,ribbon grid bracket 4,0.846,deflection total: 8.5 mm vs 2L/360 = 10.0
 C020,RIB_P,SHS75x75x2.3,SS400,2.938,15.4,ribbon post 4,0.717,KL/r ≤ 200: KL/r 143
-B045,RIB_X,RHS150x75x3.2,SS400,4.285,47.0,ribbon grid bracket 5,0.846,deflection total: 8.5 mm vs 2L/360 = 10.0
+B045,RIB_X,RHS150x75x3.2,SS400,4.235,46.5,ribbon grid bracket 5,0.846,deflection total: 8.5 mm vs 2L/360 = 10.0
 C021,RIB_P,SHS75x75x2.3,SS400,2.438,12.8,ribbon post 5,0.717,KL/r ≤ 200: KL/r 143
 B046,RIB_X,RHS150x75x3.2,SS400,3.135,34.4,ribbon grid bracket 6,0.846,deflection total: 8.5 mm vs 2L/360 = 10.0
 C022,RIB_P,SHS75x75x2.3,SS400,2.038,10.7,ribbon post 6,0.717,KL/r ≤ 200: KL/r 143
@@ -499,28 +499,66 @@ HP006,MISC_HP,SHS50x50x3.2,SS400,0.98,4.6,guard post deck guard north (0.84),0.7
 HP007,MISC_HP,SHS50x50x3.2,SS400,0.98,4.6,guard post deck guard north (0.84),0.769,"cantilever flexure: Mu 1.79 / φMn 2.32 kNm, h 1.24 m"
 HP008,MISC_HP,SHS50x50x3.2,SS400,0.98,4.6,guard post deck guard north (0.84),0.769,"cantilever flexure: Mu 1.79 / φMn 2.32 kNm, h 1.24 m"
 HR002,MISC_HR,CHS48.6x3.2,SS400,1.8,6.4,deck guard north (0.84),0.309,flexure point load: Mu 0.43 kNm
-C030,CM_C,H194x150x6x9,SS400,2.594,76.5,mezz column 4,0.528,"axial: Nu 310 / φPn 586 kN, KL/r 86"
-C031,CM_C,H194x150x6x9,SS400,2.594,76.5,mezz column 4,0.528,"axial: Nu 310 / φPn 586 kN, KL/r 86"
-B052,CM_P,H450x200x9x14,SS400,1.34,98.9,mezz primary beam 4 (cantilever),0.895,flexure: Mu 331 / φMn 370 kNm
-B053,CM_P,H450x200x9x14,SS400,3.45,254.5,mezz primary beam 4,0.895,flexure: Mu 331 / φMn 370 kNm
-B054,CM_P,H450x200x9x14,SS400,5.0,368.9,mezz primary beam 4,0.895,flexure: Mu 331 / φMn 370 kNm
-C032,CM_C,H194x150x6x9,SS400,2.594,76.5,mezz column 5,0.528,"axial: Nu 310 / φPn 586 kN, KL/r 86"
-C033,CM_C,H194x150x6x9,SS400,2.594,76.5,mezz column 5,0.528,"axial: Nu 310 / φPn 586 kN, KL/r 86"
-B055,CM_P,H450x200x9x14,SS400,1.34,98.9,mezz primary beam 5 (cantilever),0.895,flexure: Mu 331 / φMn 370 kNm
-B056,CM_P,H450x200x9x14,SS400,3.45,254.5,mezz primary beam 5,0.895,flexure: Mu 331 / φMn 370 kNm
-B057,CM_P,H450x200x9x14,SS400,4.85,357.8,mezz primary beam 5,0.895,flexure: Mu 331 / φMn 370 kNm
-B058,CM_B9,H400x200x8x13,SS400,8.8,565.9,mezz 9.0 m beam x6.81,0.949,flexure 1.2D+1.6L: Mu 277.5 / φMn 292.4 kNm
-B059,CM_B9,H400x200x8x13,SS400,8.8,565.9,mezz 9.0 m beam x8.78,0.949,flexure 1.2D+1.6L: Mu 277.5 / φMn 292.4 kNm
-B060,CM_B9,H400x200x8x13,SS400,8.8,565.9,mezz 9.0 m beam x10.75,0.949,flexure 1.2D+1.6L: Mu 277.5 / φMn 292.4 kNm
-B061,CM_B9,H400x200x8x13,SS400,8.8,565.9,mezz 9.0 m beam x12.72,0.949,flexure 1.2D+1.6L: Mu 277.5 / φMn 292.4 kNm
-B062,CM_B9,H400x200x8x13,SS400,8.8,565.9,mezz 9.0 m beam x14.69,0.949,flexure 1.2D+1.6L: Mu 277.5 / φMn 292.4 kNm
-B063,CM_B9,H400x200x8x13,SS400,8.8,565.9,mezz 9.0 m beam x16.66,0.949,flexure 1.2D+1.6L: Mu 277.5 / φMn 292.4 kNm
-B064,BR_B,H200x100x5.5x8,SS400,4.71,96.6,bridge north beam (grid 5),0.837,deflection total: 16.2 mm vs 1L/240 = 19.4
-B065,BR_B,H200x100x5.5x8,SS400,4.71,96.6,bridge south beam (y 95.55),0.837,deflection total: 16.2 mm vs 1L/240 = 19.4
-B066,BR_B,H200x100x5.5x8,SS400,1.9,39.0,bridge west end beam (x 2.10),0.837,deflection total: 16.2 mm vs 1L/240 = 19.4
-C034,BR_P,SHS100x100x3.2,SS400,2.844,27.7,bridge NW post,0.357,KL/r ≤ 200: KL/r 71
-J008,BR_J,H150x75x5x7,SS400,1.8,24.4,bridge joist,0.473,flexure 1.2D+1.6L: Mu 10.6 / φMn 22.5 kNm
-J009,BR_J,H150x75x5x7,SS400,1.8,24.4,bridge joist,0.473,flexure 1.2D+1.6L: Mu 10.6 / φMn 22.5 kNm
+B052,CM_K1,H300x150x6.5x9,SS400,1.8,64.0,mezz beam grid 4 cantilever,0.659,"y91.67 flexure: Mu 75 / φMn 113 kNm, segment around x 9.61"
+B053,CM_K1,H300x150x6.5x9,SS400,2.1,74.7,mezz beam grid 4 cantilever,0.659,"y91.67 flexure: Mu 75 / φMn 113 kNm, segment around x 9.61"
+B054,CM_E,H200x100x5.5x8,SS400,1.91,39.2,mezz beam grid 4,0.379,"y94.85 flexure: Mu 15 / φMn 39 kNm, segment around x 11.62"
+B055,CM_E,H200x100x5.5x8,SS400,1.92,39.4,mezz beam grid 4,0.379,"y94.85 flexure: Mu 15 / φMn 39 kNm, segment around x 11.62"
+B056,CM_E,H200x100x5.5x8,SS400,2.11,43.3,mezz beam grid 4,0.379,"y94.85 flexure: Mu 15 / φMn 39 kNm, segment around x 11.62"
+C030,CM_CS,SHS100x100x4.5,SS400,2.748,37.1,mezz column in wall grid 4 x8.56,0.895,"axial + cap eccentricity: Nu 172 / φPn 281 kN, Mu 4.3 / φMn 13.6 kNm, L 2.85 m"
+C031,CM_CS,SHS100x100x4.5,SS400,2.748,37.1,mezz column in wall grid 4 x10.66,0.895,"axial + cap eccentricity: Nu 172 / φPn 281 kN, Mu 4.3 / φMn 13.6 kNm, L 2.85 m"
+C032,CM_CS,SHS100x100x4.5,SS400,2.848,38.4,mezz column in wall grid 4 x12.57,0.895,"axial + cap eccentricity: Nu 172 / φPn 281 kN, Mu 4.3 / φMn 13.6 kNm, L 2.85 m"
+C033,CM_CS,SHS100x100x4.5,SS400,2.848,38.4,mezz column in wall grid 4 x14.49,0.895,"axial + cap eccentricity: Nu 172 / φPn 281 kN, Mu 4.3 / φMn 13.6 kNm, L 2.85 m"
+B057,CM_K1,H300x150x6.5x9,SS400,1.8,64.0,mezz beam y91.67 cantilever,0.659,"y91.67 flexure: Mu 75 / φMn 113 kNm, segment around x 9.61"
+B058,CM_K1,H300x150x6.5x9,SS400,2.1,74.7,mezz beam y91.67 cantilever,0.659,"y91.67 flexure: Mu 75 / φMn 113 kNm, segment around x 9.61"
+B059,CM_E,H200x100x5.5x8,SS400,1.91,39.2,mezz beam y91.67,0.379,"y94.85 flexure: Mu 15 / φMn 39 kNm, segment around x 11.62"
+B060,CM_E,H200x100x5.5x8,SS400,1.92,39.4,mezz beam y91.67,0.379,"y94.85 flexure: Mu 15 / φMn 39 kNm, segment around x 11.62"
+B061,CM_E,H200x100x5.5x8,SS400,1.81,37.1,mezz beam y91.67,0.379,"y94.85 flexure: Mu 15 / φMn 39 kNm, segment around x 11.62"
+B062,CM_E,H200x100x5.5x8,SS400,0.055,1.1,mezz beam y91.67,0.379,"y94.85 flexure: Mu 15 / φMn 39 kNm, segment around x 11.62"
+C034,CM_CS,SHS100x100x4.5,SS400,2.748,37.1,mezz column in wall y91.67 x8.56,0.895,"axial + cap eccentricity: Nu 172 / φPn 281 kN, Mu 4.3 / φMn 13.6 kNm, L 2.85 m"
+C035,CM_CS,SHS100x100x4.5,SS400,2.748,37.1,mezz column in wall y91.67 x10.66,0.895,"axial + cap eccentricity: Nu 172 / φPn 281 kN, Mu 4.3 / φMn 13.6 kNm, L 2.85 m"
+C036,CM_CS,SHS100x100x4.5,SS400,2.848,38.4,mezz column in wall y91.67 x12.57,0.895,"axial + cap eccentricity: Nu 172 / φPn 281 kN, Mu 4.3 / φMn 13.6 kNm, L 2.85 m"
+C037,CM_CS,SHS100x100x4.5,SS400,2.848,38.4,mezz column in wall y91.67 x14.49,0.895,"axial + cap eccentricity: Nu 172 / φPn 281 kN, Mu 4.3 / φMn 13.6 kNm, L 2.85 m"
+C038,CM_CS,SHS100x100x4.5,SS400,2.848,38.4,mezz column in wall y91.67 x16.30,0.895,"axial + cap eccentricity: Nu 172 / φPn 281 kN, Mu 4.3 / φMn 13.6 kNm, L 2.85 m"
+B063,CM_K,H244x175x7x11,SS400,1.8,76.4,mezz beam y94.85 cantilever,0.888,"y94.85 flexure: Mu 109 / φMn 123 kNm, segment around x 9.61"
+B064,CM_K,H244x175x7x11,SS400,2.1,89.1,mezz beam y94.85 cantilever,0.888,"y94.85 flexure: Mu 109 / φMn 123 kNm, segment around x 9.61"
+B065,CM_E,H200x100x5.5x8,SS400,1.91,39.2,mezz beam y94.85,0.379,"y94.85 flexure: Mu 15 / φMn 39 kNm, segment around x 11.62"
+B066,CM_E,H200x100x5.5x8,SS400,1.92,39.4,mezz beam y94.85,0.379,"y94.85 flexure: Mu 15 / φMn 39 kNm, segment around x 11.62"
+B067,CM_E,H200x100x5.5x8,SS400,1.81,37.1,mezz beam y94.85,0.379,"y94.85 flexure: Mu 15 / φMn 39 kNm, segment around x 11.62"
+B068,CM_E,H200x100x5.5x8,SS400,0.055,1.1,mezz beam y94.85,0.379,"y94.85 flexure: Mu 15 / φMn 39 kNm, segment around x 11.62"
+C039,CM_CS,SHS100x100x4.5,SS400,2.804,37.8,mezz column in wall y94.85 x8.56,0.895,"axial + cap eccentricity: Nu 172 / φPn 281 kN, Mu 4.3 / φMn 13.6 kNm, L 2.85 m"
+C040,CM_CS,SHS100x100x4.5,SS400,2.804,37.8,mezz column in wall y94.85 x10.66,0.895,"axial + cap eccentricity: Nu 172 / φPn 281 kN, Mu 4.3 / φMn 13.6 kNm, L 2.85 m"
+C041,CM_CS,SHS100x100x4.5,SS400,2.848,38.4,mezz column in wall y94.85 x12.57,0.895,"axial + cap eccentricity: Nu 172 / φPn 281 kN, Mu 4.3 / φMn 13.6 kNm, L 2.85 m"
+C042,CM_CS,SHS100x100x4.5,SS400,2.848,38.4,mezz column in wall y94.85 x14.49,0.895,"axial + cap eccentricity: Nu 172 / φPn 281 kN, Mu 4.3 / φMn 13.6 kNm, L 2.85 m"
+C043,CM_CS,SHS100x100x4.5,SS400,2.848,38.4,mezz column in wall y94.85 x16.30,0.895,"axial + cap eccentricity: Nu 172 / φPn 281 kN, Mu 4.3 / φMn 13.6 kNm, L 2.85 m"
+B069,CM_K,H244x175x7x11,SS400,1.8,76.4,mezz beam grid 5 cantilever,0.888,"y94.85 flexure: Mu 109 / φMn 123 kNm, segment around x 9.61"
+B070,CM_K,H244x175x7x11,SS400,2.1,89.1,mezz beam grid 5 cantilever,0.888,"y94.85 flexure: Mu 109 / φMn 123 kNm, segment around x 9.61"
+B071,CM_N,H250x125x6x9,SS400,5.74,164.1,mezz beam grid 5,0.71,"grid 5 flexure: Mu 52 / φMn 74 kNm, segment around x 13.53"
+C044,CM_CS,SHS100x100x4.5,SS400,2.804,37.8,mezz column in wall grid 5 x8.56,0.895,"axial + cap eccentricity: Nu 172 / φPn 281 kN, Mu 4.3 / φMn 13.6 kNm, L 2.85 m"
+C045,CM_CS,SHS100x100x4.5,SS400,2.798,37.7,mezz column in wall grid 5 x10.66,0.895,"axial + cap eccentricity: Nu 172 / φPn 281 kN, Mu 4.3 / φMn 13.6 kNm, L 2.85 m"
+J008,CM_J,H200x100x5.5x8,SS400,3.05,62.5,mezz joist x6.81 grid 4 -> y91.67,0.768,"flexure 1.2D+1.6L (x 10.66, span 3.22): Mu 35.5 / φMn 46.2 kNm"
+J009,CM_J,H200x100x5.5x8,SS400,3.05,62.5,mezz joist x8.56 grid 4 -> y91.67,0.768,"flexure 1.2D+1.6L (x 10.66, span 3.22): Mu 35.5 / φMn 46.2 kNm"
+J010,CM_J,H200x100x5.5x8,SS400,3.1,63.5,mezz joist x10.66 grid 4 -> y91.67,0.768,"flexure 1.2D+1.6L (x 10.66, span 3.22): Mu 35.5 / φMn 46.2 kNm"
+J011,CM_J,H200x100x5.5x8,SS400,3.1,63.5,mezz joist x12.57 grid 4 -> y91.67,0.768,"flexure 1.2D+1.6L (x 10.66, span 3.22): Mu 35.5 / φMn 46.2 kNm"
+J012,CM_J,H200x100x5.5x8,SS400,3.1,63.5,mezz joist x14.49 grid 4 -> y91.67,0.768,"flexure 1.2D+1.6L (x 10.66, span 3.22): Mu 35.5 / φMn 46.2 kNm"
+J013,CM_J,H200x100x5.5x8,SS400,3.1,63.5,mezz joist x16.30 grid 4 -> y91.67,0.768,"flexure 1.2D+1.6L (x 10.66, span 3.22): Mu 35.5 / φMn 46.2 kNm"
+J014,CM_J,H200x100x5.5x8,SS400,2.998,61.4,mezz joist x6.81 y91.67 -> y94.85,0.768,"flexure 1.2D+1.6L (x 10.66, span 3.22): Mu 35.5 / φMn 46.2 kNm"
+J015,CM_J,H200x100x5.5x8,SS400,2.998,61.4,mezz joist x8.56 y91.67 -> y94.85,0.768,"flexure 1.2D+1.6L (x 10.66, span 3.22): Mu 35.5 / φMn 46.2 kNm"
+J016,CM_J,H200x100x5.5x8,SS400,3.06,62.7,mezz joist x10.66 y91.67 -> y94.85,0.768,"flexure 1.2D+1.6L (x 10.66, span 3.22): Mu 35.5 / φMn 46.2 kNm"
+J017,CM_J,H200x100x5.5x8,SS400,3.06,62.7,mezz joist x12.57 y91.67 -> y94.85,0.768,"flexure 1.2D+1.6L (x 10.66, span 3.22): Mu 35.5 / φMn 46.2 kNm"
+J018,CM_J,H200x100x5.5x8,SS400,3.06,62.7,mezz joist x14.49 y91.67 -> y94.85,0.768,"flexure 1.2D+1.6L (x 10.66, span 3.22): Mu 35.5 / φMn 46.2 kNm"
+J019,CM_J,H200x100x5.5x8,SS400,3.06,62.7,mezz joist x16.30 y91.67 -> y94.85,0.768,"flexure 1.2D+1.6L (x 10.66, span 3.22): Mu 35.5 / φMn 46.2 kNm"
+J020,CM_J,H200x100x5.5x8,SS400,2.405,49.3,mezz joist x6.81 y94.85 -> grid 5,0.768,"flexure 1.2D+1.6L (x 10.66, span 3.22): Mu 35.5 / φMn 46.2 kNm"
+J021,CM_J,H200x100x5.5x8,SS400,2.405,49.3,mezz joist x8.56 y94.85 -> grid 5,0.768,"flexure 1.2D+1.6L (x 10.66, span 3.22): Mu 35.5 / φMn 46.2 kNm"
+J022,CM_J,H200x100x5.5x8,SS400,2.468,50.6,mezz joist x10.66 y94.85 -> grid 5,0.768,"flexure 1.2D+1.6L (x 10.66, span 3.22): Mu 35.5 / φMn 46.2 kNm"
+J023,CM_J,H200x100x5.5x8,SS400,2.468,50.6,mezz joist x12.57 y94.85 -> grid 5,0.768,"flexure 1.2D+1.6L (x 10.66, span 3.22): Mu 35.5 / φMn 46.2 kNm"
+J024,CM_J,H200x100x5.5x8,SS400,2.468,50.6,mezz joist x14.49 y94.85 -> grid 5,0.768,"flexure 1.2D+1.6L (x 10.66, span 3.22): Mu 35.5 / φMn 46.2 kNm"
+J025,CM_J,H200x100x5.5x8,SS400,2.468,50.6,mezz joist x16.30 y94.85 -> grid 5,0.768,"flexure 1.2D+1.6L (x 10.66, span 3.22): Mu 35.5 / φMn 46.2 kNm"
+B072,BR_B,H200x100x5.5x8,SS400,4.71,96.6,bridge north beam (grid 5),0.837,deflection total: 16.2 mm vs 1L/240 = 19.4
+B073,BR_B,H200x100x5.5x8,SS400,4.71,96.6,bridge south beam (y 95.55),0.837,deflection total: 16.2 mm vs 1L/240 = 19.4
+B074,BR_B,H200x100x5.5x8,SS400,1.9,39.0,bridge west end beam (x 2.10),0.837,deflection total: 16.2 mm vs 1L/240 = 19.4
+C046,BR_P,SHS100x100x3.2,SS400,2.844,27.7,bridge NW post,0.357,KL/r ≤ 200: KL/r 71
+J026,BR_J,H150x75x5x7,SS400,1.8,24.4,bridge joist,0.473,flexure 1.2D+1.6L: Mu 10.6 / φMn 22.5 kNm
+J027,BR_J,H150x75x5x7,SS400,1.8,24.4,bridge joist,0.473,flexure 1.2D+1.6L: Mu 10.6 / φMn 22.5 kNm
 HP009,MISC_HP,SHS50x50x3.2,SS400,1.24,5.8,guard post walkway guard south,0.769,"cantilever flexure: Mu 1.79 / φMn 2.32 kNm, h 1.24 m"
 HP010,MISC_HP,SHS50x50x3.2,SS400,1.24,5.8,guard post walkway guard south,0.769,"cantilever flexure: Mu 1.79 / φMn 2.32 kNm, h 1.24 m"
 HP011,MISC_HP,SHS50x50x3.2,SS400,1.24,5.8,guard post walkway guard south,0.769,"cantilever flexure: Mu 1.79 / φMn 2.32 kNm, h 1.24 m"
@@ -534,59 +572,57 @@ HP017,MISC_HP,SHS50x50x3.2,SS400,1.24,5.8,guard post mezz guard west,0.769,"cant
 HP018,MISC_HP,SHS50x50x3.2,SS400,1.24,5.8,guard post mezz guard west,0.769,"cantilever flexure: Mu 1.79 / φMn 2.32 kNm, h 1.24 m"
 HP019,MISC_HP,SHS50x50x3.2,SS400,1.24,5.8,guard post mezz guard west,0.769,"cantilever flexure: Mu 1.79 / φMn 2.32 kNm, h 1.24 m"
 HR004,MISC_HR,CHS48.6x3.2,SS400,6.95,24.9,mezz guard west,0.309,flexure point load: Mu 0.43 kNm
-SC001,SP_COL,CHS165.2x7.1,SS400,5.35,148.1,spiral centre column SP1,0.762,"SP2 axial + overturning: Nu 92 / φPn 634 kN, Mu 25.9 / φMn 37.6 kNm, L 3.2 m"
-TR001,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 1,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR002,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 2,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR003,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 3,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR004,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 4,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR005,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 5,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR006,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 6,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR007,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 7,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR008,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 8,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR009,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 9,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR010,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 10,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR011,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 11,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR012,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 12,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR013,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 13,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR014,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 14,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR015,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 15,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR016,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 16,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR017,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 17,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR018,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 18,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR019,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 19,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR020,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 20,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR021,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 21,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR022,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 22,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR023,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 23,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR024,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 24,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR025,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 25,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR026,SP_ARM,H150x75x5x7,SS400,1.19,16.2,spiral tread arm SP1 26,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
+SC001,SP_COL,CHS165.2x7.1,SS400,5.09,140.9,spiral centre column SP1,0.716,"SP2 axial + overturning: Nu 88 / φPn 634 kN, Mu 24.3 / φMn 37.6 kNm, L 3.2 m"
+TR001,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 1,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP020,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 1,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR002,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 2,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP021,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 2,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR003,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 3,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP022,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 3,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR004,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 4,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP023,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 4,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR005,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 5,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP024,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 5,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR006,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 6,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP025,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 6,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR007,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 7,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP026,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 7,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR008,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 8,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP027,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 8,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR009,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 9,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP028,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 9,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR010,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 10,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP029,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 10,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR011,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 11,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP030,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 11,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR012,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 12,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP031,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 12,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR013,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 13,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP032,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 13,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR014,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 14,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP033,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 14,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR015,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 15,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP034,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 15,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR016,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 16,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP035,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 16,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR017,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 17,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP036,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 17,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR018,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 18,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP037,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 18,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR019,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 19,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP038,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 19,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR020,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 20,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP039,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 20,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR021,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 21,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP040,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 21,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR022,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 22,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP041,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 22,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR023,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 23,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP042,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 23,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR024,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 24,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP043,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 24,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR025,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 25,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP044,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 25,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
-HP045,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 26,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
 HR005,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,0.309,flexure point load: Mu 0.43 kNm
 HR006,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,0.309,flexure point load: Mu 0.43 kNm
 HR007,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,0.309,flexure point load: Mu 0.43 kNm
@@ -611,41 +647,39 @@ HR025,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,0.309,flexure p
 HR026,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,0.309,flexure point load: Mu 0.43 kNm
 HR027,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,0.309,flexure point load: Mu 0.43 kNm
 HR028,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,0.309,flexure point load: Mu 0.43 kNm
-HR029,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,0.309,flexure point load: Mu 0.43 kNm
 ST015,SP_TIE,SHS100x100x4.5,SS400,1.348,18.2,spiral head tie SP1 (column -> deck girder),0.17,KL/r ≤ 200: KL/r 34
-SC002,SP_COL,CHS165.2x7.1,SS400,2.984,82.6,spiral centre column SP2,0.762,"SP2 axial + overturning: Nu 92 / φPn 634 kN, Mu 25.9 / φMn 37.6 kNm, L 3.2 m"
-TR027,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 1,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR028,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 2,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR029,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 3,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR030,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 4,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR031,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 5,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR032,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 6,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR033,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 7,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR034,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 8,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR035,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 9,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR036,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 10,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR037,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 11,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR038,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 12,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR039,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 13,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR040,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 14,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR041,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 15,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-TR042,SP_ARM,H150x75x5x7,SS400,1.79,24.3,spiral tread arm SP2 16,0.411,"SP2 arm flexure: Mu 7.72 / φMn 18.79 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
-HP046,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 1,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
-HP047,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 2,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
-HP048,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 3,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
-HP049,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 4,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
-HP050,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 5,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
-HP051,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 6,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
-HP052,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 7,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
-HP053,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 8,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
-HP054,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 9,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
-HP055,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 10,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
-HP056,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 11,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
-HP057,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 12,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
-HP058,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 13,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
-HP059,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 14,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
-HP060,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 15,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
-HP061,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 16,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+SC002,SP_COL,CHS165.2x7.1,SS400,2.984,82.6,spiral centre column SP2,0.716,"SP2 axial + overturning: Nu 88 / φPn 634 kN, Mu 24.3 / φMn 37.6 kNm, L 3.2 m"
+TR026,SP_ARM,RHS150x50x2.3,SS400,1.79,12.6,spiral tread arm SP2 1,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
+HP045,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 1,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR027,SP_ARM,RHS150x50x2.3,SS400,1.79,12.6,spiral tread arm SP2 2,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
+HP046,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 2,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR028,SP_ARM,RHS150x50x2.3,SS400,1.79,12.6,spiral tread arm SP2 3,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
+HP047,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 3,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR029,SP_ARM,RHS150x50x2.3,SS400,1.79,12.6,spiral tread arm SP2 4,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
+HP048,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 4,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR030,SP_ARM,RHS150x50x2.3,SS400,1.79,12.6,spiral tread arm SP2 5,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
+HP049,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 5,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR031,SP_ARM,RHS150x50x2.3,SS400,1.79,12.6,spiral tread arm SP2 6,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
+HP050,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 6,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR032,SP_ARM,RHS150x50x2.3,SS400,1.79,12.6,spiral tread arm SP2 7,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
+HP051,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 7,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR033,SP_ARM,RHS150x50x2.3,SS400,1.79,12.6,spiral tread arm SP2 8,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
+HP052,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 8,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR034,SP_ARM,RHS150x50x2.3,SS400,1.79,12.6,spiral tread arm SP2 9,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
+HP053,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 9,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR035,SP_ARM,RHS150x50x2.3,SS400,1.79,12.6,spiral tread arm SP2 10,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
+HP054,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 10,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR036,SP_ARM,RHS150x50x2.3,SS400,1.79,12.6,spiral tread arm SP2 11,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
+HP055,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 11,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR037,SP_ARM,RHS150x50x2.3,SS400,1.79,12.6,spiral tread arm SP2 12,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
+HP056,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 12,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR038,SP_ARM,RHS150x50x2.3,SS400,1.79,12.6,spiral tread arm SP2 13,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
+HP057,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 13,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR039,SP_ARM,RHS150x50x2.3,SS400,1.79,12.6,spiral tread arm SP2 14,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
+HP058,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 14,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+TR040,SP_ARM,RHS150x50x2.3,SS400,1.79,12.6,spiral tread arm SP2 15,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
+HP059,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 15,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
+HR029,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure point load: Mu 0.43 kNm
 HR030,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure point load: Mu 0.43 kNm
 HR031,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure point load: Mu 0.43 kNm
 HR032,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure point load: Mu 0.43 kNm
@@ -659,18 +693,16 @@ HR039,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure 
 HR040,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure point load: Mu 0.43 kNm
 HR041,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure point load: Mu 0.43 kNm
 HR042,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure point load: Mu 0.43 kNm
-HR043,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure point load: Mu 0.43 kNm
-HR044,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure point load: Mu 0.43 kNm
-C035,CY_P,SHS125x125x4.5,SS400,8.55,145.6,courtyard corner post S,0.727,KL/r ≤ 200: KL/r 145
-C036,CY_P,SHS125x125x4.5,SS400,8.55,145.6,courtyard corner post S,0.727,KL/r ≤ 200: KL/r 145
+C047,CY_P,SHS125x125x4.5,SS400,8.55,145.6,courtyard corner post S,0.727,KL/r ≤ 200: KL/r 145
+C048,CY_P,SHS125x125x4.5,SS400,8.55,145.6,courtyard corner post S,0.727,KL/r ≤ 200: KL/r 145
 G150,CY_G,C150x50x20x3.2,SS400,2.542,17.7,courtyard side girt S (cantilever 0.37 m past the front post),0.77,"back flexure 1.6W: Mu 4.30 kNm, L 5.02 m, w 0.85 kN/m (suction: R-factor)"
 G151,CY_G,C150x50x20x3.2,SS400,2.542,17.7,courtyard side girt S (cantilever 0.37 m past the front post),0.77,"back flexure 1.6W: Mu 4.30 kNm, L 5.02 m, w 0.85 kN/m (suction: R-factor)"
 G152,CY_G,C150x50x20x3.2,SS400,2.542,17.7,courtyard side girt S (cantilever 0.37 m past the front post),0.77,"back flexure 1.6W: Mu 4.30 kNm, L 5.02 m, w 0.85 kN/m (suction: R-factor)"
 R019,CY_R,SHS75x75x2.3,SS400,2.552,13.4,courtyard roof-level beam S (strip purlins on top),0.651,"axial + biaxial: Nu 5.8 kN, Mux 0.44 / 4.0, Muy 2.07 / 4.0 kNm"
 RB033,CY_RB,RB12,SS400,2.364,2.1,courtyard strip X-rod S,0.388,"tension (threaded): Tu 9 kN, L 2.4 m"
 RB034,CY_RB,RB12,SS400,2.364,2.1,courtyard strip X-rod S,0.388,"tension (threaded): Tu 9 kN, L 2.4 m"
-C037,CY_P,SHS125x125x4.5,SS400,8.55,145.6,courtyard corner post N,0.727,KL/r ≤ 200: KL/r 145
-C038,CY_P,SHS125x125x4.5,SS400,8.55,145.6,courtyard corner post N,0.727,KL/r ≤ 200: KL/r 145
+C049,CY_P,SHS125x125x4.5,SS400,8.55,145.6,courtyard corner post N,0.727,KL/r ≤ 200: KL/r 145
+C050,CY_P,SHS125x125x4.5,SS400,8.55,145.6,courtyard corner post N,0.727,KL/r ≤ 200: KL/r 145
 G153,CY_G,C150x50x20x3.2,SS400,2.542,17.7,courtyard side girt N (cantilever 0.37 m past the front post),0.77,"back flexure 1.6W: Mu 4.30 kNm, L 5.02 m, w 0.85 kN/m (suction: R-factor)"
 G154,CY_G,C150x50x20x3.2,SS400,2.542,17.7,courtyard side girt N (cantilever 0.37 m past the front post),0.77,"back flexure 1.6W: Mu 4.30 kNm, L 5.02 m, w 0.85 kN/m (suction: R-factor)"
 G155,CY_G,C150x50x20x3.2,SS400,2.542,17.7,courtyard side girt N (cantilever 0.37 m past the front post),0.77,"back flexure 1.6W: Mu 4.30 kNm, L 5.02 m, w 0.85 kN/m (suction: R-factor)"
@@ -679,7 +711,7 @@ RB035,CY_RB,RB12,SS400,2.364,2.1,courtyard strip X-rod N,0.388,"tension (threade
 RB036,CY_RB,RB12,SS400,2.364,2.1,courtyard strip X-rod N,0.388,"tension (threaded): Tu 9 kN, L 2.4 m"
 G156,CY_G,C150x50x20x3.2,SS400,5.02,34.9,courtyard back girt,0.77,"back flexure 1.6W: Mu 4.30 kNm, L 5.02 m, w 0.85 kN/m (suction: R-factor)"
 G157,CY_G,C150x50x20x3.2,SS400,5.02,34.9,courtyard back girt,0.77,"back flexure 1.6W: Mu 4.30 kNm, L 5.02 m, w 0.85 kN/m (suction: R-factor)"
-C039,CY_PS,SHS75x75x2.3,SS400,1.189,6.2,parapet stub post A/5 (courtyard front return),0.353,"cantilever flexure 1.6W: Mu 1.42 / φMn 4.02 kNm, h 1.33 m"
+C051,CY_PS,SHS75x75x2.3,SS400,1.185,6.2,parapet stub post A/5 (courtyard front return),0.353,"cantilever flexure 1.6W: Mu 1.42 / φMn 4.02 kNm, h 1.33 m"
 G158,CY_G,C150x50x20x3.2,SS400,1.806,12.6,courtyard front return girt S,0.77,"back flexure 1.6W: Mu 4.30 kNm, L 5.02 m, w 0.85 kN/m (suction: R-factor)"
 G159,CY_G,C150x50x20x3.2,SS400,1.807,12.6,courtyard front return girt N,0.77,"back flexure 1.6W: Mu 4.30 kNm, L 5.02 m, w 0.85 kN/m (suction: R-factor)"
 G160,CY_G,C150x50x20x3.2,SS400,1.806,12.6,courtyard front return girt S,0.77,"back flexure 1.6W: Mu 4.30 kNm, L 5.02 m, w 0.85 kN/m (suction: R-factor)"
