@@ -71,9 +71,30 @@ if OPT['FRAME'] == 'built':
                     p_ = built_I(h_, b_, tw_, tf_); p_['built'] = True; LIB[f'BH{h_}x{b_}x{tw_}x{tf_}'] = p_
 BH_ALL = sorted([n for n in LIB if n.startswith('BH')], key=lambda n: LIB[n]['kgm'])
 if ECO:   # light RHS on the Thai market (S-2000 price list: 150x50x3.2, 150x75x3.2, 125x50x3.2, 100x50x2.3/3.2, 75x75x3.2)
-    for (h_, b_, t_) in ((150, 50, 2.3), (150, 50, 3.2), (150, 75, 3.2), (125, 50, 3.2), (100, 50, 2.3), (75, 75, 2.3)):
+    for (h_, b_, t_) in ((150, 50, 2.3), (150, 50, 3.2), (150, 75, 3.2), (125, 50, 3.2), (100, 50, 2.3), (75, 75, 2.3), (100, 100, 6.0)):
         LIB[name_SHS(h_, b_, t_)] = props_SHS(h_, b_, t_)
     SHS_ALL = sorted([n for n, p in LIB.items() if p['t'] == 'SHS'], key=lambda n: LIB[n]['kgm'])
+# eco: cost-ranked picks (S-2000 internal rates per kg by family in out_eco/INTERNAL/steel_rates.json, git-ignored; Surf 6 Dec 2026).
+# Families: rolled H, welded plate I (plate + fab), box / tube. No rate file -> lightest section as before.
+RATE = {}
+if ECO:
+    _rp = os.path.join(paths.H, '..', 'out_eco', 'INTERNAL', 'steel_rates.json')
+    if os.path.exists(_rp): RATE = json.load(open(_rp))
+def rate(s):
+    if not RATE: return 1.0
+    if s.startswith('BH'): return RATE['BH']
+    return RATE.get(LIB[s]['t'], RATE['H'])
+def cost(s): return LIB[s]['kgm'] * rate(s)
+BHS = []                  # eco: small welded I for floor / wall beams (plate 4.5-12, compact web and flanges)
+if ECO and RATE:
+    for h_ in range(150, 501, 25):
+        for b_ in (100, 125, 150, 175, 200):
+            for tw_ in (4.5, 6):
+                for tf_ in (6, 8, 10, 12):
+                    if b_ > h_ or (h_ - 2 * tf_) / tw_ > 1.10 * math.sqrt(5.34 * E / FY) or b_ / 2 / tf_ > 0.38 * math.sqrt(E / FY): continue
+                    n_ = f'BH{h_}x{b_}x{tw_:g}x{tf_}'
+                    if n_ not in LIB: p_ = built_I(h_, b_, tw_, tf_); p_['built'] = True; LIB[n_] = p_
+                    BHS.append(n_)
 SIZES, CALC = {}, {}
 def record(grp, sec, checks, note='', extra=None):
     ur = max(c[1] for c in checks)
@@ -123,6 +144,7 @@ def beam_check(sec, L, wD, wL, Lb=0.5, Cb=1.0, pD=(), pL=(), cant=False, lim_L=3
 
 def pick(cands, fn, maxdepth=None, mindepth=0, minb=0):
     best = None
+    if RATE: cands = sorted(set(cands + (BHS if cands is H_ALL else [])), key=lambda s: (cost(s), s))
     for s in cands:
         p = LIB[s]
         if maxdepth and p['h'] > maxdepth: continue
@@ -271,7 +293,7 @@ if OPT['BD'] == 'col': Lg_bd = 12.05 / 2          # one extra column mid-girder 
 if OPT['BD_FLOOR'] == 'light': wD_bd = 0.45 + 0.5 + 0.15   # 2 x 18 mm structural ply / cement board + joist infill 0.45 kPa
 wall_D, wall_L = 2.9, 0.67            # upper bouldering wall line load kN/m along x, at 1.3 m from the south support
 def bd():
-    s, ch = pick(H_ALL, lambda s: beam_check(s, Lj_bd, wD_bd * sj_bd, LL * sj_bd, pD=[(0.21, wall_D * sj_bd)], pL=[(0.21, wall_L * sj_bd)]), maxdepth=400)
+    s, ch = pick([x for x in H_ALL + BHS if LIB[x]['b'] <= 150] if ECO else H_ALL, lambda s: beam_check(s, Lj_bd, wD_bd * sj_bd, LL * sj_bd, pD=[(0.21, wall_D * sj_bd)], pL=[(0.21, wall_L * sj_bd)]), maxdepth=300 if ECO else 400)   # eco: deck soffit and flange width held (upper climbing wall under it, brace gussets beside it)
     record('BD_J', s, ch, f'joist span {Lj_bd} m @ {sj_bd:.2f} m + upper wall line load')
     J = s
     R_end = lambda fD, fL: fD * (wD_bd * sj_bd + LIB[J]['kgm'] * g9) * Lj_bd / 2 + fL * LL * sj_bd * Lj_bd / 2   # girder-side reaction per joist
@@ -287,8 +309,8 @@ def bd():
             fn = 0.18 * math.sqrt(9.81 / (dj + dg))
             return ch + [('vibration fn ≥ 5 Hz (matted, non-composite)', 5.0 / fn, f'fn {fn:.1f} Hz')]
         return ch + [('vibration ap/g ≤ 1.5 %', ap / 0.015, f'ap/g {ap*100:.2f} %, W {W:.0f} kN'), ('vibration fn ≥ 6 Hz', 6.0 / fn, f'fn {fn:.1f} Hz (9 Hz needs 2 columns at the fall-zone edge)')]
-    s, ch = pick(H_ALL, fg)
-    alt = pick(H_ALL, lambda s: fg(s, 355.0))
+    s, ch = pick(H_ALL, fg, maxdepth=400 if ECO else None)     # eco: girder soffit held (deck column caps over the climbing wall)
+    alt = pick(H_ALL, lambda s: fg(s, 355.0), maxdepth=400 if ECO else None)
     opts = []
     for g_ in ['H700x300x13x24', 'H800x300x14x26', 'H900x300x16x28']:
         fn_, ap_, _ = vib(J, Lj_bd, sj_bd, g_, Lg_bd, wD_bd, 13.45); opts.append((g_, round(fn_, 1), round(ap_ * 100, 2)))
@@ -299,7 +321,7 @@ def bd():
     G_ = s
     # south beam on gable posts: span 3.7, joist reactions near the wall (wall line load mostly here)
     PDs = (wD_bd * sj_bd + LIB[J]['kgm'] * g9) * Lj_bd / 2 + wall_D * sj_bd * 0.79; PLs = LL * sj_bd * Lj_bd / 2 + wall_L * sj_bd * 0.79
-    s, ch = pick(H_ALL, lambda s: beam_check(s, 3.7, PDs / sj_bd, PLs / sj_bd), maxdepth=400); record('BD_S', s, ch, 'span 3.7 m between gable posts, UDL from joists + wall')
+    s, ch = pick(H_ALL, lambda s: beam_check(s, 3.7, PDs / sj_bd, PLs / sj_bd), maxdepth=250 if ECO else 400); record('BD_S', s, ch, 'span 3.7 m between gable posts, UDL from joists + wall')
     # NE / NW columns: girder end reaction + edge joist
     npt = len(pts); RgD = (npt * PD + LIB[G_]['kgm'] * g9 * Lg_bd) / 2 + PD / 2; RgL = npt * PL / 2 + PL / 2
     if OPT['BD'] == 'col': RgD *= 1.25 * 2; RgL *= 1.25 * 2      # middle column of a 2-span girder
@@ -444,7 +466,7 @@ def cm_eco():
         return [(f'{lab} flexure', urM, txt), (f'{lab} shear', urV, ''), (f'{lab} deflection live', dr, 'cantilever 2L/360, spans L/360')]
     NOTE = dict(CM_K='cantilever 1.75 m + back span to the x 10.66 column, lines y 94.85 / grid 5 (bridge beam ends at the tip)',
                 CM_K1='cantilever 1.75 m + back span to the x 10.66 column, lines grid 4 / y 91.67',
-                CM_E='x 10.66 -> 16.45 on grid 4, y 91.67, y 94.85: columns under every joist line (ties, joist seats)',
+                CM_E='x 10.66 -> 16.30 / column B, grid 4, y 91.67, y 94.85: 5.6 m span, joists x 12.57 / 14.49 on the beam',
                 CM_N='grid 5, x 10.66 -> column B/5 face, 5.8 m span (no wall on the line)')
     for it in range(2):
         for grp in ('CM_K', 'CM_K1', 'CM_E', 'CM_N'):
@@ -494,7 +516,7 @@ br()
 # --- stairs
 def stairs():
     wDs, b = 1.2, 0.95 / 2          # tread pan + finish kPa (plan), half width per stringer
-    s, ch = pick(H_ALL + C_ALL, lambda s: beam_check(s, 4.45, wDs * b + 0.3, LL * b), maxdepth=250)
+    s, ch = pick(H_ALL if ECO else H_ALL + C_ALL, lambda s: beam_check(s, 4.45, wDs * b + 0.3, LL * b), maxdepth=250)
     record('ST_STR', s, ch, 'lower flight horizontal span 4.45 m (upper 3.71 m), plan loads')
     Pst = (1.2 * wDs * b + 1.6 * LL * b) * 4.45 / 2
     s, ch = pick(H_ALL, lambda s: beam_check(s, 2.1, (wDs + 0.5) * 0.45, LL * 0.45, pD=[(0.3, wDs * b * 4.45 / 2), (0.75, wDs * b * 4.45 / 2)],
@@ -532,7 +554,7 @@ def post(grp, Ltot, braced_at, trib, qref, P_extra=(0.0, 0.0), N_D=5.0, N_L=0.0)
             Nu2 = 1.2 * (N_D + p['kgm'] * g9 * Ltot) + 1.6 * N_L
             out.append((f'gravity 1.2D+1.6L', Nu2 / Pc, f'Nu {Nu2:.0f} kN'))
         return out
-    s, ch = pick(H_ALL, fn); record(grp, s, ch, f'spans {spans}, trib {trib} m, wind {(0.75+CPI)*qref:.2f} kPa')
+    s, ch = pick(H_ALL, fn, maxdepth=250 if ECO else None); record(grp, s, ch, f'spans {spans}, trib {trib} m, wind {(0.75+CPI)*qref:.2f} kPa')
 RgD_bdS = ((wD_bd * sj_bd) * Lj_bd / 2 + wall_D * sj_bd * 0.79) / sj_bd * 3.7
 RgL_bdS = (LL * sj_bd * Lj_bd / 2 + wall_L * sj_bd * 0.79) / sj_bd * 3.7
 post('WP_G1', 15.8, [ZB, 6.0, 15.4], 3.7, qh_hi, P_extra=(3.3, 0), N_D=RgD_bdS + 0.15 * 3.7 * 15, N_L=RgL_bdS)
@@ -742,7 +764,7 @@ def design_frame(key):
     rc = [s for s in HC if LIB[s]['h'] >= 250 and LIB[s]['h'] <= 600 and LIB[s]['b'] >= 150]
     lc = [s for s in H_ALL if 250 <= LIB[s]['h'] <= 500] if key == 'STEP' else [None]
     best = None
-    pairs = sorted(itertools.product(cc, rc, lc), key=lambda t: 2 * 15 * LIB[t[0]]['kgm'] + 22 * LIB[t[1]]['kgm'] + (22 * LIB[t[2]]['kgm'] if t[2] else 0))
+    pairs = sorted(itertools.product(cc, rc, lc), key=lambda t: 2 * 15 * cost(t[0]) + 22 * cost(t[1]) + (22 * cost(t[2]) if t[2] else 0))
     if OPT['FRAME'] == 'built':          # search window: 55-100 % of the rolled frame weight (rolled result from out/sizes.json)
         ref_ = json.load(open(os.path.join(paths.H, '..', 'out', 'sizes.json')))
         wt = lambda t: 2 * 15 * LIB[t[0]]['kgm'] + 22 * LIB[t[1]]['kgm'] + (22 * LIB[t[2]]['kgm'] if t[2] else 0)

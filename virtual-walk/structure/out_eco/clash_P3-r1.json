@@ -270,33 +270,6 @@
  },
  {
   "what": [
-   "CW_band_coral",
-   "CW_band_red"
-  ],
-  "member": "J002",
-  "grp": "BD_J",
-  "sec": "H300x150x6.5x9",
-  "role": "bouldering deck joist x0.89",
-  "hits": 4,
-  "category": "climbing wall",
-  "at": [
-   0.83,
-   69.25,
-   6.03
-  ],
-  "min": [
-   0.83,
-   68.25,
-   6.01
-  ],
-  "max": [
-   0.83,
-   70.25,
-   6.05
-  ]
- },
- {
-  "what": [
    "Concrete_Raw"
   ],
   "member": "C002",
@@ -431,7 +404,7 @@
   ],
   "member": "WP011",
   "grp": "WP_B",
-  "sec": "H148x100x6x9",
+  "sec": "BH200x100x4.5x6",
   "role": "wind post B lobby bay",
   "hits": 3,
   "category": "wall/cladding",
@@ -449,58 +422,6 @@
    16.91,
    92.95,
    4.01
-  ]
- },
- {
-  "what": [
-   "Concrete_Raw"
-  ],
-  "member": "B066",
-  "grp": "CM_E",
-  "sec": "H200x100x5.5x8",
-  "role": "mezz beam y94.85",
-  "hits": 3,
-  "category": "interior",
-  "at": [
-   13.42,
-   94.86,
-   4.0
-  ],
-  "min": [
-   12.74,
-   94.85,
-   4.0
-  ],
-  "max": [
-   13.76,
-   94.87,
-   4.0
-  ]
- },
- {
-  "what": [
-   "Material3#1"
-  ],
-  "member": "WP007",
-  "grp": "WP_G1",
-  "sec": "H250x125x6x9",
-  "role": "gable wind post 1",
-  "hits": 2,
-  "category": "wall/cladding",
-  "at": [
-   9.67,
-   67.81,
-   14.99
-  ],
-  "min": [
-   9.67,
-   67.75,
-   14.98
-  ],
-  "max": [
-   9.67,
-   67.87,
-   15.0
   ]
  },
  {
@@ -584,80 +505,28 @@
  },
  {
   "what": [
-   "WC_Tile"
+   "CW_band_red"
   ],
-  "member": "C037",
-  "grp": "CM_CS",
-  "sec": "SHS100x100x4.5",
-  "role": "mezz column in wall y91.67 x14.49",
+  "member": "J002",
+  "grp": "BD_J",
+  "sec": "BH300x125x6x12",
+  "role": "bouldering deck joist x0.89",
   "hits": 2,
-  "category": "interior",
+  "category": "climbing wall",
   "at": [
-   14.49,
-   91.67,
-   3.6
+   0.83,
+   68.25,
+   6.01
   ],
   "min": [
-   14.49,
-   91.67,
-   3.6
+   0.83,
+   68.25,
+   6.01
   ],
   "max": [
-   14.49,
-   91.67,
-   3.6
-  ]
- },
- {
-  "what": [
-   "Concrete_Raw"
-  ],
-  "member": "B065",
-  "grp": "CM_E",
-  "sec": "H200x100x5.5x8",
-  "role": "mezz beam y94.85",
-  "hits": 2,
-  "category": "interior",
-  "at": [
-   10.71,
-   94.85,
-   4.0
-  ],
-  "min": [
-   10.71,
-   94.85,
-   4.0
-  ],
-  "max": [
-   10.71,
-   94.85,
-   4.0
-  ]
- },
- {
-  "what": [
-   "CarPaint_Matte_Black#2"
-  ],
-  "member": "B073",
-  "grp": "BR_B",
-  "sec": "H200x100x5.5x8",
-  "role": "bridge south beam (y 95.55)",
-  "hits": 2,
-  "category": "interior",
-  "at": [
-   6.7,
-   95.56,
-   3.95
-  ],
-  "min": [
-   6.7,
-   95.56,
-   3.88
-  ],
-  "max": [
-   6.71,
-   95.56,
-   4.02
+   0.83,
+   68.25,
+   6.01
   ]
  },
  {
@@ -770,7 +639,7 @@
   ],
   "member": "WP005",
   "grp": "WP_G1",
-  "sec": "H250x125x6x9",
+  "sec": "BH225x150x4.5x8",
   "role": "gable wind post 1",
   "hits": 1,
   "category": "wall/cladding",
@@ -788,6 +657,32 @@
    2.34,
    67.74,
    15.0
+  ]
+ },
+ {
+  "what": [
+   "Material3#1"
+  ],
+  "member": "WP007",
+  "grp": "WP_G1",
+  "sec": "BH225x150x4.5x8",
+  "role": "gable wind post 1",
+  "hits": 1,
+  "category": "wall/cladding",
+  "at": [
+   9.67,
+   67.75,
+   14.98
+  ],
+  "min": [
+   9.67,
+   67.75,
+   14.98
+  ],
+  "max": [
+   9.67,
+   67.75,
+   14.98
   ]
  },
  {
@@ -870,28 +765,28 @@
  },
  {
   "what": [
-   "Concrete_Raw"
+   "CarPaint_Matte_Black#2"
   ],
   "member": "B067",
-  "grp": "CM_E",
-  "sec": "H200x100x5.5x8",
-  "role": "mezz beam y94.85",
+  "grp": "BR_B",
+  "sec": "BH225x100x4.5x6",
+  "role": "bridge south beam (y 95.55)",
   "hits": 1,
   "category": "interior",
   "at": [
-   14.77,
-   94.84,
-   4.0
+   6.7,
+   95.56,
+   3.96
   ],
   "min": [
-   14.77,
-   94.84,
-   4.0
+   6.7,
+   95.56,
+   3.96
   ],
   "max": [
-   14.77,
-   94.84,
-   4.0
+   6.7,
+   95.56,
+   3.96
   ]
  }
 ]

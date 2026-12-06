@@ -1,1 +1,1 @@
-final clash 30 {('arch', 'member'): 28, ('arch', 'plate'): 2}
+final clash 27 {('arch', 'member'): 24, ('arch', 'plate'): 3}

@@ -48,13 +48,15 @@ ECO_MEZZ = r'''
 # eco co-working mezz +4.2 (Surf 6 Dec 2026: columns inside the ground-floor walls, shortest spans, least steel).
 # E-W beams on 4 lines: grid 4, the WC/locker wall y 91.67, the shower wall y 94.85, grid 5. SHS columns stand inside the
 # 100 mm walls (x 8.56 / 10.66 full-length partitions, WC walls). N-S joists framed between the lines (span <= 3.22 m),
-# top flush with the beams. West edge x 6.81 open to the lobby: the beam lines cantilever 1.75 m past the x 8.56 wall.
+# top flush with the beams (joists x 12.57 / 14.49 on the 5.6 m beams). West edge x 6.81 open to the lobby: the beam lines cantilever 1.75 m past the x 8.56 wall.
 S_CM_J = G('CM_J', H(200, 100, 5.5, 8)); S_CM_E = G('CM_E', H(150, 75, 5, 7)); S_CM_N = G('CM_N', H(300, 150, 6.5, 9))
 S_CM_K = G('CM_K', H(250, 125, 6, 9)); S_CM_K1 = G('CM_K1', H(250, 125, 6, 9)); S_CM_CS = G('CM_CS', SHS(100, 4.5))
-# columns under every joist line east of the lobby (walls: x 8.56 / 10.66 partitions, grid 4 wall, WC wall y 91.67, shower
-# wall y 94.85); grid 5 has no wall east of x 10.66 on the line (WC wall at y 97.58) -> one 5.8 m span to column B/5
-CM_LINES = [(GY[3], [8.56, 10.66, 12.57, 14.49], 'grid 4'), (91.67, [8.56, 10.66, 12.57, 14.49, 16.30], 'y91.67'),
-            (94.85, [8.56, 10.66, 12.57, 14.49, 16.30], 'y94.85'), (GY[4], [8.56, 10.66], 'grid 5')]
+# columns only in the x 8.56 / 10.66 full-length partitions (where the lines cross them) + the east end x 16.30 of the
+# WC wall y 91.67 and the shower wall y 94.85 (Surf rates 6 Dec 2026: cost study 4 / 10 / 16 columns incl. piles ->
+# 10 columns cheapest; the x 12.57 / 14.49 columns cost a pile each, more than the deeper 5.6 m beam). Grid 4 and grid 5
+# span x 10.66 -> column B.
+CM_LINES = [(GY[3], [8.56, 10.66], 'grid 4'), (91.67, [8.56, 10.66, 16.30], 'y91.67'),
+            (94.85, [8.56, 10.66, 16.30], 'y94.85'), (GY[4], [8.56, 10.66], 'grid 5')]
 CM_JX = [CMW, 8.56, 10.66, 12.57, 14.49, 16.30]   # east joist clear of the column B flange (fin plate)
 def _cm_sec(lab, xa=99):   # cantilever + first back span (x < 10): CM_K on the lines that carry the bridge ends, CM_K1 on the others
     if xa < 10.0: return S_CM_K if lab in ('y94.85', 'grid 5') else S_CM_K1

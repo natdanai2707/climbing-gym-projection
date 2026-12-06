@@ -135,3 +135,20 @@ Surf: mezz beams too big; add columns where the walls are; spirals with plate / 
 - Castellated / cellular / truss: not used, spans <= 3.2 m except grid 5 (5.8 m, H250).
 - Members 57.5 t -> 54.6 t. Trade-off: 16 more pile caps and more connection plates offset most of the steel saving.
 - Walls under the mezz beams stop at the beam underside (fitout_eco step 5). Cache tag eco7.
+
+## Cheapest steel by family eco8 (6 Dec 2026)
+Surf gave rough per-kg rates for rolled H, plate (+ fab) and box / tube and asked for the cheapest option.
+- Rates live only in `structure/out_eco/INTERNAL/steel_rates.json` (git-ignored). Without that file eco sizing falls back
+  to the lightest section, so a fresh clone does not reproduce eco8 sizes.
+- `sizing.py` (eco only): `pick` ranks candidates by kg/m x family rate; frame pairs too. Small welded I (BH h 150-500,
+  b 100-200, tw 4.5 / 6, tf 6-12, compact flanges, web h/tw <= 1.10 sqrt(kv E/Fy) so no shear buckling) join every
+  rolled-H pick. Result: floor, deck, wind-post and bridge beams turn to BH (rolled H was dearer per metre).
+  Depths held where the architecture sits tight: gable wind posts <= 250, deck joists <= 300 and b <= 150, deck girder
+  <= 400, deck south beam <= 250. Stair stringers stay H / BH (no cold-formed C).
+- Mezz column count study (members + plates + piles / caps, BOQ unit rates): 4 columns (old two-pile scheme) vs
+  16 columns (eco7) vs 10 columns. 10 columns cheapest: columns only in the x 8.56 / 10.66 partitions and the east end
+  x 16.30 of the WC and shower walls; the x 12.57 / 14.49 columns are dropped (one pile each cost more than the
+  deeper 5.6 m beam). CM_E BH400x150, CM_K BH400x125, CM_K1 BH325x125, CM_N BH300x125, CM_J BH225x100,
+  CM_CS SHS100x100x6 (Nu 214 kN, UR 0.84).
+- Members 53.6 t, BOM incl. plates 56.6 t. UR max 0.949. Steel vs steel clashes 0; final clash 27 arch items, all
+  pre-existing coordination items. Airtight sealed. Cache tag eco8.
