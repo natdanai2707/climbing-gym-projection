@@ -6,9 +6,9 @@ if(window.PLAN!=='eco')return;
 const BAND=u=>u==null?0x9CA3AF:u<.5?0x16A34A:u<.75?0xEAB308:u<=.9?0xF97316:0xDC2626;
 const BANDS=[[0x16A34A,'<0.50'],[0xEAB308,'0.50-0.75'],[0xF97316,'0.75-0.90'],[0xDC2626,'>0.90']];
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
-const SYS={MAIN:'โครงหลัก',ROOF:'แป',WALL:'แปผนัง',BRACE:'ค้ำยัน',BD:'พื้น bouldering',CM:'Co-working mezz',BR:'ทางเชื่อม'};
+const SYS={MAIN:'โครงหลัก',ROOF:'แป',WALL:'แปผนัง',BRACE:'ค้ำยัน',BD:'พื้น bouldering',CM:'Co-working mezz',BR:'ทางเชื่อม',RIB:'โครงฝ้าหน้า (ribbon)'};
 const INF=0.006; // grow the profile a little so the coloured steel sits over the baked steel
-let D=null,G=null,on=false,btn,info,legend,T=null,mats={};
+let D=null,G=null,on=false,ghost=[],btn,info,legend,T=null,mats={};
 const T3=p=>[p[0],p[2],-p[1]];
 function rects(p,z){
   const h=p.h/1000,b=(p.b||p.h)/1000,tw=(p.tw||0)/1000,tf=(p.tf||p.tw||0)/1000;
@@ -57,6 +57,10 @@ async function build(){
   for(const m of D.members){const g=new T.Geo();g.setAttribute('position',new T.Attr(geom(m),3));g.computeVertexNormals();g.computeBoundingSphere();
     const me=new T.Mesh(g,mat(BAND(m.u)));me.userData.ur=m;G.add(me)}
   V.scene.add(G);return true}
+function ribbon(v){ // see-through gypsum bulkhead so the ribbon frame inside shows
+  if(v&&!ghost.length)V.scene.traverse(m=>{if(!m.userData.chunk||!m.geometry)return;const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox;
+    if(b.min.x>-5.2&&b.max.x<0.1&&b.min.y>2.3&&b.max.y<4.4&&b.max.z-b.min.z>30&&m.material.roughness>=.85){const g2=m.material.clone();g2.transparent=true;g2.opacity=.18;g2.depthWrite=false;ghost.push([m,m.material,g2])}});
+  for(const[m,a,b]of ghost)m.material=v?b:a}
 function status(t){info.innerHTML=t}
 function summary(){
   const us=D.members.map(m=>m.u).filter(u=>u!=null),n=c=>D.members.filter(m=>BAND(m.u)===c).length;
@@ -65,7 +69,7 @@ function summary(){
   legend.style.display='block'}
 async function setUtil(v){
   if(v&&!(await build()))return;
-  on=v;btn.classList.toggle('on',on);if(G)G.visible=on;
+  on=v;btn.classList.toggle('on',on);if(G)G.visible=on;ribbon(on);
   if(on){summary();status('')}else{legend.style.display='none';status('');sel(null)}}
 let hi=null,hiMat=null;
 function sel(me){if(hi){hi.material=hiMat;hi=null}
@@ -86,9 +90,9 @@ function pick(ev){ // ray vs member centre line, nearest hit within half the sec
     if(dd<rad&&s<bt){bt=s;best=me}}
   return best}
 function init(){
-  const lay=document.getElementById('layers');if(!lay||!window.V){setTimeout(init,300);return}
+  const lay=document.getElementById('cutbox');if(!lay||!window.V){setTimeout(init,300);return}
   btn=document.createElement('button');btn.textContent='สี utilization';btn.title='โครงเหล็ก lean V12 ระบายสีตาม UR (AISC 360-16 LRFD)';
-  btn.onclick=()=>setUtil(!on);lay.appendChild(btn);
+  btn.onclick=()=>setUtil(!on);lay.insertBefore(btn,lay.firstChild);btn.style.marginRight='8px';
   const box='position:fixed;z-index:3;right:10px;max-width:330px;background:rgba(17,18,20,.88);padding:8px 10px;font-size:13px;line-height:1.45;';
   info=document.createElement('div');info.style.cssText=box+'bottom:150px;';document.body.appendChild(info);
   legend=document.createElement('div');legend.style.cssText=box+'top:10px;display:none;';document.body.appendChild(legend);

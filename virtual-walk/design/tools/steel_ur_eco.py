@@ -1,11 +1,11 @@
 """Eco model: per-member steel + utilization (UR) for the 3D model page (model/steelur.js), HQ style.
 Reads structure/out_eco/layout.json + members_ur.csv + assemblies.json, writes model/eco/steel_ur.json.
-Only the members steel_eco.py draws into the model (MAIN ROOF WALL BRACE BD CM BR). No cost data."""
+Members steel_eco.py draws into the model (MAIN ROOF WALL BRACE BD CM BR) plus the front ribbon frame RIB. No cost data."""
 import json, csv, os
 H = os.path.dirname(os.path.abspath(__file__)); S = os.path.join(H, '..', '..', 'structure', 'out_eco')
 L = json.load(open(f'{S}/layout.json')); A = json.load(open(f'{S}/assemblies.json'))
 U = {r['mark']: r for r in csv.DictReader(open(f'{S}/members_ur.csv', encoding='utf-8'))}
-ADD = ('MAIN', 'ROOF', 'WALL', 'BRACE', 'BD', 'CM', 'BR')
+ADD = ('MAIN', 'ROOF', 'WALL', 'BRACE', 'BD', 'CM', 'BR', 'RIB')   # RIB: front ribbon (ceiling bulkhead) frame, inside the gypsum, not baked into geo
 r3 = lambda v: [round(x, 3) for x in v]
 M, used = [], set()
 for m in L['members']:
