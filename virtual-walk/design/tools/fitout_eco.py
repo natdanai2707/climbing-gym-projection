@@ -1,0 +1,129 @@
+# Economy plan: fit-out moves so the architecture clears the real steel (construction audit, 6 Dec 2026).
+# design/base was drawn without girts and with walls as thin planes; the lean steel (structure/out_eco) shows where
+# finishes must sit. Applied after climbwall.apply (holds exist) and before steel_eco.apply.
+#  1. rear climbing wall (x 16.91, y 69.3-77.3, z 1-13) was painted on the inner face of the rear wall, where the girts
+#     (C200, inner face x 16.78) and column B/2 (inner flange x 16.455) stand. The climbing face moves forward to
+#     x = column inner flange - 70 mm (50 mm steel standoff frame + 18 mm ply), with its holds; the gap to the wall is
+#     closed with painted ply returns along every free edge.
+#  2. ledge between the under-deck wall and the wall above the deck (y 68.0-69.8, top +6.0): the deck joists H300
+#     (top +6.16) run through it. Ledge top raised to +6.18 so the joists sit inside the wall cavity.
+#  3. holds that still intersect a steel member are taken off (re-set elsewhere by the route setter).
+#  4. Edge zone rack run along the rear wall (y 108.2-117.0): it stood inside column B/7 (y 110.65); the whole run moves
+#     forward clear of the inner flange (wall mirrors stay on the wall).
+import os, json, numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+HERE = os.path.dirname(os.path.abspath(__file__))
+LAYOUT = os.path.join(HERE, '..', '..', 'structure', 'out_eco', 'layout.json')
+XW = 16.908                       # inner face of the rear wall as drawn
+REAR_Y = (69.25, 77.35)
+LEDGE = (-1.5, 12.3, 68.0, 69.85, 5.95, 6.175, 6.18)
+RACK = (15.6, 16.95, 108.2, 117.0, 0.95, 3.5)          # the whole rack run along the rear wall (moves as one)
+RACK_SKIP = ('Mirror', 'WC_', 'Concrete')
+
+def _name(mats, k): return ((mats.get(k) or {}).get('names') or ['?'])[0]
+
+def _comps(V, F):
+    Vr = np.round(V, 4); u, inv = np.unique(Vr, axis=0, return_inverse=True); inv = inv.ravel(); Fi = inv[F]
+    r = np.concatenate([Fi[:, 0], Fi[:, 1]]); c = np.concatenate([Fi[:, 1], Fi[:, 2]])
+    _, lb = connected_components(coo_matrix((np.ones(len(r)), (r, c)), shape=(len(u), len(u))), directed=False)
+    return lb[inv]                                      # component label per original vertex
+
+def _steel_boxes():
+    L = json.load(open(LAYOUT)); SEC = L['sections']; out = []
+    for m in L['members']:
+        s = SEC[m['sec']]; p0 = np.array(m['p0'], float); p1 = np.array(m['p1'], float); d = p1 - p0; Lm = np.linalg.norm(d)
+        if Lm < 1e-6: continue
+        u = d / Lm; w = np.array(m.get('web', [0, 0, 1]), float); w = w - u * (w @ u)
+        if np.linalg.norm(w) < 1e-6: w = np.cross(u, [1, 0, 0]) if abs(u[0]) < 0.9 else np.cross(u, [0, 1, 0])
+        w /= np.linalg.norm(w); f = np.cross(u, w)
+        h = s['h'] / 1000; b = s.get('b', s['h']) / 1000
+        out.append((p0, u, w, f, Lm, h / 2, b / 2, m['id']))
+    return out
+
+def _hits_steel(P, boxes, tol=0.005):
+    for p0, u, w, f, Lm, hh, hb, mid in boxes:
+        q = P - p0; a = q @ u; bw = q @ w; bf = q @ f
+        if np.any((a > -tol) & (a < Lm + tol) & (np.abs(bw) < hh + tol) & (np.abs(bf) < hb + tol)): return mid
+    return None
+
+def apply(mats, C):
+    rep = {}
+    L = json.load(open(LAYOUT)); SEC = L['sections']
+    colB = [m for m in L['members'] if m['sys'] == 'MAIN' and 'portal column B/' in m['role'] and REAR_Y[0] - 1 <= m['p0'][1] <= REAR_Y[1] + 1]
+    XN = round(min(m['p0'][0] - SEC[m['sec']]['h'] / 2000 for m in colB) - 0.07, 3)
+    rep['rear_face_x'] = XN
+    CW = [ch for ch in C if ch['k'].startswith('climb') and ch['inst'] is None and _name(mats, ch['k']).startswith('CW_')]
+    HOLD = [ch for ch in C if ch['k'].startswith('climb') and ch['inst'] is None and not _name(mats, ch['k']).startswith('CW_')]
+    # ---- 1. rear climbing face forward: only the faces in the wall plane move (their vertices are copied), so the side
+    #         and top faces of the climbing block keep running back to the wall and close the gap as returns
+    moved = 0
+    for ch in CW:
+        V, F = ch['v'], ch['f']
+        if len(F) == 0: continue
+        P = V[F]; n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); nl = np.linalg.norm(n, axis=1); nx = np.abs(n[:, 0]) / np.maximum(nl, 1e-12)
+        rear = (nx > 0.99) & np.all(P[:, :, 0] >= XW - 0.06, 1) & np.all((P[:, :, 1] >= REAR_Y[0]) & (P[:, :, 1] <= REAR_Y[1]), 1)
+        if not rear.any(): continue
+        idx = np.unique(F[rear]); new = V[idx].copy(); new[:, 0] = XN
+        remap = -np.ones(len(V), np.int64); remap[idx] = len(V) + np.arange(len(idx))
+        F2 = F.copy(); F2[rear] = remap[F[rear]]
+        ch['v'] = np.concatenate([V, new]); ch['f'] = F2; moved += int(rear.sum())
+    rep['rear_faces_moved'] = moved
+    dx = XN - XW; nh = 0
+    for ch in HOLD:
+        lab = _comps(ch['v'], ch['f']); V = ch['v'] = ch['v'].copy()
+        for l in np.unique(lab):
+            s = lab == l; P = V[s]
+            if P[:, 0].min() >= 16.0 and P[:, 0].max() >= XW - 0.06 and REAR_Y[0] - 0.2 <= P[:, 1].mean() <= REAR_Y[1] + 0.2:
+                V[s, 0] += dx; nh += 1
+    rep['rear_holds_moved'] = nh
+    # ---- 2. ledge top over the deck joists
+    x0, x1, y0, y1, z0, z1, zt = LEDGE; nl = 0
+    for ch in CW:
+        V = ch['v']; sel = (V[:, 0] >= x0) & (V[:, 0] <= x1) & (V[:, 1] >= y0) & (V[:, 1] <= y1) & (V[:, 2] >= z0) & (V[:, 2] <= z1)
+        if sel.any(): ch['v'] = V.copy(); ch['v'][sel, 2] = zt; nl += int(sel.sum())
+    rep['ledge_verts_raised'] = nl
+    # holds on the ledge lip (wall face y 68.29, z 6.0-6.3) follow the raised edge so they stay on the board
+    nlh = 0
+    for ch in HOLD:
+        lab = _comps(ch['v'], ch['f']); V = ch['v'] = ch['v'].copy()
+        for l in np.unique(lab):
+            s = lab == l; P = V[s]; mn, mx = P.min(0), P.max(0)
+            if mn[0] >= x0 and mx[0] <= x1 and y0 <= mn[1] and mx[1] <= 68.45 and z0 <= mn[2] < zt: V[s, 2] += zt - 6.0; nlh += 1
+    rep['ledge_holds_raised'] = nlh
+    # ---- 3. holds on steel
+    boxes = _steel_boxes(); off = {}
+    for ch in HOLD:
+        lab = _comps(ch['v'], ch['f']); drop = np.zeros(len(ch['v']), bool)
+        for l in np.unique(lab):
+            s = lab == l; P = ch['v'][s]
+            mn, mx = P.min(0), P.max(0)
+            if (mx - mn).max() > 1.5: continue                                # big volumes are panels, not holds
+            mid = _hits_steel(P, boxes)
+            if mid: drop |= s; off[mid] = off.get(mid, 0) + 1
+        if drop.any():
+            keep = ~drop[ch['f']].any(1); ch['f'] = ch['f'][keep]
+    rep['holds_off_steel'] = off
+    # ---- 4. Edge rack clear of column B/7
+    b7 = [m for m in L['members'] if m['sys'] == 'MAIN' and m['role'].endswith('column B/7')]
+    xin = b7[0]['p0'][0] - SEC[b7[0]['sec']]['h'] / 2000 if b7 else 16.455
+    rx0, rx1, ry0, ry1, rz0, rz1 = RACK; parts = []
+    for ch in C:
+        if not ch['k'].startswith('interior') or len(ch['f']) == 0 or any(t in _name(mats, ch['k']) for t in RACK_SKIP): continue
+        if ch['inst'] is None:
+            lab = _comps(ch['v'], ch['f'])
+            for l in np.unique(lab):
+                s = lab == l; P = ch['v'][s]; mn, mx = P.min(0), P.max(0)
+                if mn[0] >= rx0 and mx[0] <= rx1 and mn[1] >= ry0 and mx[1] <= ry1 and mn[2] >= rz0 and mx[2] <= rz1: parts.append((ch, s, None, mx[0]))
+        else:
+            P0 = ch['v']; mn0, mx0 = P0.min(0), P0.max(0)
+            for i, t in enumerate(ch['inst']):
+                mn, mx = mn0 + t, mx0 + t
+                if mn[0] >= rx0 and mx[0] <= rx1 and mn[1] >= ry0 and mx[1] <= ry1 and mn[2] >= rz0 and mx[2] <= rz1: parts.append((ch, None, i, mx[0]))
+    if parts:
+        shift = min(0.0, xin - 0.01 - max(p[3] for p in parts))
+        for ch, s, i, _ in parts:
+            if s is not None: ch['v'] = ch['v'].copy(); ch['v'][s, 0] += shift
+            else: ch['inst'] = ch['inst'].copy(); ch['inst'][i, 0] += shift
+        rep['rack_parts_moved'] = len(parts); rep['rack_shift'] = round(shift, 3)
+    return rep

@@ -436,7 +436,7 @@ mem('C', 'BD', 'BD', 4, [12.20, 67.95, FFL], [12.20, 67.95, tb - dS_], S_BD_P, '
 xs = np.linspace(-1.35, 12.10, 7)
 for x in xs:
     mem('J', 'BD', 'BD', 4, [x, GY[0] + 0.3, tb - dJb / 2], [x, BDN - 0.15, tb - dJb / 2], S_BD_J, f'bouldering deck joist x{x:.2f}')
-for x in (-1.40, 12.15):    # N-S bracing in the deck side planes (inside the wall cavity, confirm with wall builder)
+for x in (-1.30, 12.15):    # N-S bracing in the deck side planes, inside the wall cavity (west climbing panel face x -1.45: CHS 139.8 clear by 8 cm)
     mem('VB', 'BD', 'BD', 4, [x, GY[0] + 0.3, FFL + 0.2], [x, BDN - 0.2, tb - dG], S_BD_BR, 'deck side brace (N-S)')
 for x0, x1 in ((-1.45, 12.26),):
     for xx in np.arange(-1.40, 12.26, 1.2):
@@ -448,7 +448,7 @@ for x0, x1 in ((-1.45, 12.26),):
 # ================================================================ 6. co-working mezzanine +4.2 and bridge (phase 4)
 CM_TOP = 4.2; tc = tos_floor(CM_TOP); dB = SEC[S_CM_B]['h'] / 1000; dP = SEC[S_CM_P]['h'] / 1000
 CMX = [8.15, 11.60]            # P3: clear spots on grid 4 / 5 (checked against the mz19 ground floor: counter, WC partitions)
-CMW = 6.76                     # mezz west edge beam (slab edge x 6.71)
+CMW = 6.81                     # mezz west edge beam: flange face (b 200) flush with the slab edge / box wall face x 6.71
 XBC = xcol(FSEC['LO_MEZZ'][0], 'B') - SEC[FSEC['LO_MEZZ'][0]]['h'] / 2000     # inner flange face of column B/4, B/5
 for g in (GY[3], GY[4]):
     for x in CMX:
@@ -458,7 +458,7 @@ for g in (GY[3], GY[4]):
     for xa, xb in zip(pts[:-1], pts[1:]):
         mem('B', 'CM', f'CM-{y_name(g)}', 4, [xa, g, tc - dP / 2], [xb, g, tc - dP / 2], S_CM_P,
             f'mezz primary beam {y_name(g)}' + (' (cantilever)' if xa == CMW else ''),
-            note='end plate to main column B flange' if xb > 16 else ('continuous over column, cantilever 1.39 m' if xa == CMW else ''))
+            note='end plate to main column B flange' if xb > 16 else ('continuous over column, cantilever 1.34 m' if xa == CMW else ''))
 for x in np.linspace(CMW, 16.66, 6):
     mem('B', 'CM', 'CM', 4, [x, GY[3] + 0.1, tc - dB / 2], [x, GY[4] - 0.1, tc - dB / 2], S_CM_B, f'mezz 9.0 m beam x{x:.2f}', web=[0, 0, 1])
 if not ECO:

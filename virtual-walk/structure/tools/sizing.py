@@ -322,7 +322,7 @@ bd()
 
 # --- co-working mezz +4.2: 9.0 m beams @ 1.98 m, primary beams on grid 4/5 continuous over the columns
 LL_CM = OPT['LL_CM'] if ECO else LL
-wD_cm = DL_SLAB + DL_SDL + DL_PART; Sm = (16.66 - 6.76) / 5
+wD_cm = DL_SLAB + DL_SDL + DL_PART; Sm = (16.66 - 6.81) / 5
 def cm():
     def fb(s):
         ch = beam_check(s, 9.0, wD_cm * Sm, LL_CM * Sm)
@@ -331,11 +331,11 @@ def cm():
     s, ch = pick(H_ALL, fb, maxdepth=500); record('CM_B9', s, ch, f'span 9.0 m @ {Sm:.2f} m, simple')
     B9 = s
     PD = (wD_cm * Sm + LIB[B9]['kgm'] * g9) * 9.0 / 2; PL = LL_CM * Sm * 9.0 / 2
-    # primary beam: supports at 8.15, 11.60 (columns), end at B column face ~16.4; cantilever to 6.76; point loads at beam lines
-    xs_b = list(np.linspace(6.76, 16.66, 6)); sup = [8.15, 11.60, 16.40]
+    # primary beam: supports at 8.15, 11.60 (columns), end at B column face ~16.4; cantilever to 6.81; point loads at beam lines
+    xs_b = list(np.linspace(6.81, 16.66, 6)); sup = [8.15, 11.60, 16.40]
     def fp(s):
         p = LIB[s]; f = Frame(); EIfac = 1.0
-        nodes = sorted(set([round(x, 3) for x in xs_b + sup + [6.76]]))
+        nodes = sorted(set([round(x, 3) for x in xs_b + sup + [6.81]]))
         nid = [f.node(x, 0) for x in nodes]; els = []
         for a, b in zip(nid[:-1], nid[1:]): els.append(f.elem(a, b, E * 1e3, p['A'] * 1e-6, p['Ix'] * 1e-12))
         for x in sup: f.support(f.node(round(x, 3), 0), True, True, False)
@@ -351,8 +351,8 @@ def cm():
         rL = f.solve({'L': 1.0}, pdelta=False, red=1.0); dmax = max(abs(rL['U'][1::3]))
         Mc = flex_I(p, FY, 1.5e3); Vc = shear_I(p, FY)
         return [('flexure', Mmax / Mc, f'Mu {Mmax:.0f} / φMn {Mc:.0f} kNm'), ('shear', Vmax / Vc, f'Vu {Vmax:.0f} / φVn {Vc:.0f} kN'),
-                ('deflection live (cantilever tip / span)', dmax / (2 * 1.39 / 360), f'{dmax*1000:.1f} mm')]
-    s, ch = pick(H_ALL, fp, maxdepth=500); record('CM_P', s, ch, 'continuous over columns x 8.15 / 11.60, cantilever 1.39 m to x 6.76')
+                ('deflection live (cantilever tip / span)', dmax / (2 * 1.34 / 360), f'{dmax*1000:.1f} mm')]
+    s, ch = pick(H_ALL, fp, maxdepth=500); record('CM_P', s, ch, 'continuous over columns x 8.15 / 11.60, cantilever 1.34 m to x 6.81')
     # columns
     Rc_D = PD * 2 * 1.25 + 1.0; Rc_L = PL * 2 * 1.25
     def fc(s):
@@ -743,7 +743,7 @@ if 'MISC_GF' in GRPS:
     verify('MISC_GF', out_, f'courtyard glass +4.2 -> +8.4, wind {qg:.2f} kPa (wall + internal, edge 1.15), glass dead load on the sill')
 # 4d bridge NW post
 if 'BR_P' in GRPS:
-    p_ = LIB[SECOF['BR_P']]; A_ = (6.76 - 2.10) * 1.90 / 3
+    p_ = LIB[SECOF['BR_P']]; A_ = (6.81 - 2.10) * 1.90 / 3
     Nu = (1.2 * (DL_SLAB + DL_SDL) + 1.6 * LL_CM) * A_ + 1.2 * 0.95 * 4.66 / 2; BASE_R['BR_P'] = (Nu, 0.0, 0.02 * Nu)
     Pc, kl = comp_simple(p_, FY, 2.85e3)
     verify('BR_P', [('axial', Nu / Pc, f'Nu {Nu:.0f} / φPn {Pc:.0f} kN, L 2.85 m'), ('KL/r ≤ 200', kl / 200, f'KL/r {kl:.0f}')],
@@ -754,7 +754,7 @@ if ECO and 'SP_COL' in GRPS:
     def sp_checks(scol, sarm):
         cs, ar = [], []
         pc_, pa_ = LIB[scol], LIB[sarm]
-        for tag, r_, n_, sw_, H_, Pcap in (('SP1', 1.30, 26, 560, 6.3, 0.0), ('SP2', 1.90, 16, 180, 3.2, (1.2 * 3.6 + 1.6 * LL_CM) * (6.76 - 2.10) * 1.90 / 3)):
+        for tag, r_, n_, sw_, H_, Pcap in (('SP1', 1.30, 26, 560, 6.3, 0.0), ('SP2', 1.90, 16, 180, 3.2, (1.2 * 3.6 + 1.6 * LL_CM) * (6.81 - 2.10) * 1.90 / 3)):
             At = 0.5 * r_ ** 2 * math.radians(sw_) / n_
             n180 = min(n_, n_ * 180 / sw_)                                         # worst pattern: half a turn loaded
             Ptot = n_ * At * wt + Pcap + 1.2 * pc_['kgm'] * g9 * (H_ + 1.0)

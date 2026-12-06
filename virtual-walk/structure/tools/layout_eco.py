@@ -45,7 +45,7 @@ for g in GY + [92.95]:                                                          
     RIB_POSTS.append((xp, g))
 
 ECO_BRIDGE = r'''
-# eco: walkway +4.2 from the old spiral head (x ~2.0) to the mezz edge (x 6.76), y 95.55-97.45. West end on the spiral
+# eco: walkway +4.2 from the old spiral head (x ~2.0) to the mezz edge (x 6.81), y 95.55-97.45. West end on the spiral
 # centre column (south) and one post (north). No front L2 to bear on.
 dBr = SEC[S_BR_B]['h'] / 1000
 XW0 = 2.10
