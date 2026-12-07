@@ -3,7 +3,8 @@ structure/out_eco/layout.json instead of the schematic frames of the architectur
   * removed: architectural 'structure' faces that lie on a lean main frame, deck, mezzanine or bridge line
   * added, true section shapes: main frames (built-up BH + rolled H, haunches), Z purlins @1.5 m, C girts,
     bracing, BD deck girders + mid column, co-working mezzanine beams, bridge
-  * kept from the architectural model: front ribbon frame (ribbon_eco), stairs, rails, spiral
+  * added: guards at the mezz west edge, walkway south edge and deck edges (posts, rails, infill bars)
+  * kept from the architectural model: front ribbon frame (ribbon_eco), stairs, spiral rails
 apply(mats, C) changes mats and C in place and returns a small report."""
 import json, os, math, numpy as np
 LAYOUT = os.environ.get('LAYOUT', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'structure', 'out_eco', 'layout.json'))
@@ -59,7 +60,7 @@ def _member(V, F, m, p):
 def _in(P, bx): return (P[:, 0] >= bx[0]) & (P[:, 0] <= bx[1]) & (P[:, 1] >= bx[2]) & (P[:, 1] <= bx[3]) & (P[:, 2] >= bx[4]) & (P[:, 2] <= bx[5])
 
 def apply(mats, C):
-    L = json.load(open(LAYOUT)); SEC = L['sections']; M = [m for m in L['members'] if m['sys'] in ADD]
+    L = json.load(open(LAYOUT)); SEC = L['sections']; M = [m for m in L['members'] if m['sys'] in ADD or (m['sys'] == 'MISC' and 'guard' in m['role'])]   # + mezz / walkway / deck guards (7 Dec 2026)
     assert STL in mats
     if GAL not in mats: mats[GAL] = dict(color=[0.70, 0.72, 0.74], rough=0.45, metal=1.0, glass=0.0, emit=0.0, names=['GALV_cold_formed'])
     # 1. remove the schematic frames

@@ -6,7 +6,7 @@ NY=W.NY
 def cell(x,y): return int((x-W.X0)/W.RES)*NY+int((y-W.Y0)/W.RES)
 def blocked(k,h,lo,hi):
     return any(a<h+hi and b>h+lo for a,b in V.get(k,()))
-seeds=[(-12,93.2,0.2),(2.9,90.4,1.0),(5.0,77.5,1.0),(8.0,108.0,1.0)]
+seeds=[(-12,93.2,0.2),(2.9,90.4,1.0),(5.0,77.5,1.0),(8.0,108.0,1.0),(12.0,93.2,4.2),(4.0,96.5,4.2),(6.0,71.5,6.3)]   # + mezz, walkway, deck floors
 seen=set(); Q=collections.deque()
 for x,y,z in seeds:
     k=cell(x,y); hs=F.get(k,[])

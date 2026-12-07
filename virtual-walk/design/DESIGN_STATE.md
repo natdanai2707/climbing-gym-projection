@@ -152,3 +152,14 @@ Surf gave rough per-kg rates for rolled H, plate (+ fab) and box / tube and aske
   CM_CS SHS100x100x6 (Nu 214 kN, UR 0.84).
 - Members 53.6 t, BOM incl. plates 56.6 t. UR max 0.949. Steel vs steel clashes 0; final clash 27 arch items, all
   pre-existing coordination items. Airtight sealed. Cache tag eco8.
+
+## Guards shown in the eco model eco9 (7 Dec 2026)
+Surf: the mezz edge guard was missing on the site. Cause: `steel_eco.py` removes the schematic arch steel on the mezz /
+deck / bridge lines and added only the structural systems, not the MISC guards, so the mezz west edge, walkway south edge
+and deck edges had no guard in the eco model since the lean steel. The rail audit missed it (no seed on the upper floors).
+- `layout.py` guard_run (eco only): + bottom rail CHS48.6 100 mm above the floor + RB16 infill bars @ <= 110 mm (clear
+  < 100 mm), welded to the rails. `sizing.py` MISC_HI check (0.22 kN infill load, UR 0.58).
+- `steel_eco.py` adds every MISC member with 'guard' in its role (posts, rails, infill).
+- `audit_rail.py` seeds on the mezz, walkway and deck floors: no gap on those floors.
+- BOQ eco: railing priced once, per metre (05.25 mezz + walkway, 05.26 deck) from the guard run lengths; guard steel no
+  longer also counted by kg in 05.67 (all plans). Cache tag eco9.

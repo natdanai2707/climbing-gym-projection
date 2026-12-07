@@ -6,7 +6,7 @@
 # Price book, in order: S-2000 internal cost (structure/out/INTERNAL/rates_S2000.csv) where a line matches, else the price
 # already in the mz19 BOQ (Surf 28 Nov / provincial and OBEC tables), else market price with source (INTERNAL/market_prices.json).
 # All prices THB excluding VAT. Outputs with prices go to boq/eco/INTERNAL (git-ignored). No prices in this file.
-import csv, json, os, re, sys, subprocess, collections, statistics
+import csv, json, math, os, re, sys, subprocess, collections, statistics
 import openpyxl
 H = os.path.dirname(os.path.abspath(__file__)); V = os.path.join(H, '..', '..'); ST = os.path.join(V, 'structure')
 sys.path.insert(0, os.path.join(ST, 'tools')); import fdn
@@ -74,9 +74,9 @@ def steel(out_dir, layout=None):
     """category -> (kg, cost) from the BOM (or from a layout.json without connections, scaled for plates/bolts)."""
     if layout is None:
         wb = openpyxl.load_workbook(os.path.join(out_dir, 'ActiveSpace_Steel_BOM.xlsx'), data_only=True)
-        M = [(r[2], r[5], r[6]) for r in wb['Members'].iter_rows(min_row=2, values_only=True) if r[0]]
+        M = [(r[2], r[5], r[6]) for r in wb['Members'].iter_rows(min_row=2, values_only=True) if r[0] and 'guard' not in (r[8] or '')]   # guards: per metre in 05.25 / 05.26
     else:
-        M = [(m['sec'], m['kg'], m['sys']) for m in json.load(open(layout))['members']]
+        M = [(m['sec'], m['kg'], m['sys']) for m in json.load(open(layout))['members'] if 'guard' not in m['role']]
     kg = collections.defaultdict(float); cost = collections.defaultdict(float); secs = collections.defaultdict(set)
     for s, k, sy in M:
         m, l, w = sec_rate(s); kg[sy] += k; cost[sy] += k * w * (m + l); secs[sy].add(s)
@@ -158,6 +158,15 @@ def build(plan):
         if i in by: cut(i, why)
     add('05', 'บันไดวน SP1 โซนผา +1.0 ถึง +6.3 (เดิม)', 'R 1.3 ม. 26 ขั้น กวาด 560 องศา เสากลาง CHS165', 1, 'ชุด', 'L', 'โซนผา', 8, 'model/eco', note='น้ำหนักเหล็กอยู่ใน 05.67 รายการนี้ไว้นับชุด', st=OK)
     add('05', 'บันไดวน SP2 ขึ้น co-working +1.0 ถึง +4.2 (เดิม)', 'R 1.9 ม. 16 ขั้น กวาด 180 องศา', 1, 'ชุด', 'L', 'ส่วนกลาง', 8, 'model/eco', note='น้ำหนักเหล็กอยู่ใน 05.67 รายการนี้ไว้นับชุด', st=OK)
+    # railings (7 Dec 2026): lengths of the guard runs in structure/out_eco (posts, top + bottom rail, RB16 infill @110);
+    # their steel is left out of 05.67 so the railing is priced once, per metre
+    GLN = collections.defaultdict(float)
+    for m in json.load(open(os.path.join(ST, 'out_eco', 'layout.json')))['members']:
+        if m['pre'] == 'HR' and 'guard' in m['role'] and 'bottom' not in m['role']:
+            GLN['deck' if 'deck' in m['role'] else 'mezz'] += math.dist(m['p0'], m['p1'])
+    for i, q, why in (('05.25', GLN['mezz'], 'ขอบชั้นลอยด้านล็อบบี้ + ทางเดินด้านใต้ ตามโครงสร้าง out_eco (เสา SHS50 ราวบน-ล่าง CHS48.6 ซี่ RB16 @110)'),
+                      ('05.49', 0, 'รวมใน 05.25'), ('05.26', GLN['deck'], 'ขอบชั้นปีนผาด้านตะวันตก + เหนือ สูง 0.84 ตามโครงสร้าง out_eco'), ('05.52', 0, 'รวมใน 05.26')):
+        r = by[i]; r['qty'] = round(q, 2); r['chg'] = 'แก้'; r['note'] = why
     # cladding: Colorbond white 0.47 (walls) + Zincalume 0.42 (parapets and gable above the roof line, both faces)
     for i in [f'07.0{k}' for k in range(1, 9)]: by[i]['old_spec'] = f"{by[i]['item']} | {by[i]['qty']} ตร.ม."
     wall = sum(by[f'07.0{k}']['qty'] for k in range(1, 9))

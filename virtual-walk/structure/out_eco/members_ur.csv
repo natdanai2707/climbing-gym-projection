@@ -495,10 +495,62 @@ HP003,MISC_HP,SHS50x50x3.2,SS400,0.98,4.6,guard post deck guard west (0.84),0.76
 HP004,MISC_HP,SHS50x50x3.2,SS400,0.98,4.6,guard post deck guard west (0.84),0.769,"cantilever flexure: Mu 1.79 / φMn 2.32 kNm, h 1.24 m"
 HP005,MISC_HP,SHS50x50x3.2,SS400,0.98,4.6,guard post deck guard west (0.84),0.769,"cantilever flexure: Mu 1.79 / φMn 2.32 kNm, h 1.24 m"
 HR001,MISC_HR,CHS48.6x3.2,SS400,4.35,15.6,deck guard west (0.84),0.309,flexure point load: Mu 0.43 kNm
+HR002,MISC_HR,CHS48.6x3.2,SS400,4.35,15.6,deck guard west (0.84) bottom rail,0.309,flexure point load: Mu 0.43 kNm
+HI001,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI002,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI003,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI004,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI005,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI006,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI007,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI008,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI009,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI010,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI011,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI012,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI013,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI014,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI015,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI016,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI017,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI018,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI019,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI020,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI021,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI022,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI023,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI024,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI025,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI026,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI027,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI028,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI029,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI030,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI031,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI032,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI033,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI034,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI035,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI036,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard west (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
 HP006,MISC_HP,SHS50x50x3.2,SS400,0.98,4.6,guard post deck guard north (0.84),0.769,"cantilever flexure: Mu 1.79 / φMn 2.32 kNm, h 1.24 m"
 HP007,MISC_HP,SHS50x50x3.2,SS400,0.98,4.6,guard post deck guard north (0.84),0.769,"cantilever flexure: Mu 1.79 / φMn 2.32 kNm, h 1.24 m"
 HP008,MISC_HP,SHS50x50x3.2,SS400,0.98,4.6,guard post deck guard north (0.84),0.769,"cantilever flexure: Mu 1.79 / φMn 2.32 kNm, h 1.24 m"
-HR002,MISC_HR,CHS48.6x3.2,SS400,1.8,6.4,deck guard north (0.84),0.309,flexure point load: Mu 0.43 kNm
+HR003,MISC_HR,CHS48.6x3.2,SS400,1.8,6.4,deck guard north (0.84),0.309,flexure point load: Mu 0.43 kNm
+HR004,MISC_HR,CHS48.6x3.2,SS400,1.8,6.4,deck guard north (0.84) bottom rail,0.309,flexure point load: Mu 0.43 kNm
+HI037,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard north (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI038,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard north (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI039,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard north (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI040,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard north (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI041,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard north (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI042,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard north (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI043,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard north (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI044,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard north (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI045,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard north (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI046,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard north (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI047,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard north (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI048,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard north (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI049,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard north (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI050,MISC_HI,RB16,SS400,0.692,1.1,guard infill bar deck guard north (0.84),0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
 B052,CM_K1,BH325x125x4.5x8,SS400,1.8,47.9,mezz beam grid 4 cantilever,0.887,"y91.67 flexure: Mu 74 / φMn 84 kNm, segment around x 7.69"
 B053,CM_K1,BH325x125x4.5x8,SS400,2.1,55.9,mezz beam grid 4 cantilever,0.887,"y91.67 flexure: Mu 74 / φMn 84 kNm, segment around x 7.69"
 B054,CM_E,BH400x150x6x8,SS400,5.94,219.4,mezz beam grid 4,0.912,"y91.67 flexure: Mu 129 / φMn 141 kNm, segment around x 13.53"
@@ -552,14 +604,112 @@ HP010,MISC_HP,SHS50x50x3.2,SS400,1.24,5.8,guard post walkway guard south,0.769,"
 HP011,MISC_HP,SHS50x50x3.2,SS400,1.24,5.8,guard post walkway guard south,0.769,"cantilever flexure: Mu 1.79 / φMn 2.32 kNm, h 1.24 m"
 HP012,MISC_HP,SHS50x50x3.2,SS400,1.24,5.8,guard post walkway guard south,0.769,"cantilever flexure: Mu 1.79 / φMn 2.32 kNm, h 1.24 m"
 HP013,MISC_HP,SHS50x50x3.2,SS400,1.24,5.8,guard post walkway guard south,0.769,"cantilever flexure: Mu 1.79 / φMn 2.32 kNm, h 1.24 m"
-HR003,MISC_HR,CHS48.6x3.2,SS400,4.66,16.7,walkway guard south,0.309,flexure point load: Mu 0.43 kNm
+HR005,MISC_HR,CHS48.6x3.2,SS400,4.66,16.7,walkway guard south,0.309,flexure point load: Mu 0.43 kNm
+HR006,MISC_HR,CHS48.6x3.2,SS400,4.66,16.7,walkway guard south bottom rail,0.309,flexure point load: Mu 0.43 kNm
+HI051,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI052,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI053,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI054,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI055,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI056,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI057,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI058,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI059,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI060,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI061,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI062,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI063,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI064,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI065,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI066,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI067,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI068,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI069,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI070,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI071,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI072,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI073,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI074,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI075,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI076,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI077,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI078,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI079,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI080,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI081,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI082,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI083,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI084,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI085,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI086,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI087,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI088,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar walkway guard south,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
 HP014,MISC_HP,SHS50x50x3.2,SS400,1.24,5.8,guard post mezz guard west,0.769,"cantilever flexure: Mu 1.79 / φMn 2.32 kNm, h 1.24 m"
 HP015,MISC_HP,SHS50x50x3.2,SS400,1.24,5.8,guard post mezz guard west,0.769,"cantilever flexure: Mu 1.79 / φMn 2.32 kNm, h 1.24 m"
 HP016,MISC_HP,SHS50x50x3.2,SS400,1.24,5.8,guard post mezz guard west,0.769,"cantilever flexure: Mu 1.79 / φMn 2.32 kNm, h 1.24 m"
 HP017,MISC_HP,SHS50x50x3.2,SS400,1.24,5.8,guard post mezz guard west,0.769,"cantilever flexure: Mu 1.79 / φMn 2.32 kNm, h 1.24 m"
 HP018,MISC_HP,SHS50x50x3.2,SS400,1.24,5.8,guard post mezz guard west,0.769,"cantilever flexure: Mu 1.79 / φMn 2.32 kNm, h 1.24 m"
 HP019,MISC_HP,SHS50x50x3.2,SS400,1.24,5.8,guard post mezz guard west,0.769,"cantilever flexure: Mu 1.79 / φMn 2.32 kNm, h 1.24 m"
-HR004,MISC_HR,CHS48.6x3.2,SS400,6.95,24.9,mezz guard west,0.309,flexure point load: Mu 0.43 kNm
+HR007,MISC_HR,CHS48.6x3.2,SS400,6.95,24.9,mezz guard west,0.309,flexure point load: Mu 0.43 kNm
+HR008,MISC_HR,CHS48.6x3.2,SS400,6.95,24.9,mezz guard west bottom rail,0.309,flexure point load: Mu 0.43 kNm
+HI089,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI090,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI091,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI092,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI093,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI094,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI095,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI096,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI097,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI098,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI099,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI100,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI101,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI102,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI103,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI104,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI105,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI106,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI107,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI108,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI109,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI110,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI111,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI112,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI113,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI114,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI115,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI116,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI117,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI118,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI119,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI120,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI121,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI122,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI123,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI124,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI125,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI126,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI127,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI128,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI129,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI130,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI131,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI132,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI133,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI134,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI135,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI136,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI137,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI138,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI139,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI140,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI141,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI142,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI143,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI144,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI145,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+HI146,MISC_HI,RB16,SS400,0.952,1.5,guard infill bar mezz guard west,0.58,"flexure 0.22 kN mid-span: Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
 SC001,SP_COL,CHS165.2x7.1,SS400,5.09,140.9,spiral centre column SP1,0.716,"SP2 axial + overturning: Nu 88 / φPn 634 kN, Mu 24.3 / φMn 37.6 kNm, L 3.2 m"
 TR001,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 1,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP020,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 1,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
@@ -611,10 +761,6 @@ TR024,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 24,0.847,"SP2 arm
 HP043,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 24,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
 TR025,SP_ARM,RHS150x50x2.3,SS400,1.19,8.4,spiral tread arm SP1 25,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP044,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP1 25,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
-HR005,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,0.309,flexure point load: Mu 0.43 kNm
-HR006,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,0.309,flexure point load: Mu 0.43 kNm
-HR007,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,0.309,flexure point load: Mu 0.43 kNm
-HR008,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,0.309,flexure point load: Mu 0.43 kNm
 HR009,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,0.309,flexure point load: Mu 0.43 kNm
 HR010,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,0.309,flexure point load: Mu 0.43 kNm
 HR011,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,0.309,flexure point load: Mu 0.43 kNm
@@ -635,6 +781,10 @@ HR025,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,0.309,flexure p
 HR026,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,0.309,flexure point load: Mu 0.43 kNm
 HR027,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,0.309,flexure point load: Mu 0.43 kNm
 HR028,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,0.309,flexure point load: Mu 0.43 kNm
+HR029,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,0.309,flexure point load: Mu 0.43 kNm
+HR030,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,0.309,flexure point load: Mu 0.43 kNm
+HR031,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,0.309,flexure point load: Mu 0.43 kNm
+HR032,MISC_HR,CHS48.6x3.2,SS400,0.51,1.8,spiral helical rail SP1,0.309,flexure point load: Mu 0.43 kNm
 ST015,SP_TIE,SHS100x100x4.5,SS400,1.349,18.2,spiral head tie SP1 (column -> deck girder),0.17,KL/r ≤ 200: KL/r 34
 SC002,SP_COL,CHS165.2x7.1,SS400,2.959,81.9,spiral centre column SP2,0.716,"SP2 axial + overturning: Nu 88 / φPn 634 kN, Mu 24.3 / φMn 37.6 kNm, L 3.2 m"
 TR026,SP_ARM,RHS150x50x2.3,SS400,1.79,12.6,spiral tread arm SP2 1,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
@@ -667,10 +817,6 @@ TR039,SP_ARM,RHS150x50x2.3,SS400,1.79,12.6,spiral tread arm SP2 14,0.847,"SP2 ar
 HP058,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 14,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
 TR040,SP_ARM,RHS150x50x2.3,SS400,1.79,12.6,spiral tread arm SP2 15,0.847,"SP2 arm flexure: Mu 7.72 / φMn 9.11 kNm, cantilever 1.79 m (tread + 1.3 kN at tip)"
 HP059,MISC_HB,SHS50x50x3.2,SS400,0.9,4.2,spiral baluster SP2 15,0.558,"cantilever flexure: Mu 1.30 / φMn 2.32 kNm, h 0.9 m"
-HR029,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure point load: Mu 0.43 kNm
-HR030,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure point load: Mu 0.43 kNm
-HR031,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure point load: Mu 0.43 kNm
-HR032,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure point load: Mu 0.43 kNm
 HR033,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure point load: Mu 0.43 kNm
 HR034,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure point load: Mu 0.43 kNm
 HR035,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure point load: Mu 0.43 kNm
@@ -681,6 +827,10 @@ HR039,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure 
 HR040,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure point load: Mu 0.43 kNm
 HR041,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure point load: Mu 0.43 kNm
 HR042,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure point load: Mu 0.43 kNm
+HR043,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure point load: Mu 0.43 kNm
+HR044,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure point load: Mu 0.43 kNm
+HR045,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure point load: Mu 0.43 kNm
+HR046,MISC_HR,CHS48.6x3.2,SS400,0.414,1.5,spiral helical rail SP2,0.309,flexure point load: Mu 0.43 kNm
 C041,CY_P,SHS125x125x4.5,SS400,8.55,145.6,courtyard corner post S,0.727,KL/r ≤ 200: KL/r 145
 C042,CY_P,SHS125x125x4.5,SS400,8.55,145.6,courtyard corner post S,0.727,KL/r ≤ 200: KL/r 145
 G150,CY_G,C150x50x20x3.2,SS400,2.542,17.7,courtyard side girt S (cantilever 0.37 m past the front post),0.77,"back flexure 1.6W: Mu 4.30 kNm, L 5.02 m, w 0.85 kN/m (suction: R-factor)"

@@ -101,6 +101,7 @@ S_STR = G('ST_STR', H(250, 125, 6, 9)); S_STL = G('ST_LB', H(200, 100, 5.5, 8));
 S_SPC = G('SP_COL', CHS(216.3, 8.2)); S_SPA = G('SP_ARM', H(150, 75, 5, 7))
 S_POST = SHS(50, 3.2)              # guard posts
 S_RAIL = CHS(48.6, 3.2)
+S_INF = RB(16) if ECO else None    # eco guard infill bars
 S_FASC = PL(450, 6)
 S_GF = RHS(100, 50, 3.2)           # glass / partition frame
 S_BRC = CHS(114.3, 4.5)            # deck side bracing
@@ -182,6 +183,15 @@ def guard_run(asm, a, b, zb, h, role, sp=1.2, skip=()):
         q = a + (b - a) * k / n
         mem('HP', 'MISC', asm, 6, [q[0], q[1], zb], [q[0], q[1], zb + h], S_POST, f'guard post {role}', web=[1, 0, 0], note='base plate PL10 + 2-M12 on the floor edge member')
     mem('HR', 'MISC', asm, 6, [a[0], a[1], zb + h], [b[0], b[1], zb + h], S_RAIL, role)
+    if ECO:   # infill (eco 7 Dec 2026): bottom rail 100 mm above the floor + RB16 bars @ <= 110 mm (clear < 100 mm), welded
+        zf = zb + h - (0.84 if '0.84' in role else 1.1); zr = zf + 0.10
+        mem('HR', 'MISC', asm, 6, [a[0], a[1], zr], [b[0], b[1], zr], S_RAIL, f'{role} bottom rail', note='welded to the posts')
+        nb = int(math.ceil(np.linalg.norm(b - a) / 0.11))
+        for k in range(1, nb):
+            q = a + (b - a) * k / nb
+            if min(abs(k / nb - j / n) for j in range(n + 1)) * np.linalg.norm(b - a) < 0.06: continue   # post there
+            mem('HI', 'MISC', asm, 6, [q[0], q[1], zr + 0.024], [q[0], q[1], zb + h - 0.024], S_INF, f'guard infill bar {role}', web=[1, 0, 0],
+                note='welded top and bottom to the rails')
 
 # ================================================================ 2. roof: purlins, sag rods, eave struts, bracing (phase 2)
 def purlin_xs():

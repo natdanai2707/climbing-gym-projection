@@ -874,6 +874,11 @@ hHP = max([_len(m) for m in MEM if m['grp'] == 'MISC_HP'] or [1.1]); hHB = max([
 sHB = max([_len(m) for m in MEM if m['grp'] == 'MISC_HR' and 'helical' in m['role']] or [0.51])
 guard_post('MISC_HP', round(hHP, 2), 1.2, f'guard post cantilever from the beam / joist top flange, h {hHP:.2f} m max (top of steel -> rail), posts @ <= 1.2 m (base plate checked in connections)')
 guard_post('MISC_HB', round(hHB, 2), round(sHB, 2), f'spiral baluster on each tread arm tip, h {hHB:.2f} m, rail span {sHB:.2f} m; the tread plate welded to arm + column takes the base torsion')
+if 'MISC_HI' in GRPS:     # eco guard infill bar: 0.22 kN on any 0.09 m2 (ASCE 7-16 4.5.1.2), simple span between the rails
+    p_ = LIB[SECOF['MISC_HI']]; Lb_ = max(_len(m) for m in MEM if m['grp'] == 'MISC_HI'); Mc = 0.9 * FY_STK * p_['Zx'] / 1e6
+    Mu = 1.6 * 0.22 * Lb_ / 4; dl = 0.22 * Lb_ ** 3 / (48 * E * p_['Ix'] * 1e-9)
+    verify('MISC_HI', [('flexure 0.22 kN mid-span', Mu / Mc, f'Mu {Mu:.3f} / φMn {Mc:.3f} kNm, L {Lb_:.2f} m'), ('deflection', dl / (Lb_ / 60), f'{dl*1000:.1f} mm vs L/60')],
+           'guard infill bars @ <= 110 mm (clear < 100 mm), welded to the top and bottom rails')
 # 4c courtyard glass frame (wind normal to the glass, depth normal to the glass)
 if 'MISC_GF' in GRPS:
     p_ = LIB[SECOF['MISC_GF']]; qg = (0.75 + CPI) * q * Ce(8.4) * 1.15; Mc = flex_hss(p_, FY)

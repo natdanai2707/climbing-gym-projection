@@ -2718,6 +2718,23 @@
    ],
    "note": "spiral baluster on each tread arm tip, h 0.90 m, rail span 0.51 m; the tread plate welded to arm + column takes the base torsion"
   },
+  "MISC_HI": {
+   "sec": "RB16",
+   "ur": 0.58,
+   "checks": [
+    [
+     "flexure 0.22 kN mid-span",
+     0.58,
+     "Mu 0.084 / φMn 0.144 kNm, L 0.95 m"
+    ],
+    [
+     "deflection",
+     0.387,
+     "6.1 mm vs L/60"
+    ]
+   ],
+   "note": "guard infill bars @ <= 110 mm (clear < 100 mm), welded to the top and bottom rails"
+  },
   "BR_P": {
    "sec": "SHS100x100x3.2",
    "ur": 0.357,
