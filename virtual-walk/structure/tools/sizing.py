@@ -464,8 +464,8 @@ def cm_eco():
                 lim = max(b_ - a_, 0.5) / 360
             dr = max(dr, abs(u) / lim)
         return [(f'{lab} flexure', urM, txt), (f'{lab} shear', urV, ''), (f'{lab} deflection live', dr, 'cantilever 2L/360, spans L/360')]
-    NOTE = dict(CM_K='cantilever 1.75 m + back span to the x 10.66 column, lines y 94.85 / grid 5 (bridge beam ends at the tip)',
-                CM_K1='cantilever 1.75 m + back span to the x 10.66 column, lines grid 4 / y 91.67',
+    NOTE = dict(CM_K='cantilever 2.29 m + back span to the x 10.66 column, lines y 94.85 / grid 5 (bridge beam ends at the tip)',
+                CM_K1='cantilever 2.29 m + back span to the x 10.66 column, lines grid 4 / y 91.67',
                 CM_E='x 10.66 -> 16.30 / column B, grid 4, y 91.67, y 94.85: 5.6 m span, joists x 12.57 / 14.49 on the beam',
                 CM_N='grid 5, x 10.66 -> column B/5 face, 5.8 m span (no wall on the line)')
     for it in range(2):
@@ -932,6 +932,21 @@ if ECO and 'SP_TIE' in GRPS:
     Pc, kl = comp_simple(p_, FY_STK, Lt * 1e3)
     verify('SP_TIE', [('axial (tension / compression)', Nt / Pc, f'Nu {Nt:.1f} / φPn {Pc:.0f} kN, L {Lt} m'), ('KL/r ≤ 200', kl / 200, f'KL/r {kl:.0f}')],
            f'SP1 column head prop: overturning of the half-turn pattern {M0:.1f} kNm over H {H_} m + 2 % of Nu {Ptot:.0f} kN')
+# 4f2 SP1 head landing (eco 7 Dec 2026): A chord edge cantilever 1.15 m from the column (landing triangle + reaction of C +
+# 1.3 kN at the tip), B column -> girder 1.23 m simple (strip 0.60 m), C girder -> A tip 0.70 m simple (strip 0.55 m)
+if ECO and 'SP_LND' in GRPS:
+    wt_ = 1.2 * 1.2 + 1.6 * LL; ws_ = 1.2 + LL
+    def lnd_checks(x):
+        p_ = LIB[x]; Ma = flex_hss(p_, FY); EI = E * p_['Ix'] * 1e-9; out_ = []
+        LA, LB, LC = 1.15, 1.23, 0.70; Rc = wt_ * 0.55 * LC / 2; Rcs = ws_ * 0.55 * LC / 2
+        MA = wt_ * 0.35 * LA / 2 + (Rc + 1.6 * 1.3) * LA; dA = ws_ * 0.35 * LA ** 3 / (8 * EI) + (Rcs + 1.3) * LA ** 3 / (3 * EI)
+        MB = wt_ * 0.60 * LB ** 2 / 8; dB = 5 * ws_ * 0.60 * LB ** 4 / (384 * EI)
+        MC = wt_ * 0.55 * LC ** 2 / 8
+        return [('A flexure (cantilever)', MA / Ma, f'Mu {MA:.2f} / φMn {Ma:.2f} kNm, L {LA} m'), ('A deflection', dA / (2 * LA / 360), f'{dA*1000:.1f} mm vs 2L/360'),
+                ('B flexure', MB / Ma, f'Mu {MB:.2f} / φMn {Ma:.2f} kNm, L {LB} m'), ('B deflection', dB / (LB / 360), f'{dB*1000:.1f} mm vs L/360'),
+                ('C flexure', MC / Ma, f'Mu {MC:.2f} / φMn {Ma:.2f} kNm, L {LC} m')]
+    sl_, ch_ = pick([x for x in SHS_ALL if LIB[x]['h'] <= 150 and LIB[x]['h'] >= LIB[x]['b']], lnd_checks)
+    record('SP_LND', sl_, ch_, 'SP1 head landing bearers (SHS, top +6.18 under the landing plate), stair live load')
 # 4g eco courtyard frame CY (side walls sheet + fins +4.2 -> +8.4, sheet panel on the glass line +4.25 -> +7.42)
 BASE_Z = -0.20                                                             # top of pedestal (layout BASE)
 def beam1d(zA, zB, zT, loads, EI):

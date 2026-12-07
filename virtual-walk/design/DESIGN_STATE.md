@@ -163,3 +163,21 @@ and deck edges had no guard in the eco model since the lean steel. The rail audi
 - `audit_rail.py` seeds on the mezz, walkway and deck floors: no gap on those floors.
 - BOQ eco: railing priced once, per metre (05.25 mezz + walkway, 05.26 deck) from the guard run lengths; guard steel no
   longer also counted by kg in 05.67 (all plans). Cache tag eco9.
+
+## Every guard structural, eco10 (7 Dec 2026)
+Surf (steel view): guards still missing. Cause: the eco9 structural guards covered only the mezz west edge, walkway south
+edge, deck west edge and 1.8 m of the deck north edge; the other guards were the architect's (design/base) only, not
+calculated and invisible in the structure view. Audit: every arch baluster in model/eco not standing on a structural guard
+line, grouped into lines, each line checked for a real drop edge (floor probe both sides).
+- Deck: north guard full length x 0.58 -> 12.10 + x -1.35 -> -0.62, east guard x 12.10 y 70.50 -> 74.05 (0.84 like the
+  arch). The eco9 north run x -0.48 -> 1.32 stood across the SP1 arrival and blocked the stair: removed.
+- SP1 head landing (arch plate x -0.58..0.63, y 74.15..75.50, +6.3, had no steel): 3 bearers SP_LND (A chord edge
+  cantilever from the column, B column -> deck girder, C deck girder -> A tip), column top raised to +6.18; guards on the
+  east edge and the chord edge.
+- Mezz: the model/eco slab runs to x 6.22 but the edge joist was at x 6.81 (0.5 m of slab on nothing). Edge joist moved to
+  x 6.27 (CMW eco), beam cantilevers 2.29 m (CM_K / CM_K1 resized). Guards: west edge x 6.27, south edge on the grid 4 beam
+  (open to the ground floor), walkway west end beside the SP2 arrival.
+- WC block roof north of grid 5 (existing concrete slab +4.08, open to the mezz): guards west + north, posts anchored to
+  the slab.
+- `steel_eco.py` removes arch guard bars / rails that stand on a structural guard line (no double rails in the walk model).
+- BOQ eco 05.25 / 05.26 from the new run lengths. Cache tag eco10.

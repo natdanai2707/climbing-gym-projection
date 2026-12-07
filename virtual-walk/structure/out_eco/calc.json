@@ -401,678 +401,678 @@
    "note": "deck lateral 30.5 kN (2.5 % gravity + climbers), 2 planes"
   },
   "CM_J": {
-   "sec": "BH225x100x4.5x6",
-   "ur": 0.88,
+   "sec": "BH250x100x4.5x6",
+   "ur": 0.836,
    "checks": [
     [
-     "flexure 1.4D (x 6.81, span 3.22)",
-     0.232,
-     "Mu 9.3 / φMn 40.2 kNm"
+     "flexure 1.4D (x 6.27, span 3.22)",
+     0.25,
+     "Mu 11.6 / φMn 46.3 kNm"
     ],
     [
-     "shear 1.4D (x 6.81, span 3.22)",
-     0.078,
-     "Vu 11.6 / φVn 148.8 kN"
+     "shear 1.4D (x 6.27, span 3.22)",
+     0.087,
+     "Vu 14.4 / φVn 165.4 kN"
     ],
     [
-     "flexure 1.2D+1.6L (x 6.81, span 3.22)",
-     0.424,
-     "Mu 17.1 / φMn 40.2 kNm"
+     "flexure 1.2D+1.6L (x 6.27, span 3.22)",
+     0.471,
+     "Mu 21.8 / φMn 46.3 kNm"
     ],
     [
-     "shear 1.2D+1.6L (x 6.81, span 3.22)",
-     0.142,
-     "Vu 21.2 / φVn 148.8 kN"
+     "shear 1.2D+1.6L (x 6.27, span 3.22)",
+     0.164,
+     "Vu 27.1 / φVn 165.4 kN"
     ],
     [
-     "deflection live (x 6.81, span 3.22)",
-     0.19,
+     "deflection live (x 6.27, span 3.22)",
+     0.195,
      "1.7 mm vs 1L/360 = 8.9"
     ],
     [
-     "deflection total (x 6.81, span 3.22)",
+     "deflection total (x 6.27, span 3.22)",
      0.276,
      "3.7 mm vs 1L/240 = 13.4"
     ],
     [
      "flexure 1.4D (x 8.56, span 3.22)",
-     0.407,
-     "Mu 16.4 / φMn 40.2 kNm"
+     0.402,
+     "Mu 18.6 / φMn 46.3 kNm"
     ],
     [
      "shear 1.4D (x 8.56, span 3.22)",
-     0.137,
-     "Vu 20.3 / φVn 148.8 kN"
+     0.14,
+     "Vu 23.2 / φVn 165.4 kN"
     ],
     [
      "flexure 1.2D+1.6L (x 8.56, span 3.22)",
-     0.845,
-     "Mu 34.0 / φMn 40.2 kNm"
+     0.836,
+     "Mu 38.7 / φMn 46.3 kNm"
     ],
     [
      "shear 1.2D+1.6L (x 8.56, span 3.22)",
-     0.284,
-     "Vu 42.2 / φVn 148.8 kN"
+     0.291,
+     "Vu 48.1 / φVn 165.4 kN"
     ],
     [
      "deflection live (x 8.56, span 3.22)",
-     0.418,
-     "3.7 mm vs 1L/360 = 8.9"
+     0.375,
+     "3.4 mm vs 1L/360 = 8.9"
     ],
     [
      "deflection total (x 8.56, span 3.22)",
-     0.54,
-     "7.2 mm vs 1L/240 = 13.4"
+     0.484,
+     "6.5 mm vs 1L/240 = 13.4"
     ],
     [
      "flexure 1.4D (x 10.66, span 3.22)",
-     0.423,
-     "Mu 17.0 / φMn 40.2 kNm"
+     0.368,
+     "Mu 17.1 / φMn 46.3 kNm"
     ],
     [
      "shear 1.4D (x 10.66, span 3.22)",
-     0.142,
-     "Vu 21.2 / φVn 148.8 kN"
+     0.128,
+     "Vu 21.2 / φVn 165.4 kN"
     ],
     [
      "flexure 1.2D+1.6L (x 10.66, span 3.22)",
-     0.88,
-     "Mu 35.4 / φMn 40.2 kNm"
+     0.764,
+     "Mu 35.4 / φMn 46.3 kNm"
     ],
     [
      "shear 1.2D+1.6L (x 10.66, span 3.22)",
-     0.295,
-     "Vu 44.0 / φVn 148.8 kN"
+     0.266,
+     "Vu 44.0 / φVn 165.4 kN"
     ],
     [
      "deflection live (x 10.66, span 3.22)",
-     0.435,
-     "3.9 mm vs 1L/360 = 8.9"
+     0.342,
+     "3.1 mm vs 1L/360 = 8.9"
     ],
     [
      "deflection total (x 10.66, span 3.22)",
-     0.562,
-     "7.5 mm vs 1L/240 = 13.4"
+     0.442,
+     "5.9 mm vs 1L/240 = 13.4"
     ],
     [
      "flexure 1.4D (x 12.57, span 3.22)",
-     0.405,
-     "Mu 16.3 / φMn 40.2 kNm"
+     0.352,
+     "Mu 16.3 / φMn 46.3 kNm"
     ],
     [
      "shear 1.4D (x 12.57, span 3.22)",
-     0.136,
-     "Vu 20.2 / φVn 148.8 kN"
+     0.122,
+     "Vu 20.2 / φVn 165.4 kN"
     ],
     [
      "flexure 1.2D+1.6L (x 12.57, span 3.22)",
-     0.841,
-     "Mu 33.8 / φMn 40.2 kNm"
+     0.73,
+     "Mu 33.8 / φMn 46.3 kNm"
     ],
     [
      "shear 1.2D+1.6L (x 12.57, span 3.22)",
-     0.282,
-     "Vu 42.0 / φVn 148.8 kN"
+     0.254,
+     "Vu 42.0 / φVn 165.4 kN"
     ],
     [
      "deflection live (x 12.57, span 3.22)",
-     0.416,
-     "3.7 mm vs 1L/360 = 8.9"
-    ],
-    [
-     "deflection total (x 12.57, span 3.22)",
-     0.537,
-     "7.2 mm vs 1L/240 = 13.4"
-    ],
-    [
-     "flexure 1.4D (x 14.49, span 3.22)",
-     0.394,
-     "Mu 15.9 / φMn 40.2 kNm"
-    ],
-    [
-     "shear 1.4D (x 14.49, span 3.22)",
-     0.132,
-     "Vu 19.7 / φVn 148.8 kN"
-    ],
-    [
-     "flexure 1.2D+1.6L (x 14.49, span 3.22)",
-     0.819,
-     "Mu 32.9 / φMn 40.2 kNm"
-    ],
-    [
-     "shear 1.2D+1.6L (x 14.49, span 3.22)",
-     0.275,
-     "Vu 40.9 / φVn 148.8 kN"
-    ],
-    [
-     "deflection live (x 14.49, span 3.22)",
-     0.405,
-     "3.6 mm vs 1L/360 = 8.9"
-    ],
-    [
-     "deflection total (x 14.49, span 3.22)",
-     0.523,
-     "7.0 mm vs 1L/240 = 13.4"
-    ],
-    [
-     "flexure 1.4D (x 16.30, span 3.22)",
-     0.32,
-     "Mu 12.9 / φMn 40.2 kNm"
-    ],
-    [
-     "shear 1.4D (x 16.30, span 3.22)",
-     0.107,
-     "Vu 16.0 / φVn 148.8 kN"
-    ],
-    [
-     "flexure 1.2D+1.6L (x 16.30, span 3.22)",
-     0.662,
-     "Mu 26.6 / φMn 40.2 kNm"
-    ],
-    [
-     "shear 1.2D+1.6L (x 16.30, span 3.22)",
-     0.222,
-     "Vu 33.1 / φVn 148.8 kN"
-    ],
-    [
-     "deflection live (x 16.30, span 3.22)",
      0.327,
      "2.9 mm vs 1L/360 = 8.9"
     ],
     [
-     "deflection total (x 16.30, span 3.22)",
-     0.423,
+     "deflection total (x 12.57, span 3.22)",
+     0.422,
      "5.7 mm vs 1L/240 = 13.4"
     ],
     [
-     "flexure 1.4D (x 6.81, span 3.18)",
-     0.226,
-     "Mu 9.1 / φMn 40.2 kNm"
+     "flexure 1.4D (x 14.49, span 3.22)",
+     0.343,
+     "Mu 15.9 / φMn 46.3 kNm"
     ],
     [
-     "shear 1.4D (x 6.81, span 3.18)",
-     0.077,
-     "Vu 11.4 / φVn 148.8 kN"
+     "shear 1.4D (x 14.49, span 3.22)",
+     0.119,
+     "Vu 19.7 / φVn 165.4 kN"
     ],
     [
-     "flexure 1.2D+1.6L (x 6.81, span 3.18)",
-     0.414,
-     "Mu 16.6 / φMn 40.2 kNm"
+     "flexure 1.2D+1.6L (x 14.49, span 3.22)",
+     0.711,
+     "Mu 33.0 / φMn 46.3 kNm"
     ],
     [
-     "shear 1.2D+1.6L (x 6.81, span 3.18)",
-     0.141,
-     "Vu 20.9 / φVn 148.8 kN"
+     "shear 1.2D+1.6L (x 14.49, span 3.22)",
+     0.248,
+     "Vu 40.9 / φVn 165.4 kN"
     ],
     [
-     "deflection live (x 6.81, span 3.18)",
-     0.183,
-     "1.6 mm vs 1L/360 = 8.8"
+     "deflection live (x 14.49, span 3.22)",
+     0.318,
+     "2.8 mm vs 1L/360 = 8.9"
     ],
     [
-     "deflection total (x 6.81, span 3.18)",
-     0.265,
+     "deflection total (x 14.49, span 3.22)",
+     0.411,
+     "5.5 mm vs 1L/240 = 13.4"
+    ],
+    [
+     "flexure 1.4D (x 16.30, span 3.22)",
+     0.278,
+     "Mu 12.9 / φMn 46.3 kNm"
+    ],
+    [
+     "shear 1.4D (x 16.30, span 3.22)",
+     0.097,
+     "Vu 16.0 / φVn 165.4 kN"
+    ],
+    [
+     "flexure 1.2D+1.6L (x 16.30, span 3.22)",
+     0.575,
+     "Mu 26.6 / φMn 46.3 kNm"
+    ],
+    [
+     "shear 1.2D+1.6L (x 16.30, span 3.22)",
+     0.2,
+     "Vu 33.1 / φVn 165.4 kN"
+    ],
+    [
+     "deflection live (x 16.30, span 3.22)",
+     0.257,
+     "2.3 mm vs 1L/360 = 8.9"
+    ],
+    [
+     "deflection total (x 16.30, span 3.22)",
+     0.333,
+     "4.5 mm vs 1L/240 = 13.4"
+    ],
+    [
+     "flexure 1.4D (x 6.27, span 3.18)",
+     0.244,
+     "Mu 11.3 / φMn 46.3 kNm"
+    ],
+    [
+     "shear 1.4D (x 6.27, span 3.18)",
+     0.086,
+     "Vu 14.2 / φVn 165.4 kN"
+    ],
+    [
+     "flexure 1.2D+1.6L (x 6.27, span 3.18)",
+     0.459,
+     "Mu 21.3 / φMn 46.3 kNm"
+    ],
+    [
+     "shear 1.2D+1.6L (x 6.27, span 3.18)",
+     0.162,
+     "Vu 26.8 / φVn 165.4 kN"
+    ],
+    [
+     "deflection live (x 6.27, span 3.18)",
+     0.188,
+     "1.7 mm vs 1L/360 = 8.8"
+    ],
+    [
+     "deflection total (x 6.27, span 3.18)",
+     0.266,
      "3.5 mm vs 1L/240 = 13.2"
     ],
     [
      "flexure 1.4D (x 8.56, span 3.18)",
-     0.397,
-     "Mu 16.0 / φMn 40.2 kNm"
+     0.392,
+     "Mu 18.2 / φMn 46.3 kNm"
     ],
     [
      "shear 1.4D (x 8.56, span 3.18)",
-     0.135,
-     "Vu 20.1 / φVn 148.8 kN"
+     0.138,
+     "Vu 22.9 / φVn 165.4 kN"
     ],
     [
      "flexure 1.2D+1.6L (x 8.56, span 3.18)",
-     0.824,
-     "Mu 33.2 / φMn 40.2 kNm"
+     0.815,
+     "Mu 37.8 / φMn 46.3 kNm"
     ],
     [
      "shear 1.2D+1.6L (x 8.56, span 3.18)",
-     0.28,
-     "Vu 41.7 / φVn 148.8 kN"
+     0.287,
+     "Vu 47.5 / φVn 165.4 kN"
     ],
     [
      "deflection live (x 8.56, span 3.18)",
-     0.403,
-     "3.6 mm vs 1L/360 = 8.8"
+     0.361,
+     "3.2 mm vs 1L/360 = 8.8"
     ],
     [
      "deflection total (x 8.56, span 3.18)",
-     0.52,
-     "6.9 mm vs 1L/240 = 13.2"
+     0.466,
+     "6.2 mm vs 1L/240 = 13.2"
     ],
     [
      "flexure 1.4D (x 10.66, span 3.18)",
-     0.413,
-     "Mu 16.6 / φMn 40.2 kNm"
+     0.359,
+     "Mu 16.6 / φMn 46.3 kNm"
     ],
     [
      "shear 1.4D (x 10.66, span 3.18)",
-     0.14,
-     "Vu 20.9 / φVn 148.8 kN"
+     0.126,
+     "Vu 20.9 / φVn 165.4 kN"
     ],
     [
      "flexure 1.2D+1.6L (x 10.66, span 3.18)",
-     0.858,
-     "Mu 34.5 / φMn 40.2 kNm"
+     0.745,
+     "Mu 34.5 / φMn 46.3 kNm"
     ],
     [
      "shear 1.2D+1.6L (x 10.66, span 3.18)",
-     0.292,
-     "Vu 43.4 / φVn 148.8 kN"
+     0.263,
+     "Vu 43.4 / φVn 165.4 kN"
     ],
     [
      "deflection live (x 10.66, span 3.18)",
-     0.419,
-     "3.7 mm vs 1L/360 = 8.8"
+     0.33,
+     "2.9 mm vs 1L/360 = 8.8"
     ],
     [
      "deflection total (x 10.66, span 3.18)",
-     0.541,
-     "7.2 mm vs 1L/240 = 13.2"
+     0.426,
+     "5.6 mm vs 1L/240 = 13.2"
     ],
     [
      "flexure 1.4D (x 12.57, span 3.18)",
-     0.395,
-     "Mu 15.9 / φMn 40.2 kNm"
+     0.343,
+     "Mu 15.9 / φMn 46.3 kNm"
     ],
     [
      "shear 1.4D (x 12.57, span 3.18)",
-     0.134,
-     "Vu 20.0 / φVn 148.8 kN"
+     0.121,
+     "Vu 20.0 / φVn 165.4 kN"
     ],
     [
      "flexure 1.2D+1.6L (x 12.57, span 3.18)",
-     0.82,
-     "Mu 33.0 / φMn 40.2 kNm"
+     0.712,
+     "Mu 33.0 / φMn 46.3 kNm"
     ],
     [
      "shear 1.2D+1.6L (x 12.57, span 3.18)",
-     0.279,
-     "Vu 41.5 / φVn 148.8 kN"
+     0.251,
+     "Vu 41.5 / φVn 165.4 kN"
     ],
     [
      "deflection live (x 12.57, span 3.18)",
-     0.401,
-     "3.5 mm vs 1L/360 = 8.8"
-    ],
-    [
-     "deflection total (x 12.57, span 3.18)",
-     0.517,
-     "6.9 mm vs 1L/240 = 13.2"
-    ],
-    [
-     "flexure 1.4D (x 14.49, span 3.18)",
-     0.385,
-     "Mu 15.5 / φMn 40.2 kNm"
-    ],
-    [
-     "shear 1.4D (x 14.49, span 3.18)",
-     0.131,
-     "Vu 19.5 / φVn 148.8 kN"
-    ],
-    [
-     "flexure 1.2D+1.6L (x 14.49, span 3.18)",
-     0.799,
-     "Mu 32.1 / φMn 40.2 kNm"
-    ],
-    [
-     "shear 1.2D+1.6L (x 14.49, span 3.18)",
-     0.271,
-     "Vu 40.4 / φVn 148.8 kN"
-    ],
-    [
-     "deflection live (x 14.49, span 3.18)",
-     0.39,
-     "3.4 mm vs 1L/360 = 8.8"
-    ],
-    [
-     "deflection total (x 14.49, span 3.18)",
-     0.504,
-     "6.7 mm vs 1L/240 = 13.2"
-    ],
-    [
-     "flexure 1.4D (x 16.30, span 3.18)",
-     0.312,
-     "Mu 12.5 / φMn 40.2 kNm"
-    ],
-    [
-     "shear 1.4D (x 16.30, span 3.18)",
-     0.106,
-     "Vu 15.8 / φVn 148.8 kN"
-    ],
-    [
-     "flexure 1.2D+1.6L (x 16.30, span 3.18)",
-     0.646,
-     "Mu 26.0 / φMn 40.2 kNm"
-    ],
-    [
-     "shear 1.2D+1.6L (x 16.30, span 3.18)",
-     0.22,
-     "Vu 32.7 / φVn 148.8 kN"
-    ],
-    [
-     "deflection live (x 16.30, span 3.18)",
      0.315,
      "2.8 mm vs 1L/360 = 8.8"
     ],
     [
-     "deflection total (x 16.30, span 3.18)",
-     0.408,
+     "deflection total (x 12.57, span 3.18)",
+     0.407,
      "5.4 mm vs 1L/240 = 13.2"
     ],
     [
-     "flexure 1.4D (x 6.81, span 2.60)",
-     0.355,
-     "Mu 14.3 / φMn 40.2 kNm"
+     "flexure 1.4D (x 14.49, span 3.18)",
+     0.334,
+     "Mu 15.5 / φMn 46.3 kNm"
     ],
     [
-     "shear 1.4D (x 6.81, span 2.60)",
+     "shear 1.4D (x 14.49, span 3.18)",
+     0.118,
+     "Vu 19.5 / φVn 165.4 kN"
+    ],
+    [
+     "flexure 1.2D+1.6L (x 14.49, span 3.18)",
+     0.694,
+     "Mu 32.1 / φMn 46.3 kNm"
+    ],
+    [
+     "shear 1.2D+1.6L (x 14.49, span 3.18)",
+     0.244,
+     "Vu 40.4 / φVn 165.4 kN"
+    ],
+    [
+     "deflection live (x 14.49, span 3.18)",
+     0.307,
+     "2.7 mm vs 1L/360 = 8.8"
+    ],
+    [
+     "deflection total (x 14.49, span 3.18)",
+     0.396,
+     "5.3 mm vs 1L/240 = 13.2"
+    ],
+    [
+     "flexure 1.4D (x 16.30, span 3.18)",
+     0.271,
+     "Mu 12.6 / φMn 46.3 kNm"
+    ],
+    [
+     "shear 1.4D (x 16.30, span 3.18)",
+     0.096,
+     "Vu 15.8 / φVn 165.4 kN"
+    ],
+    [
+     "flexure 1.2D+1.6L (x 16.30, span 3.18)",
+     0.561,
+     "Mu 26.0 / φMn 46.3 kNm"
+    ],
+    [
+     "shear 1.2D+1.6L (x 16.30, span 3.18)",
+     0.198,
+     "Vu 32.7 / φVn 165.4 kN"
+    ],
+    [
+     "deflection live (x 16.30, span 3.18)",
+     0.247,
+     "2.2 mm vs 1L/360 = 8.8"
+    ],
+    [
+     "deflection total (x 16.30, span 3.18)",
+     0.321,
+     "4.2 mm vs 1L/240 = 13.2"
+    ],
+    [
+     "flexure 1.4D (x 6.27, span 2.60)",
+     0.34,
+     "Mu 15.7 / φMn 46.3 kNm"
+    ],
+    [
+     "shear 1.4D (x 6.27, span 2.60)",
      0.141,
-     "Vu 21.0 / φVn 148.8 kN"
+     "Vu 23.3 / φVn 165.4 kN"
     ],
     [
-     "flexure 1.2D+1.6L (x 6.81, span 2.60)",
-     0.69,
-     "Mu 27.8 / φMn 40.2 kNm"
+     "flexure 1.2D+1.6L (x 6.27, span 2.60)",
+     0.666,
+     "Mu 30.9 / φMn 46.3 kNm"
     ],
     [
-     "shear 1.2D+1.6L (x 6.81, span 2.60)",
-     0.275,
-     "Vu 40.9 / φVn 148.8 kN"
+     "shear 1.2D+1.6L (x 6.27, span 2.60)",
+     0.276,
+     "Vu 45.7 / φVn 165.4 kN"
     ],
     [
-     "deflection live (x 6.81, span 2.60)",
-     0.221,
-     "1.6 mm vs 1L/360 = 7.2"
+     "deflection live (x 6.27, span 2.60)",
+     0.198,
+     "1.4 mm vs 1L/360 = 7.2"
     ],
     [
-     "deflection total (x 6.81, span 2.60)",
-     0.304,
-     "3.3 mm vs 1L/240 = 10.8"
+     "deflection total (x 6.27, span 2.60)",
+     0.27,
+     "2.9 mm vs 1L/240 = 10.8"
     ],
     [
      "flexure 1.4D (x 8.56, span 2.60)",
-     0.265,
-     "Mu 10.7 / φMn 40.2 kNm"
+     0.262,
+     "Mu 12.2 / φMn 46.3 kNm"
     ],
     [
      "shear 1.4D (x 8.56, span 2.60)",
-     0.11,
-     "Vu 16.4 / φVn 148.8 kN"
+     0.113,
+     "Vu 18.7 / φVn 165.4 kN"
     ],
     [
      "flexure 1.2D+1.6L (x 8.56, span 2.60)",
-     0.551,
-     "Mu 22.2 / φMn 40.2 kNm"
+     0.545,
+     "Mu 25.3 / φMn 46.3 kNm"
     ],
     [
      "shear 1.2D+1.6L (x 8.56, span 2.60)",
-     0.229,
-     "Vu 34.1 / φVn 148.8 kN"
+     0.235,
+     "Vu 38.9 / φVn 165.4 kN"
     ],
     [
      "deflection live (x 8.56, span 2.60)",
-     0.22,
-     "1.6 mm vs 1L/360 = 7.2"
+     0.197,
+     "1.4 mm vs 1L/360 = 7.2"
     ],
     [
      "deflection total (x 8.56, span 2.60)",
-     0.284,
-     "3.1 mm vs 1L/240 = 10.8"
+     0.255,
+     "2.8 mm vs 1L/240 = 10.8"
     ],
     [
      "flexure 1.4D (x 10.66, span 2.60)",
-     0.276,
-     "Mu 11.1 / φMn 40.2 kNm"
+     0.24,
+     "Mu 11.1 / φMn 46.3 kNm"
     ],
     [
      "shear 1.4D (x 10.66, span 2.60)",
-     0.115,
-     "Vu 17.1 / φVn 148.8 kN"
+     0.103,
+     "Vu 17.1 / φVn 165.4 kN"
     ],
     [
      "flexure 1.2D+1.6L (x 10.66, span 2.60)",
-     0.574,
-     "Mu 23.1 / φMn 40.2 kNm"
+     0.498,
+     "Mu 23.1 / φMn 46.3 kNm"
     ],
     [
      "shear 1.2D+1.6L (x 10.66, span 2.60)",
-     0.239,
-     "Vu 35.5 / φVn 148.8 kN"
+     0.215,
+     "Vu 35.5 / φVn 165.4 kN"
     ],
     [
      "deflection live (x 10.66, span 2.60)",
-     0.229,
-     "1.7 mm vs 1L/360 = 7.2"
+     0.18,
+     "1.3 mm vs 1L/360 = 7.2"
     ],
     [
      "deflection total (x 10.66, span 2.60)",
-     0.296,
-     "3.2 mm vs 1L/240 = 10.8"
+     0.233,
+     "2.5 mm vs 1L/240 = 10.8"
     ],
     [
      "flexure 1.4D (x 12.57, span 2.60)",
-     0.264,
-     "Mu 10.6 / φMn 40.2 kNm"
+     0.229,
+     "Mu 10.6 / φMn 46.3 kNm"
     ],
     [
      "shear 1.4D (x 12.57, span 2.60)",
-     0.11,
-     "Vu 16.3 / φVn 148.8 kN"
+     0.099,
+     "Vu 16.4 / φVn 165.4 kN"
     ],
     [
      "flexure 1.2D+1.6L (x 12.57, span 2.60)",
-     0.548,
-     "Mu 22.0 / φMn 40.2 kNm"
+     0.476,
+     "Mu 22.1 / φMn 46.3 kNm"
     ],
     [
      "shear 1.2D+1.6L (x 12.57, span 2.60)",
-     0.228,
-     "Vu 33.9 / φVn 148.8 kN"
+     0.205,
+     "Vu 33.9 / φVn 165.4 kN"
     ],
     [
      "deflection live (x 12.57, span 2.60)",
-     0.219,
-     "1.6 mm vs 1L/360 = 7.2"
-    ],
-    [
-     "deflection total (x 12.57, span 2.60)",
-     0.283,
-     "3.1 mm vs 1L/240 = 10.8"
-    ],
-    [
-     "flexure 1.4D (x 14.49, span 2.60)",
-     0.257,
-     "Mu 10.3 / φMn 40.2 kNm"
-    ],
-    [
-     "shear 1.4D (x 14.49, span 2.60)",
-     0.107,
-     "Vu 15.9 / φVn 148.8 kN"
-    ],
-    [
-     "flexure 1.2D+1.6L (x 14.49, span 2.60)",
-     0.534,
-     "Mu 21.5 / φMn 40.2 kNm"
-    ],
-    [
-     "shear 1.2D+1.6L (x 14.49, span 2.60)",
-     0.222,
-     "Vu 33.0 / φVn 148.8 kN"
-    ],
-    [
-     "deflection live (x 14.49, span 2.60)",
-     0.213,
-     "1.5 mm vs 1L/360 = 7.2"
-    ],
-    [
-     "deflection total (x 14.49, span 2.60)",
-     0.275,
-     "3.0 mm vs 1L/240 = 10.8"
-    ],
-    [
-     "flexure 1.4D (x 16.30, span 2.60)",
-     0.208,
-     "Mu 8.4 / φMn 40.2 kNm"
-    ],
-    [
-     "shear 1.4D (x 16.30, span 2.60)",
-     0.087,
-     "Vu 12.9 / φVn 148.8 kN"
-    ],
-    [
-     "flexure 1.2D+1.6L (x 16.30, span 2.60)",
-     0.432,
-     "Mu 17.4 / φMn 40.2 kNm"
-    ],
-    [
-     "shear 1.2D+1.6L (x 16.30, span 2.60)",
-     0.179,
-     "Vu 26.7 / φVn 148.8 kN"
-    ],
-    [
-     "deflection live (x 16.30, span 2.60)",
      0.172,
      "1.2 mm vs 1L/360 = 7.2"
     ],
     [
-     "deflection total (x 16.30, span 2.60)",
-     0.223,
+     "deflection total (x 12.57, span 2.60)",
+     0.222,
      "2.4 mm vs 1L/240 = 10.8"
     ],
     [
+     "flexure 1.4D (x 14.49, span 2.60)",
+     0.224,
+     "Mu 10.4 / φMn 46.3 kNm"
+    ],
+    [
+     "shear 1.4D (x 14.49, span 2.60)",
+     0.096,
+     "Vu 15.9 / φVn 165.4 kN"
+    ],
+    [
+     "flexure 1.2D+1.6L (x 14.49, span 2.60)",
+     0.464,
+     "Mu 21.5 / φMn 46.3 kNm"
+    ],
+    [
+     "shear 1.2D+1.6L (x 14.49, span 2.60)",
+     0.2,
+     "Vu 33.1 / φVn 165.4 kN"
+    ],
+    [
+     "deflection live (x 14.49, span 2.60)",
+     0.168,
+     "1.2 mm vs 1L/360 = 7.2"
+    ],
+    [
+     "deflection total (x 14.49, span 2.60)",
+     0.217,
+     "2.3 mm vs 1L/240 = 10.8"
+    ],
+    [
+     "flexure 1.4D (x 16.30, span 2.60)",
+     0.181,
+     "Mu 8.4 / φMn 46.3 kNm"
+    ],
+    [
+     "shear 1.4D (x 16.30, span 2.60)",
+     0.078,
+     "Vu 12.9 / φVn 165.4 kN"
+    ],
+    [
+     "flexure 1.2D+1.6L (x 16.30, span 2.60)",
+     0.375,
+     "Mu 17.4 / φMn 46.3 kNm"
+    ],
+    [
+     "shear 1.2D+1.6L (x 16.30, span 2.60)",
+     0.162,
+     "Vu 26.7 / φVn 165.4 kN"
+    ],
+    [
+     "deflection live (x 16.30, span 2.60)",
+     0.135,
+     "1.0 mm vs 1L/360 = 7.2"
+    ],
+    [
+     "deflection total (x 16.30, span 2.60)",
+     0.175,
+     "1.9 mm vs 1L/240 = 10.8"
+    ],
+    [
      "vibration walking ap/g ≤ 0.5 %",
-     0.073,
-     "fn 17.0 Hz, W 68 kN, ap/g 0.04 % (girder BH325x125x4.5x8 3.43 m)"
+     0.034,
+     "fn 19.5 Hz, W 62 kN, ap/g 0.02 % (girder BH400x150x6x8 3.43 m)"
     ]
    ],
-   "note": "N-S joists, spans 3.22, 3.18, 2.60 m, x [6.81, 8.56, 10.66, 12.57, 14.49, 16.3]"
+   "note": "N-S joists, spans 3.22, 3.18, 2.60 m, x [6.27, 8.56, 10.66, 12.57, 14.49, 16.3]"
   },
   "CM_K": {
-   "sec": "BH400x125x6x8",
-   "ur": 0.942,
+   "sec": "BH375x175x6x10",
+   "ur": 0.926,
    "checks": [
     [
      "y94.85 flexure",
-     0.942,
-     "Mu 109 / φMn 116 kNm, segment around x 9.61"
+     0.926,
+     "Mu 167 / φMn 181 kNm, segment around x 9.61"
     ],
     [
      "y94.85 shear",
-     0.177,
+     0.223,
      ""
     ],
     [
      "y94.85 deflection live",
-     0.501,
+     0.626,
      "cantilever 2L/360, spans L/360"
     ],
     [
      "grid 5 flexure",
-     0.89,
-     "Mu 103 / φMn 116 kNm, segment around x 9.61"
+     0.809,
+     "Mu 146 / φMn 181 kNm, segment around x 9.61"
     ],
     [
      "grid 5 shear",
-     0.168,
+     0.195,
      ""
     ],
     [
      "grid 5 deflection live",
-     0.455,
+     0.532,
      "cantilever 2L/360, spans L/360"
     ]
    ],
-   "note": "cantilever 1.75 m + back span to the x 10.66 column, lines y 94.85 / grid 5 (bridge beam ends at the tip)"
+   "note": "cantilever 2.29 m + back span to the x 10.66 column, lines y 94.85 / grid 5 (bridge beam ends at the tip)"
   },
   "CM_K1": {
-   "sec": "BH325x125x4.5x8",
-   "ur": 0.887,
+   "sec": "BH400x150x6x8",
+   "ur": 0.882,
    "checks": [
     [
      "grid 4 flexure",
-     0.545,
-     "Mu 46 / φMn 84 kNm, segment around x 9.61"
+     0.448,
+     "Mu 63 / φMn 141 kNm, segment around x 9.61"
     ],
     [
      "grid 4 shear",
-     0.112,
+     0.08,
      ""
     ],
     [
      "grid 4 deflection live",
-     0.319,
+     0.291,
      "cantilever 2L/360, spans L/360"
     ],
     [
      "y91.67 flexure",
-     0.887,
-     "Mu 74 / φMn 84 kNm, segment around x 7.69"
+     0.882,
+     "Mu 125 / φMn 141 kNm, segment around x 9.61"
     ],
     [
      "y91.67 shear",
-     0.221,
+     0.156,
      ""
     ],
     [
      "y91.67 deflection live",
-     0.605,
+     0.561,
      "cantilever 2L/360, spans L/360"
     ]
    ],
-   "note": "cantilever 1.75 m + back span to the x 10.66 column, lines grid 4 / y 91.67"
+   "note": "cantilever 2.29 m + back span to the x 10.66 column, lines grid 4 / y 91.67"
   },
   "CM_E": {
-   "sec": "BH400x150x6x8",
-   "ur": 0.912,
+   "sec": "BH350x125x4.5x12",
+   "ur": 0.935,
    "checks": [
     [
      "grid 4 flexure",
-     0.539,
-     "Mu 76 / φMn 141 kNm, segment around x 13.53"
+     0.549,
+     "Mu 70 / φMn 127 kNm, segment around x 13.53"
     ],
     [
      "grid 4 shear",
-     0.184,
+     0.297,
      ""
     ],
     [
      "grid 4 deflection live",
-     0.201,
+     0.211,
      "cantilever 2L/360, spans L/360"
     ],
     [
      "y91.67 flexure",
-     0.912,
-     "Mu 129 / φMn 141 kNm, segment around x 13.53"
+     0.935,
+     "Mu 119 / φMn 127 kNm, segment around x 13.53"
     ],
     [
      "y91.67 shear",
-     0.271,
+     0.485,
      ""
     ],
     [
      "y91.67 deflection live",
-     0.32,
+     0.337,
      "cantilever 2L/360, spans L/360"
     ],
     [
      "y94.85 flexure",
-     0.79,
-     "Mu 112 / φMn 141 kNm, segment around x 15.39"
+     0.847,
+     "Mu 108 / φMn 127 kNm, segment around x 15.39"
     ],
     [
      "y94.85 shear",
-     0.253,
+     0.438,
      ""
     ],
     [
      "y94.85 deflection live",
-     0.267,
+     0.306,
      "cantilever 2L/360, spans L/360"
     ]
    ],
@@ -1080,21 +1080,21 @@
   },
   "CM_N": {
    "sec": "BH300x125x4.5x6",
-   "ur": 0.852,
+   "ur": 0.871,
    "checks": [
     [
      "grid 5 flexure",
-     0.852,
-     "Mu 52 / φMn 61 kNm, segment around x 11.62"
+     0.871,
+     "Mu 53 / φMn 61 kNm, segment around x 11.62"
     ],
     [
      "grid 5 shear",
-     0.259,
+     0.258,
      ""
     ],
     [
      "grid 5 deflection live",
-     0.326,
+     0.321,
      "cantilever 2L/360, spans L/360"
     ]
    ],
@@ -1102,16 +1102,16 @@
   },
   "CM_CS": {
    "sec": "SHS100x100x6",
-   "ur": 0.845,
+   "ur": 0.843,
    "checks": [
     [
      "axial + cap eccentricity",
-     0.845,
-     "Nu 214 / φPn 372 kN, Mu 5.3 / φMn 17.6 kNm, L 2.72 m"
+     0.843,
+     "Nu 214 / φPn 373 kN, Mu 5.3 / φMn 17.6 kNm, L 2.70 m"
     ],
     [
      "KL/r ≤ 200",
-     0.347,
+     0.344,
      "KL/r 69"
     ]
    ],
@@ -1874,7 +1874,7 @@
       ],
       "B": [
        -6.4,
-       98.5,
+       98.6,
        28.7
       ]
      },
@@ -2024,7 +2024,7 @@
       "A": [
        19.5,
        55.7,
-       0.0
+       -0.0
       ],
       "B": [
        -19.5,
@@ -2768,6 +2768,38 @@
     ]
    ],
    "note": "SP1 column head prop: overturning of the half-turn pattern 13.8 kNm over H 6.3 m + 2 % of Nu 80 kN"
+  },
+  "SP_LND": {
+   "sec": "RHS150x50x2.3",
+   "ur": 0.701,
+   "checks": [
+    [
+     "A flexure (cantilever)",
+     0.701,
+     "Mu 6.38 / φMn 9.11 kNm, L 1.15 m"
+    ],
+    [
+     "A deflection",
+     0.539,
+     "3.4 mm vs 2L/360"
+    ],
+    [
+     "B flexure",
+     0.118,
+     "Mu 1.07 / φMn 9.11 kNm, L 1.23 m"
+    ],
+    [
+     "B deflection",
+     0.067,
+     "0.2 mm vs L/360"
+    ],
+    [
+     "C flexure",
+     0.035,
+     "Mu 0.32 / φMn 9.11 kNm, L 0.7 m"
+    ]
+   ],
+   "note": "SP1 head landing bearers (SHS, top +6.18 under the landing plate), stair live load"
   },
   "CY_P": {
    "sec": "SHS125x125x4.5",

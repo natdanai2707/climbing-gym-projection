@@ -136,6 +136,8 @@ def apply(mats, C):
         rep['rack_parts_moved'] = len(parts); rep['rack_shift'] = round(shift, 3)
     # ---- 5. wall tops under the mezz beams
     nw = 0
+    GB_ = [(m['p0'][2] - SEC[m['sec']]['h'] / 2000 - 0.005, m['p0'][2] + SEC[m['sec']]['h'] / 2000) for m in L['members']
+           if m['sys'] == 'WALL' and m['pre'] == 'G' and m['p0'][0] > 16.5 and 3.3 < m['p0'][2] < 4.3]
     for m in L['members']:
         if m['sys'] != 'CM' or m['pre'] not in ('B', 'J'): continue
         s_ = SEC[m['sec']]; p0 = np.array(m['p0']); p1 = np.array(m['p1']); ax = 0 if abs(p1[0] - p0[0]) > abs(p1[1] - p0[1]) else 1
@@ -146,6 +148,9 @@ def apply(mats, C):
             nm = _name(mats, ch['k'])
             if any(t in nm for t in ('Glass', 'Cristal', 'Mirror')): continue
             V = ch['v']; sel = (np.abs(V[:, 1 - ax] - c_) < hb) & (V[:, ax] >= lo - 0.5) & (V[:, ax] <= hi + 0.5) & (V[:, 2] > zb_ + 0.002) & (V[:, 2] < zt_ - 0.005) & (V[:, 2] > 3.3)
-            if sel.any(): ch['v'] = V.copy(); ch['v'][sel, 2] = zb_; nw += int(sel.sum())
+            if sel.any():
+                ch['v'] = V.copy(); ch['v'][sel, 2] = zb_; nw += int(sel.sum())
+                for g0, g1 in GB_:      # wall end at the rear wall: notched under the girt (7 Dec 2026: shallower mezz beam)
+                    e_ = sel & (V[:, 0] > XR - 0.005) & (ch['v'][:, 2] > g0); ch['v'][e_, 2] = g0
     rep['wall_tops_to_mezz_beams'] = nw
     return rep

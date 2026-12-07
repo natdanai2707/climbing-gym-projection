@@ -19,6 +19,7 @@ P049,PUR9,C200x75x25x4.5,"strip purlin bay 4-5 (rafter -> courtyard frame)",wall
 B034,RIB_E,RHS150x75x3.2,"ribbon inner edge y110.65-111.12",glass,Glass_Window_Neutral#3,2,-1.96,110.83,2.8,-1.96,110.83,2.8,-1.96,110.83,2.8
 B036,RIB_E,RHS150x75x3.2,"ribbon inner edge y111.12-117.25",interior,Aluminum_Anodized_DarkGray,2,-1.99,114.34,2.78,-1.99,114.34,2.78,-1.99,114.34,2.78
 J002,BD_J,BH300x125x6x12,"bouldering deck joist x0.89",climbing wall,CW_band_red,2,0.83,68.25,6.01,0.83,68.25,6.01,0.83,68.25,6.01
+B059,CM_K,BH375x175x6x10,"mezz beam y94.85 cantilever",interior,CarPaint_Matte_Black#2,2,6.7,94.92,3.87,6.69,94.92,3.84,6.7,94.92,3.9
 C002,MF_HI_END_COL,BH600x150x6x10,"portal column B/1",wall/cladding,COLORBOND_white_0.47,1,16.41,67.69,9.11,16.41,67.69,9.11,16.41,67.69,9.11
 C003,MF_HI_COL,BH550x200x6x16,"portal column A/2",wall/cladding,Material3#1,1,-4.67,74.59,14.98,-4.67,74.59,14.98,-4.67,74.59,14.98
 C004,MF_HI_COL,BH550x200x6x16,"portal column B/2",wall/cladding,Material3#1,1,16.84,74.59,14.98,16.84,74.59,14.98,16.84,74.59,14.98
@@ -28,4 +29,3 @@ WP007,WP_G1,BH225x150x4.5x8,"gable wind post 1",wall/cladding,Material3#1,1,9.67
 VB001,ROD_WALL_HI,CHS114.3x4.5,"wall X-brace B3-4 half",interior,Concrete_Raw,1,16.71,81.74,0.07,16.71,81.74,0.07,16.71,81.74,0.07
 VB008,ROD_WALL_HI,CHS114.3x4.5,"wall X-brace B3-4 half",wall/cladding,Material3#1,1,16.68,81.59,14.98,16.68,81.59,14.98,16.68,81.59,14.98
 G056,GIRT,C200x75x20x3.2,"girt B 3-4",wall/cladding,COLORBOND_white_0.47,1,16.81,81.73,12.67,16.81,81.73,12.67,16.81,81.73,12.67
-B067,BR_B,BH225x100x4.5x6,"bridge south beam (y 95.55)",interior,CarPaint_Matte_Black#2,1,6.7,95.56,3.96,6.7,95.56,3.96,6.7,95.56,3.96

@@ -4,6 +4,7 @@ structure/out_eco/layout.json instead of the schematic frames of the architectur
   * added, true section shapes: main frames (built-up BH + rolled H, haunches), Z purlins @1.5 m, C girts,
     bracing, BD deck girders + mid column, co-working mezzanine beams, bridge
   * added: guards at the mezz west edge, walkway south edge and deck edges (posts, rails, infill bars)
+  * removed (7 Dec 2026): architectural guard bars / rails standing on a structural guard line (no double rails)
   * kept from the architectural model: front ribbon frame (ribbon_eco), stairs, spiral rails
 apply(mats, C) changes mats and C in place and returns a small report."""
 import json, os, math, numpy as np
@@ -60,7 +61,7 @@ def _member(V, F, m, p):
 def _in(P, bx): return (P[:, 0] >= bx[0]) & (P[:, 0] <= bx[1]) & (P[:, 1] >= bx[2]) & (P[:, 1] <= bx[3]) & (P[:, 2] >= bx[4]) & (P[:, 2] <= bx[5])
 
 def apply(mats, C):
-    L = json.load(open(LAYOUT)); SEC = L['sections']; M = [m for m in L['members'] if m['sys'] in ADD or (m['sys'] == 'MISC' and 'guard' in m['role'])]   # + mezz / walkway / deck guards (7 Dec 2026)
+    L = json.load(open(LAYOUT)); SEC = L['sections']; M = [m for m in L['members'] if m['sys'] in ADD or (m['sys'] == 'MISC' and 'guard' in m['role']) or 'head landing' in m['role']]   # + mezz / walkway / deck guards (7 Dec 2026)
     assert STL in mats
     if GAL not in mats: mats[GAL] = dict(color=[0.70, 0.72, 0.74], rough=0.45, metal=1.0, glass=0.0, emit=0.0, names=['GALV_cold_formed'])
     # 1. remove the schematic frames
@@ -74,6 +75,33 @@ def apply(mats, C):
             near[s:s + 2000] = np.linalg.norm(Q[:, None] - (A + t[..., None] * AB), axis=-1).min(1) < CUT_R
         for bx in KEEP: near &= ~_in(P, bx)
         removed += int(near.sum()); ch['f'] = ch['f'][~near]
+    # 1b. architectural guards replaced by the structural guards: thin vertical bars and thin rails whose centre and both ends
+    #     lie within 0.35 m (plan) of a structural guard rail line, between its floor and rail level (any chunk, KEEP ignored)
+    GR = [m for m in M if m['pre'] == 'HR' and 'guard' in m['role'] and 'bottom rail' not in m['role']]
+    GA = np.array([m['p0'] for m in GR], float); GB = np.array([m['p1'] for m in GR], float)
+    gzb = np.array([min(m['p0'][2], m['p1'][2]) - 1.25 for m in GR]); gzt = GA[:, 2] + 0.15
+    def _on_guard(q, top):     # top: z of the bar / rail top, must reach the structural rail level (furniture legs stay)
+        d = GB[:, :2] - GA[:, :2]; t = np.clip(((q[:2] - GA[:, :2]) * d).sum(1) / np.maximum((d * d).sum(1), 1e-9), 0, 1)
+        return (np.linalg.norm(q[:2] - (GA[:, :2] + t[:, None] * d), axis=1) < 0.35) & (q[2] > gzb) & (q[2] < gzt) & (np.abs(top - GA[:, 2]) < 0.3)
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    gremoved = 0
+    for ch in C:
+        if ch['inst'] is not None or len(ch['f']) == 0 or ch['k'] in (STL, GAL) or ch['k'].split('#')[0] not in ('structure', 'interior'): continue
+        V, F = ch['v'], ch['f']; u, inv = np.unique(np.round(V, 4), axis=0, return_inverse=True); Fi = inv.ravel()[F]
+        r = np.concatenate([Fi[:, 0], Fi[:, 1]]); c = np.concatenate([Fi[:, 1], Fi[:, 2]])
+        n, lb = connected_components(coo_matrix((np.ones(len(r)), (r, c)), shape=(len(u), len(u))), directed=False)
+        mn = np.full((n, 3), np.inf); mx = np.full((n, 3), -np.inf); np.minimum.at(mn, lb, u); np.maximum.at(mx, lb, u); ex = mx - mn
+        cand = np.where(((ex[:, 0] < 0.08) & (ex[:, 1] < 0.08) & (ex[:, 2] > 0.5) & (ex[:, 2] < 1.3)) |
+                        ((ex[:, 2] < 0.08) & (np.minimum(ex[:, 0], ex[:, 1]) < 0.08) & (np.maximum(ex[:, 0], ex[:, 1]) > 0.3)))[0]
+        drop = np.zeros(n, bool)
+        for l in cand:
+            e0, e1 = mn[l].copy(), mx[l].copy(); cc = (e0 + e1) / 2
+            if ex[l, 2] < 0.08: e0[2] = e1[2] = cc[2]
+            else: e0[:2] = e1[:2] = cc[:2]
+            drop[l] = all(_on_guard(q, mx[l, 2]).any() for q in (cc, e0, e1))
+        if drop.any():
+            kf = ~drop[lb[Fi[:, 0]]]; gremoved += int((~kf).sum()); ch['f'] = F[kf]
     # 2. add the lean members
     rep = {}
     for key, sel in ((STL, lambda m: m['sys'] not in ('ROOF', 'WALL') or SEC[m['sec']]['t'] not in ('C',)), (GAL, lambda m: m['sys'] in ('ROOF', 'WALL') and SEC[m['sec']]['t'] == 'C')):
@@ -81,4 +109,4 @@ def apply(mats, C):
         for m in M:
             if sel(m): _member(V, F, m, SEC[m['sec']]); rep[m['sys']] = rep.get(m['sys'], 0) + 1
         C.append(dict(k=key, v=np.array(V), f=np.array(F, np.int64), inst=None))
-    return dict(arch_tris_removed=removed, members_added=rep, kg=round(sum(m['kg'] for m in M)))
+    return dict(arch_tris_removed=removed, arch_guard_tris_removed=gremoved, members_added=rep, kg=round(sum(m['kg'] for m in M)))

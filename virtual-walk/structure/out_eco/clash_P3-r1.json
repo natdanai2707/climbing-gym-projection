@@ -531,6 +531,32 @@
  },
  {
   "what": [
+   "CarPaint_Matte_Black#2"
+  ],
+  "member": "B059",
+  "grp": "CM_K",
+  "sec": "BH375x175x6x10",
+  "role": "mezz beam y94.85 cantilever",
+  "hits": 2,
+  "category": "interior",
+  "at": [
+   6.7,
+   94.92,
+   3.87
+  ],
+  "min": [
+   6.69,
+   94.92,
+   3.84
+  ],
+  "max": [
+   6.7,
+   94.92,
+   3.9
+  ]
+ },
+ {
+  "what": [
    "COLORBOND_white_0.47"
   ],
   "member": "C002",
@@ -761,32 +787,6 @@
    16.81,
    81.73,
    12.67
-  ]
- },
- {
-  "what": [
-   "CarPaint_Matte_Black#2"
-  ],
-  "member": "B067",
-  "grp": "BR_B",
-  "sec": "BH225x100x4.5x6",
-  "role": "bridge south beam (y 95.55)",
-  "hits": 1,
-  "category": "interior",
-  "at": [
-   6.7,
-   95.56,
-   3.96
-  ],
-  "min": [
-   6.7,
-   95.56,
-   3.96
-  ],
-  "max": [
-   6.7,
-   95.56,
-   3.96
   ]
  }
 ]

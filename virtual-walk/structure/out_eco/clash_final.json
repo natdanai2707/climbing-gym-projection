@@ -324,7 +324,7 @@
 110.83,
 2.8
 ],
-"label": "B23 ribbon inner edge y110.65-111.12",
+"label": "B24 ribbon inner edge y110.65-111.12",
 "group": "arch"
 },
 {
@@ -339,7 +339,7 @@
 114.342,
 2.775
 ],
-"label": "B43 ribbon inner edge y111.12-117.25",
+"label": "B44 ribbon inner edge y111.12-117.25",
 "group": "arch"
 },
 {
@@ -359,17 +359,17 @@
 },
 {
 "kind": "member",
-"a": "B067",
+"a": "B059",
 "b": [
 "CarPaint_Matte_Black#2 [interior]"
 ],
-"n": 1,
+"n": 2,
 "at": [
 6.698,
-95.561,
-3.962
+94.92,
+3.93
 ],
-"label": "B3 bridge south beam (y 95.55)",
+"label": "B13 mezz beam y94.85 cantilever",
 "group": "arch"
 },
 {
@@ -414,7 +414,7 @@
 "at": [
 10.708,
 94.852,
-3.66
+3.685
 ],
 "label": "p20 cap plate",
 "group": "arch"

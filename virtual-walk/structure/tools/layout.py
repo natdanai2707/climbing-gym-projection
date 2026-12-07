@@ -453,7 +453,12 @@ for x0, x1 in ((-1.45, 12.26),):
         if -1.45 <= xx <= -0.5 or -0.5 < xx < 1.32 and False: pass
     # posts stand on the steel: west run over the edge joist x -1.35 (last post on the north girder), north run on the girder
     guard_run('HR-BD', [-1.35, 69.70], [-1.35, BDN], tb, BD_TOP + 0.84 - tb, 'deck guard west (0.84)')   # starts past the climbing wall end (holds to y 69.57)
-    guard_run('HR-BD', [-0.48, BDN], [1.32, BDN], tb, BD_TOP + 0.84 - tb, 'deck guard north (0.84)')
+    if not ECO:
+        guard_run('HR-BD', [-0.48, BDN], [1.32, BDN], tb, BD_TOP + 0.84 - tb, 'deck guard north (0.84)')
+    else:   # eco (7 Dec 2026): SP1 lands on its head landing x -0.62..0.58 (model/eco); north edge guarded both sides of it, east edge too
+        guard_run('HR-BD', [-1.35, BDN], [-0.62, BDN], tb, BD_TOP + 0.84 - tb, 'deck guard north west (0.84)', skip=(0,))
+        guard_run('HR-BD', [0.58, BDN], [12.10, BDN], tb, BD_TOP + 0.84 - tb, 'deck guard north (0.84)')
+        guard_run('HR-BD', [12.10, 70.50], [12.10, BDN], tb, BD_TOP + 0.84 - tb, 'deck guard east (0.84)', skip=(-1,))
 
 # ================================================================ 6. co-working mezzanine +4.2 and bridge (phase 4)
 CM_TOP = 4.2; tc = tos_floor(CM_TOP); dB = SEC[S_CM_B]['h'] / 1000; dP = SEC[S_CM_P]['h'] / 1000
@@ -624,6 +629,7 @@ def classify(m):
     if s_ == 'RIB': return {'C': 'RIB_P', 'J': 'RIB_J'}.get(p) or ('RIB_X' if 'bracket' in r else 'RIB_E')
     if s_ == 'STAIR':
         if 'head tie' in r: return 'SP_TIE'
+        if 'head landing' in r: return 'SP_LND'
         return {'SS': 'ST_STR', 'SB': 'ST_LB', 'TR': 'SP_ARM'}.get(p) or ('SP_COL' if 'spiral' in r else 'ST_POST')
     if p == 'HP' and 'baluster' in r: return 'MISC_HB'
     return 'MISC_' + p

@@ -163,9 +163,9 @@ def build(plan):
     GLN = collections.defaultdict(float)
     for m in json.load(open(os.path.join(ST, 'out_eco', 'layout.json')))['members']:
         if m['pre'] == 'HR' and 'guard' in m['role'] and 'bottom' not in m['role']:
-            GLN['deck' if 'deck' in m['role'] else 'mezz'] += math.dist(m['p0'], m['p1'])
-    for i, q, why in (('05.25', GLN['mezz'], 'ขอบชั้นลอยด้านล็อบบี้ + ทางเดินด้านใต้ ตามโครงสร้าง out_eco (เสา SHS50 ราวบน-ล่าง CHS48.6 ซี่ RB16 @110)'),
-                      ('05.49', 0, 'รวมใน 05.25'), ('05.26', GLN['deck'], 'ขอบชั้นปีนผาด้านตะวันตก + เหนือ สูง 0.84 ตามโครงสร้าง out_eco'), ('05.52', 0, 'รวมใน 05.26')):
+            GLN['deck' if '0.84' in m['role'] else 'mezz'] += math.dist(m['p0'], m['p1'])   # 0.84: deck + SP1 head landing
+    for i, q, why in (('05.25', GLN['mezz'], 'ขอบชั้นลอยด้านตะวันตก + ใต้ ทางเดิน หลังคาห้องน้ำ ตามโครงสร้าง out_eco (เสา SHS50 ราวบน-ล่าง CHS48.6 ซี่ RB16 @110)'),
+                      ('05.49', 0, 'รวมใน 05.25'), ('05.26', GLN['deck'], 'ขอบชั้นปีนผาด้านตะวันตก เหนือ ตะวันออก + ชานพักบันไดวน สูง 0.84 ตามโครงสร้าง out_eco'), ('05.52', 0, 'รวมใน 05.26')):
         r = by[i]; r['qty'] = round(q, 2); r['chg'] = 'แก้'; r['note'] = why
     # cladding: Colorbond white 0.47 (walls) + Zincalume 0.42 (parapets and gable above the roof line, both faces)
     for i in [f'07.0{k}' for k in range(1, 9)]: by[i]['old_spec'] = f"{by[i]['item']} | {by[i]['qty']} ตร.ม."
