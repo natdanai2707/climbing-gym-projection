@@ -181,3 +181,10 @@ line, grouped into lines, each line checked for a real drop edge (floor probe bo
   the slab.
 - `steel_eco.py` removes arch guard bars / rails that stand on a structural guard line (no double rails in the walk model).
 - BOQ eco 05.25 / 05.26 from the new run lengths. Cache tag eco10.
+
+## Ribbon step frame, eco11 (7 Dec 2026)
+Surf: the Edge-side ribbon (+3.6) and the central ribbon (+4.2) frames did not connect. At the y 95.5 step the upper edge
+members ended as cantilevers from the 92.95 cross beam and the lower ones as cantilevers from the grid 5 bracket, 0.6 m
+apart with only the two trimmers. Added a vertical step riser RHS150x75 at each edge (outer / inner), welded rigid to the
+upper and lower edge members: one kinked edge beam 92.95 -> 97.45 (4.5 m, inside the 6.9 m RIB_E check). Gypsum box at the
+step was already closed. Cache tag eco11.

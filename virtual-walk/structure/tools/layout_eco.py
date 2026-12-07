@@ -30,6 +30,13 @@ for ya, yb in zip(cuts[:-1], cuts[1:]):
 for z_ in (4.2, 3.6):
     mem('B', 'RIB', 'RIB-S', 3, [xw(95.5) + 0.05, 95.5, z_ - RIB_BOARD - dE_ / 2], [xe(95.5) - 0.05, 95.5, z_ - RIB_BOARD - dE_ / 2], S_RIB_E,
         f'ribbon step trimmer +{z_}')
+# step risers (7 Dec 2026, Surf: the edge (+3.6) and central (+4.2) parts did not connect): at y 95.5 each edge member of the
+# upper part is welded to the one of the lower part by a vertical RHS (same section, rigid corners) -> one continuous kinked
+# edge beam grid bracket 92.95 -> grid 5 (4.5 m < the 6.9 m span checked for RIB_E); the trimmers close the riser box
+for fx, side in ((xw, 'outer'), (xe, 'inner')):
+    x_ = fx(95.5) + (0.025 if side == 'outer' else -0.025)
+    mem('B', 'RIB', 'RIB-S', 3, [x_, 95.5, 3.6 - RIB_BOARD - dE_ / 2], [x_, 95.5, 4.2 - RIB_BOARD - dE_ / 2], S_RIB_E,
+        f'ribbon step riser {side} y95.50', note='full-penetration welded to the upper and lower edge members (rigid corners)', web=[0, 1, 0])
 # no steel joists: the ribbon box (top, sides, underside) is gypsum on a light-gauge ceiling frame between the edge beams
 # (Surf 5 Dec 2026: "ทำเป็นงานยิปซัมให้หมด คิดแค่น้ำหนักตัวเองเหมือนงานฝ้า") -> priced in the BOQ as ceiling work, not steel
 # grid supports: post (glass-line side, inside the ribbon) + bracket from column A face over the post to the inner edge

@@ -339,7 +339,7 @@
 114.342,
 2.775
 ],
-"label": "B44 ribbon inner edge y111.12-117.25",
+"label": "B45 ribbon inner edge y111.12-117.25",
 "group": "arch"
 },
 {
@@ -359,7 +359,7 @@
 },
 {
 "kind": "member",
-"a": "B059",
+"a": "B061",
 "b": [
 "CarPaint_Matte_Black#2 [interior]"
 ],

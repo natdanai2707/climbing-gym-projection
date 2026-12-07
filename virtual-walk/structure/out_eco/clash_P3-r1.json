@@ -533,7 +533,7 @@
   "what": [
    "CarPaint_Matte_Black#2"
   ],
-  "member": "B059",
+  "member": "B061",
   "grp": "CM_K",
   "sec": "BH375x175x6x10",
   "role": "mezz beam y94.85 cantilever",
@@ -542,7 +542,7 @@
   "at": [
    6.7,
    94.92,
-   3.87
+   3.93
   ],
   "min": [
    6.69,
@@ -552,7 +552,7 @@
   "max": [
    6.7,
    94.92,
-   3.9
+   4.02
   ]
  },
  {

@@ -266,7 +266,7 @@ def rib():
                    beam_check(s, 1.85, wR * 1.0, 0.0, cant=True, lim_T=360, pD=[(1.0, wR * 2.0 * 0.15)])]
     s, ch = pick(SHS_ALL, fe, maxdepth=150)
     record('RIB_E', s, ch, 'edge beam span 6.9 m (9.0 m entrance bay has a mid post), half ribbon width 1.0 m, DL 0.35 kPa, L/360 total; '
-           'cantilever ends 1.65 m (y 66.1) / 1.85 m (y 119.1) past grids 1 / 8 + end cap')
+           'cantilever ends 1.65 m (y 66.1) / 1.85 m (y 119.1) past grids 1 / 8 + end cap; y 95.5 step: kinked edge beam 92.95 -> 97.45 (4.5 m) through rigid step risers of the same section')
     P = wR * 1.0 * 7.8 + LIB[s]['kgm'] * g9 * 7.8
     s2, ch = pick(SHS_ALL, lambda x: beam_check(x, 1.8, 0.0, 0.0, cant=True, pD=[(1.0, P)], lim_T=360), maxdepth=150)
     record('RIB_X', s2, ch, f'grid bracket: cantilever 1.8 m past the post, inner edge beam reaction {P:.1f} kN')

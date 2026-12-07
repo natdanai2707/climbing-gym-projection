@@ -165,7 +165,7 @@
      "1.1 mm vs 2L/360 = 10.3"
     ]
    ],
-   "note": "edge beam span 6.9 m (9.0 m entrance bay has a mid post), half ribbon width 1.0 m, DL 0.35 kPa, L/360 total; cantilever ends 1.65 m (y 66.1) / 1.85 m (y 119.1) past grids 1 / 8 + end cap"
+   "note": "edge beam span 6.9 m (9.0 m entrance bay has a mid post), half ribbon width 1.0 m, DL 0.35 kPa, L/360 total; cantilever ends 1.65 m (y 66.1) / 1.85 m (y 119.1) past grids 1 / 8 + end cap; y 95.5 step: kinked edge beam 92.95 -> 97.45 (4.5 m) through rigid step risers of the same section"
   },
   "RIB_X": {
    "sec": "RHS150x75x3.2",
