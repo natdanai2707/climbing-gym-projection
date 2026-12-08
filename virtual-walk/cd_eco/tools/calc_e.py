@@ -19,6 +19,7 @@ ROOM_FIX = {'R01': 'HB', 'R12': 'HB', 'R31': 'HB', 'R21': 'PD'}
 LUX_KEY = {'R01': 'climb', 'R02': 'store', 'R03': 'lobby', 'R04': 'corridor', 'R05': 'store', 'R06': 'store', 'R07': 'toilet', 'R08': 'office',
            'R09': 'toilet', 'R10': 'toilet', 'R11': 'toilet', 'R12': 'edge', 'R13': 'store', 'R21': 'cowork', 'R31': 'deck'}
 LEVEL_Z = {'ffl': 1.0, 'mezz': 4.2, 'deck': 6.3}
+RISE = {'HB': 10.5, 'PD': 5.0, 'DL': 3.0, 'DLX': 3.0, 'RP': 3.0}   # mounting height above floor (m) for route length
 
 def grid_points(poly, n, margin=0.6):
     pg = Polygon(poly); x0, y0, x1, y1 = pg.bounds
@@ -116,8 +117,8 @@ def run():
     assert sum(k for _, k in common) == oc['common']['n']
     # ---- circuits
     circuits = []
-    def add(db, desc, kw, phase, owner, n=0, kind='L', pts=None):
-        circuits.append(dict(db=db, desc=desc, kw=round(kw, 3), phase=phase, owner=owner, n=n, kind=kind))
+    def add(db, desc, kw, phase, owner, n=0, kind='L', pts=None, rise=3.0):
+        circuits.append(dict(db=db, desc=desc, kw=round(kw, 3), phase=phase, owner=owner, n=n, kind=kind, pts=[list(p) for p in (pts or [])], rise=rise))
     by = {}
     for l in lights: by.setdefault((l['room'], l['type']), []).append(l)
     DBMAP = {'G': 'DB-G', 'E': 'DB-E', 'L': 'DB-L'}
@@ -126,34 +127,31 @@ def run():
         db = DBMAP[own] if rid not in ('R21',) else 'DB-L'
         for i in range(0, len(ls), per):
             grp = ls[i:i + per]
-            add(db, f"แสงสว่าง {rid} {t} x{len(grp)}", len(grp) * W / 1000, 1, own, len(grp), 'L')
+            add(db, f"แสงสว่าง {rid} {t} x{len(grp)}", len(grp) * W / 1000, 1, own, len(grp), 'L', [g['at'] for g in grp], RISE.get(t, 3.0) + LEVEL_Z.get(grp[0]['level'], 1.0) - 1.0)
             for g in grp: g['ckt'] = len(circuits)
-    add('DB-L', f"ไฟฉุกเฉิน + ป้ายทางออก x{len(EM) + len(EX)} (ไฟเลี้ยงแบตเตอรี่)", (len(EM) * 6 + len(EX) * 3) / 1000, 1, 'L', len(EM) + len(EX), 'EM')
+    add('DB-L', f"ไฟฉุกเฉิน + ป้ายทางออก x{len(EM) + len(EX)} (ไฟเลี้ยงแบตเตอรี่)", (len(EM) * 6 + len(EX) * 3) / 1000, 1, 'L', len(EM) + len(EX), 'EM', [e['at'] for e in EM + EX], 8.0)
     ob = {}
     for o in outlets: ob.setdefault((o['owner'], o['room']), []).append(o)
     for (own, rid), os_ in sorted(ob.items()):
         for i in range(0, len(os_), 8):
             grp = os_[i:i + 8]
-            add(DBMAP[own] if rid != 'R12' else 'DB-E', f"เต้ารับ {rid} x{len(grp)}", len(grp) * 0.18, 1, own, len(grp), 'R')
+            add(DBMAP[own] if rid != 'R12' else 'DB-E', f"เต้ารับ {rid} x{len(grp)}", len(grp) * 0.18, 1, own, len(grp), 'R', [g['at'] for g in grp], 3.0 + LEVEL_Z.get(grp[0]['level'], 1.0) - 1.0)
             for g in grp: g['ckt'] = len(circuits)
     for o in E['other_loads']:
-        add({'G': 'DB-G', 'L': 'DB-L', 'E': 'DB-E'}[o['owner']] if o['id'] not in ('CF',) else 'DB-E', o['desc'], o['kw'], o['phase'], o['owner'], 1, 'M')
+        add({'G': 'DB-G', 'L': 'DB-L', 'E': 'DB-E'}[o['owner']] if o['id'] not in ('CF',) else 'DB-E', o['desc'], o['kw'], o['phase'], o['owner'], 1, 'M', [o['at']], 4.0)
     for a in E['ac_points']:
         db = 'DB-ACG' if a['owner'] == 'G' else 'DB-ACE'
+        y0, y1 = a['span']
         for i in range(a['units']):
-            add(db, f"จุดไฟแอร์ {a['id']}-{i + 1:02d} {a['btu_each'] // 1000}k BTU (เตรียมจุด + isolator)", a['kw_each'], 3, a['owner'], 1, 'AC')
+            q = [a['at'][0], round(y0 + (y1 - y0) * i / max(1, a['units'] - 1), 2)]
+            add(db, f"จุดไฟแอร์ {a['id']}-{i + 1:02d} {a['btu_each'] // 1000}k BTU (เตรียมจุด + isolator)", a['kw_each'], 3, a['owner'], 1, 'AC', [q], 4.0)
     # size branch circuits
     for c in circuits:
         S = c['kw'] / E['pf'] * 1000
         I = S / (math.sqrt(3) * V3) if c['phase'] == 3 else S / V1
-        Lr = 45.0 if c['kind'] != 'AC' else 25.0
         mn = 2.5 if c['kind'] in ('L', 'EM') else 4 if c['kind'] in ('R', 'M') else 4
         brk = 16 if c['kind'] in ('L', 'EM') else 20 if c['kind'] in ('R', 'M') else max(20, brk_for(I * 1.25, 630))
-        mm, amp, vd = cable_for(max(I, brk), Lr, c['phase'], E['vd_limit_pct']['branch'], min_mm=mn)
-        if amp < brk:
-            for mm2, a2 in AMP:
-                if a2 >= brk and mm2 >= mm: mm, amp = mm2, a2; break
-        c.update(I=round(I, 1), brk=brk, poles=3 if c['phase'] == 3 else 1, cable=mm, amp=amp, vd=vd, L=Lr)
+        c.update(I=round(I, 1), brk=brk, poles=3 if c['phase'] == 3 else 1)
     # assign phases (balance) and group per DB
     dbs = {}
     for c in circuits: dbs.setdefault(c['db'], []).append(c)
@@ -162,6 +160,20 @@ def run():
                'DB-E': dict(at=[16.71, 109.0], owner='L', meter='M-E', L=32.0, desc='โซน Edge'),
                'DB-ACG': dict(at=[16.71, 80.0], owner='G', meter='M-G', L=24.0, desc='จุดไฟแอร์โซนผา (บริษัทยิม)'),
                'DB-ACE': dict(at=[16.71, 114.5], owner='L', meter='M-E', L=36.0, desc='จุดไฟแอร์ Edge')}
+    MDB_AT = [6.6, 89.1]
+    for k, v in DB_INFO.items():   # feeder route MDB -> DB: orthogonal x 1.10 + 6 m risers / tails (DB-L next to MDB)
+        if k != 'DB-L': v['L'] = round((abs(v['at'][0] - MDB_AT[0]) + abs(v['at'][1] - MDB_AT[1])) * 1.10 + 6.0, 0)
+    for c in circuits:   # route length: DB -> farthest point, orthogonal x 1.10 + rise + 2 m tails (min 10 m)
+        d = DB_INFO[c['db']]['at']
+        Lr = max(10.0, round(max([(abs(p[0] - d[0]) + abs(p[1] - d[1])) * 1.10 for p in c['pts']] or [20.0]) + c['rise'] + 2.0, 0))
+        mn = 2.5 if c['kind'] in ('L', 'EM') else 4
+        k = 1.0 if c['kind'] in ('L', 'EM', 'AC', 'M') else 0.8      # VD at design current (outlets: 80 % of breaker, diversity)
+        Iv = max(c['I'], k * c['brk'] if c['kind'] == 'R' else c['I'])
+        for mm, amp in AMP:
+            if mm < mn or amp < c['brk']: continue
+            vd = (math.sqrt(3) if c['phase'] == 3 else 2) * Iv * Lr / 1000 * (R70[mm] * 0.9 + XL * 0.436) / (V3 if c['phase'] == 3 else V1) * 100
+            if vd <= E['vd_limit_pct']['branch']: break
+        c.update(cable=mm, amp=amp, vd=round(vd, 2), L=Lr)
     feeders = []
     for db, cs in dbs.items():
         ph = [0.0, 0.0, 0.0]
@@ -177,8 +189,9 @@ def run():
         brk = max(32, brk_for(Id * 1.25, 630))
         mm, amp, vd = cable_for(brk, DB_INFO[db]['L'], 3, E['vd_limit_pct']['feeder'], min_mm=10)
         gnd = next(g for m, g in GND if mm <= m)
-        spare = 4 if len(cs) <= 18 else 6
-        ways = len(cs) + spare
+        poles = sum(c['poles'] for c in cs)
+        spare = 4 if poles <= 18 else 6
+        ways = poles + spare
         ways = next(w for w in (12, 18, 24, 30, 36, 42) if w >= ways)
         feeders.append(dict(db=db, **DB_INFO[db], connected_kw=round(conn, 2), demand_kw=round(dem, 2), phase_kw=[round(p, 2) for p in ph],
                             I=round(Id, 1), brk=brk, cable=mm, gnd=gnd, amp=amp, vd=vd, ways=ways, n=len(cs)))
@@ -201,9 +214,9 @@ def run():
                submeters=[dict(id=k, dbs=v, owner={'M-L': 'L', 'M-G': 'G', 'M-E': 'E'}[k], meter=(lambda b: f'kWh 3 เฟส 15(45) A ต่อตรง' if b <= 45 else f'kWh 3 เฟส CT {next(c for c in (100, 150, 200, 250) if c >= b)}/5 A')(sum(x['brk'] for x in feeders if x['db'] in v))) for k, v in meters.items()])
     vd_tot = max((f['vd'] or 0) + (vd or 0) + max((c['vd'] or 0) for c in dbs[f['db']]) for f in feeders)
     grounding = dict(rod='แท่งหลักดินทองแดง 5/8 นิ้ว ยาว 3.0 ม.', n=2, R_max_ohm=5, main_gnd=gnd, note='ต่อประสานเหล็กโครงสร้าง ท่อน้ำโลหะ และแผงรางเคเบิล ที่ MDB (วสท. หมวด 4)')
-    lps = dict(required=False, basis='กฎกระทรวงฉบับที่ 33 (อาคารสูง/ขนาดใหญ่พิเศษ) ไม่ใช้กับอาคารนี้ (สูง 16.4 ม., พื้นที่ < 10,000 ตร.ม.) ไม่พบข้อบังคับระบบป้องกันฟ้าผ่าโดยตรง',
+    lps = dict(required=False, basis='กฎกระทรวงฉบับที่ 33 (อาคารสูง/ขนาดใหญ่พิเศษ) ไม่ใช้กับอาคารนี้ (สูงถึงขอบ parapet +16.40 ม. < 23 ม., พื้นที่ < 10,000 ตร.ม.) ไม่พบข้อบังคับระบบป้องกันฟ้าผ่าโดยตรง',
                provided='ใช้ชิ้นส่วนธรรมชาติตาม วสท./IEC 62305-3: หลังคาเหล็ก + โครงเหล็กเป็นตัวนำลง ต่อประสานเสามุมอาคาร 4 ต้นลงหลักดิน 4 จุด (ราคาต่ำ ป้องกันความเสียหายจากฟ้าผ่าตรง)',
-               rods=[[-4.84, 67.75], [16.86, 67.75], [-4.84, 117.25], [16.86, 117.25]])
+               cols=[[-4.84, 67.75], [16.86, 67.75], [-4.84, 117.25], [16.86, 117.25]], rods=[[-5.79, 66.78], [17.81, 66.78], [-5.79, 118.43], [17.81, 118.43]])
     out = dict(lighting=rows, lights=lights, EM=EM, EX=EX, FE=FE, fe_max_dist=round(worst, 1), outlets=outlets, circuits=circuits, feeders=feeders,
                service=svc, vd_total=round(vd_tot, 2), grounding=grounding, lps=lps, ac=E['ac_points'],
                mdb=dict(at=[6.6, 89.1], name='MDB', desc='ตู้ควบคุมไฟฟ้าหลัก + มิเตอร์ย่อย M-L / M-G / M-E'))

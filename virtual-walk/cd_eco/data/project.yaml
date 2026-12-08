@@ -203,8 +203,8 @@ electrical:
     EM:  {name: 'ไฟฉุกเฉิน LED 2 x 3W แบตเตอรี่ 2 ชม.', W: 6, lm: 0, mount: ผนัง +2.50, boq: '15.16'}
     EX:  {name: 'ป้ายทางออก LED มีแบตเตอรี่ 2 ชม. ตัวอักษร/สัญลักษณ์ สูง >= 10 ซม.', W: 3, lm: 0, mount: เหนือประตู +2.40, boq: '15.16'}
   ac_points:    # tenant prep only (no AC design): isolator + breaker + cable to point
-    - {id: AC-G1, zone: climb, owner: G, units: 10, btu_each: 60000, kw_each: 5.6, phase: 3, at: [16.5, 80.0], note: 'แอร์โซนผา + ส่วนกลาง 10 x 60,000 BTU (งานบริษัทยิม)'}
-    - {id: AC-E1, zone: edge, owner: L, units: 6, btu_each: 60000, kw_each: 5.6, phase: 3, at: [16.5, 114.0], note: 'แอร์ Edge 6 x 60,000 BTU (เจ้าของอาคาร)'}
+    - {id: AC-G1, zone: climb, owner: G, units: 10, btu_each: 60000, kw_each: 5.6, phase: 3, at: [17.6, 80.0], span: [69.6, 91.4], note: 'แอร์โซนผา + ส่วนกลาง 10 x 60,000 BTU (งานบริษัทยิม)'}
+    - {id: AC-E1, zone: edge, owner: L, units: 6, btu_each: 60000, kw_each: 5.6, phase: 3, at: [17.6, 114.0], span: [99.0, 116.4], note: 'แอร์ Edge 6 x 60,000 BTU (เจ้าของอาคาร)'}
   other_loads:
     - {id: HVLS, desc: 'พัดลม HVLS 5.5 ม. โถงผา', kw: 1.5, phase: 1, owner: G, at: [7.0, 78.0]}
     - {id: CF, desc: 'พัดลมเพดาน Edge 6 ตัว', kw: 0.45, phase: 1, owner: L, at: [6.0, 107.0]}

@@ -37,8 +37,19 @@ def legend(s, x, y, keys=None):
         sym(s, (x + 3, yy + 0.7), k); s.text(x + 8, yy, t, 2.0, kind='legend'); yy -= 5.0
     return yy
 
-def base(s, V, P, level='ffl'):
+def base(s, V, P, level='ffl', occupy=()):
+    """Arch background + room codes; returns occupied boxes (room codes, spiral stairs) for label placement."""
     D.plan_base(s, V, level, P, doors_tags=False, rooms=False, grid=True)
+    placed = []
+    for p in occupy: q = V.P(tuple(p)); placed.append((q[0] - 2.2, q[1] - 2.2, q[0] + 2.2, q[1] + 2.2))
+    for st in P['stairs']:
+        if 'centre' in st:
+            q = V.P(tuple(st['centre'])); r = V.m(st['r']); placed.append((q[0] - r, q[1] - r, q[0] + r, q[1] + r))
+    for r in P['rooms']:
+        if r['level'] != level: continue
+        c = tuple(r['lab']) if 'lab' in r else proj.centroid(r['poly'])
+        place(s, V.P(c), r['id'], 2.0, placed, [(0, 0), (0, 4), (0, -4), (6, 0), (-6, 0)], bold=True, kind='room'); s.tag('room', r['id'])
+    return placed
 
 def ckt_labels(s, V, P, items, placed):
     """One circuit code per (circuit, room) cluster at its first item."""
@@ -47,7 +58,7 @@ def ckt_labels(s, V, P, items, placed):
         k = (it['ckt'], it.get('room'))
         if k in seen: continue
         seen.add(k); c = ckt_of(P, it['ckt']); q = V.P(tuple(it['at']))
-        place(s, q, code(c), 2.0, placed, [(0, 3.6), (0, -3.6), (4.5, 0), (-4.5, 0), (4, 4), (-4, 4), (4, -4), (-4, -4), (0, 7), (0, -7)], kind='tag')
+        place(s, q, code(c), 2.0, placed, [(0, 3.6), (0, -3.6), (4.5, 0), (-4.5, 0), (4, 4), (-4, 4), (4, -4), (-4, -4), (0, 7), (0, -7), (8, 0), (-8, 0), (7, 6), (-7, 6), (7, -6), (-7, -6), (0, 10), (0, -10)], kind='tag')
         s.tag('circuit', code(c))
 
 def plan_sheet(no, title, scale='1:200'):
@@ -86,18 +97,27 @@ def e101(P):
     s.text(x0 + 4, ytop - 40, f"NYY 4 x {sv['cable']} + G {sv['gnd']} ตร.มม. ยาว {sv['L']:.0f} ม. ใน IMC ฝังดิน (VD {sv['vd']} %)", 2.0, va='m', kind='note')
     s.rect(x0 - 3, ytop - 52, 6, 6, 'THICK'); s.text(x0 + 5, ytop - 49, f"MCCB {sv['main_brk']} AT / 250 AF 3P {sv['kA']} kA (MDB)", 2.0, va='m', bold=True, kind='note')
     bus = ytop - 60; s.line((x0, ytop - 52), (x0, bus), 'THICK')
+    order = []
+    for f in F:
+        if f['meter'] not in order: order.append(f['meter'])
+    F = sorted(F, key=lambda f: order.index(f['meter']))
     xs = [x0 + 10 + i * 56 for i in range(len(F))]
     s.line((x0 - 6, bus), (xs[-1] + 6, bus), 'THICK'); s.text(xs[-1] + 8, bus, 'BUS MDB', 2.0, ha='l', va='m', bold=True, kind='note')
     gx, gy = x0 - 20, bus - 30
     s.line((x0 - 6, bus), (gx, bus), 'MED'); s.line((gx, bus), (gx, gy + 1.4), 'MED'); sym(s, (gx, gy), 'GR')
     s.text(gx + 3, gy - 2, f"หลักดิน {E['grounding']['n']} แท่ง R ≤ {E['grounding']['R_max_ohm']} Ω", 2.0, va='m', kind='note')
     s.text(gx + 3, gy - 6.5, f"สายดินหลัก {E['grounding']['main_gnd']} ตร.มม.", 2.0, va='m', kind='note')
+    sm = {m['id']: m for m in sv['submeters']}
+    for m in order:
+        gxs = [x for x, f in zip(xs, F) if f['meter'] == m]; mx = (gxs[0] + gxs[-1]) / 2
+        s.line((mx, bus), (mx, bus - 5), 'MED'); s.rect(mx - 5, bus - 11, 10, 6, 'MED'); s.text(mx, bus - 8, 'kWh', 2.0, ha='c', va='m', kind='sym')
+        s.text(mx + 6, bus - 6.6, f"{m} ผู้ใช้ {sm[m]['owner']}", 2.0, va='m', bold=True, kind='note'); s.text(mx + 6, bus - 10.0, sm[m]['meter'], 2.0, va='m', kind='note')
+        s.line((mx, bus - 11), (mx, bus - 14), 'MED')
+        if len(gxs) > 1: s.line((gxs[0], bus - 14), (gxs[-1], bus - 14), 'MED')
     for x, f in zip(xs, F):
-        s.line((x, bus), (x, bus - 8), 'MED'); s.rect(x - 2.5, bus - 13, 5, 5, 'MED')
-        s.mtext(x + 4, bus - 8.4, [f"{f['brk']} AT 3P"], 2.0, kind='note')
-        s.line((x, bus - 13), (x, bus - 20), 'MED'); s.rect(x - 5, bus - 26, 10, 6, 'MED'); s.text(x, bus - 23, 'kWh', 2.0, ha='c', va='m', kind='sym')
-        s.text(x + 6, bus - 23, f['meter'], 2.0, va='m', bold=True, kind='note')
-        s.line((x, bus - 26), (x, bus - 58), 'MED')
+        s.line((x, bus - 14), (x, bus - 19), 'MED'); s.rect(x - 2.5, bus - 24, 5, 5, 'MED')
+        s.text(x + 4, bus - 21.5, f"{f['brk']} AT 3P", 2.0, va='m', kind='note')
+        s.line((x, bus - 24), (x, bus - 58), 'MED')
         s.mtext(x + 2, bus - 30, [f"NYY 4 x {f['cable']}", f"+ G {f['gnd']} ตร.มม.", f"ยาว {f['L']:.0f} ม. VD {f['vd']} %"], 2.0, lh=2.2, kind='note')
         s.rect(x - 14, bus - 72, 28, 14, 'THICK'); s.text(x, bus - 62, f['db'], 2.4, ha='c', va='m', bold=True, kind='tag'); s.tag('db', f['db'])
         s.text(x, bus - 67, f"{f['ways']} ช่อง main {f['brk']} A", 2.0, ha='c', va='m', kind='note')
@@ -133,12 +153,11 @@ def e103(P):
 # ------------------------------------------------------------------ plans
 def e201(P):
     s, V = plan_sheet('E-201', 'ผังแสงสว่าง ชั้นล่าง')
-    base(s, V, P)
     L = [l for l in P['E']['lights'] if l['level'] == 'ffl']
-    placed = []
+    placed = base(s, V, P, occupy=[l['at'] for l in L] + [P['E']['mdb']['at']])
     for l in L:
         q = V.P(tuple(l['at'])); sym(s, q, l['type']); placed.append((q[0] - 2, q[1] - 2, q[0] + 2, q[1] + 2))
-    m = P['E']['mdb']; q = V.P(tuple(m['at'])); sym(s, q, 'DB'); place(s, q, 'MDB', 2.0, placed, [(0, 3.5), (0, -3.5), (6, 0)], bold=True, kind='tag')
+    m = P['E']['mdb']; q = V.P(tuple(m['at'])); sym(s, q, 'DB'); place(s, q, 'MDB', 2.0, placed, [(0, 3.5), (0, -3.5), (6, 0), (-6, 0), (0, 7), (6, 5), (-6, 5)], bold=True, kind='tag')
     ckt_labels(s, V, P, L, placed)
     s.view_title(26, 104, 'ผังแสงสว่าง ชั้นล่าง', '1:200', num='1'); s.north(120, 72, ang=-90); s.scale_bar(26, 92, 200)
     legend(s, 140, 104, keys=('HB', 'DL', 'DLX', 'RP', 'DB'))
@@ -146,6 +165,13 @@ def e201(P):
     s.table(226, 104, [('ห้อง', 12, 'c'), ('ชื่อ', 40, 'l'), ('ตร.ม.', 12, 'c'), ('โคม', 10, 'c'), ('ชุด', 10, 'c'), ('เป้า lux', 14, 'c'), ('ได้ lux', 14, 'c'), ('งบ', 8, 'c')], rows, h=2.0, wrap=True)
     s.ref('E-102')
     return s
+
+def stair_boxes(V, P):
+    out = []
+    for st in P['stairs']:
+        if 'centre' in st:
+            q = V.P(tuple(st['centre'])); r = V.m(st['r']); out.append((q[0] - r, q[1] - r, q[0] + r, q[1] + r))
+    return out
 
 def upper_views(s, P, items_fn, title):
     out = []
@@ -158,50 +184,56 @@ def upper_views(s, P, items_fn, title):
         s.clip = None
         out.append(V)
     s.view_title(40, 72, f'{title} ชั้นลอย +4.20', '1:100', num='1'); s.view_title(222, 108, f'{title} ลาน bouldering +6.30', '1:100', num='2')
+    s.north(176, 70, ang=-90, r=6.0); s.north(334, 104, ang=-90, r=5.0)
     return out
 
 def e202(P):
     s = Sheet('E-202', 'ผังแสงสว่าง ชั้นลอย และลาน bouldering', 'E', '1:100')
     def items(s, V, lvl):
-        L = [l for l in P['E']['lights'] if l['level'] == lvl]; placed = []
+        L = [l for l in P['E']['lights'] if l['level'] == lvl]; placed = stair_boxes(V, P)
         for l in L: q = V.P(tuple(l['at'])); sym(s, q, l['type'], r=2.0); placed.append((q[0] - 2.5, q[1] - 2.5, q[0] + 2.5, q[1] + 2.5))
         ckt_labels(s, V, P, L, placed)
     upper_views(s, P, items, 'ผังแสงสว่าง')
     legend(s, 222, 92, keys=('HB', 'PD'))
+    rows = [[r['room'], r['name'], f"{r['area']:.0f}", r['type'], f"{r['n']}", f"{r['lux']}", f"{r['E']}", r['owner']] for r in P['E']['lighting'] if r['level'] in ('mezz', 'deck')]
+    s.table(222, 72, [('ห้อง', 12, 'c'), ('ชื่อ', 38, 'l'), ('ตร.ม.', 12, 'c'), ('โคม', 10, 'c'), ('ชุด', 10, 'c'), ('เป้า lux', 14, 'c'), ('ได้ lux', 14, 'c'), ('งบ', 8, 'c')], rows, h=2.0, wrap=True)
     return s
 
 def e301(P):
     s, V = plan_sheet('E-301', 'ผังเต้ารับ แอร์ ตู้ไฟ ชั้นล่าง')
-    base(s, V, P)
-    E = P['E']; placed = []
+    E = P['E']
     O = [o for o in E['outlets'] if o['level'] == 'ffl']
+    placed = base(s, V, P, occupy=[o['at'] for o in O] + [o['at'] for o in P['electrical']['other_loads']] + [f['at'] for f in E['feeders']] + [E['mdb']['at']])
     for o in O: q = V.P(tuple(o['at'])); sym(s, q, 'OUT'); placed.append((q[0] - 1.5, q[1] - 1.5, q[0] + 1.5, q[1] + 1.5))
     ckt_labels(s, V, P, O, placed)
     for a in E['ac']:
-        q = V.P(tuple(a['at'])); sym(s, q, 'AC')
-        cc = [code(c) for c in E['circuits'] if a['id'] in c['desc']]
-        for c in cc: s.tag('circuit', c)
-        place(s, q, f"{a['id']} {a['units']} x {a['btu_each'] // 1000}k BTU ({a['owner']}) {cc[0]}-{cc[-1]}", 2.0, placed, [(0, -5), (0, 5), (-20, 0)], kind='tag')
+        cs = [c for c in E['circuits'] if a['id'] in c['desc']]
+        for c in cs:
+            q = V.P(tuple(c['pts'][0])); sym(s, q, 'AC'); placed.append((q[0] - 1.9, q[1] - 1.9, q[0] + 1.9, q[1] + 1.9)); s.tag('circuit', code(c))
+            place(s, q, code(c), 2.0, placed, [(0, -4.2), (0, -7.4)], kind='tag')
+        ys = [c['pts'][0][1] for c in cs]
+        q = V.P((cs[0]['pts'][0][0], (ys[0] + ys[-1]) / 2))
+        place(s, q, f"จุดไฟแอร์ {a['id']} {a['units']} x {a['btu_each'] // 1000}k BTU (งบ {a['owner']}) isolator บนลานหลังอาคาร ระยะห่าง {(ys[-1] - ys[0]) / max(1, len(ys) - 1):.2f} ม.", 2.0, placed, [(0, -11), (0, -14)], kind='tag')
     for f in E['feeders']:
-        q = V.P(tuple(f['at'])); sym(s, q, 'DB'); place(s, q, f['db'], 2.0, placed, [(0, 3.6), (0, -3.6), (8, 0), (-8, 0), (6, 5), (-6, 5)], bold=True, kind='tag'); s.tag('db', f['db'])
+        q = V.P(tuple(f['at'])); sym(s, q, 'DB'); place(s, q, f['db'], 2.0, placed, [(0, 3.6), (0, -3.6), (8, 0), (-8, 0), (6, 5), (-6, 5), (0, 7), (0, -7), (9, -5), (-9, -5)], bold=True, kind='tag'); s.tag('db', f['db'])
     m = E['mdb']; q = V.P(tuple(m['at'])); sym(s, q, 'DB'); place(s, q, 'MDB', 2.0, placed, [(0, -3.6), (0, 3.6), (-7, 0), (7, 0)], bold=True, kind='tag')
     for o in P['electrical']['other_loads']:
         q = V.P(tuple(o['at'])); s.circle(q, 1.0, 'MED', fillc='#000')
         cc = [c for c in E['circuits'] if c['desc'][:12] == o['desc'][:12]]
         cd = (' ' + code(cc[0])) if cc else ''
         if cc: s.tag('circuit', code(cc[0]))
-        place(s, q, f"{o['id']} {o['kw']} kW ({o['owner']}){cd}", 2.0, placed, [(0, 3.4), (0, -3.4), (12, 0), (-12, 0)], kind='tag')
+        place(s, q, f"{o['id']} {o['kw']} kW ({o['owner']}){cd}", 2.0, placed, [(0, 3.4), (0, -3.4), (12, 0), (-12, 0), (0, 6.8), (0, -6.8), (14, 4), (-14, 4), (14, -4), (-14, -4)], kind='tag')
     s.view_title(26, 104, 'ผังเต้ารับ จุดไฟแอร์ ตู้ไฟ ชั้นล่าง', '1:200', num='1'); s.north(120, 72, ang=-90); s.scale_bar(26, 92, 200)
     legend(s, 140, 104, keys=('OUT', 'AC', 'DB'))
-    notes(s, 226, 104, ['หมายเหตุ', '1. จุดแอร์: isolator 3 เฟส IP65 ข้างคอยล์ร้อน เดินสายจาก DB-ACG / DB-ACE ตาม E-103', '2. เต้ารับชั้นลอย ดูหมายเหตุตาราง E-102 (6 จุด ผนังรอบ R21)',
-        '3. จุดดำ = จุดต่อโหลดอื่น (พัดลม ปั๊ม ระบบหน้าร้าน)', '4. แนวท่อสายป้อน MDB ถึง DB เดินลอยบนรางเคเบิลใต้ชั้นลอย / ใต้จันทัน'], w=118)
+    notes(s, 226, 104, ['หมายเหตุ', '1. จุดแอร์: isolator 3 เฟส IP65 บนลานหลังอาคาร ข้างคอยล์ร้อน เดินสายจาก DB-ACG / DB-ACE ตาม E-103 ตำแหน่งปรับตามแบบแอร์ผู้เช่าได้ ±1.0 ม.', '2. เต้ารับชั้นลอย ดูหมายเหตุตาราง E-102 (6 จุด ผนังรอบ R21)',
+        '3. จุดดำ = จุดต่อโหลดอื่น (พัดลม ปั๊ม ระบบหน้าร้าน) / ป้ายวงจรแสดงที่จุดแรกของวงจร จุดอื่นในห้องเดียวกันต่อวงจรเดียวกัน (จำนวนตาม E-102 E-103)', '4. แนวท่อสายป้อน MDB ถึง DB เดินลอยบนรางเคเบิลใต้ชั้นลอย / ใต้จันทัน'], w=118)
     s.ref('E-103')
     return s
 
 def e401(P):
     s, V = plan_sheet('E-401', 'ผังไฟฉุกเฉิน ป้ายทางออก ถังดับเพลิง')
-    base(s, V, P)
-    E = P['E']; placed = []
+    E = P['E']
+    placed = base(s, V, P, occupy=[it['at'] for k in ('EM', 'EX', 'FE') for it in E[k] if it['level'] == 'ffl'])
     for k in ('EM', 'EX', 'FE'):
         for it in E[k]:
             if it['level'] != 'ffl': continue
@@ -222,7 +254,7 @@ def e402(P):
     s = Sheet('E-402', 'ผังเต้ารับ ไฟฉุกเฉิน ชั้นลอยและลาน bouldering', 'E', '1:100')
     E = P['E']
     def items(s, V, lvl):
-        placed = []
+        placed = stair_boxes(V, P)
         for k in ('EM', 'EX', 'FE'):
             for it in E[k]:
                 if it['level'] == lvl: q = V.P(tuple(it['at'])); sym(s, q, k)
@@ -231,6 +263,7 @@ def e402(P):
         ckt_labels(s, V, P, O, placed)
     upper_views(s, P, items, 'ผังไฟฟ้า')
     legend(s, 222, 92, keys=('OUT', 'EM', 'EX', 'FE'))
+    s.para(222, 58, 'ป้ายวงจรแสดงที่จุดแรกของวงจร จุดอื่นในห้องเดียวกันต่อวงจรเดียวกัน (เต้ารับ R21 6 จุด วงจรเดียว ตาม E-102) / ไฟฉุกเฉิน ป้ายทางออก ต่อวงจร L14', 112, 2.0, kind='note')
     return s
 
 def e501(P):
@@ -241,13 +274,13 @@ def e501(P):
     for a, b in zip(rods, [rods[1], rods[3], rods[0], rods[2]]): pass
     ring = [rods[0], rods[1], rods[3], rods[2], rods[0]]
     for a, b in zip(ring[:-1], ring[1:]): V.line(tuple(a), tuple(b), 'HIDDEN')
-    for r in rods: q = V.P(tuple(r)); sym(s, q, 'GR')
+    for r, c in zip(rods, lp['cols']): V.line(tuple(c), tuple(r), 'MED'); q = V.P(tuple(r)); sym(s, q, 'GR')
     m = E['mdb']; q = V.P(tuple(m['at'])); sym(s, q, 'DB'); s.text(q[0] + 3.5, q[1] + 1.0, 'MDB', 2.0, va='b', bold=True, mask=True, kind='tag')
     for i in range(g['n']):
         r = (m['at'][0] + 1.5 + i * 3.0, m['at'][1] + 1.5); qq = V.P(r); sym(s, qq, 'GR'); s.line(q, qq, 'MED')
     s.view_title(26, 104, 'ผังระบบสายดินและป้องกันฟ้าผ่า', '1:200', num='1'); s.north(120, 72, ang=-90); s.scale_bar(26, 92, 200)
     yy = notes(s, 140, 104, ['ระบบสายดิน', f"1. {g['rod']} {g['n']} แท่ง ห่างกัน ≥ 3 ม. ที่ MDB ค่าความต้านทาน ≤ {g['R_max_ohm']} Ω วัดก่อนส่งมอบ ถ้าเกินเพิ่มแท่ง",
-        f"2. สายต่อหลักดิน {g['main_gnd']} ตร.มม. เชื่อมด้วย exothermic / {g['note']}", 'ระบบป้องกันฟ้าผ่า', f"3. {lp['basis']}", f"4. {lp['provided']} (เส้นประ = สายดินทองแดงเปลือย 50 ตร.มม. ฝังดิน 0.5 ม. รอบอาคาร)"], w=200)
+        f"2. สายต่อหลักดิน {g['main_gnd']} ตร.มม. เชื่อมด้วย exothermic / {g['note']}", 'ระบบป้องกันฟ้าผ่า', f"3. {lp['basis']}", f"4. {lp['provided']} (เส้นประ = สายดินทองแดงเปลือย 50 ตร.มม. ฝังดิน 0.5 ม. รอบอาคาร ห่างแนวอาคาร 0.8 ม. / เส้นทึบ = สายต่อประสานเสามุมลงหลักดิน)"], w=200)
     rows = [[m_['id'], ', '.join(m_['dbs']), m_['owner'], m_['meter']] for m_ in E['service']['submeters']]
     s.table(140, yy - 6, [('มิเตอร์', 16, 'c'), ('ตู้', 36, 'l'), ('งบ', 10, 'c'), ('ชนิด', 130, 'l')], rows, h=2.0, wrap=True)
     return s
