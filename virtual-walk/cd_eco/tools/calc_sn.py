@@ -102,19 +102,20 @@ def run():
         if 'ต่ำ' in name: ys = [v for k, v in gy.items() if float(v) >= gy['4'] + 0.01]
         pick = [ys[round(i * (len(ys) - 1) / max(ndp - 1, 1))] for i in range(ndp)]
         dps = [[gx[side] + (-0.45 if side == 'A' else 0.45), y] for y in pick]
+        dps = [[(-4.60 if (side == 'A' and 103.5 <= p[1] <= 118.2) else p[0]), p[1]] for p in dps]   # beside RP1: downpipe in the planter strip, not on the ramp
         rain.append(dict(dps=dps, side=side, face=name, A=round(A, 1), Q=round(Q, 2), dp=ndp, dp_nom=100, q_dp=round(qseg, 2), gutter='รางเหล็กอาบสังกะสี 0.8 มม. 300 x 150 มม. ลาด 1:200',
                          cap=round(cap, 2), ur=round(max(qseg / 6.0, qseg / 2 / cap * 2), 3)))
     # open U-channel around the sides and rear (cheaper than a 150 mm pipe ring, which is too small): Manning n 0.013, 1:300, 0.25 m water depth
     b, h, n, s_ = 0.30, 0.25, 0.013, 1 / 300; Ar = b * h; R = Ar / (b + 2 * h); cap = Ar * R ** (2 / 3) * s_ ** 0.5 / n * 1000
     Qt = sum(r['Q'] for r in rain if r['side'] == 'B')
-    # front downpipes (line A): PVC Ø 200 collector under the front apron x -6.70 (clear of the grid-A caps, x -6.34..-3.34), high point at mid length,
+    # front downpipes (line A): PVC Ø 200 collector under the front apron x -7.10 (clear of the grid-A caps, x -6.34..-3.34), high point at mid length,
     # 1:200 to the corner catch pits; sized on the worse side (downpipes are not split evenly)
     fr = [p for r in rain if r['side'] == 'A' for p in r['dps']]
     ymid = (P['grid']['envelope']['y0'] + P['grid']['envelope']['y1']) / 2
     qsd = [sum(r['q_dp'] for r in rain if r['side'] == 'A' for p in r['dps'] if (p[1] < ymid) == lo) for lo in (True, False)]
     d200 = 0.192; Af = math.pi * d200 ** 2 / 4; capf = Af * (d200 / 4) ** (2 / 3) * (1 / 200) ** 0.5 / 0.010 * 1000
-    front = dict(x=-6.70, nom=200, slope='1:200', Q_side=[round(q_, 2) for q_ in qsd], Q_half=round(max(qsd), 2), cap=round(capf, 1), ur=round(max(qsd) / capf, 3), il_start=-0.15, il_end=round(-0.15 - 25.5 / 200, 2), n_dp=len(fr),
-                 desc='ท่อรวมน้ำฝนหน้าอาคาร PVC 8.5 Ø 200 มม. ใต้ลานหน้า แนว x -6.70 (นอกฐานราก F1) จุดสูงกลางอาคาร ลาด 1:200 ลงบ่อพักมุมอาคาร x -6.70 → ท่อ Ø 200 ลอดลานหน้า')
+    front = dict(x=-7.10, nom=200, slope='1:200', Q_side=[round(q_, 2) for q_ in qsd], Q_half=round(max(qsd), 2), cap=round(capf, 1), ur=round(max(qsd) / capf, 3), il_start=-0.35, il_end=round(-0.35 - 25.5 / 200, 2), n_dp=len(fr),
+                 desc='ท่อรวมน้ำฝนหน้าอาคาร PVC 8.5 Ø 200 มม. แนว x -7.10 นอกฐานราก F1 และนอกขอบทางลาด RP1 (x -6.59) ดินกลบ ≥ 0.30 ม. จุดสูงกลางอาคาร ลาด 1:200 ลงบ่อพักมุมอาคาร x -7.10 → ท่อ Ø 200 ลอดลานหน้า')
     storm = dict(ud_x=ud_x, front=front, pipe='รางระบายน้ำ ค.ส.ล. รูปตัวยู กว้าง 0.30 ม. ลึก 0.25-0.34 ม. ฝาตะแกรงเหล็ก ลาด 1:300 (ช่วงข้ามฐานราก: พื้นรางหล่อชนหลังฐานราก -0.25 โดยตรง ไม่มีคอนกรีตหยาบ) รอบด้านข้างและด้านหลัง (ด้านหลัง แนว x 17.50 พ้นตอม่อกริด B) ต่อท่อ PVC Ø 200 มม. ลอดทางเดินหน้า 2 จุด',
                  cap_ls=round(cap, 1), Q_total=round(Qt, 1), outfall=P['site']['utilities']['drain'], ur=round(Qt / cap, 3))
     out = dict(units=units, area=round(area, 1), fixture_count=cnt, fixture_check=fixture_check, demand_m3d=Qd, tank=tank, wsfu=W, peak=round(q, 2),

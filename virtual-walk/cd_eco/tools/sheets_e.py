@@ -145,7 +145,7 @@ def db_table(s, x, y, P, db):
 def e102(P):
     s = Sheet('E-102', 'ตารางตู้ไฟ DB-L', 'E', '-')
     yy = db_table(s, 26, 270, P, 'DB-L')
-    s.para(26, yy - 6, 'หมายเหตุ: เบรกเกอร์ย่อย MCB 10 kA (IEC 60898) / RCBO = กันไฟรั่ว 30 mA (เต้ารับทุกวงจร + โหลดภายนอก) / ปั๊มน้ำดีผ่านตู้ควบคุม PC-1 (สลับทำงาน ลูกลอยกันน้ำแห้ง overload) ติดผนังหลังอาคารข้างปั๊ม / ช่องว่างสำรองไม่น้อยกว่า 20 % ของจำนวนช่อง / สายวงจรรวมสายดินขนาดเท่าสายเฟสถึง 6 ตร.มม.', 300, 2.0, kind='note')
+    s.para(26, yy - 6, 'หมายเหตุ: เบรกเกอร์ย่อย MCB 10 kA (IEC 60898) / RCBO = กันไฟรั่ว 30 mA (เต้ารับทุกวงจร + โหลดภายนอก) / ปั๊มน้ำดีผ่านตู้ควบคุม PC-1 (สลับทำงาน ลูกลอยกันน้ำแห้ง overload) ติดผนังหลังอาคารข้างปั๊ม กันน้ำ IP55 / กระแสลัดวงจรที่ MDB ≤ 9 kA เมื่อหม้อแปลง ≤ 250 kVA Uk 4 % (ขอค่าจริงจาก กฟภ. ถ้าเกิน 10 kA ใช้ MCB 15 kA) / ช่องว่างสำรองไม่น้อยกว่า 20 % ของจำนวนช่อง / สายวงจรรวมสายดินขนาดเท่าสายเฟสถึง 6 ตร.มม.', 300, 2.0, kind='note')
     s.notes['schedule'] = {'circuit': [code(c) for c in P['E']['circuits']]}
     return s
 
@@ -167,7 +167,8 @@ def e201(P):
     s.view_title(26, 104, 'ผังแสงสว่าง ชั้นล่าง', '1:200', num='1'); s.north(120, 72, ang=-90); s.scale_bar(26, 92, 200)
     legend(s, 140, 104, keys=('HB', 'DL', 'DLX', 'RP', 'DB'))
     rows = [[r['room'], r['name'], f"{r['area']:.0f}", r['type'], f"{r['n']}", f"{r['lux']}", f"{r['E']}", r['owner']] for r in P['E']['lighting'] if r['level'] == 'ffl']
-    s.table(226, 104, [('ห้อง', 12, 'c'), ('ชื่อ', 40, 'l'), ('ตร.ม.', 12, 'c'), ('โคม', 10, 'c'), ('ชุด', 10, 'c'), ('เป้า lux', 14, 'c'), ('ได้ lux', 14, 'c'), ('งบ', 8, 'c')], rows, h=2.0, wrap=True)
+    yy = s.table(226, 104, [('ห้อง', 12, 'c'), ('ชื่อ', 40, 'l'), ('ตร.ม.', 12, 'c'), ('โคม', 10, 'c'), ('ชุด', 10, 'c'), ('เป้า lux', 14, 'c'), ('ได้ lux', 14, 'c'), ('งบ', 8, 'c')], rows, h=2.0, wrap=True)
+    s.para(26, 86, 'หมายเหตุ: โคมในห้องอาบน้ำ R09 R10 และโคมภายนอก กันน้ำ IP65 / ห้อง EE R05: MDB ติดผนัง x 6.31 DB-L ติดผนังทิศเหนือ ช่องว่างหน้าตู้ ≥ 1.00 ม. ไม่ทับกัน', 100, 2.0, kind='note')
     s.ref('E-102')
     return s
 
@@ -285,7 +286,12 @@ def e501(P):
     for a, b in zip(rods, [rods[1], rods[3], rods[0], rods[2]]): pass
     ring = [rods[0], rods[1], rods[3], rods[2], rods[0]]
     for a, b in zip(ring[:-1], ring[1:]): V.line(tuple(a), tuple(b), 'HIDDEN')
-    for r, c in zip(rods, lp['cols']): V.line(tuple(c), tuple(r), 'MED'); q = V.P(tuple(r)); sym(s, q, 'GR')
+    for r in rods: q = V.P(tuple(r)); sym(s, q, 'GR')
+    for c in lp['cols']:
+        xr = rods[0][0] if c[0] < 6 else rods[1][0]; yr = min(max(c[1], rods[0][1]), rods[2][1]); V.line(tuple(c), (xr, yr), 'MED')
+    sv = P['site']['utilities']['power']['at']; md_ = E['mdb']['at']
+    pts = [tuple(sv), (sv[0], 90.0), (md_[0], 90.0), tuple(md_)]; V.pline(pts, 'HIDDEN'); q = V.P(tuple(sv)); s.circle(q, 1.4, 'MED'); s.text(q[0], q[1] - 2.5, 'เสา กฟภ. + มิเตอร์ CT', 2.0, ha='c', va='t', mask=True, kind='note')
+    q = V.P((-9.0, 90.0)); s.text(q[0], q[1] + 1.0, 'สายเมน ท่อ IMC ฝังดิน 0.60 ม. ลอดคานคอดินด้วยปลอกเหล็ก (ดู E-101)', 2.0, ha='l', va='b', mask=True, kind='note')
     m = E['mdb']; q = V.P(tuple(m['at'])); sym(s, q, 'DB'); s.text(q[0] + 3.5, q[1] + 1.0, 'MDB', 2.0, va='b', bold=True, mask=True, kind='tag')
     for i in range(g['n']):
         r = (7.4, 89.1 - i * 3.0); qq = V.P(r); sym(s, qq, 'GR'); s.line(q, qq, 'MED'); s.rect(qq[0] - 2.2, qq[1] - 2.2, 4.4, 4.4, 'THIN')

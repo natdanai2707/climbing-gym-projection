@@ -187,7 +187,7 @@ def run():
     # assign phases (balance) and group per DB
     dbs = {}
     for c in circuits: dbs.setdefault(c['db'], []).append(c)
-    DB_INFO = {'DB-L': dict(at=[7.4, 89.6], owner='L', meter='M-L', L=3.0, desc='ส่วนกลาง ห้องน้ำ co-working ภายนอก ปั๊ม'),
+    DB_INFO = {'DB-L': dict(at=[8.1, 89.6], owner='L', meter='M-L', L=3.0, desc='ส่วนกลาง ห้องน้ำ co-working ภายนอก ปั๊ม'),
                'DB-G': dict(at=[12.81, 86.4], owner='G', meter='M-G', L=30.0, desc='โซนผา (บริษัทยิม)'),
                'DB-E': dict(at=[16.71, 109.0], owner='L', meter='M-E', L=32.0, desc='โซน Edge'),
                'DB-ACG': dict(at=[16.71, 80.0], owner='G', meter='M-G', L=24.0, desc='จุดไฟแอร์โซนผา (บริษัทยิม)'),
@@ -222,7 +222,7 @@ def run():
         mm, amp, vd = cable_for(brk, DB_INFO[db]['L'], 3, E['vd_limit_pct']['feeder'], min_mm=10)
         gnd = next(g for m, g in GND if mm <= m)
         poles = sum(c['poles'] for c in cs)
-        spare = 4 if poles <= 18 else 6
+        spare = max(4, math.ceil(poles * 0.25))                 # >= 20 % of the ways spare (E-102 note)
         ways = poles + spare
         ways = next(w for w in (12, 18, 24, 30, 36, 42) if w >= ways)
         feeders.append(dict(db=db, **DB_INFO[db], connected_kw=round(conn, 2), demand_kw=round(dem, 2), phase_kw=[round(p, 2) for p in ph],
@@ -247,8 +247,8 @@ def run():
     vd_tot = max((f['vd'] or 0) + (vd or 0) + max((c['vd'] or 0) for c in dbs[f['db']]) for f in feeders)
     grounding = dict(rod='แท่งหลักดินทองแดง 5/8 นิ้ว ยาว 3.0 ม.', n=2, R_max_ohm=5, main_gnd=gnd, note='ต่อประสานเหล็กโครงสร้าง ท่อน้ำโลหะ และแผงรางเคเบิล ที่ MDB (วสท. หมวด 4)')
     lps = dict(required=False, basis='กฎกระทรวงฉบับที่ 33 (อาคารสูง/ขนาดใหญ่พิเศษ) ไม่ใช้กับอาคารนี้ (สูงถึงขอบ parapet +16.40 ม. < 23 ม., พื้นที่ < 10,000 ตร.ม.) ไม่พบข้อบังคับระบบป้องกันฟ้าผ่าโดยตรง',
-               provided='ใช้ชิ้นส่วนธรรมชาติตาม วสท./IEC 62305-3: หลังคาเหล็ก + โครงเหล็กเป็นตัวนำลง ต่อประสานเสามุมอาคาร 4 ต้นลงหลักดิน 4 จุด (ราคาต่ำ ป้องกันความเสียหายจากฟ้าผ่าตรง)',
-               cols=[[-4.84, 67.75], [16.86, 67.75], [-4.84, 117.25], [16.86, 117.25]], rods=[[-5.79, 66.78], [17.81, 66.78], [-5.79, 118.43], [17.81, 118.43]])
+               provided='ใช้ชิ้นส่วนธรรมชาติตาม วสท./IEC 62305-3: หลังคาเหล็ก + โครงเหล็กเป็นตัวนำลง ต่อประสานเสาโครงหลักแนว A และ B ทุกต้น 16 ต้น (ระยะตัวนำลง ≤ 9.9 ม. ตาม IEC 62305-3 LPL III ≤ 15 ม.) ลงสายดินวงแหวน + หลักดิน 4 มุม (ราคาต่ำ ป้องกันความเสียหายจากฟ้าผ่าตรง)',
+               cols=[[gx_, y_] for gx_ in (-4.84, 16.86) for y_ in (67.75, 74.65, 81.55, 88.45, 97.45, 104.05, 110.65, 117.25)], rods=[[-5.79, 66.78], [17.81, 66.78], [-5.79, 118.43], [17.81, 118.43]])
     out = dict(lighting=rows, lights=lights, EM=EM, EX=EX, FE=FE, fe_max_dist=round(worst, 1), outlets=outlets, circuits=circuits, feeders=feeders, loads=loads,
                service=svc, vd_total=round(vd_tot, 2), grounding=grounding, lps=lps, ac=E['ac_points'],
                mdb=dict(at=[6.6, 89.1], name='MDB', desc='ตู้ควบคุมไฟฟ้าหลัก + มิเตอร์ย่อย M-L / M-G / M-E'))
