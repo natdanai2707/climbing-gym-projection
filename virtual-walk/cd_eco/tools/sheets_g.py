@@ -133,10 +133,13 @@ def g003(P):
     for b in ((x0, y0 - ws, x1, y0), (x0, y1, x1, y1 + ws), (x1, y0, x1 + wr, y1)):
         rect_m(V, b, 'THIN')
     place(s, V.P((x1 + wr / 2, 100.0)), f"ลานคอนกรีต 100 มม. กว้าง {wr:.2f} ม. ({D.fmt_lv(lv['site']['z'])})", 2.0, pl, [(0, -9.5)], kind='note')
-    place(s, V.P((10.0, y0 - ws / 2)), f"ลาน กว้าง {ws:.2f} ม.", 2.0, pl, [(-14, -0.0)], kind='note')
+    s.dim(V.P((14.0, y0 - ws)), V.P((14.0, y0)), 6.0, value=round(ws, 2), chain='g3side', h=2.0)
+    s.dim(V.P((14.0, y1)), V.P((14.0, y1 + ws)), 6.0, value=round(ws, 2), chain='g3side2', h=2.0)
+    s.dim(V.P((x1, 70.0)), V.P((x1 + wr, 70.0)), -6.0, value=round(wr, 2), chain='g3rear', h=2.0)
     # street + utilities
     xs = -13.2
     V.line((xs, y0 - 3.0), (xs, y1 + 3.0), 'HIDDEN')
+    s.dim(V.P((xs, y1 + 3.0)), V.P((x0, y1 + 3.0)), 6.0, value=round(x0 - xs, 2), chain='g3street', h=2.0)
     u = S['utilities']
     for k, txt, ref in (('water', 'จุดต่อประปา PE Ø 32 → มาตรวัด (SN-101)', 'SN-101'), ('power', 'จุดต่อไฟฟ้า กฟภ. → มิเตอร์ / MDB (E-101)', 'E-101'),
                         ('drain', 'จุดระบายน้ำฝน / น้ำทิ้ง (SN-102 SN-103)', 'SN-103')):
