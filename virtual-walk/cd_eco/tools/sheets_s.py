@@ -360,12 +360,12 @@ def frame_view(s, P, fid, grids, ox, oy):
     for b in bases:
         q = V.P((b['at'][0], y, b['at'][2]))
     cz = max([max(m['p0'][2], m['p1'][2]) for ms in G.values() for m in ms if m['grp'].endswith('_COL')] or [0])
-    rz = max([max(m['p0'][2], m['p1'][2]) for ms in G.values() for m in ms] or [0])
+    rz = max([max(m['p0'][2], m['p1'][2]) for ms in G.values() for m in ms if m['grp'].endswith('_RAF')] or [0])
     xb = P['gx']['B']
     last = None
-    for z, t in ((1.0, 'FFL'), (cz, 'หัวเสา'), (rz, 'สัน')):
-        q = V.P((xb, y, z)); dx = 20.0 if last is not None and abs(q[1] - last) < 4.6 else 0.0; last = q[1]
-        s.line((q[0] + 1.0, q[1]), (q[0] + 4.0 + dx, q[1]), 'THIN'); D.level_mark(s, (q[0] + 4.5 + dx, q[1]), f'{t} {lv(z)}')
+    for z, t in ((1.0, 'FFL'), (cz, 'ศก.หัวเสา'), (rz, 'ศก.สัน')):
+        q = V.P((xb, y, z)); dy = max(0.0, last + 5.0 - q[1]) if last is not None else 0.0; last = q[1] + dy
+        s.pline([(q[0] + 1.0, q[1]), (q[0] + 3.0, q[1] + dy), (q[0] + 4.0, q[1] + dy)], 'THIN'); D.level_mark(s, (q[0] + 4.5, q[1] + dy), f'{t} {lv(z)}')
     conn_tags(s, V, P, lambda c: abs(c['at'][1] - y) < 0.15 and c['type'] in ('KN', 'AP', 'BPF', 'BPP', 'SP', 'EP', 'SE', 'WT', 'SB', 'GP'), placed=pl + [tuple(it['bbox']) for it in s.items if it['t'] == 'text' and it.get('kind') == 'level'])
     s.dim(V.P((P['gx']['A'], y, -0.6)), V.P((P['gx']['B'], y, -0.6)), -9.0, value=P['gx']['B'] - P['gx']['A'], chain=f'fr{fid}')
     s.view_title(ox - 4, oy - 22, f"โครงข้อแข็ง {fid} แนว grid {', '.join(grids)}", '1:200', num=grids[0])
@@ -381,7 +381,7 @@ def portal_sheet(P, no, pair):
         for g in (f'MF_{fid}_COL', f'MF_{fid}_RAF', f'MF_{fid}_LRAF'):
             if g in sec: rows.append([g, sec[g]['sec'], f"{sec[g]['ur']:.3f}", sec[g]['gov'] if 'gov' in sec[g] else sec[g]['note'][:60]])
     yy = s.table(26, 112, [('กลุ่ม', 40, 'l'), ('หน้าตัด', 36, 'l'), ('UR', 14, 'c'), ('กรณีวิกฤต / หมายเหตุ', 200, 'l')], rows, h=2.0, wrap=True)
-    s.para(26, yy - 5, 'หมายเหตุ: ฐานเสาโครงข้อแข็ง grid 1-4 ยึดแน่น (BPF) grid 5-8 ยึดหมุน (BPP) / รอยต่อ haunch / apex / ต่อตัวเสา ดู S-601 / ฐานเสาตาม S-104 / ระดับอ้างอิงถนน ±0.00 / ขนาดชิ้นส่วนรองดูตาราง S-701', 300, 2.0, kind='note')
+    s.para(26, yy - 5, 'หมายเหตุ: ฐานเสาโครงข้อแข็ง grid 1-4 ยึดแน่น (BPF) grid 5-8 ยึดหมุน (BPP) / รอยต่อ haunch / apex / ต่อตัวเสา ดู S-601 / ฐานเสาตาม S-104 / ระดับอ้างอิงถนน ±0.00 ระดับที่แสดงเป็นแนวศูนย์กลางชิ้นส่วน (หลังแปทุกโครงอยู่ในระนาบหลังคาเดียวกัน) / ขนาดชิ้นส่วนรองดูตาราง S-701', 300, 2.0, kind='note')
     for r in ('S-601', 'S-104', 'S-701'): s.ref(r)
     return s
 
