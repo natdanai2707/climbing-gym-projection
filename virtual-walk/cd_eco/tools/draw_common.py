@@ -23,7 +23,9 @@ def grids(s, V, xr=(XF - 1.2, XR + 0.4), yr=(Y0 - 1.0, Y1 + 1.0), bubbles=('top'
     gy = P['gy']; gx = P['gx']
     ys = labels_y or list(gy.keys())
     for k in ys:
-        y = gy[k]; a = V.P((xr[0], y)); b = V.P((xr[1], y))
+        y = gy[k]
+        if not (min(yr) - 0.01 <= y <= max(yr) + 0.01): continue
+        a = V.P((xr[0], y)); b = V.P((xr[1], y))
         s.line(a, b, 'GRID')
         for end, p in (('top', a), ('bottom', b)):
             if end in bubbles:
@@ -31,6 +33,7 @@ def grids(s, V, xr=(XF - 1.2, XR + 0.4), yr=(Y0 - 1.0, Y1 + 1.0), bubbles=('top'
                 s.group('gb'); s.top = True; s.circle(c, bubble_r, 'MED', fillc='#fff'); s.text(c[0], c[1], k, 2.5, ha='c', va='m', bold=True, kind='grid'); s.group(); s.top = False
                 s.tag('grid', k)
     for k, x in gx.items():
+        if not (min(xr) - 0.01 <= x <= max(xr) + 0.01): continue
         a = V.P((x, yr[0])); b = V.P((x, yr[1]))
         s.line(a, b, 'GRID')
         for end, p in (('left', a), ('right', b)):
@@ -272,6 +275,8 @@ def stairs(s, V, P=None, level='ffl', labels=True):
             if labels:
                 q = V.P((c[0] + r + 0.5, c[1]))
                 s.text(q[0], q[1] - 1.0, st['id'], 2.0, ha='c', va='t', bold=True, kind='tag', mask=True); s.tag('stair', st['id'])
+        elif 'runs' in st:
+            ramp(s, V, st, labels)
         else:
             x0, y0, x1, y1 = st['box']
             V.pline([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], 'MED', True)
@@ -308,10 +313,10 @@ def mezz_outline(s, V, P=None, lay='HIDDEN'):
     for rid in ('R21', 'R31'):
         r = proj.room(P, rid); V.pline([tuple(p) for p in r['poly']], lay, True)
 
-def plan_base(s, V, level='ffl', P=None, rooms=True, doors_tags=True, light=False):
+def plan_base(s, V, level='ffl', P=None, rooms=True, doors_tags=True, light=False, grid=True):
     """Architectural base used by every discipline plan. light=True: thin, no fills (background for E / SN / S)."""
     P = P or proj.load()
-    grids(s, V)
+    if grid: grids(s, V)
     if level == 'ffl':
         envelope(s, V); walls(s, V, P); doors(s, V, P, tags=doors_tags)
         fixtures(s, V, P); cubicles(s, V, P); stairs(s, V, P, labels=rooms); site_front(s, V, P)
@@ -339,3 +344,40 @@ def x_chain(s, V, y, xs, off=0.0, chain='xchain'):
     for a, b in zip(xs[:-1], xs[1:]):
         s.dim(V.P((a, y)), V.P((b, y)), off, value=b - a, chain=chain, h=2.0)
     s.dim(V.P((xs[0], y)), V.P((xs[-1], y)), off + (6 if off >= 0 else -6), value=xs[-1] - xs[0], chain=chain + '_total', h=2.0)
+
+# ------------------------------------------------------------------ mesh slices for elevations / sections
+_SEG = {}
+def mesh_segs(axis, val, layers, clip=None):
+    import meshslice as M
+    key = (axis, round(val, 3), tuple(layers))
+    if key not in _SEG:
+        out = []
+        for c, sg in M.section(axis, val, layers=list(layers)):
+            for a, b in sg:
+                out.append((c['layer'], tuple(np.round(a, 3)), tuple(np.round(b, 3))))
+        seen = set(); ded = []
+        for l, a, b in out:
+            k = (l, a, b) if a <= b else (l, b, a)
+            if k in seen or np.linalg.norm(np.array(a) - np.array(b)) < 0.02: continue
+            seen.add(k); ded.append((l, a, b))
+        _SEG[key] = ded
+    segs = _SEG[key]
+    if clip: segs = [s for s in segs if clip(s[1]) and clip(s[2])]
+    return segs
+
+def mesh_draw(s, V, axis, val, layers, laymap, clip=None):
+    for l, a, b in mesh_segs(axis, val, layers, clip):
+        lay = laymap.get(l)
+        if lay: V.line(a, b, lay)
+
+def ramp(s, V, st, labels=True):
+    x0, y0, x1, y1 = st['box']; tl = st['top_landing']
+    V.pline([(tl[0], tl[1]), (tl[2], tl[1]), (tl[2], tl[3]), (tl[0], tl[3])], 'MED', True)
+    for a, b in st['runs']:
+        V.pline([(x0, a), (x1, a), (x1, b), (x0, b)], 'MED', True)
+        xm = (x0 + x1) / 2; V.line((xm, b - 0.3), (xm, a + 0.3), 'THIN')
+        for sg in (-1, 1): V.line((xm, a + 0.3), (xm + sg * 0.25, a + 0.75), 'THIN')
+    m = st['mid_landing']; V.pline([(x0, m[0]), (x1, m[0]), (x1, m[1]), (x0, m[1])], 'MED', True)
+    if labels:
+        q = V.P(((x0 + x1) / 2, (st['runs'][0][0] + st['runs'][0][1]) / 2))
+        s.text(q[0], q[1] + 2.6, st['id'], 2.0, ha='c', va='b', bold=True, kind='tag', mask=True); s.tag('stair', st['id'])

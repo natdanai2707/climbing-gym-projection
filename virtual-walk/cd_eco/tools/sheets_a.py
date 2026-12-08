@@ -3,51 +3,497 @@ import sys; sys.dont_write_bytecode = True
 import math
 import numpy as np
 import proj, draw_common as D
-from sheetlib import Sheet, text_size, DRAW
+from sheetlib import Sheet, View, text_size, DRAW
 
 def lv(z): return D.fmt_lv(z)
+ARCH = ('wall', 'roof', 'structure', 'upper', 'outside', 'ceiling')
 
 def legend_owner(s, x, y):
     s.text(x, y, 'ผู้รับผิดชอบงบ', 2.2, bold=True, kind='legend')
-    for i, (k, v) in enumerate(D.OWN.items()): s.text(x, y - 4.0 - i * 3.6, f'{k} = {v}', 2.0, kind='legend')
-    s.line((x, y - 4.0 - 3 * 3.6 - 0.8), (x + 10, y - 4.0 - 3 * 3.6 - 0.8), 'BYOWNER')
-    s.text(x + 12, y - 4.0 - 3 * 3.6 - 1.6, 'เส้นประ = งานบริษัทยิม / ผู้เช่า (ไม่อยู่ในงานก่อสร้างนี้)', 2.0, kind='legend')
+    for i, (k, v) in enumerate(D.OWN.items()): s.text(x, y - 4.4 - i * 4.0, f'{k} = {v}', 2.0, kind='legend')
+    yy = y - 4.4 - 3 * 4.0 - 0.6
+    s.line((x, yy + 0.8), (x + 10, yy + 0.8), 'BYOWNER')
+    s.text(x + 12, yy, 'เส้นประ = งานบริษัทยิม / ผู้เช่า (ไม่อยู่ในงานก่อสร้างนี้)', 2.0, kind='legend')
 
+def notes(s, x, y, lines, w=None, h=2.0):
+    s.text(x, y, lines[0], 2.2, bold=True, kind='note'); yy = y - 4.6
+    for ln in lines[1:]:
+        if w: yy = s.para(x, yy + h, ln, w, h, kind='note') - 2.0 - h
+        else: s.text(x, yy, ln, h, kind='note'); yy -= 4.4
+    return yy
+
+# ------------------------------------------------------------------ plans
 def a101(P):
     s = Sheet('A-101', 'ผังพื้นชั้นล่าง', 'A', '1:200')
     V = D.plan_view(s, 200, oy=250, x_top=-7.6)
     D.plan_base(s, V, 'ffl', P)
     D.tenant(s, V, P, 'ffl'); D.mezz_outline(s, V, P)
     D.grid_dims(s, V)
-    # tenant labels
     b = P['tenant']['counter']['box']; q = V.P((b[0] - 0.4, (b[1] + b[3]) / 2))
     s.text(q[0], q[1], 'เคาน์เตอร์ (งานบริษัทยิม)', 2.0, ha='r', va='m', mask=True, kind='note')
     cw = P['tenant']['climbing_walls'][0]; q = V.P((cw['a'][0] - 0.4, (cw['a'][1] + cw['b'][1]) / 2))
     s.text(q[0], q[1] + 1.2, 'ผนังปีนผา CW1 (งานบริษัทยิม)', 2.0, ha='c', va='b', mask=True, kind='note')
     cw = P['tenant']['climbing_walls'][1]; q = V.P(((cw['a'][0] + cw['b'][0]) / 2 - 1.5, cw['a'][1] + 0.3))
     s.text(q[0], q[1], 'CW2 (งานบริษัทยิม)', 2.0, ha='c', va='m', mask=True, kind='note')
-    # levels
-    for p, z, left in (((-3.0, 70.0), 1.0, False), ((-5.2, 70.0), 0.2, False), ((3.0, 82.0), 1.0, False), ((5.0, 110.0), 1.0, False), ((14.0, 103.0), 1.0 - 0.02, False)):
-        D.level_mark(s, V.P(p), ('FFL ' if z >= 0.9 else 'ลาน ') + lv(z), left=left)
-    # section marks
+    for p, z in (((-3.0, 70.0), 1.0), ((-5.2, 70.0), 0.2), ((3.0, 82.0), 1.0), ((5.0, 110.0), 1.0), ((14.0, 103.0), 0.98)):
+        D.level_mark(s, V.P(p), ('FFL ' if z >= 0.9 else 'ลาน ') + lv(z))
     s.section_mark(V.P((-7.3, 80.0)), V.P((18.0, 80.0)), '1', 'A-301')
     s.section_mark(V.P((-7.3, 100.0)), V.P((18.0, 100.0)), '2', 'A-302')
     s.section_mark(V.P((3.0, 66.3)), V.P((3.0, 118.9)), '3', 'A-303')
-    # callouts
     s.callout(V.P((13.5, 86.0)), 'A', 'A-401'); s.callout(V.P((11.0, 106.0)), 'B', 'A-402')
     s.callout(V.P((-0.5, 78.4)), 'C', 'A-501'); s.callout(V.P((-6.2, 106.0)), 'D', 'A-502')
+    tagc(s, V.P((0.15, 96.7)), 'WG3', 'glazing')
     D.elev_marks(s, V)
     D.x_chain(s, V, 118.2, [-4.99, -4.00, -1.97, 6.26, 8.56, 10.66, 16.81, 17.01], off=10.0, chain='xA101')
     s.view_title(26, 104, 'ผังพื้นชั้นล่าง', '1:200', num='1')
-    s.north(330, 100, ang=-90)
-    s.scale_bar(26, 92, 200)
-    legend_owner(s, 26, 80)
-    notes = ['หมายเหตุ', '1. มิติเป็นเมตร ระดับอ้างอิงถนนหน้าโครงการ ±0.00 (ดู G-002)', '2. ผนัง ประตู ห้อง ดูตาราง A-701 / A-702',
-             '3. ห้องน้ำขยาย ดู A-401, A-402 บันได/ทางลาด ดู A-501, A-502', '4. เส้นประบาง = ขอบชั้นลอย/ลาน bouldering ด้านบน',
-             '5. ห้องส้วมหญิงส่วนต่อ R11 และย้ายห้องเก็บของ Edge = แก้จากดีไซน์ F2 (ASSUMPTIONS)']
-    for i, n in enumerate(notes): s.text(150, 104 - i * 4.6, n, 2.2 if i == 0 else 2.0, bold=i == 0, kind='note')
-    s.ref('G-002'); s.ref('A-701'); s.ref('A-702')
+    s.north(330, 100, ang=-90); s.scale_bar(26, 92, 200); legend_owner(s, 26, 80)
+    notes(s, 150, 104, ['หมายเหตุ', '1. มิติเป็นเมตร ระดับอ้างอิงถนนหน้าโครงการ ±0.00 (ดู G-002)', '2. ผนัง ประตู ห้อง ดูตาราง A-701 / A-702',
+                        '3. ห้องน้ำขยาย ดู A-401, A-402 บันได/ทางลาด ดู A-501, A-502', '4. เส้นประบาง = ขอบชั้นลอย/ลาน bouldering ด้านบน (A-102)',
+                        '5. R11 และย้ายห้องเก็บของ Edge = แก้จากดีไซน์ F2, ชานพักทางลาด RP1 = F6 (ASSUMPTIONS)'])
+    for r in ('G-002', 'A-701', 'A-702', 'A-102'): s.ref(r)
+    return s
+
+def a102(P):
+    s = Sheet('A-102', 'ผังชั้นลอย และลาน bouldering', 'A', '1:100')
+    V = View(s, 40, 268, 100, w0=(88.0, 1.0), axes=('y', '-x'))
+    D.grids(s, V, xr=(1.6, 17.3), yr=(88.0, 102.6), labels_y=['4', '5'])
+    s.clip_view(V, (1.6, 17.3), (88.0, 102.6))
+    D.plan_base(s, V, 'mezz', P, grid=False)
+    r = proj.room(P, 'R21')['poly']
+    for a, b in zip(r, r[1:] + r[:1]):
+        if abs(a[0] - 16.81) < 0.01 and abs(b[0] - 16.81) < 0.01: continue
+        s.line(V.P(a), V.P(b), 'THICK')
+    q = V.P((7.0, 91.5)); s.text(q[0], q[1], 'ราวกันตก G1 (A-501)', 2.0, ha='c', va='m', mask=True, kind='note')
+    D.level_mark(s, V.P((14.5, 90.0)), 'FFL ' + lv(P['levels']['mezz']['z']))
+    q = V.P((13.2, 99.7)); s.text(q[0], q[1], 'ส่วนขยาย F4 (S-401)', 2.0, ha='c', va='m', mask=True, kind='note')
+    s.clip = None
+    s.ref('S-401'); s.ref('A-501')
+    s.view_title(40, 72, 'ผังชั้นลอย co-working', '1:100', num='1')
+    V2 = View(s, 222, 268, 100, w0=(66.6, 2.0), axes=('y', '-x'))
+    D.grids(s, V2, xr=(-2.0, 12.8), yr=(66.6, 76.2), labels_y=['1', '2'])
+    s.clip_view(V2, (-2.0, 12.8), (66.6, 76.2))
+    D.plan_base(s, V2, 'deck', P, grid=False)
+    r = proj.room(P, 'R31')['poly']
+    for a, b in zip(r, r[1:] + r[:1]):
+        if abs(a[1] - 68.10) < 0.01 and abs(b[1] - 68.10) < 0.01: continue
+        s.line(V2.P(a), V2.P(b), 'THICK')
+    D.level_mark(s, V2.P((9.0, 72.5)), 'ลาน ' + lv(P['levels']['deck']['z']))
+    cw = P['tenant']['climbing_walls'][2]; V2.line(tuple(cw['a']), tuple(cw['b']), 'BYOWNER')
+    q = V2.P((3.0, 72.4)); s.text(q[0], q[1], 'ผนังปีนผา CW3 (งานบริษัทยิม)', 2.0, ha='c', va='m', mask=True, kind='note')
+    q = V2.P((6.0, 72.4)); s.text(q[0], q[1], 'เบาะรองตก (งานบริษัทยิม)', 2.0, ha='c', va='m', mask=True, kind='note')
+    s.clip = None
+    s.view_title(222, 108, 'ผังลาน bouldering ชั้น 2', '1:100', num='2')
+    s.scale_bar(222, 96, 100); s.north(334, 110, ang=-90)
+    notes(s, 222, 82, ['หมายเหตุ', '1. เส้นหนาที่ขอบเปิด = ราวกันตก G1 สูง 1.10 ม. ช่องว่างไม่เกิน 100 มม.', '2. พื้นชั้นลอย คอนกรีต 100 มม. บน metal deck (F4) ดู A-702',
+                        '3. ลาน bouldering ซีเมนต์บอร์ด 20 มม. บนตงเหล็ก (F5) ดู S-402', '4. บันไดวน SP1, SP2 ดู A-501'], w=118)
+    s.ref('A-702'); s.ref('S-402')
+    return s
+
+def a103(P):
+    s = Sheet('A-103', 'ผังหลังคา', 'A', '1:200')
+    V = D.plan_view(s, 200, oy=250, x_top=-7.6)
+    D.grids(s, V); D.grid_dims(s, V)
+    R = P['roof']; e = P['grid']['envelope']
+    V.pline([(e['x0'], e['y0']), (e['x1'], e['y0']), (e['x1'], e['y1']), (e['x0'], e['y1'])], 'THICK', True)
+    for z in R['zones']:
+        y0, y1 = z['y']; ins = 0.2
+        V.pline([(e['x0'] + ins, y0 + ins), (e['x1'] - ins, y0 + ins), (e['x1'] - ins, y1 - ins), (e['x0'] + ins, y1 - ins)], 'THIN', True)
+        for xg in (e['x0'] + 0.5, e['x1'] - 0.5): V.line((xg, y0 + ins), (xg, y1 - ins), 'HIDDEN')
+        V.line((R['ridge_x'], y0 + ins), (R['ridge_x'], y1 - ins), 'MED')
+        ym = (y0 + y1) / 2 + (3.0 if z['id'] == 'RL' else 0) - 0.6
+        for x0_, x1_ in ((R['ridge_x'] - 1.0, e['x0'] + 2.5), (R['ridge_x'] + 1.0, e['x1'] - 2.5)):
+            V.line((x0_, ym), (x1_, ym), 'THIN')
+            d = 1 if x1_ > x0_ else -1; V.line((x1_, ym), (x1_ - d * 0.6, ym - 0.3), 'THIN'); V.line((x1_, ym), (x1_ - d * 0.6, ym + 0.3), 'THIN')
+            q = V.P(((x0_ + x1_) / 2, ym + 0.9)); s.text(q[0], q[1], f"ลาด {R['pitch_deg']}°", 2.0, ha='c', va='m', mask=True, kind='note')
+        q = V.P((R['ridge_x'] - 2.0, (y0 + y1) / 2 - 3.0))
+        s.mtext(q[0], q[1], [z['name'], f"ชายคา {lv(z['eave'])} สัน {lv(z['ridge'])}", f"ขอบ parapet {lv(z['parapet'])}"], 2.0, lh=2.1, mask=True, kind='note')
+    for b in R['skylights']:
+        V.pline([(b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])], 'MED', True)
+        V.line((b[0], b[1]), (b[2], b[3]), 'XTHIN'); V.line((b[0], b[3]), (b[2], b[1]), 'XTHIN')
+    c = R['court']['box']; V.pline([(c[0], c[1]), (c[2], c[1]), (c[2], c[3]), (c[0], c[3])], 'MED', True)
+    V.line((c[0], c[1]), (c[2], c[3]), 'THIN'); V.line((c[0], c[3]), (c[2], c[1]), 'THIN')
+    q = V.P((-3.4, 96.8)); s.text(q[0], q[1], 'คอร์ตเปิดโล่ง', 2.0, ha='c', va='m', mask=True, kind='note')
+    for r in P['SN']['rain']:
+        for p in r['dps']:
+            q = V.P(tuple(p)); s.circle(q, 1.2, 'MED')
+    s.view_title(26, 104, 'ผังหลังคา', '1:200', num='1'); s.north(330, 100, ang=-90); s.scale_bar(26, 92, 200)
+    notes(s, 140, 104, ['หมายเหตุ', '1. ' + R['sheet'], '2. skylight 14 แถบ (กากบาท): ' + R['skylight']['spec'], '3. ' + R['gutter'] + ' ท่อลง (วงกลม) ดู SN-103',
+                        '4. ' + R['parapet_cap'] + ' / flashing รอบ skylight และขอบชนผนัง ดู A-601', '5. ผนังช่วงต่างระดับแนวเสา 4 COLORBOND 0.47 มม. จากหลังคาต่ำถึง +16.40'], w=200)
+    s.ref('SN-103'); s.ref('A-601')
+    return s
+
+def a104(P):
+    s = Sheet('A-104', 'ผังฝ้าเพดาน', 'A', '1:200')
+    V = D.plan_view(s, 200, oy=250, x_top=-7.6)
+    D.grids(s, V); D.envelope(s, V); D.walls(s, V, P)
+    D.columns(s, V, z=1.5)
+    for r in P['rooms']:
+        if r['level'] != 'ffl': continue
+        cc = [f for f in r['fin'] if f.startswith('C')][0]
+        poly = r['poly']
+        c = tuple(r['lab']) if 'lab' in r else proj.centroid(poly); q = V.P(c)
+        if cc in ('C1', 'C2'):
+            pts = [V.P(tuple(p)) for p in poly]
+            xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
+            for k in np.arange(min(xs) + 2.5, max(xs), 2.5):
+                if abs(k - q[0]) > 6: s.line((k, min(ys) + 0.4), (k, max(ys) - 0.4), 'XTHIN')
+        z = P['levels']['ffl']['z'] + (r['h'] if isinstance(r['h'], (int, float)) else 0)
+        txt = f"{cc} {lv(z)}" if cc != 'C0' and proj.poly_area(poly) > 8 else cc
+        s.text(q[0], q[1], txt, 2.0, ha='c', va='m', bold=True, mask=True, kind='ceiling'); s.tag('ceiling', cc)
+    V.pline([(-4.99, 67.58), (-4.00, 67.58), (-4.00, 117.63), (-4.99, 117.63)], 'THIN', True)
+    q = V.P((-3.0, 76.0)); s.text(q[0], q[1], 'C4 ริบบิ้น (A-602)', 2.0, ha='c', va='m', bold=True, mask=True, kind='ceiling'); s.tag('ceiling', 'C4')
+    q = V.P((-4.5, 104.0)); s.text(q[0], q[1], 'C3', 2.0, ha='c', va='m', bold=True, mask=True, kind='ceiling'); s.tag('ceiling', 'C3')
+    s.ref('A-602')
+    s.view_title(26, 104, 'ผังฝ้าเพดาน (มองขึ้น)', '1:200', num='1'); s.north(330, 100, ang=-90); s.scale_bar(26, 92, 200)
+    notes(s, 140, 104, ['หมายเหตุ', '1. รหัสฝ้า + ระดับใต้ฝ้า (จากถนน ±0.00) รายละเอียดวัสดุดู A-702', '2. เส้นบาง = ทิศทางโครงคร่าวฝ้าหลัก @ 0.50 ม.',
+                        '3. ช่องเปิดตรวจซ่อมฝ้า 0.60 x 0.60 ม. ห้องละ 1 จุด เหนือแนวท่อ', '4. ตำแหน่งดวงโคมดู E-201 / E-202 (ไม่แสดงซ้ำในแผ่นนี้)',
+                        '5. C0 = ไม่มีฝ้า โครงหลังคาเปลือย ฉนวน PU ใต้แผ่นหลังคา', '6. ห้องเล็กแสดงเฉพาะรหัสฝ้า ระดับดู A-702'], w=200)
+    s.ref('A-702'); s.ref('E-201'); s.ref('E-202')
+    return s
+
+# ------------------------------------------------------------------ elevations / sections from model slices
+LAYM_E = {'wall': 'MED', 'roof': 'MED', 'outside': 'THIN', 'upper': 'THIN', 'structure': 'XTHIN'}
+LAYM_S = {'wall': 'THICK', 'roof': 'THICK', 'structure': 'MED', 'upper': 'MED', 'outside': 'THIN', 'ceiling': 'THIN', 'climb': 'BYOWNER'}
+
+def elev_levels(s, V, x_paper, keys, left=False, P=None):
+    P = P or proj.load()
+    last, shift = None, 0
+    for k in sorted(keys, key=lambda k: P['levels'][k]['z']):
+        z = P['levels'][k]['z']; q = V.P((0, 0, z))
+        shift = (0 if shift else (-1 if left else 1) * 32) if last is not None and abs(q[1] - last) < 4.6 else 0
+        last = q[1]; xp = x_paper + shift; q = (xp, q[1])
+        if shift: s.line((x_paper, q[1]), (xp, q[1]), 'XTHIN')
+        x_paper_, x_paper = x_paper, xp
+        s.line((x_paper - (6 if not left else -6), q[1]), (x_paper + (1.4 if not left else -1.4), q[1]), 'THIN')
+        D.level_mark(s, q, f"{lv(z)} {P['levels'][k]['name']}" if not left else lv(z), left=left)
+        x_paper = x_paper_
+
+def ground(s, V, a, b, z=0.2):
+    pa = V.P(a + (z,)); pb = V.P(b + (z,)); s.line(pa, pb, 'THICK')
+
+def grid_v(s, V, labels, pts, z0=-0.6, z1=17.2):
+    for k, p in zip(labels, pts):
+        a = V.P(p + (z0,)); b = V.P(p + (z1,)); s.line(a, b, 'GRID')
+        s.group('gb'); s.top = True; c = (a[0], a[1] - 3.0); s.circle(c, 3.0, 'MED', fillc='#fff'); s.text(c[0], c[1], k, 2.5, ha='c', va='m', bold=True, kind='grid'); s.group(); s.top = False
+        s.tag('grid', k)
+
+def tagc(s, q, tg, kind):
+    s.group('gt'); s.top = True; s.circle(q, 3.0, 'TAG', fillc='#fff'); s.text(q[0], q[1], tg, 2.0, ha='c', va='m', kind='tag'); s.group(); s.top = False; s.tag(kind, tg)
+
+def a201(P):
+    s = Sheet('A-201', 'รูปด้าน E1 (หน้า) และ E2 (หลัง)', 'A', '1:200')
+    gy = P['gy']
+    V = View(s, 34, 186, 200, w0=(-118.8, -0.6), axes=('-y', 'z'))
+    D.mesh_draw(s, V, 0, -4.90, ARCH, LAYM_E); D.mesh_draw(s, V, 0, -1.90, ('wall',), {'wall': 'XTHIN'})
+    ground(s, V, (-4.99, 118.6), (-4.99, 66.6), 0.0)
+    grid_v(s, V, list(gy.keys()), [(-4.99, v) for v in gy.values()])
+    elev_levels(s, V, 296, ['ffl', 'eave_lo', 'parapet_lo', 'eave_hi', 'parapet_hi'], P=P)
+    for o in P['openings']:
+        if o['wall'] == 'G1-01':
+            q = V.P((-4.99, o['at'][1], 0.6)); s.group('dt'); s.top = True; s.rect(q[0] - 2.9, q[1] - 1.8, 5.8, 3.6, 'TAG'); s.text(q[0], q[1], o['tag'], 2.0, ha='c', va='m', mask=True, kind='tag'); s.group(); s.top = False; s.tag('door', o['tag'])
+    tagc(s, V.P((-4.99, 101.0, 2.3)), 'WG1', 'glazing'); tagc(s, V.P((-4.99, 93.0, 5.5)), 'WG4', 'glazing'); tagc(s, V.P((-4.99, 114.0, 5.5)), 'WG2', 'glazing')
+    s.view_title(30, 166, 'รูปด้าน E1 ด้านหน้า (ถนนกาญจนวนิช)', '1:200', num='E1')
+    V2 = View(s, 34, 72, 200, w0=(66.4, -0.6), axes=('y', 'z'))
+    D.mesh_draw(s, V2, 0, 16.95, ARCH, LAYM_E)
+    ground(s, V2, (17.01, 66.6), (17.01, 118.6), 0.2)
+    grid_v(s, V2, list(gy.keys()), [(17.01, v) for v in gy.values()])
+    elev_levels(s, V2, 296, ['site', 'eave_lo', 'parapet_lo', 'eave_hi', 'parapet_hi'], P=P)
+    s.view_title(30, 52, 'รูปด้าน E2 ด้านหลัง', '1:200', num='E2')
+    notes(s, 150, 52, ['วัสดุ', '1. ผนัง COLORBOND ขาว 0.47 มม. + PU 25 มม. (G: โซนผา/Edge ตาม BOQ 07.73-07.74)', '2. parapet และหน้าจั่วเหนือหลังคา ZINCALUME 0.42 มม.',
+                       '3. กระจก WG1-WG4 ประตู D01 D02 ดูตาราง A-701', '4. รายละเอียดขอบหลังคา รางน้ำ ฐานผนัง ดู A-601'])
+    s.ref('A-701'); s.ref('A-601'); s.scale_bar(30, 36, 200)
+    return s
+
+def a202(P):
+    s = Sheet('A-202', 'รูปด้าน E3 (ทิศใต้) และ E4 (ทิศเหนือ)', 'A', '1:200')
+    gx = P['gx']
+    V = View(s, 40, 182, 200, w0=(-8.0, -0.6), axes=('x', 'z'))
+    D.mesh_draw(s, V, 1, 67.62, ARCH, LAYM_E)
+    ground(s, V, (-7.5, 67.58), (18.5, 67.58), 0.2)
+    grid_v(s, V, ['A', 'B'], [(v, 67.58) for v in gx.values()])
+    elev_levels(s, V, 182, ['ffl', 'deck', 'eave_hi', 'parapet_hi'], P=P)
+    s.view_title(36, 170, 'รูปด้าน E3 ทิศใต้ (โซนผา)', '1:200', num='E3')
+    V2 = View(s, 40, 62, 200, w0=(-18.5, -0.6), axes=('-x', 'z'))
+    D.mesh_draw(s, V2, 1, 117.55, ARCH, LAYM_E)
+    ground(s, V2, (18.5, 117.63), (-7.5, 117.63), 0.2)
+    grid_v(s, V2, ['B', 'A'], [(v, 117.63) for v in (gx['B'], gx['A'])])
+    elev_levels(s, V2, 182, ['ffl', 'eave_lo', 'parapet_lo'], P=P)
+    s.view_title(36, 50, 'รูปด้าน E4 ทิศเหนือ (Edge)', '1:200', num='E4')
+    tagc(s, V.P((12.2, 67.58, 9.0)), 'WG2', 'glazing'); tagc(s, V2.P((2.0, 117.63, 4.0)), 'WG2', 'glazing')
+    notes(s, 230, 260, ['วัสดุ', '1. ผนังหน้าจั่ว COLORBOND ขาว 0.47 มม. บน girt C200 / wind post (S-201)', '2. กระจกหน้าจั่ว WG2 ตาม A-701',
+                       '3. ขอบหัวผนังครอบ ZINCALUME 0.42 มม. ดู A-601'])
+    s.ref('S-201'); s.ref('A-701'); s.ref('A-601'); s.scale_bar(230, 220, 200)
+    return s
+
+def foundation_schematic(s, V, y, P):
+    for f in P['footings']:
+        if abs(f['y'] - y) > 0.3 or f['kind'] != 'main': continue
+        L, B, Dd = f['cap']; top = -0.25
+        x = f['x']; V.pline([(x - L / 2, y, top), (x + L / 2, y, top), (x + L / 2, y, top - Dd), (x - L / 2, y, top - Dd)], 'HIDDEN', True)
+
+def section_sheet(P, no, title, y, num):
+    s = Sheet(no, title, 'A', '1:100')
+    V = View(s, 70, 66, 100, w0=(-6.2, 0.0), axes=('x', 'z'))
+    D.mesh_draw(s, V, 1, y, ARCH + ('climb',), LAYM_S)
+    V.pline([(-1.97, y, 1.0), (16.81, y, 1.0), (16.81, y, 0.85), (-1.97, y, 0.85)], 'MED', True)
+    ground(s, V, (-6.2, y), (-4.0, y), 0.2); ground(s, V, (17.01, y), (18.2, y), 0.2)
+    foundation_schematic(s, V, P['gy']['3'] if y < 88 else P['gy']['6'], P)
+    grid_v(s, V, ['A', 'B'], [(v, y) for v in P['gx'].values()], z0=-1.4)
+    keys = ['site', 'ffl', 'deck', 'eave_hi', 'parapet_hi'] if y < 88.45 else ['site', 'ffl', 'mezz', 'eave_lo', 'parapet_lo']
+    elev_levels(s, V, 300, keys, P=P)
+    q = V.P((6.0, y, 3.0)); s.text(q[0], q[1], 'R01 โถงปีนผา' if y < 88.45 else 'R12 โซน Edge', 2.2, ha='c', va='m', bold=True, mask=True, kind='room')
+    s.view_title(30, 36, title, '1:100', num=num)
+    notes(s, 150, 40, ['หมายเหตุ', '1. เส้นหนา = ส่วนที่ถูกตัด (ผนัง หลังคา) เส้นกลาง = โครงเหล็ก (S-301 ถึง S-303)', '2. เส้นประ = ผนังปีนผา (งานบริษัทยิม) และฐานราก (S-101)',
+                       '3. ระดับทั้งหมดอ้างอิงถนน ±0.00'], w=185)
+    s.ref('S-101'); s.ref('S-301'); s.scale_bar(30, 22, 100)
+    return s
+
+def a301(P): return section_sheet(P, 'A-301', 'รูปตัด 1-1 (ตัดขวางโซนผา)', 80.0, '1')
+def a302(P): return section_sheet(P, 'A-302', 'รูปตัด 2-2 (ตัดขวางโซน Edge)', 100.0, '2')
+
+def a303(P):
+    s = Sheet('A-303', 'รูปตัด 3-3 (ตัดตามยาว)', 'A', '1:200')
+    V = View(s, 34, 150, 200, w0=(66.4, -0.6), axes=('y', 'z'))
+    D.mesh_draw(s, V, 0, 3.0, ARCH + ('climb',), LAYM_S)
+    V.pline([(3.0, 68.1, 1.0), (3.0, 117.08, 1.0), (3.0, 117.08, 0.85), (3.0, 68.1, 0.85)], 'MED', True)
+    grid_v(s, V, list(P['gy'].keys()), [(3.0, v) for v in P['gy'].values()])
+    elev_levels(s, V, 286, ['ffl', 'mezz', 'deck', 'eave_lo', 'eave_hi', 'parapet_hi'], P=P)
+    for txt, y, z in (('R01 โถงปีนผา', 80.0, 3.0), ('R03 โถงต้อนรับ', 92.5, 2.0), ('R12 โซน Edge', 108.0, 3.0), ('R31 bouldering', 71.0, 7.6), ('R21 co-working', 92.5, 5.4)):
+        q = V.P((3.0, y, z)); s.text(q[0], q[1], txt, 2.0, ha='c', va='m', mask=True, kind='room')
+    s.view_title(30, 130, 'รูปตัด 3-3 มองไปทางด้านหน้าอาคาร', '1:200', num='3')
+    notes(s, 150, 130, ['หมายเหตุ', '1. หลังคาส่วนสูงเหนือโซนผา (grid 1-4) ส่วนต่ำ grid 4-8 ผนังต่างระดับแนวเสา 4', '2. รายละเอียดชั้นลอย ลาน bouldering ดู A-102 / S-401 / S-402'], w=185)
+    s.ref('A-102'); s.ref('S-401'); s.ref('S-402'); s.scale_bar(30, 112, 200)
+    return s
+
+# ------------------------------------------------------------------ enlarged toilets
+def enlarged(P, no, title, y0, y1, x0, x1, num, scale=50, oy=270):
+    s = Sheet(no, title, 'A', f'1:{scale}')
+    V = View(s, 40, oy, scale, w0=(y0, -x0), axes=('y', '-x'))
+    D.grids(s, V, xr=(x0 - 0.3, x1 + 0.3), yr=(y0 - 0.3, y1 + 0.3), labels_y=[k for k, v in P['gy'].items() if y0 <= v <= y1])
+    s.clip_view(V, (x0 - 0.3, x1 + 0.3), (y0 - 0.3, y1 + 0.3))
+    Pw = dict(P); Pw['walls'] = [w for w in P['walls'] if (min(w['a'][0], w['b'][0]) <= x1 and max(w['a'][0], w['b'][0]) >= x0)
+                                 and (min(w['a'][1], w['b'][1]) <= y1 and max(w['a'][1], w['b'][1]) >= y0) and not w['type'].startswith('G')]
+    D.walls(s, V, Pw)
+    Pd = dict(P); Pd['openings'] = [o for o in P['openings'] if any(w['id'] == o['wall'] for w in Pw['walls']) and y0 <= o['at'][1] <= y1]
+    D.doors(s, V, Pd)
+    D.fixtures(s, V, P); D.cubicles(s, V, P); D.columns(s, V, z=1.5)
+    s.line(V.P((16.81, y0 - 0.3)), V.P((16.81, y1 + 0.3)), 'THICK')
+    for r in P['rooms']:
+        if r['level'] != 'ffl': continue
+        c = proj.centroid(r['poly'])
+        if not (y0 < c[1] < y1 and x0 < c[0] < x1): continue
+        q = V.P((c[0], c[1]))
+        s.text(q[0], q[1], r['id'], 2.4, ha='c', va='m', bold=True, mask=True, kind='room'); s.tag('room', r['id'])
+    for p in P['sanitary_fixtures']['FD']['fixed']:
+        if y0 < p[1] < y1 and x0 < p[0] < x1:
+            q = V.P(tuple(p)); s.circle(q, 1.6, 'MED'); s.line((q[0] - 1.1, q[1]), (q[0] + 1.1, q[1]), 'THIN')
+    F2 = P['sanitary_fixtures']
+    for code, grp, key in (('WC1', 'WC', 'men'), ('WC1', 'WC', 'women'), ('WC1', 'WC', 'women_annex'), ('WC2', 'WC', 'acc'), ('UR1', 'UR', 'men'), ('LAV1', 'LAV', 'men'), ('LAV1', 'LAV', 'women'),
+                           ('LAV2', 'LAV', 'acc'), ('SH1', 'SH', 'men'), ('SH1', 'SH', 'women'), ('MS1', 'MS', 'maid')):
+        pts = [p for p in F2[grp][key] if y0 < p[1] < y1 and x0 < p[0] < x1]
+        if not pts: continue
+        p = pts[len(pts) // 2]; u = D._face(P, p); q = V.P(tuple(np.array(p) - u * 0.95))
+        tagc(s, q, code, 'fixture')
+    s.clip = None
+    return s, V
+
+def a401(P):
+    s, V = enlarged(P, 'A-401', 'ห้องน้ำชาย ผู้พิการ ห้องบริการ (ขยาย)', 88.0, 95.2, 6.0, 17.2, 'A')
+    D.x_chain(s, V, 95.3, [10.66, 12.23, 16.81], off=10.0, chain='men_x')
+    ys = [88.45, 91.67, 94.85]
+    for a, b in zip(ys[:-1], ys[1:]): s.dim(V.P((17.05, a)), V.P((17.05, b)), -8.0, value=b - a, chain='men_y')
+    s.dim(V.P((17.05, ys[0])), V.P((17.05, ys[-1])), -14.0, value=ys[-1] - ys[0], chain='men_y_total')
+    for a, b in (((6.40, 92.2), (6.40, 93.1)), ((7.3, 93.17), (8.1, 93.17))): s.line(V.P(a), V.P(b), 'THICK')
+    tagc(s, V.P((6.75, 92.65)), 'GB1', 'fixture')
+    s.view_title(214, 270, 'ผังขยายห้องน้ำชาย / ผู้พิการ', '1:50', num='A')
+    yy = notes(s, 214, 254, ['หมายเหตุ', '1. พื้นกระเบื้อง F2 ลาดเข้าท่อระบายพื้น 1:100 (กฎกระทรวงฉบับที่ 39 ข้อ 9)', '2. ผนังกั้นห้องส้วม HPL 25 มม. สูง 1.80 ม. ยกจากพื้น 0.15 ม. ประตู 0.60 ม.',
+                       '3. ห้องส้วมกว้างภายในไม่น้อยกว่า 0.90 ม. พื้นที่ไม่น้อยกว่า 0.90 ตร.ม.', '4. ห้องน้ำผู้พิการ: ประตูบานเลื่อน D05 ช่องสุทธิ 0.90 ม. ราวจับ GB1 สูง 0.65-0.70 ม.',
+                       '5. โถปัสสาวะเพิ่ม 2 ชุด (F3) รวม 12 ชุด', '6. สุขภัณฑ์ดูตาราง SN-001 ท่อ ดู SN-101 / SN-102', '7. วงกลมขีดกลาง = ท่อระบายน้ำพื้น FD Ø 75 มม.'], w=128)
+    s.ref('SN-001'); s.ref('SN-101'); s.ref('SN-102'); s.scale_bar(214, yy - 6, 50)
+    return s
+
+def a402(P):
+    s, V = enlarged(P, 'A-402', 'ห้องน้ำหญิง และห้องส้วมหญิงส่วนต่อ (ขยาย)', 94.6, 109.0, 10.4, 17.2, 'B', scale=50, oy=262)
+    ys = [94.85, 97.63, 101.95, 108.50]
+    for a, b in zip(ys[:-1], ys[1:]): s.dim(V.P((10.45, a)), V.P((10.45, b)), 8.0, value=b - a, chain='wy')
+    s.dim(V.P((10.45, ys[0])), V.P((10.45, ys[-1])), 14.0, value=ys[-1] - ys[0], chain='wy_total')
+    D.x_chain(s, V, 108.8, [12.61, 13.11, 15.91, 16.81], off=8.0, chain='annex_x')
+    s.view_title(30, 106, 'ผังขยายห้องน้ำหญิง + ส่วนต่อ R11', '1:50', num='B')
+    yy = notes(s, 30, 90, ['หมายเหตุ', '1. ห้องส้วมหญิงส่วนต่อ R11: 14 ห้อง (2 แถว x 7) กว้าง 0.925 ลึก 1.50 ม. ทางเดินกลาง 1.20 ม. = แก้จากดีไซน์ F2',
+                       '2. รวมส้วมหญิง 19 ชุด อ่างล้างมือ 6 ชุด (ต้องการ 18 / 6 ตามกฎกระทรวงฉบับที่ 39)', '3. ห้องเก็บของ Edge ย้ายไป R13 (x 14.81-16.81, y 108.50-112.50)',
+                       '4. ผนัง W1 อิฐมวลเบา 7.5 ซม. กรุกระเบื้องสูง 2.60 ม. ฝ้า C2 +3.60', '5. ชั้นลอยเหนือห้องนี้ = ส่วนขยาย F4 (S-401)'], w=290)
+    s.ref('S-401'); s.scale_bar(30, yy - 6, 50)
+    return s
+
+# ------------------------------------------------------------------ stairs
+def a501(P):
+    s = Sheet('A-501', 'บันไดวน SP1 SP2 และราวกันตก', 'A', '1:50')
+    for i, st in enumerate([x for x in P['stairs'] if 'centre' in x]):
+        cx, cy = 90 + i * 150, 215
+        r = st['r'] * 20
+        s.circle((cx, cy), r, 'MED'); s.circle((cx, cy), 0.083 * 20, 'MED')
+        n = st['treads']; sweep = st['sweep']
+        for k in range(n + 1):
+            a = math.radians(90 + sweep * k / n)
+            s.line((cx + 1.7 * math.cos(a), cy + 1.7 * math.sin(a)), (cx + r * math.cos(a), cy + r * math.sin(a)), 'THIN')
+        z0 = P['levels'][st['from']]['z']; z1 = P['levels'][st['to']]['z']; rh = (z1 - z0) / n
+        s.text(cx, cy - r - 4, f"{st['id']} รัศมี {st['r']:.2f} ม. (1:50)", 2.4, ha='c', va='t', bold=True, kind='title'); s.tag('stair', st['id'])
+        rows = [['จาก / ถึง', f"{lv(z0)} → {lv(z1)}"], ['จำนวนลูกตั้ง', f'{n}'], ['ลูกตั้ง', f'{rh * 1000:.0f} มม.'], ['มุมกวาดรวม', f'{sweep}°'],
+                ['ลูกนอนที่ 2/3 R', f"{2 / 3 * st['r'] * math.radians(sweep / n) * 1000:.0f} มม."], ['แกนกลาง', 'CHS165.2x7.1 (S-501)'], ['แขนลูกนอน', 'RHS150x50x2.3']]
+        s.table(cx - 45, cy - r - 11, [('รายการ', 40, 'l'), ('ค่า', 50, 'l')], rows, h=2.0)
+    s.ref('S-501')
+    x0, y0 = 40, 26; k = 50.0
+    s.view_title(x0, y0 + 64, 'ราวกันตก G1 (ขอบชั้นลอย ลาน bouldering บันได)', '1:20', num='G1')
+    s.line((x0, y0), (x0 + 72, y0), 'THICK'); s.line((x0, y0 + 1.10 * k), (x0 + 72, y0 + 1.10 * k), 'MED')
+    for xx in np.arange(x0 + 4, x0 + 62, 0.11 * k): s.line((xx, y0 + 0.1 * k), (xx, y0 + 1.05 * k), 'THIN')
+    for xx in (x0 + 2, x0 + 2 + 1.2 * k): s.rect(xx - 1.25, y0, 2.5, 1.10 * k, 'MED')
+    s.dim((x0 + 72, y0), (x0 + 72, y0 + 1.10 * k), 4.0, value=1.10)
+    s.para(x0 + 90, y0 + 54, 'ราวบน CHS48.6x3.2 / เสา SHS50x50x3.2 @ ไม่เกิน 1.20 ม. เชื่อมปีกบนคาน / ซี่ RB16 @ 110 มม. (ช่องว่างไม่เกิน 100 มม.) / สูง 1.10 ม. จากผิวพื้น / ทาสีกันสนิม + สีทับหน้า (รายการคำนวณ MISC_HR MISC_HP MISC_HI)', 150, 2.0, kind='note')
+    s.tag('guard', 'G1')
+    return s
+
+def a502(P):
+    s = Sheet('A-502', 'บันไดหน้าอาคาร ST1 ST2 และทางลาด RP1', 'A', '1:100')
+    V = View(s, 40, 240, 100, w0=(98.6, 4.5), axes=('y', '-x'))
+    for st in [x for x in P['stairs'] if x['id'] in ('ST2', 'RP1')]:
+        if 'runs' in st: D.ramp(s, V, st)
+        else:
+            Pq = dict(P); Pq['stairs'] = [st]; D.stairs(s, V, Pq)
+    for b in P['site']['planters']:
+        if b[1] > 95: V.pline([(b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])], 'THIN', True)
+    V.line((-4.0, 98.6), (-4.0, 117.6), 'MED'); V.line((-1.97, 98.6), (-1.97, 117.6), 'THICK')
+    rp = [x for x in P['stairs'] if x['id'] == 'RP1'][0]
+    D.x_chain(s, V, 117.4, [-6.59, -5.09, -4.00], off=8.0, chain='rpx')
+    ys = [rp['top_landing'][1], rp['top_landing'][3], rp['runs'][0][1], rp['runs'][1][0], rp['runs'][1][1]]
+    for a, b in zip(ys[:-1], ys[1:]): s.dim(V.P((-6.59, a)), V.P((-6.59, b)), 8.0, value=b - a, chain='rpy')
+    s.dim(V.P((-6.59, ys[0])), V.P((-6.59, ys[-1])), 14.0, value=ys[-1] - ys[0], chain='rpy_total')
+    D.level_mark(s, V.P((-5.4, 104.8)), '+1.00'); D.level_mark(s, V.P((-5.9, 111.0)), '+0.60'); D.level_mark(s, V.P((-5.9, 116.9)), '+0.20')
+    q = V.P((-3.0, 101.0)); s.text(q[0], q[1], 'ลานหน้า +1.00', 2.0, ha='c', va='m', mask=True, kind='note')
+    q = V.P((-1.97, 112.0)); s.text(q[0], q[1] - 1.0, 'แนวผนังกระจก G1', 2.0, ha='c', va='t', kind='note')
+    s.view_title(40, 200, 'ผัง ST2 + RP1 (ST1 เหมือน ST2)', '1:100', num='1')
+    # longitudinal profile of RP1, 1:50
+    k = 20.0; X0, Z0 = 40.0, 150.0; ya = rp['top_landing'][1]
+    px = lambda y: X0 + (y - ya) * k; pz = lambda z: Z0 + (z - 0.2) * k
+    (r1a, r1b), (r2a, r2b) = rp['runs']
+    prof = [(ya, 1.0), (r1a, 1.0), (r1b, 0.6), (r2a, 0.6), (r2b, 0.2), (r2b + 1.0, 0.2)]
+    s.pline([(px(y), pz(z)) for y, z in prof], 'THICK')
+    s.pline([(px(y), pz(z - 0.15)) for y, z in prof[:-1]] + [(px(r2b), pz(0.05))], 'MED')
+    s.line((px(ya), pz(1.0)), (px(ya), pz(0.85)), 'MED')
+    for hh in (0.80, 0.90):
+        pts = [(ya + 0.3, 1.0 + hh), (r1a, 1.0 + hh), (r1b, 0.6 + hh), (r2a, 0.6 + hh), (r2b, 0.2 + hh), (r2b + 0.3, 0.2 + hh)]
+        s.pline([(px(y), pz(z)) for y, z in pts], 'THIN')
+    for y in (ya + 0.3, r1a, r1b, r2a, r2b):
+        z = np.interp(y, [p[0] for p in prof], [p[1] for p in prof]); s.line((px(y), pz(z)), (px(y), pz(z + 0.9)), 'MED')
+    for (a, b), z0, z1 in (((r1a, r1b), 1.0, 0.6), ((r2a, r2b), 0.6, 0.2)):
+        q = (px((a + b) / 2) - 12, pz((z0 + z1) / 2) - 6.5); s.text(q[0], q[1], 'ลาด 1:12', 2.0, ha='c', va='t', kind='note')
+    for y, z in ((ya + 0.4, 1.0), (r1b + 0.3, 0.6), (r2b + 0.2, 0.2)):
+        D.level_mark(s, (px(y), pz(z) + 0.2), lv(z))
+    s.dim((px(r2b), pz(0.2)), (px(r2b), pz(1.1)), -10.0, value=0.90, chain='hr1')
+    s.dim((px(r2b), pz(0.2)), (px(r2b), pz(1.0)), -4.0, value=0.80, chain='hr2')
+    leader(s, (px(r1a + 2.0), pz(0.9)), (px(r1a + 2.0) + 20, pz(0.9) - 14), 'พื้น ค.ส.ล. 0.15 ม. ผิวกันลื่น บนดินบดอัด 95 %')
+    leader(s, (px(r2a + 2.0), pz(0.6 + 0.9 - 2.0 / 12 * 0.4)), (px(r2a + 2.0) + 6, pz(1.6) + 6), 'ราวจับสแตนเลส Ø 40 มม. สูง 0.80 / 0.90 ม.')
+    s.view_title(40, 128, 'รูปตัดตามยาวทางลาด RP1', '1:50', num='2')
+    s.ref('A-101')
+    rows = [['ST1 / ST2', '5 ลูกตั้ง x 160 มม. (+0.20 → +1.00) ลูกนอน 0.32 ม. กว้าง 4.20 ม. ผิวทรายล้าง กันลื่น', 'L'],
+            ['RP1', 'ลาด 1:12 สองช่วง 4.80 ม. ชานพักกลาง 1.50 ม. ชานพักบน 1.50 x 2.59 ม. กว้างสุทธิ 1.50 ม. (แก้จากดีไซน์ F6)', 'L'],
+            ['ราวจับ RP1', 'ท่อสแตนเลส Ø 40 มม. สองข้าง สูง 0.80 และ 0.90 ม. ยื่นเลยปลาย 0.30 ม.', 'L'],
+            ['ขอบกันล้อ', 'ขอบ ค.ส.ล. สูง 0.10 ม. ด้านที่ไม่ติดผนัง', 'L']]
+    yy = s.table(40, 108, [('รายการ', 26, 'l'), ('ข้อกำหนด', 230, 'l'), ('งบ', 12, 'c')], rows, h=2.0, wrap=True)
+    s.para(40, yy - 4, 'อ้างอิง: กฎกระทรวงกำหนดสิ่งอำนวยความสะดวกในอาคารสำหรับผู้พิการ (2548) ทางลาดยาวเกิน 6.0 ม. ต้องมีชานพัก ราวจับสองข้าง', 290, 2.0, kind='note')
+    return s
+
+# ------------------------------------------------------------------ details
+def leader(s, p, q, txt, ha='l'):
+    s.line(p, q, 'THIN'); s.circle(p, 0.5, 'THIN', fillc='#000')
+    s.text(q[0] + (1.0 if ha == 'l' else -1.0), q[1], txt, 2.0, ha=ha, va='m', kind='note')
+
+def a601(P):
+    s = Sheet('A-601', 'รายละเอียดเปลือกอาคาร', 'A', '1:10')
+    ox, oy = 50, 175
+    s.view_title(30, 106, 'D1 ขอบหลังคา parapet + รางน้ำ (ไม่ตามสเกล)', '1:10', num='D1')
+    s.line((ox, oy - 60), (ox, oy + 90), 'THICK'); s.line((ox + 2, oy - 60), (ox + 2, oy + 90), 'MED')
+    s.pline([(ox + 6, oy + 10), (ox + 6, oy - 5), (ox + 36, oy - 5), (ox + 36, oy + 10)], 'THICK')
+    s.line((ox + 36, oy + 12), (ox + 110, oy + 12 + 74 * math.tan(math.radians(5))), 'THICK')
+    s.pline([(ox - 2, oy + 90), (ox + 6, oy + 90), (ox + 6, oy + 84)], 'MED')
+    s.line((ox + 6, oy + 12), (ox + 6, oy + 90), 'MED')
+    for i in range(5): s.rect(ox + 2, oy - 55 + i * 30, 4, 7.5, 'THIN')
+    leader(s, (ox + 70, oy + 15.5), (ox + 115, oy + 40), 'แผ่นหลังคา 0.47 มม. + PU 25 มม.')
+    leader(s, (ox + 21, oy - 5), (ox + 115, oy - 15), 'รางน้ำ 300 x 150 มม. เหล็กอาบสังกะสี 0.8 มม. ลาด 1:200')
+    leader(s, (ox + 2, oy + 89), (ox + 115, oy + 80), 'ครอบหัวผนัง ZINCALUME 0.42 มม. ลาดเข้าใน')
+    leader(s, (ox + 6, oy + 50), (ox + 115, oy + 60), 'parapet ด้านใน ZINCALUME 0.42 มม. บน girt')
+    leader(s, (ox + 2, oy - 30), (ox + 115, oy - 35), 'ผนัง COLORBOND 0.47 มม. + PU 25 มม. บน girt C200')
+    leader(s, (ox + 30, oy - 5), (ox + 115, oy - 50), 'ช่องน้ำล้นปลายราง + ท่อลง Ø 100 มม. (SN-103)')
+    s.ref('SN-103')
+    ox, oy = 250, 220
+    s.view_title(240, 162, 'D2 ฐานผนังเปลือกอาคาร (ไม่ตามสเกล)', '1:10', num='D2')
+    s.pline([(ox, oy - 40), (ox + 25, oy - 40), (ox + 25, oy - 10), (ox, oy - 10)], 'THICK', True)
+    s.line((ox - 30, oy - 25), (ox, oy - 25), 'MED'); s.line((ox + 25, oy - 10), (ox + 80, oy - 10), 'THICK')
+    s.line((ox + 3, oy - 8), (ox + 3, oy + 40), 'MED'); s.pline([(ox - 2, oy - 6), (ox + 3, oy - 8), (ox + 8, oy - 8)], 'MED')
+    leader(s, (ox + 3, oy + 20), (ox + 40, oy + 30), 'ผนังเมทัลชีท 0.47 มม.')
+    leader(s, (ox + 1, oy - 7), (ox + 40, oy + 12), 'base flashing + กันแมลง')
+    leader(s, (ox + 12, oy - 25), (ox + 40, oy - 30), 'คานคอดินขอบ GB2 (S-103)')
+    s.ref('S-103')
+    ox, oy = 50, 50
+    s.view_title(30, 82, 'D3 แผ่นโปร่งแสงต่อทับแผ่นหลังคา (ไม่ตามสเกล)', '1:10', num='D3')
+    s.line((ox, oy), (ox + 120, oy + 10.5), 'THICK'); s.line((ox + 40, oy + 5.5), (ox + 80, oy + 9.0), 'MED')
+    leader(s, (ox + 60, oy + 7.6), (ox + 125, oy + 25), 'skylight PC opal IR ทับ 1 ลอน + ซีลบิวทิล')
+    leader(s, (ox + 20, oy + 1.8), (ox + 125, oy - 5), 'สกรูยึดยางรองทุกลอน ที่แป C150')
+    ox, oy = 250, 60
+    s.view_title(240, 120, 'D4 ฐานผนังกระจกหน้า G1 (ไม่ตามสเกล)', '1:10', num='D4')
+    s.line((ox - 20, oy), (ox + 40, oy), 'THICK'); s.rect(ox + 10, oy, 10, 6, 'MED'); s.line((ox + 15, oy + 6), (ox + 15, oy + 40), 'MED')
+    leader(s, (ox + 15, oy + 25), (ox + 40, oy + 32), 'กระจกเทมเปอร์ 8 มม.')
+    leader(s, (ox + 20, oy + 3), (ox + 40, oy + 14), 'กรอบอลูมิเนียม 4 นิ้ว + ซิลิโคน')
+    leader(s, (ox - 10, oy), (ox + 40, oy - 8), 'พื้น +1.00 ลาดออก 1:100 ใต้ชายคา')
+    return s
+
+def a602(P):
+    s = Sheet('A-602', 'รายละเอียดริบบิ้นหน้าอาคาร', 'A', '1:25')
+    V = View(s, 50, 70, 25, w0=(-6.2, 0.0), axes=('x', 'z'))
+    clip = lambda p: -6.0 <= p[0] <= -0.5 and p[2] <= 6.5
+    D.mesh_draw(s, V, 1, 78.0, ('outside', 'structure', 'wall', 'upper'), {'outside': 'MED', 'structure': 'THICK', 'wall': 'MED', 'upper': 'THIN'}, clip=clip)
+    ground(s, V, (-6.0, 78.0), (-4.0, 78.0), 0.2); V.line((-4.0, 78.0, 1.0), (-0.5, 78.0, 1.0), 'THICK')
+    elev_levels(s, V, 200, ['site', 'ffl'], P=P)
+    s.view_title(30, 52, 'รูปตัดริบบิ้นหน้า ที่ y 78.0', '1:25', num='R1')
+    rows = [['คานขอบ', 'RHS150x75x3.2 ช่วง 6.9 ม. (ช่อง 9.0 ม. มีเสากลาง)', 'RIB_E 0.842'], ['แขนยื่น', 'RHS150x75x3.2 ยื่น 1.8 ม. จากเสา', 'RIB_X 0.846'],
+            ['เสา', 'SHS75x75x2.3 สูงสุด 4.3 ม. ฐาน PL12 175x175 4-M20', 'RIB_P 0.717'], ['ผิว', 'ยิปซัมทนชื้น 12 มม. ท้อง + ขอบลึก 0.60 ม. ทาสี (C4)', '-'],
+            ['ปลายนอกอาคาร', 'ไฟเบอร์ซีเมนต์บอร์ด 2 ข้าง ยื่น 1.65 + 1.85 ม.', '-'], ['ดวงโคม', 'ดาวน์ไลท์ DLX ใต้ริบบิ้น (E-201)', '-']]
+    s.table(210, 270, [('ส่วน', 25, 'l'), ('ข้อกำหนด', 86, 'l'), ('UR', 22, 'c')], rows, h=2.0, wrap=True)
+    s.ref('E-201')
+    return s
+
+# ------------------------------------------------------------------ schedules
+def a701(P):
+    s = Sheet('A-701', 'ตารางประตู หน้าต่าง และกระจก', 'A', '-')
+    DT = P['door_types']
+    rows = [[o['tag'], DT[o['type']]['name'], f"{o['w']:.2f} x {o['h']:.2f}", o['room'], 'คู่' if o['hinge'] == 'pair' else ('เลื่อน' if o['hinge'] == 'slide' else 'เดี่ยว'), DT[o['type']]['boq'], o['owner']] for o in P['openings']]
+    yy = s.table(26, 272, [('รหัส', 14, 'c'), ('ชนิด', 50, 'l'), ('กว้าง x สูง (ม.)', 28, 'c'), ('ห้อง / ตำแหน่ง', 50, 'l'), ('บาน', 12, 'c'), ('BOQ', 20, 'c'), ('งบ', 10, 'c')], rows, h=2.0)
+    s.notes['schedule'] = {'door': [o['tag'] for o in P['openings']], 'glazing': [g['tag'] for g in P['glazing']]}
+    yy = s.table(26, yy - 10, [('ชนิด', 14, 'c'), ('รายละเอียด', 170, 'l')], [[k, v['spec']] for k, v in DT.items()], h=2.0, wrap=True)
+    rows = [[g['tag'], g['desc'], f"{g['area']:.1f}", g['boq'], g['owner']] for g in P['glazing']]
+    yy = s.table(26, yy - 10, [('รหัส', 14, 'c'), ('รายการกระจก', 134, 'l'), ('ตร.ม.', 16, 'c'), ('BOQ', 14, 'c'), ('งบ', 10, 'c')], rows, h=2.0, wrap=True)
+    s.para(26, yy - 6, 'หมายเหตุ: ประตูทางออก D01 D02 เปิดออกตามทางหนีไฟ ติดป้ายทางออก (E-401) / ประตูห้องส้วม HPL 0.60 ม. อยู่ในชุดผนังกั้น (BOQ 13.08-13.09) / กระจกทุกบานเทมเปอร์ ติดแถบสติกเกอร์ที่ระดับสายตา', 300, 2.0, kind='note')
+    s.ref('E-401')
+    return s
+
+def a702(P):
+    s = Sheet('A-702', 'ตารางวัสดุตกแต่งห้อง', 'A', '-')
+    FT = P['finish_types']
+    rows = []
+    for r in P['rooms']:
+        f, w, c = r['fin']
+        h = f"{r['h']:.2f}" if isinstance(r['h'], (int, float)) else r['h']
+        rows.append([r['id'], r['name'], f"{proj.poly_area(r['poly']):.1f}", f, w, c, h, r['owner']])
+    s.table(26, 272, [('ห้อง', 12, 'c'), ('ชื่อห้อง', 52, 'l'), ('ตร.ม.', 14, 'c'), ('พื้น', 12, 'c'), ('ผนัง', 12, 'c'), ('ฝ้า', 12, 'c'), ('สูงฝ้า', 22, 'c'), ('งบ', 10, 'c')], rows, h=2.0)
+    s.notes['schedule'] = {'room': [r['id'] for r in P['rooms']], 'ceiling': [k for k in FT if k.startswith('C')]}
+    rows = [[k, v['name'], v['boq'], v.get('owner', 'L')] for k, v in FT.items()]
+    s.table(186, 272, [('รหัส', 12, 'c'), ('วัสดุ', 112, 'l'), ('BOQ', 24, 'c'), ('งบ', 10, 'c')], rows, h=2.0, wrap=True)
     return s
 
 def plan():
-    return [('A-101', 'ผังพื้นชั้นล่าง', a101)]
+    return [('A-101', 'ผังพื้นชั้นล่าง', a101), ('A-102', 'ผังชั้นลอย และลาน bouldering', a102), ('A-103', 'ผังหลังคา', a103),
+            ('A-104', 'ผังฝ้าเพดาน', a104), ('A-201', 'รูปด้าน E1 (หน้า) และ E2 (หลัง)', a201), ('A-202', 'รูปด้าน E3 (ทิศใต้) และ E4 (ทิศเหนือ)', a202),
+            ('A-301', 'รูปตัด 1-1 (ตัดขวางโซนผา)', a301), ('A-302', 'รูปตัด 2-2 (ตัดขวางโซน Edge)', a302), ('A-303', 'รูปตัด 3-3 (ตัดตามยาว)', a303),
+            ('A-401', 'ห้องน้ำชาย ผู้พิการ ห้องบริการ (ขยาย)', a401), ('A-402', 'ห้องน้ำหญิง และห้องส้วมหญิงส่วนต่อ (ขยาย)', a402),
+            ('A-501', 'บันไดวน SP1 SP2 และราวกันตก', a501), ('A-502', 'บันไดหน้าอาคาร ST1 ST2 และทางลาด RP1', a502),
+            ('A-601', 'รายละเอียดเปลือกอาคาร', a601), ('A-602', 'รายละเอียดริบบิ้นหน้าอาคาร', a602),
+            ('A-701', 'ตารางประตู หน้าต่าง และกระจก', a701), ('A-702', 'ตารางวัสดุตกแต่งห้อง', a702)]

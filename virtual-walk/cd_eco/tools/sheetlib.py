@@ -65,10 +65,62 @@ class Sheet:
     def __init__(self, no, title, disc, scale='ตามระบุ', title_en=''):
         self.no, self.title, self.disc, self.scale, self.title_en = no, title, disc, scale, title_en
         self.items, self.refs, self.tags, self.dims, self.views, self.notes = [], [], [], [], [], {}
-        self.uid = 0; self.grp = None; self.top = False
+        self.uid = 0; self.grp = None; self.top = False; self.clip = None; self._inframe = False
 
     # primitives
+    def clip_view(self, V, xr, yr, pad=0.0):
+        """Clip window = paper box of world rect xr x yr (pad in mm). None clears."""
+        if V is None: self.clip = None; return
+        ps = [V.P((x, y)) for x in xr for y in yr]
+        self.clip = (min(p[0] for p in ps) - pad, min(p[1] for p in ps) - pad, max(p[0] for p in ps) + pad, max(p[1] for p in ps) + pad)
+
+    def _inside(self, p):
+        c = self.clip; return c[0] - 1e-6 <= p[0] <= c[2] + 1e-6 and c[1] - 1e-6 <= p[1] <= c[3] + 1e-6
+
+    def _cliseg(self, a, b):
+        x0, y0, x1, y1 = self.clip; dx, dy = b[0] - a[0], b[1] - a[1]; t0, t1 = 0.0, 1.0
+        for pp, q in ((-dx, a[0] - x0), (dx, x1 - a[0]), (-dy, a[1] - y0), (dy, y1 - a[1])):
+            if abs(pp) < 1e-12:
+                if q < 0: return None
+            else:
+                r = q / pp
+                if pp < 0: t0 = max(t0, r)
+                else: t1 = min(t1, r)
+        if t0 > t1: return None
+        return [[a[0] + t0 * dx, a[1] + t0 * dy], [a[0] + t1 * dx, a[1] + t1 * dy]]
+
     def _add(self, it):
+        explicit = self.clip is not None
+        if not explicit and not self._inframe: self.clip = (FRAME[0] + 0.5, FRAME[1] + 0.5, TB_X - 0.5, FRAME[3] - 0.5)
+        try: return self._add_c(it, explicit)
+        finally:
+            if not explicit: self.clip = None
+
+    def _add_c(self, it, explicit):
+        if self.clip is not None:
+            t = it['t']
+            if t == 'text' and not explicit: pass
+            elif t == 'text':
+                b = it['bbox']
+                if not (self._inside((b[0], b[1])) and self._inside((b[2], b[3]))): return it
+            elif t == 'circle':
+                if not self._inside(it['c']): return it
+            elif t == 'fill':
+                if not all(self._inside(p) for p in it['p']): return it
+            elif t == 'line':
+                seg = self._cliseg(*it['p'])
+                if seg is None: return it
+                it['p'] = seg
+            elif t == 'pline':
+                pts = it['p'] + ([it['p'][0]] if it['closed'] else [])
+                if not all(self._inside(p) for p in pts):
+                    for a, b in zip(pts[:-1], pts[1:]):
+                        seg = self._cliseg(a, b)
+                        if seg: self._add_raw(dict(it, t='line', p=seg))
+                    return it
+        return self._add_raw(it)
+
+    def _add_raw(self, it):
         self.uid += 1; it['id'] = self.uid
         if self.grp is not None and 'grp' not in it: it['grp'] = self.grp
         if self.top: it['top'] = 1
@@ -116,7 +168,7 @@ class Sheet:
         if cur: out.append(cur)
         return out
 
-    def para(self, x, y, s, width, h=2.0, lh=1.6, **kw):
+    def para(self, x, y, s, width, h=2.0, lh=2.3, **kw):
         lines = []
         for part in s.split('\n'): lines += self.wrap(part, width, h, kw.get('bold', False))
         self.mtext(x, y, lines, h, lh, **kw); return y - len(lines) * h * lh
@@ -211,7 +263,7 @@ class Sheet:
 
     def table(self, x, y, cols, rows, h=2.0, rh=None, head_h=None, lay='THIN', bold_head=True, wrap=False):
         """cols = [(header, width mm, align)], rows = list of lists of str. Draws from top-left (x, y). Returns bottom y."""
-        rh = rh or h * 2.2; head_h = head_h or rh
+        rh = rh or h * 2.6; head_h = head_h or rh
         tw = sum(c[1] for c in cols)
         self.line((x, y), (x + tw, y), 'MED')
         cx = x
@@ -244,6 +296,7 @@ class Sheet:
 
     # ---------- frame + title block ----------
     def frame(self, P, index_title=None):
+        self.clip = None; self.grp = None; self.top = False; self._inframe = True
         x0, y0, x1, y1 = FRAME
         self.rect(x0, y0, x1 - x0, y1 - y0, 'FRAME')
         self.line((TB_X, y0), (TB_X, y1), 'FRAME')
@@ -299,7 +352,7 @@ class Sheet:
         self.text(tx + 2, y - 3.0, 'ชื่อแผ่น', 2.0, va='m', kind='tb')
         ty = y - 8.8
         for ln in self.wrap(self.title, tw - 4, 2.8, True)[:3]:
-            self.text(tx + 2, ty, ln, 2.8, bold=True, va='m', kind='tb'); ty -= 4.6
+            self.text(tx + 2, ty, ln, 2.8, bold=True, va='m', kind='tb'); ty -= 5.4
         y = 40.0; hl(y)
         self.text(tx + 2, y - 3.0, 'มาตราส่วน (A3)', 2.0, va='m', kind='tb'); self.text(x1 - 2, y - 3.0, self.scale, 2.0, ha='r', va='m', kind='tb')
         self.text(tx + 2, y - 7.6, 'วันที่', 2.0, va='m', kind='tb'); self.text(x1 - 2, y - 7.6, P['project']['date'], 2.0, ha='r', va='m', kind='tb')
