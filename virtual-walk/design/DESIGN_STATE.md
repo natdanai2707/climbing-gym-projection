@@ -217,3 +217,11 @@ step was already closed. Cache tag eco11.
   drawn: GALV C-line runners @1.2 m (step 8, 38 pieces, clipped where they meet steel).
 - BOQ: soffit sheet 134.7 m2 added as 07.71 (was missing); head wall item 09 uses 35.03 m2.
 - Clash 25 (same as eco12), airtight SEALED, support audit unchanged (75), terrace reachable, UR max 0.949. Cache tag eco13.
+
+## Soffit back colour, eco14 (8 Dec 2026)
+- Surf asked to drop the white front soffit inside the building. Checked: the whole soffit lies outside the glass line
+  (x -4.99..-1.9, glass at x -2.0); it is the exterior underside of the overhang over the front walkway and closes the
+  envelope, so it stays. Its back, seen from inside above +4.2, read as a white ceiling.
+- `fitout_eco.py` step 8: the back of the sheet is drawn in the COLORBOND backer grey (faces copied 1 mm up, facing up,
+  layer wall), split fine with pieces touching steel dropped (sheet notched there). Street side stays white. No BOQ
+  change. Clash 25, airtight SEALED, SEPARATED, support 75 unchanged, terrace reachable. Cache tag eco14.

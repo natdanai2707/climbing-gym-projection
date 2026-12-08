@@ -222,6 +222,23 @@ def _panel_y(mats, C, wall, yb, key, name, color):
     return float(wall.area)
 
 SOF_KEY = 'interior#(0.7, 0.72, 0.74)|0.45|1|0|0'
+BACK_KEY = 'wall#(0.4, 0.41, 0.4)|0.8|0|0|0'
+
+def _back_clear(B, SB, edge=0.12, tol=0.01):
+    """split triangles until every edge < edge, then drop those whose corners / centre touch a steel member"""
+    while True:
+        e = np.max(np.linalg.norm(B[:, [1, 2, 0]] - B, axis=2), 1); big = e > edge
+        if not big.any(): break
+        a, b, c = B[big, 0], B[big, 1], B[big, 2]; ab, bc, ca = (a + b) / 2, (b + c) / 2, (c + a) / 2
+        B = np.concatenate([B[~big], np.stack([a, ab, ca], 1), np.stack([ab, b, bc], 1), np.stack([ca, bc, c], 1), np.stack([ab, bc, ca], 1)])
+    P = np.concatenate([B, B.mean(1, keepdims=True)], 1); hit = np.zeros(len(B), bool)
+    lo, hi = P.reshape(-1, 3).min(0) - 1, P.reshape(-1, 3).max(0) + 1
+    for p0, u, w, f, Lm, hh, hb, mid in SB:
+        p1 = p0 + u * Lm; r = max(hh, hb) + 0.05
+        if np.any(np.minimum(p0, p1) - r > hi) or np.any(np.maximum(p0, p1) + r < lo): continue
+        q = P - p0; a = q @ u; bw = q @ w; bf = q @ f
+        hit |= np.any((a > -tol) & (a < Lm + tol) & (np.abs(bw) < hh + tol) & (np.abs(bf) < hb + tol), 1)
+    return B[~hit]
 
 def _soffit_frame(mats, C):
     """C-line runners (38 x 12 galv, drawn 50 x 25) across the facade soffit at 1.2 m, laid on the sheet's back"""
@@ -235,6 +252,13 @@ def _soffit_frame(mats, C):
         s = (l > 1e-9) & (np.abs(n[:, 2]) > 0.9 * l) & (c[:, 0] > -5.1) & (c[:, 0] < -1.8) & (c[:, 1] > 67.5) & (c[:, 1] < 117.7) & (c[:, 2] > 3.2) & (c[:, 2] < 4.3)
         T.append(P[s])
     T = np.concatenate(T); U = unary_union([Polygon(t[:, :2]).buffer(0) for t in T])
+    # eco14 (Surf 8 Dec 2026): the sheet's back (seen from inside, above) in the COLORBOND backer grey, so it reads as the back
+    # of the exterior sheet, not as a ceiling: a copy of the soffit faces 1 mm up, facing up. White stays on the street side.
+    B = T.copy(); B[:, :, 2] += 0.001
+    nb = np.cross(B[:, 1] - B[:, 0], B[:, 2] - B[:, 0]); dn = nb[:, 2] < 0; B[dn] = B[dn][:, [0, 2, 1]]
+    B = _back_clear(B, _steel_boxes())                    # split fine, pieces touching steel dropped (sheet notched there)
+    if BACK_KEY not in mats: mats[BACK_KEY] = dict(color=[0.4, 0.41, 0.4], rough=0.8, metal=0.0, glass=0.0, emit=0.0, names=['Sheet_back_soffit'])
+    C.append(dict(k=BACK_KEY, v=B.reshape(-1, 3), f=np.arange(len(B) * 3, dtype=np.int64).reshape(-1, 3), inst=None))
     def zat(x, y):
         A, B, Cc = T[:, 0], T[:, 1], T[:, 2]; v0 = B[:, :2] - A[:, :2]; v1 = Cc[:, :2] - A[:, :2]; v2 = np.array([x, y]) - A[:, :2]
         d = v0[:, 0] * v1[:, 1] - v0[:, 1] * v1[:, 0]; ok = np.abs(d) > 1e-12; dd = np.where(ok, d, 1)
