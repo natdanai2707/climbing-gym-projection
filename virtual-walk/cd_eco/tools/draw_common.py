@@ -171,7 +171,10 @@ def room_labels(s, V, level, P=None, h=2.2, show_area=True, codes_only=False):
         xs = [V.P(p)[0] for p in r['poly']]; ys = [V.P(p)[1] for p in r['poly']]
         wmax = (max(xs) - min(xs)) - 2; hmax = (max(ys) - min(ys)) - 2
         name = r['name']
-        if not codes_only and text_size(name, h)[0] < wmax and hmax > 3 * h + 2:
+        wet = 'F2' in r.get('fin', []) and r.get('h') == 2.60 and a > 20
+        if wet and not codes_only:
+            s.text(q[0], q[1], r['id'], 2.2, ha='c', va='m', bold=True, mask=True, kind='room')
+        elif not codes_only and text_size(name, h)[0] < wmax and hmax > 3 * h + 2:
             s.text(q[0], q[1] + 0.6, name, h, ha='c', va='b', bold=True, mask=True, kind='room')
             s.text(q[0], q[1] - 0.6, f"{r['id']}  {a:.1f} ตร.ม." if show_area else r['id'], 2.0, ha='c', va='t', mask=True, kind='room')
         else:
