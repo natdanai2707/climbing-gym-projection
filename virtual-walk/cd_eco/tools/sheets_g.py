@@ -1,2 +1,151 @@
-"""stub"""
-def plan(): return []
+"""General sheets G-xxx: cover + sheet index, notes / symbols / law check, site plan."""
+import sys; sys.dont_write_bytecode = True
+import proj, draw_common as D
+from sheetlib import Sheet
+from sheets_a import notes, legend_owner
+from sheets_s import place
+
+DISC_NAME = {'G': 'ทั่วไป', 'A': 'สถาปัตยกรรม', 'S': 'โครงสร้าง', 'E': 'ไฟฟ้า', 'SN': 'สุขาภิบาล'}
+
+def disc_of(no): return no.split('-')[0]
+
+# ------------------------------------------------------------------ G-001 cover + index
+def g001(P):
+    s = Sheet('G-001', 'ปกและสารบัญแบบ', 'G', '-')
+    pr = P['project']; ar = P['areas']
+    s.text(26, 266, 'แบบก่อสร้าง (FOR CONSTRUCTION)', 3.0, bold=True, kind='title')
+    s.text(26, 254, pr['name'], 7.0, bold=True, kind='title')
+    s.text(26, 245, f"{pr['use']}", 3.0, kind='title')
+    s.text(26, 239, ' '.join(pr['address_lines']), 2.6, kind='title')
+    s.text(26, 233, f"เจ้าของโครงการ: {pr['owner']}", 2.6, kind='title')
+    s.line((26, 228), (334, 228), 'THICK')
+    rows = [['พื้นที่ชั้นล่าง (ภายในแนวกระจก)', f"{ar['gf']:,.1f}"], ['ชั้นลอย co-working', f"{ar['mezz']:,.1f}"], ['ลาน bouldering ชั้น 2', f"{ar['deck']:,.1f}"],
+            ['รวมพื้นที่อาคาร', f"{ar['gf'] + ar['mezz'] + ar['deck']:,.1f}"]]
+    s.text(26, 221, 'พื้นที่อาคาร (ตร.ม.)', 2.2, bold=True, kind='note')
+    s.table(26, 217, [('รายการ', 70, 'l'), ('ตร.ม.', 24, 'c')], rows, h=2.0)
+    lv = P['levels']
+    rows = [[lv[k]['name'], D.fmt_lv(lv[k]['z'])] for k in ('street', 'site', 'ffl', 'mezz', 'deck', 'parapet_lo', 'parapet_hi')]
+    s.text(130, 221, 'ระดับอ้างอิง (ม.)', 2.2, bold=True, kind='note')
+    s.table(130, 217, [('ระดับ', 62, 'l'), ('ม.', 18, 'c')], rows, h=2.0)
+    s.text(222, 221, 'ผู้รับผิดชอบงบ (ป้ายในแบบ)', 2.2, bold=True, kind='note')
+    for i, (k, v) in enumerate(D.OWN.items()): s.text(222, 214 - i * 5.2, f'{k} = {v}', 2.0, kind='note')
+    s.para(222, 196.6, 'ชุดนี้เป็นงานเตรียมพื้นที่ (tenant prep) ของเจ้าของอาคาร งาน G / E แสดงเพื่อประสานงานเท่านั้น', 112, 2.0, kind='note')
+    # index
+    sl = P['sheet_list']; half = (len(sl) + 1) // 2
+    s.text(26, 168, f"สารบัญแบบ ({len(sl)} แผ่น)", 3.0, bold=True, kind='title')
+    cols = [('แผ่นที่', 18, 'c'), ('หมวด', 22, 'l'), ('ชื่อแผ่น', 112, 'l')]
+    for k, part in enumerate((sl[:half], sl[half:])):
+        rows = [[no, DISC_NAME[disc_of(no)], t] for no, t in part]
+        s.table(26 + k * 158, 162, cols, rows, h=2.0, rh=4.8)
+    return s
+
+# ------------------------------------------------------------------ G-002 notes, symbols, abbreviations, law
+SYMS = [('grid', 'เส้นกริดเสา / ชื่อกริด'), ('sec', 'เครื่องหมายรูปตัด (บน = ชื่อ ล่าง = แผ่นที่)'), ('call', 'แบบขยาย (บน = ชื่อ ล่าง = แผ่นที่)'),
+        ('elev', 'รูปด้าน (ลูกศรชี้ด้านที่มอง)'), ('lv', 'ระดับ (ม. จาก ±0.00 ถนน)'), ('door', 'ป้ายประตู (ตาราง A-702)'), ('glz', 'ป้ายกระจก / ช่องแสง (ตาราง A-702)'),
+        ('north', 'ทิศเหนือ (ตามแกนโมเดล ดู A0.3)'), ('hid', 'เส้นประ = ซ่อน / อยู่ด้านบน / งานผู้เช่า'), ('cen', 'เส้นศูนย์ / แนวตัด')]
+
+def symbol(s, k, x, y):
+    if k == 'grid': s.line((x - 7, y), (x + 1, y), 'GRID'); s.circle((x + 4, y), 3.0, 'MED'); s.text(x + 4, y, '4', 2.5, ha='c', va='m', bold=True, kind='sym')
+    elif k in ('sec', 'call', 'elev'):
+        if k == 'elev': s.fill([(x + 7.2, y), (x + 1.2, y + 3.0), (x + 1.2, y - 3.0)], 0.0)
+        if k == 'sec': s.line((x - 8, y), (x - 4.4, y), 'CENTER')
+        s.circle((x, y), 4.4, 'MED', fillc='#fff'); s.line((x - 4.4, y), (x + 4.4, y), 'THIN')
+        s.text(x, y + 0.5, {'sec': '1', 'call': 'A', 'elev': 'E1'}[k], 2.0, ha='c', va='b', bold=True, kind='sym')
+        s.text(x, y - 0.5, {'sec': 'A-301', 'call': 'A-401', 'elev': 'A-201'}[k], 2.0, ha='c', va='t', kind='sym')
+    elif k == 'lv': D.level_mark(s, (x - 3, y - 0.6), '+1.00')
+    elif k == 'door': s.rect(x - 2.9, y - 1.8, 5.8, 3.6, 'TAG'); s.text(x, y, 'D01', 2.0, ha='c', va='m', kind='sym')
+    elif k == 'glz': s.circle((x, y), 3.0, 'TAG'); s.text(x, y, 'WG1', 2.0, ha='c', va='m', kind='sym')
+    elif k == 'north': s.north(x, y - 0.5, ang=-90, r=4.0)
+    elif k == 'hid': s.line((x - 7, y), (x + 7, y), 'HIDDEN')
+    elif k == 'cen': s.line((x - 7, y), (x + 7, y), 'CENTER')
+
+ABBR = [('FFL', 'ระดับพื้นสำเร็จชั้นล่าง'), ('IL', 'ระดับท้องท่อ'), ('ค.ส.ล.', 'คอนกรีตเสริมเหล็ก'), ('SHS / RHS', 'เหล็กกล่องสี่เหลี่ยมจัตุรัส / ผืนผ้า'),
+        ('DB / MDB', 'ตู้ไฟย่อย / ตู้เมน'), ('RCBO', 'เบรกเกอร์กันดูดรวมกันกระแสเกิน'), ('UR', 'อัตราส่วนการใช้กำลัง (ต้อง ≤ 1.00)'),
+        ('WSFU / DFU', 'หน่วยสุขภัณฑ์น้ำดี / น้ำเสีย'), ('EQ', 'ระยะเท่ากัน'), ('[ASSUMED]', 'ค่าที่สมมติ ต้องยืนยันก่อนสั่งของ')]
+
+LAW = [('อาคาร', 'สถานกีฬาในร่ม พื้นที่รวม {tot:,.0f} ตร.ม. ไม่เป็นอาคารสูง / ขนาดใหญ่พิเศษ (กฎกระทรวงฉบับที่ 33 ไม่ใช้)', 'ไม่มี sprinkler / standpipe'),
+       ('แจ้งเหตุเพลิงไหม้', 'กฎกระทรวงฉบับที่ 39 ข้อ 5: บังคับเมื่อพื้นที่รวมเกิน 2,000 ตร.ม.', 'ไม่ติดตั้ง'),
+       ('ถังดับเพลิง', 'ฉบับที่ 39 ข้อ 3: ระยะเข้าถึง ≤ 45 ม. อย่างน้อยชั้นละ 1 ถัง', 'ABC 4 กก. ตาม E-401'),
+       ('ทางออก / ไฟฉุกเฉิน', 'ฉบับที่ 39 ข้อ 7 / 17: ป้ายทางออก + ไฟฉุกเฉิน แบตเตอรี่ในตัว', 'E-401 E-402'),
+       ('สุขภัณฑ์', 'ฉบับที่ 39 ตารางที่ 2 (17) ต่อ 200 ตร.ม.: ชาย ส้วม 6 โถปัสสาวะ 12 อ่าง 6 / หญิง ส้วม 18 อ่าง 6', 'SN-001 (F2 F3)'),
+       ('ระบบท่อ', 'ท่อส้วม ≥ 100 มม. ลาด ≥ 1:10 / ท่ออากาศ ≥ 25 มม. / พื้นห้องน้ำลาด ≥ 1:100', 'SN-102 SN-201'),
+       ('ผู้พิการ', 'กฎกระทรวงสิ่งอำนวยความสะดวก 2548: ทางลาด 1:12 ช่วงละ ≤ 6 ม. มีชานพัก ราวจับ 2 ข้าง / ห้องน้ำ ประตูกว้าง ≥ 0.90 ม.', 'A-502 (F6) A-401 (F1)'),
+       ('บันได', 'บันไดวน SP1 / SP2 ทางขึ้นเดียว: ต้องตรวจกฎกระทรวงฉบับที่ 55 ก่อนยื่นขออนุญาต', 'ความเสี่ยง L9'),
+       ('ที่ดิน', 'ไม่มีผังรังวัด: ระยะร่นและที่จอดรถ ตรวจกับผังที่ยื่นขออนุญาต', 'G-003 (A0.4)')]
+
+def g002(P):
+    s = Sheet('G-002', 'หมายเหตุทั่วไป สัญลักษณ์ และข้อกฎหมาย', 'G', '-')
+    lv = P['levels']
+    yy = notes(s, 26, 272, ['1. ทั่วไป', f"มิติเป็นเมตร เว้นแต่ระบุ (แบบขยายเป็นมิลลิเมตร) / ระดับอ้างอิง ±0.00 = ระดับถนนหน้าโครงการ ลานรอบอาคาร {D.fmt_lv(lv['site']['z'])} FFL {D.fmt_lv(lv['ffl']['z'])}",
+        'ห้ามวัดขนาดจากแบบ ใช้ตัวเลขมิติ / ผู้รับเหมาตรวจขนาดและระดับในสนามก่อนสั่งผลิตหรือสั่งของ',
+        'ลำดับความสำคัญเมื่อขัดแย้ง: รายการคำนวณ > แบบขยาย > แบบรวม > BOQ ให้แจ้งผู้ออกแบบก่อนทำงาน'], w=150)
+    yy = notes(s, 26, yy - 4, ['2. ขอบเขตงาน', 'งานเตรียมพื้นที่ (tenant prep) ของเจ้าของอาคาร (L) งานบริษัทยิม (G) และ Edge (E) แสดงเส้นประเพื่อประสานงาน ไม่อยู่ในงานนี้',
+        'ผนังปีนผา เคาน์เตอร์ เฟอร์นิเจอร์ เครื่องปรับอากาศ: งานผู้เช่า งานนี้ทำเฉพาะจุดยึด / จุดต่อไฟ / จุดต่อท่อ ตามที่ระบุ'], w=150)
+    yy = notes(s, 26, yy - 4, ['3. หมายเหตุแต่ละหมวด', 'โครงสร้าง S-001 / ไฟฟ้า E-001 / สุขาภิบาล SN-001 / วัสดุผิว A-701 ประตูหน้าต่าง A-702'], w=150)
+    yy = notes(s, 26, yy - 4, ['4. แก้จากดีไซน์ (ขั้นต่ำตามกฎหมาย รายละเอียดใน ASSUMPTIONS.md)', 'F1 ประตูห้องน้ำผู้พิการ บานเลื่อนกว้างสุทธิ 0.90 ม. / F2 เพิ่มห้องส้วมหญิง R11 14 ห้อง / F3 เพิ่มโถปัสสาวะ 2',
+        'F4 เพิ่มโครงชั้นลอยเหนือห้องน้ำหญิง / F5 ใช้ประตูทางออกเดิม D01 D02 / F6 ทางลาด RP1 แบ่ง 2 ช่วง มีชานพักกลาง'], w=150)
+    s.text(26, yy - 4, '5. ข้อกฎหมายที่ใช้ตรวจ', 2.2, bold=True, kind='note')
+    tot = sum(P['areas'].values())
+    rows = [[a, b.format(tot=tot), c] for a, b, c in LAW]
+    s.table(26, yy - 8, [('หัวข้อ', 24, 'l'), ('เกณฑ์', 96, 'l'), ('ในแบบ', 30, 'l')], rows, h=2.0, wrap=True)
+    for r in ('S-001', 'E-001', 'SN-001', 'A-701', 'A-702', 'E-401', 'A-502', 'G-003'): s.ref(r)
+    # symbols
+    s.text(196, 272, 'สัญลักษณ์', 2.2, bold=True, kind='legend')
+    y = 262
+    for k, t in SYMS:
+        symbol(s, k, 208, y); s.text(222, y - 0.8, t, 2.0, kind='legend'); y -= 11
+    legend_owner(s, 196, y - 2)
+    s.text(196, y - 30, 'ตัวย่อ', 2.2, bold=True, kind='legend')
+    s.table(196, y - 34, [('ตัวย่อ', 26, 'l'), ('ความหมาย', 112, 'l')], [list(a) for a in ABBR], h=2.0)
+    return s
+
+# ------------------------------------------------------------------ G-003 site plan
+def rect_m(V, b, lay='THIN'): V.pline([(b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])], lay, True)
+
+def g003(P):
+    s = Sheet('G-003', 'ผังบริเวณ', 'G', '1:250')
+    V = D.plan_view(s, 250, oy=262, x_top=-14.6)
+    S = P['site']; e = P['grid']['envelope']; lv = P['levels']; pl = []
+    x0, x1, y0, y1 = e['x0'], e['x1'], e['y0'], e['y1']
+    D.grids(s, V, xr=(x0 - 1.6, x1 + 0.4))
+    # building footprint + roof zones
+    rect_m(V, (x0, y0, x1, y1), 'THICK')
+    zs = P['grid']['y']['4']
+    V.line((x0, zs), (x1, zs), 'MED')
+    V.line((P['grid']['ridge_x'], y0), (P['grid']['ridge_x'], y1), 'CENTER')
+    place(s, V.P((10.5, (y0 + zs) / 2)), f"หลังคาส่วนสูง parapet {D.fmt_lv(lv['parapet_hi']['z'])}", 2.2, pl, [(0, 0)], kind='note')
+    place(s, V.P((10.5, (zs + y1) / 2)), f"หลังคาส่วนต่ำ parapet {D.fmt_lv(lv['parapet_lo']['z'])}", 2.2, pl, [(0, 0)], kind='note')
+    place(s, V.P((10.5, (y0 + zs) / 2)), f"อาคาร FFL {D.fmt_lv(lv['ffl']['z'])}", 2.2, pl, [(0, -6)], kind='note')
+    place(s, V.P((10.5, (zs + y1) / 2)), f"อาคาร FFL {D.fmt_lv(lv['ffl']['z'])}", 2.2, pl, [(0, -6)], kind='note')
+    # front works
+    D.site_front(s, V, P)
+    Pst = dict(P); Pst['stairs'] = [x for x in P['stairs'] if 'box' in x]; D.stairs(s, V, Pst, labels=True)
+    w = S['walkway']['box']; place(s, V.P(((w[0] + w[2]) / 2, 77.0)), 'ทางเดินหน้ามีหลังคา +1.00', 2.0, pl, [(0, 0)], kind='note')
+    c = S['court']; place(s, V.P((-6.8, (c['box'][1] + c['box'][3]) / 2)), 'คอร์ตทางเข้า', 2.0, pl, [(0, 0)], kind='note')
+    # apron (widths from BOQ 21.01 areas: sides 28.5 / 22.0 m, rear 87.4 / 50.05 m)
+    ws, wr = 28.5 / (x1 - x0), 87.4 / (y1 - y0)
+    for b in ((x0, y0 - ws, x1, y0), (x0, y1, x1, y1 + ws), (x1, y0, x1 + wr, y1)):
+        rect_m(V, b, 'THIN')
+    place(s, V.P((x1 + wr / 2, 100.0)), f"ลานคอนกรีต 100 มม. กว้าง {wr:.2f} ม. ({D.fmt_lv(lv['site']['z'])})", 2.0, pl, [(0, -9.5)], kind='note')
+    place(s, V.P((10.0, y0 - ws / 2)), f"ลาน กว้าง {ws:.2f} ม.", 2.0, pl, [(-14, -0.0)], kind='note')
+    # street + utilities
+    xs = -13.2
+    V.line((xs, y0 - 3.0), (xs, y1 + 3.0), 'HIDDEN')
+    u = S['utilities']
+    for k, txt, ref in (('water', 'จุดต่อประปา PE Ø 32 → มาตรวัด (SN-101)', 'SN-101'), ('power', 'จุดต่อไฟฟ้า กฟภ. → มิเตอร์ / MDB (E-101)', 'E-101'),
+                        ('drain', 'จุดระบายน้ำฝน / น้ำทิ้ง (SN-102 SN-103)', 'SN-103')):
+        q = V.P(tuple(u[k]['at'])); s.circle(q, 1.4, 'MED', fillc='#000')
+        place(s, q, txt, 2.0, pl, [(0, -9.5)] if k == 'power' else [(0, -4.5)], kind='note'); s.ref(ref)
+    place(s, V.P((xs, 92.5)), 'แนวเขตทาง / รางระบายน้ำสาธารณะ ถนนกาญจนวนิช (ตรวจในสนาม)', 2.2, pl, [(0, 3)], kind='note')
+    s.ref('SN-102')
+    s.view_title(26, 104, 'ผังบริเวณ', '1:250', num='1'); s.north(330, 98, ang=-90); s.scale_bar(26, 92, 250)
+    sb = S['setbacks_min']
+    notes(s, 120, 104, ['หมายเหตุ', f"1. {S['boundary_note']}",
+        f"2. ระยะร่นต่ำสุดที่ต้องตรวจ: ด้านถนน {sb['front_road_m']:.1f} ม. / ด้านข้าง {sb['side_m']:.1f} ม. / ด้านหลัง {sb['rear_m']:.1f} ม. (ผู้ควบคุมงานยืนยันกับโฉนดก่อนวางผัง)",
+        '3. ทิศเหนือตามแกนโมเดล ยังไม่ยืนยันกับผังรังวัด (A0.3) / ที่จอดรถตามกฎกระทรวงฉบับที่ 7 ตรวจกับผังที่ยื่นขออนุญาต',
+        '4. ทางลาด ทางเดิน บันไดหน้า ดู A-501 A-502 / ระบายน้ำรอบอาคาร SN-103 / ฐานรากใต้ลาน S-101'], w=200)
+    for r in ('A-501', 'A-502', 'S-101'): s.ref(r)
+    return s
+
+def plan():
+    return [('G-001', 'ปกและสารบัญแบบ', g001), ('G-002', 'หมายเหตุทั่วไป สัญลักษณ์ และข้อกฎหมาย', g002), ('G-003', 'ผังบริเวณ', g003)]

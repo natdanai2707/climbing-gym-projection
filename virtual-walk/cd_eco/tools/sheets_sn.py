@@ -69,7 +69,7 @@ def sn101(P):
         V.circle((tank[0], tank[1] - 1.2 + i * 2.6), 1.15, 'MED')
     place(s, V.P((tank[0], tank[1])), f"ถังเก็บน้ำ {SN['tank']['n']} x {SN['tank']['each_m3']:.0f} ลบ.ม.", 2.0, pl, [(0, -8.5)], kind='tag')
     q = V.P(tuple(pump)); s.rect(q[0] - 2.5, q[1] - 2.5, 5, 5, 'MED'); s.circle(q, 1.6, 'THIN')
-    place(s, q, f"ปั๊ม {SN['pump']['q_lpm']} ล./นาที {SN['pump']['H']} ม.", 2.0, pl, [(0, -6)], kind='tag')
+    place(s, q, f"ปั๊ม {SN['pump']['q_lpm']} ล./นาที {SN['pump']['H']} ม.", 2.0, pl, [(0, -13)], kind='tag')
     V.line((tank[0], tank[1] + 1.4), (pump[0], pump[1] - 0.5), 'MED')
     main = [tuple(pump), (16.6, pump[1]), (16.6, 95.0)]
     pipe(s, V, main, 'MED', 'เมน Ø 65', pl, at=0.3)
