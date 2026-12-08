@@ -92,7 +92,10 @@ AC_HEAD = 35.03                                   # gypsum head wall on grid 5, 
 SOFFIT = 134.7                                    # front facade soffit under the upper wall, plan area measured in model/eco (eco13), was not priced
 RIB_OUT = (67.75 - 66.10 + 119.10 - 117.25) * 2.0 # the two ends outside the gable walls, width ~2.0 m [ASSUMED]
 PARAPET_OUT = 166 * 1.4                           # outer parapet faces above the roof line (06.12 length x 1.4 m)
-TOILET_AAC = 113.0                                # [ASSUMED] share of 09.01 (251.1 m2) that is toilets / wash rooms, rest -> C75 gypsum
+_G = json.load(open(os.path.join(V, 'design', 'ac_geo_eco.json')))
+WALL_INS = {z: round(sum(v for k, v in _G.items() if k.startswith(z + '|') and k.endswith('|opaque') and '|G5|' not in k), 1) for z in 'SN'}  # Surf 8 Dec
+OPAL_UP = 0.3                                     # [ASSUMED] IR opal over clear PC, material share; replace with the supplier quote
+TOILET_AAC = 113.0                               # [ASSUMED] share of 09.01 (251.1 m2) that is toilets / wash rooms, rest -> C75 gypsum
 F = {p: fdn.quantities(os.path.join(ST, d)) for p, d in (('full', 'out'), ('eco', 'out_eco'))}
 F['pre'] = F['eco']                               # same main-frame pile count in the lean study (72 piles both)
 
@@ -181,6 +184,17 @@ def build(plan):
     r['price'] = ('ZINC', None, None); r['status'] = WAIT
     add('07', 'ผนัง parapet ZINCALUME 0.42 มม. ด้านนอก (เหนือแนวหลังคา)', 'ส่วนสูง 86 + ส่วนต่ำ 80 ม. x สูง 1.4 ม.', PARAPET_OUT, 'ตร.ม.', 'L', 'ภายนอก', 10, 'ECO_SPEC + 06.12', price=('ZINC', None, None),
         note='ราคา = ราคาผนัง Surf 650 x อัตราส่วนราคาตลาด Zincalume 0.42 / Colorbond 0.47')
+    # Surf 8 Dec: wall insulation + IR opal skylight, paid by the gym company (G). Areas: design/ac_geo_eco.json (opaque perimeter walls).
+    # Price = same PU-backed sheet differential as roof 06.03 (HQ-4.01 - HQ-4.02); opal = upgrade over 06.04/06.05 PC [ASSUMED factor, quote pending].
+    m1, l1 = rate('HQ-4.01'); m2, l2 = rate('HQ-4.02'); ins = (round(m1 - m2, 2), round(l1 - l2, 2), f'{S2K} ส่วนต่าง HQ-4.01 (เมทัลชีท+PU 25) ลบ HQ-4.02 (เมทัลชีท) เหมือน 06.03')
+    for zone, q in (('โซนผา', WALL_INS['S']), ('โซน Edge', WALL_INS['N'])):
+        add('07', f'ฉนวนผนัง PU 25 มม. หลังแผ่น COLORBOND (แผ่นเมทัลชีทติด PU ผิวฟอยล์) {zone}', 'ผนังรอบนอกทึบทุกด้าน ไม่รวมกระจกและ parapet เหนือหลังคา', q, 'ตร.ม.', 'G', zone, 10,
+            'design/ac_geo_eco.json ผนังทึบรอบนอก', price=ins, note='Surf 8 ธ.ค.: ติดฉนวนผนังเพื่อลดขนาดแอร์และค่าไฟ (design/AC_BASIS.md) บริษัทยิมเป็นผู้จ่าย')
+    pc = rate('HQ-4.03')
+    add('06', 'ส่วนเพิ่ม skylight เป็นแผ่น opal กันความร้อน (IR reflective) แทน PC ใส', '06.04 + 06.05 ทั้ง 14 แถบ SHGC ไม่เกิน 0.3', by['06.04']['qty'] + by['06.05']['qty'], 'ตร.ม.', 'G', 'ทั้งอาคาร', 10,
+        'BOQ 06.04 + 06.05', price=(round(pc[0] * OPAL_UP, 2), 0.0, f'{S2K} HQ-4.03 x {OPAL_UP} ส่วนต่างวัสดุ [ASSUMED รอใบเสนอราคา]'),
+        note='Surf 8 ธ.ค.: ใช้ opal บริษัทยิมจ่ายส่วนต่าง แผ่นพื้นฐานอยู่ใน 06.04 06.05')
+    for i in ('06.04', '06.05'): by[i]['spec'] += ' · แผ่น opal IR (ส่วนต่างดู 06.71)'
     # glass
     edit('08.01', 'ECO_SPEC: กระจกหน้าเทมเปอร์ 8 มม. (แผง 1.0 ม. หรือแคบกว่าใช้ 6 มม.)', item='ผนังกระจกหน้าอาคารชั้นล่าง เทมเปอร์ 8 มม. กรอบอลูมิเนียม', price=('MKT', 'N07'))
     edit('08.02', 'ECO_SPEC: ประตูกรอบอลูมิเนียม เทมเปอร์ 6 มม. (ไม่ใช้บานเปลือย)', item='ประตูอลูมิเนียมบานสวิงคู่ ทางเข้าหน้า เทมเปอร์ 6 มม.', price=('MKT', 'N09'))

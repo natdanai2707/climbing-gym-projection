@@ -32,4 +32,12 @@ Old scheme: whole building 60 x 20 x 8 m, two phases of 30 x 20 m, each 4 x FXMQ
 1 x RXQ72BMY1S (689,000 BTU/h). 1,148 BTU/m2, 143 BTU/m3. This model gives 1,164 (South) / 1,212 (North) BTU/m2, total
 1,449,000 vs 1,378,000 BTU/h (+5 %, all in the South zone: the climbing hall is +16 m tall, not 8 m, and has the mezzanines).
 
-BOQ eco (`boq_eco.py`) still carries the 900 BTU/m2 rule (10 + 6 x 60,000 BTU/h). Not updated until Surf picks the envelope option.
+## Decision (Surf, 8 Dec 2026)
+- Walls: PU 25 mm backed COLORBOND on all opaque perimeter walls (S 977 m2, N 391 m2). U ~0.87 instead of the 0.6 used above:
+  +4 kW South, +1.5 kW North, inside the margin.
+- Skylights: IR-reflective opal, SHGC <= 0.3, all 14 strips (136 m2), kept full size for daylight (lights mostly off 11:00-17:00).
+- South: supply air low (~7-8 m) along the climbing walls, HVLS fan for the 8-13 m band. Edge: whole room (roof +7.3 to 8.0 m).
+- Design loads with these: South ~557,000 BTU/h, North ~351,000 BTU/h.
+- Both upgrades are gym-company (G) lines in BOQ eco: 07.73 / 07.74 wall insulation, 06.71 opal upgrade (factor ASSUMED, quote pending).
+- AC lines 16.01 / 16.08 still carry 10 + 6 x 60,000 BTU/h (900 BTU/m2 rule), close to the loads above. System choice
+  (VRV vs ducted split) open: VRV equipment price needed from Daikin.
