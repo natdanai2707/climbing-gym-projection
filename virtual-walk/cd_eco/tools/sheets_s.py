@@ -402,10 +402,14 @@ def s401(P):
     for x in (10.66, 12.57, 14.49, 16.30): V.line((x, 97.45), (x, 101.95), 'THICK')
     V.line((10.66, 101.95), (16.30, 101.95), 'THICK'); V.line((10.66, 97.45), (16.81, 97.45), 'THICK')
     for x in (10.66, 16.30): V.pline([(x - 0.05, 101.9), (x + 0.05, 101.9), (x + 0.05, 102.0), (x - 0.05, 102.0)], 'MED', True)
+    s.clip = None
     pl = label_groups(s, V, P, G, skip=('CM_N',))
     conn_tags(s, V, P, lambda c: 3.5 < c['at'][2] < 4.6 and c['type'] in ('FP', 'EP', 'CP', 'SB'), placed=pl)
+    D.x_chain(s, V, 104.4, [6.27, 10.66, 12.57, 14.49, 16.81], off=8.0, chain='s401x')
+    for a_, b_ in ((88.45, 95.55), (95.55, 97.45), (97.45, 101.95)): s.dim(V.P((1.9, a_)), V.P((1.9, b_)), 6.0, value=round(b_ - a_, 2), chain='s401y', h=2.0)
+    s.north(176, 82, ang=-90)
     q = V.P((16.30, 102.6)); s.text(q[0], q[1], f"CM_C4 {[i for i in P['S']['f4']['items'] if i['id'] == 'CM_C4'][0]['sec']}", 2.0, ha='c', va='m', mask=True, kind='member'); s.tag('member', 'CM_C4')
-    for txt, p in ((f"CM_J4 {F4['CM_J4']['sec']}", (13.5, 99.7)), (f"CM_E4 {F4['CM_E4']['sec']}", (13.5, 102.5)), (f"CM_N4 {F4['CM_N4']['sec']}", (15.6, 96.9))):
+    for txt, p in ((f"CM_J4 {F4['CM_J4']['sec']}", (13.5, 99.7)), (f"CM_E4 {F4['CM_E4']['sec']} (ขอบ y 101.95)", (15.4, 99.9)), (f"CM_N4 {F4['CM_N4']['sec']}", (15.6, 95.4))):
         q = V.P(p); s.text(q[0], q[1], txt, 2.0, ha='c', va='m', mask=True, kind='member'); s.tag('member', txt.split()[0])
     s.clip = None
     s.view_title(40, 72, 'ผังโครงสร้างชั้นลอย +4.20 (เส้นหนา = ส่วนขยาย F4)', '1:100', num='1')
@@ -423,9 +427,16 @@ def s402(P):
     s.clip_view(V, (-2.0, 12.8), (66.6, 76.2))
     G = mlines(s, V, P, lambda m: m['grp'].startswith('BD_') and abs(m['p0'][2] - m['p1'][2]) < 0.3)
     D.columns(s, V, z=4.0, systems=('MAIN', 'BD'))
-    pl = label_groups(s, V, P, G)
-    conn_tags(s, V, P, lambda c: 5.4 < c['at'][2] < 6.5 and c['type'] in ('FP', 'CP', 'SB'), placed=pl)
     s.clip = None
+    pl = label_groups(s, V, P, G)
+    for m in P['members']:
+        if m['grp'] in ('BD_C', 'BD_P'):
+            place(s, V.P((m['p0'][0], m['p0'][1])), m['grp'], 2.0, pl, [(0, -5), (6, -5), (-6, -5), (0, 5), (7, 0)], kind='member'); s.tag('member', m['grp'])
+    conn_tags(s, V, P, lambda c: 5.4 < c['at'][2] < 6.5 and c['type'] in ('FP', 'CP', 'SB'), placed=pl)
+    xs = sorted({round(m['p0'][0], 2) for m in P['members'] if m['grp'] == 'BD_J'})
+    D.x_chain(s, V, 75.4, xs, off=16.0, chain='s402x')
+    s.dim(V.P((-1.9, 68.0)), V.P((-1.9, 74.05)), 6.0, value=6.05, chain='s402y', h=2.0)
+    s.north(150, 120, ang=-90)
     sec = SEC(P); yk = 98
     for g in ('BD_C', 'BD_P', 'BD_BR'):
         s.text(40, yk, f"{g} {sec[g]['sec']}: {sec[g]['note'][:70]}", 2.0, kind='member'); s.tag('member', g); yk -= 4.6
@@ -437,7 +448,7 @@ def s402(P):
     yy = notes(s, 160, yy - 8, ['ข้อกำหนดจุดยึด', f"1. แรงออกแบบที่จุดยึด: protection {CL['protection_kN']} kN, top anchor {CL['top_anchor_kN']} kN, auto-belay {CL['autobelay_kN']} kN, น้ำหนักผนัง {CL['wall_DL_kPa']} kPa ({CL['standard']})",
         '2. ผนัง CW1 ยึดเสาโครงหลัก B/1-2 และ girt ผ่านแผ่นยึด PL10 + 2-M16 ที่ระดับ girt ทุก 1.50 ม. แรงรวมถ่ายลงเสาโครงหลัก (ตรวจใน S_calc)',
         '3. CW2 ตั้งบนพื้นชั้นล่าง ยึดหัวด้วยค้ำไปยังโครงลาน BD_J ห้ามเชื่อมกับ girt', '4. CW3 ยึดกับคาน BD_S / BD_J ด้วยแผ่นยึด ไม่เจาะปีกคาน',
-        '5. ผู้ผลิตผนังต้องส่งแบบ + รายการคำนวณจุดยึดให้ผู้ออกแบบตรวจก่อนติดตั้ง ห้ามเชื่อมหรือเจาะชิ้นส่วนหลักโดยไม่ได้รับอนุมัติ'], w=170)
+        '5. ผู้ผลิตผนังต้องส่งแบบ + รายการคำนวณจุดยึดให้ผู้ออกแบบตรวจก่อนติดตั้ง ห้ามเชื่อมหรือเจาะชิ้นส่วนหลักโดยไม่ได้รับอนุมัติ', f"6. มิติแนว x ในผังเป็นพิกัด x ของแนวตง BD_J (กริด A = x {P['gx']['A']:.2f}) แนว y ระหว่าง BD_S (y 68.00) และ BD_G (y 74.05)"], w=170)
     s.ref('S-701')
     return s
 
