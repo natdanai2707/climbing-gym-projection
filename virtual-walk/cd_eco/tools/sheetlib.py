@@ -280,13 +280,13 @@ class Sheet:
                 v = '' if v is None else str(v)
                 ls = self.wrap(v, wdt - 1.6, h) if wrap else [v]
                 cells.append(ls); nl = max(nl, len(ls))
-            rhh = rh + (nl - 1) * h * 1.6
+            rhh = rh + (nl - 1) * h * 2.3
             cx = x
             for (hd, wdt, al), ls in zip(cols, cells):
                 for i, ln in enumerate(ls):
                     if not ln: continue
                     tx = {'l': cx + 0.8, 'c': cx + wdt / 2, 'r': cx + wdt - 0.8}[al]
-                    self.text(tx, yy - rh / 2 - i * h * 1.6, ln, h, ha=al, va='m', kind='table')
+                    self.text(tx, yy - rh / 2 - i * h * 2.3, ln, h, ha=al, va='m', kind='table')
                 cx += wdt
             yy -= rhh; self.line((x, yy), (x + tw, yy), lay)
         cx = x

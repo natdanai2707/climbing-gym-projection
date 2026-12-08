@@ -1,2 +1,259 @@
-"""stub"""
-def plan(): return []
+"""Electrical sheets E-xxx. All numbers from calc/E_calc.json (calc_e.py)."""
+import sys; sys.dont_write_bytecode = True
+import math, collections
+import numpy as np
+import proj, draw_common as D
+from sheetlib import Sheet, View, text_size
+from sheets_a import notes, leader
+from sheets_s import place
+
+def code(c): return f"{c['db'].replace('DB-', '')}{c['no']}"
+
+def ckt_of(P, i): return P['E']['circuits'][i - 1]
+
+# ------------------------------------------------------------------ symbols
+def sym(s, q, t, r=1.4):
+    x, y = q
+    if t == 'HB': s.circle(q, r + 0.4, 'MED'); s.line((x - r, y - r), (x + r, y + r), 'THIN'); s.line((x - r, y + r), (x + r, y - r), 'THIN')
+    elif t == 'PD': s.circle(q, r + 0.2, 'MED'); s.circle(q, 0.5, 'THIN', fillc='#000')
+    elif t in ('DL', 'DLX'): s.circle(q, r * 0.75, 'MED'); (s.circle(q, 0.4, 'THIN', fillc='#000') if t == 'DLX' else None)
+    elif t in ('RP', 'TR'): s.rect(x - r, y - 0.6, 2 * r, 1.2, 'MED')
+    elif t == 'EM': s.rect(x - 1.6, y - 0.8, 3.2, 1.6, 'MED'); s.fill([(x - 1.6, y - 0.8), (x, y - 0.8), (x, y + 0.8), (x - 1.6, y + 0.8)], 0.0)
+    elif t == 'EX': s.rect(x - 2.0, y - 1.0, 4.0, 2.0, 'MED'); s.fill([(x - 1.4, y), (x + 0.2, y + 0.7), (x + 0.2, y - 0.7)], 0.0); s.line((x + 0.2, y), (x + 1.5, y), 'MED')
+    elif t == 'FE': s.fill([(x, y + 1.8), (x - 1.5, y - 1.0), (x + 1.5, y - 1.0)], 0.0)
+    elif t == 'OUT': s.circle(q, 1.1, 'MED'); s.line((x - 1.1, y), (x + 1.1, y), 'THIN')
+    elif t == 'AC': s.rect(x - 1.8, y - 1.8, 3.6, 3.6, 'MED'); s.line((x - 1.8, y - 1.8), (x + 1.8, y + 1.8), 'THIN'); s.line((x - 1.8, y + 1.8), (x + 1.8, y - 1.8), 'THIN')
+    elif t == 'DB': s.rect(x - 2.4, y - 1.2, 4.8, 2.4, 'MED'); s.fill([(x - 2.4, y - 1.2), (x + 2.4, y - 1.2), (x + 2.4, y + 1.2)], 0.0)
+    elif t == 'GR': s.circle(q, 1.4, 'MED'); s.line((x, y - 1.4), (x, y - 3.0), 'MED'); [s.line((x - w, y - 3.0 - i * 0.6), (x + w, y - 3.0 - i * 0.6), 'MED') for i, w in enumerate((1.4, 0.9, 0.4))]
+
+LEG = [('HB', 'โคม high bay LED 200W'), ('PD', 'โคมแขวน LED 60W'), ('DL', 'ดาวน์ไลท์ LED 18W'), ('DLX', 'ดาวน์ไลท์ LED 15W IP65 ภายนอก'), ('RP', 'โคมแขวนเคาน์เตอร์ (งานบริษัทยิม)'),
+       ('EM', 'ไฟฉุกเฉิน 2 x 3W แบตเตอรี่ 2 ชม.'), ('EX', 'ป้ายทางออก LED แบตเตอรี่ 2 ชม.'), ('FE', 'ถังดับเพลิง ABC 4 กก.'), ('OUT', 'เต้ารับคู่ มีสายดิน 16A +0.30 (ห้องน้ำ +1.20)'),
+       ('AC', 'จุดต่อแอร์ + isolator (งานเครื่อง: ผู้เช่า)'), ('DB', 'ตู้ไฟย่อย DB'), ('GR', 'หลักดิน')]
+
+def legend(s, x, y, keys=None):
+    s.text(x, y, 'สัญลักษณ์', 2.2, bold=True, kind='legend'); yy = y - 5.0
+    for k, t in LEG:
+        if keys and k not in keys: continue
+        sym(s, (x + 3, yy + 0.7), k); s.text(x + 8, yy, t, 2.0, kind='legend'); yy -= 5.0
+    return yy
+
+def base(s, V, P, level='ffl'):
+    D.plan_base(s, V, level, P, doors_tags=False, rooms=False, grid=True)
+
+def ckt_labels(s, V, P, items, placed):
+    """One circuit code per (circuit, room) cluster at its first item."""
+    seen = set()
+    for it in items:
+        k = (it['ckt'], it.get('room'))
+        if k in seen: continue
+        seen.add(k); c = ckt_of(P, it['ckt']); q = V.P(tuple(it['at']))
+        place(s, q, code(c), 2.0, placed, [(0, 3.6), (0, -3.6), (4.5, 0), (-4.5, 0), (4, 4), (-4, 4), (4, -4), (-4, -4), (0, 7), (0, -7)], kind='tag')
+        s.tag('circuit', code(c))
+
+def plan_sheet(no, title, scale='1:200'):
+    s = Sheet(no, title, 'E', scale)
+    V = D.plan_view(s, 200, oy=250, x_top=-7.6)
+    return s, V
+
+# ------------------------------------------------------------------ E-001
+def e001(P):
+    s = Sheet('E-001', 'หมายเหตุทั่วไป สัญลักษณ์ งานไฟฟ้า', 'E', '-')
+    E = P['E']; sv = E['service']; el = P['electrical']
+    yy = notes(s, 26, 272, ['1. มาตรฐาน', 'มาตรฐานการติดตั้งทางไฟฟ้าสำหรับประเทศไทย วสท. 2001-56 / ข้อกำหนดการไฟฟ้าส่วนภูมิภาค (กฟภ.) / กฎกระทรวงฉบับที่ 39 (2537) ระบบไฟฉุกเฉิน ป้ายทางออก ถังดับเพลิง / มอก. ของอุปกรณ์ทุกชิ้น'], w=150)
+    yy = notes(s, 26, yy - 4, ['2. ระบบไฟฟ้า', f"{el['supply']['system']} จาก {el['supply']['utility']} / {sv['meter']} / โหลดออกแบบ {sv['demand_kw']} kW {sv['kva']} kVA กระแส {sv['I']} A / เมนเบรกเกอร์ {sv['main_brk']} AT {sv['kA']} kA",
+        f"{sv['transformer']}", f"แรงดันตกรวมสูงสุด {E['vd_total']} % (เกณฑ์ ป้อน {el['vd_limit_pct']['feeder']} % ย่อย {el['vd_limit_pct']['branch']} % รวม {el['vd_limit_pct']['total']} %)"], w=150)
+    yy = notes(s, 26, yy - 4, ['3. สายไฟและท่อ', 'สายป้อน NYY / สายวงจรย่อย THW-A ไม่ได้ใช้: ใช้ IEC 01 (THW) ในท่อ EMT ภายในอาคาร ท่อ IMC ฝังดิน / สายดินเขียวแถบเหลือง ทุกวงจร',
+        'วงจรแสงสว่าง 2.5 ตร.มม. เต้ารับ 4 ตร.มม. ขั้นต่ำ เว้นระบุ / ท่อเดินลอยยึดโครงเหล็กด้วย beam clamp ห้ามเชื่อมหรือเจาะชิ้นส่วนหลัก',
+        'เต้ารับในห้องน้ำ / ภายนอก และวงจรเต้ารับทั้งหมด ใช้ RCBO 30 mA'], w=150)
+    yy = notes(s, 26, yy - 4, ['4. ขอบเขตงาน', 'L = เจ้าของอาคาร (งานนี้) / G = บริษัทยิม E = Edge: งานนี้เดินสายถึงจุดต่อ + เบรกเกอร์ในตู้ เท่านั้น ตัวเครื่องแอร์ โคมตกแต่ง อุปกรณ์ผู้เช่า ไม่อยู่ในงานนี้ (เส้นประ)',
+        'แอร์: ทำเฉพาะจุดจ่ายไฟ isolator 3 เฟส + เบรกเกอร์ ที่ตำแหน่ง AC (E-301) ไม่ออกแบบระบบปรับอากาศ'], w=150)
+    legend(s, 200, 272)
+    s.ref('E-301')
+    return s
+
+# ------------------------------------------------------------------ E-101 SLD
+def e101(P):
+    s = Sheet('E-101', 'ไดอะแกรมเส้นเดียว (SLD)', 'E', '-')
+    E = P['E']; sv = E['service']; F = E['feeders']
+    x0, ytop = 60, 262
+    s.text(x0, ytop, 'ระบบ กฟภ. 22 kV', 2.2, ha='c', bold=True, kind='note')
+    s.circle((x0, ytop - 9), 3.5, 'MED'); s.circle((x0, ytop - 14), 3.5, 'MED')
+    s.text(x0 + 6, ytop - 11.5, 'หม้อแปลง กฟภ. (ขอใช้ไฟแรงต่ำ)', 2.0, va='m', kind='note')
+    s.line((x0, ytop - 17.5), (x0, ytop - 26), 'THICK')
+    s.rect(x0 - 5, ytop - 33, 10, 7, 'MED'); s.text(x0, ytop - 29.5, 'kWh', 2.0, ha='c', va='m', kind='sym')
+    s.text(x0 + 7, ytop - 29.5, sv['meter'], 2.0, va='m', kind='note')
+    s.line((x0, ytop - 33), (x0, ytop - 46), 'THICK')
+    s.text(x0 + 4, ytop - 40, f"NYY 4 x {sv['cable']} + G {sv['gnd']} ตร.มม. ยาว {sv['L']:.0f} ม. ใน IMC ฝังดิน (VD {sv['vd']} %)", 2.0, va='m', kind='note')
+    s.rect(x0 - 3, ytop - 52, 6, 6, 'THICK'); s.text(x0 + 5, ytop - 49, f"MCCB {sv['main_brk']} AT / 250 AF 3P {sv['kA']} kA (MDB)", 2.0, va='m', bold=True, kind='note')
+    bus = ytop - 60; s.line((x0, ytop - 52), (x0, bus), 'THICK')
+    xs = [x0 + 10 + i * 56 for i in range(len(F))]
+    s.line((x0 - 6, bus), (xs[-1] + 6, bus), 'THICK'); s.text(xs[-1] + 8, bus, 'BUS MDB', 2.0, ha='l', va='m', bold=True, kind='note')
+    gx, gy = x0 - 20, bus - 30
+    s.line((x0 - 6, bus), (gx, bus), 'MED'); s.line((gx, bus), (gx, gy + 1.4), 'MED'); sym(s, (gx, gy), 'GR')
+    s.text(gx + 3, gy - 2, f"หลักดิน {E['grounding']['n']} แท่ง R ≤ {E['grounding']['R_max_ohm']} Ω", 2.0, va='m', kind='note')
+    s.text(gx + 3, gy - 6.5, f"สายดินหลัก {E['grounding']['main_gnd']} ตร.มม.", 2.0, va='m', kind='note')
+    for x, f in zip(xs, F):
+        s.line((x, bus), (x, bus - 8), 'MED'); s.rect(x - 2.5, bus - 13, 5, 5, 'MED')
+        s.mtext(x + 4, bus - 8.4, [f"{f['brk']} AT 3P"], 2.0, kind='note')
+        s.line((x, bus - 13), (x, bus - 20), 'MED'); s.rect(x - 5, bus - 26, 10, 6, 'MED'); s.text(x, bus - 23, 'kWh', 2.0, ha='c', va='m', kind='sym')
+        s.text(x + 6, bus - 23, f['meter'], 2.0, va='m', bold=True, kind='note')
+        s.line((x, bus - 26), (x, bus - 58), 'MED')
+        s.mtext(x + 2, bus - 30, [f"NYY 4 x {f['cable']}", f"+ G {f['gnd']} ตร.มม.", f"ยาว {f['L']:.0f} ม. VD {f['vd']} %"], 2.0, lh=2.2, kind='note')
+        s.rect(x - 14, bus - 72, 28, 14, 'THICK'); s.text(x, bus - 62, f['db'], 2.4, ha='c', va='m', bold=True, kind='tag'); s.tag('db', f['db'])
+        s.text(x, bus - 67, f"{f['ways']} ช่อง main {f['brk']} A", 2.0, ha='c', va='m', kind='note')
+        s.para(x - 14, bus - 76, f"{f['desc']} / งบ {f['owner']} / โหลด {f['demand_kw']} kW", 30, 2.0, kind='note')
+    s.notes['schedule'] = {'db': [f['db'] for f in F]}
+    yy = 92
+    rows = [[f['db'], f['meter'], f"{f['connected_kw']:.2f}", f"{f['demand_kw']:.2f}", ' / '.join(f"{v:.1f}" for v in f['phase_kw']), f"{f['I']:.1f}", f"{f['brk']}", f"4x{f['cable']}+G{f['gnd']}", f"{f['vd']}", f['owner']] for f in F]
+    rows.append(['รวม', '-', f"{sum(f['connected_kw'] for f in F):.1f}", f"{sv['demand_kw']}", '-', f"{sv['I']}", f"{sv['main_brk']}", f"4x{sv['cable']}+G{sv['gnd']}", f"{sv['vd']}", '-'])
+    s.table(26, yy, [('ตู้', 18, 'c'), ('มิเตอร์', 18, 'c'), ('kW ติดตั้ง', 20, 'c'), ('kW ใช้งาน', 20, 'c'), ('kW ต่อเฟส L1/L2/L3', 36, 'c'), ('I (A)', 16, 'c'), ('เบรกเกอร์', 18, 'c'), ('สาย (ตร.มม.)', 30, 'c'), ('VD %', 14, 'c'), ('งบ', 10, 'c')], rows, h=2.0)
+    s.ref('E-102'); s.ref('E-501')
+    return s
+
+# ------------------------------------------------------------------ DB schedules
+def db_table(s, x, y, P, db):
+    C = [c for c in P['E']['circuits'] if c['db'] == db]
+    rows = [[code(c), c['desc'], f"{c['kw']:.2f}", c.get('ph', '-') if c['poles'] == 1 else 'RST', f"{c['I']:.1f}", f"{c['brk']}/{c['poles']}P", f"{c['cable']}", f"{c['L']:.0f}", f"{c['vd']}", c['owner']] for c in C]
+    s.text(x, y + 2, f"ตาราง {db}", 2.4, bold=True, kind='title')
+    return s.table(x, y - 2, [('วงจร', 14, 'c'), ('รายการ', 64, 'l'), ('kW', 12, 'c'), ('เฟส', 10, 'c'), ('I (A)', 12, 'c'), ('เบรกเกอร์', 18, 'c'), ('สาย ตร.มม.', 16, 'c'), ('ยาว ม.', 12, 'c'), ('VD %', 12, 'c'), ('งบ', 8, 'c')], rows, h=2.0, wrap=True)
+
+def e102(P):
+    s = Sheet('E-102', 'ตารางตู้ไฟ DB-L', 'E', '-')
+    yy = db_table(s, 26, 270, P, 'DB-L')
+    s.para(26, yy - 6, 'หมายเหตุ: เบรกเกอร์ย่อย MCB 6 kA / วงจรเต้ารับ RCBO 30 mA / ช่องว่างสำรองไม่น้อยกว่า 20 % ของจำนวนช่อง / สายวงจรรวมสายดินขนาดเท่าสายเฟสถึง 6 ตร.มม.', 300, 2.0, kind='note')
+    s.notes['schedule'] = {'circuit': [code(c) for c in P['E']['circuits']]}
+    return s
+
+def e103(P):
+    s = Sheet('E-103', 'ตารางตู้ไฟ DB-G DB-E DB-ACG DB-ACE', 'E', '-')
+    yy = db_table(s, 26, 270, P, 'DB-G'); yy = db_table(s, 26, yy - 10, P, 'DB-E')
+    yy = db_table(s, 26, yy - 10, P, 'DB-ACG'); yy = db_table(s, 200, 270, P, 'DB-ACE') if yy < 60 else db_table(s, 26, yy - 10, P, 'DB-ACE')
+    return s
+
+# ------------------------------------------------------------------ plans
+def e201(P):
+    s, V = plan_sheet('E-201', 'ผังแสงสว่าง ชั้นล่าง')
+    base(s, V, P)
+    L = [l for l in P['E']['lights'] if l['level'] == 'ffl']
+    placed = []
+    for l in L:
+        q = V.P(tuple(l['at'])); sym(s, q, l['type']); placed.append((q[0] - 2, q[1] - 2, q[0] + 2, q[1] + 2))
+    m = P['E']['mdb']; q = V.P(tuple(m['at'])); sym(s, q, 'DB'); place(s, q, 'MDB', 2.0, placed, [(0, 3.5), (0, -3.5), (6, 0)], bold=True, kind='tag')
+    ckt_labels(s, V, P, L, placed)
+    s.view_title(26, 104, 'ผังแสงสว่าง ชั้นล่าง', '1:200', num='1'); s.north(120, 72, ang=-90); s.scale_bar(26, 92, 200)
+    legend(s, 140, 104, keys=('HB', 'DL', 'DLX', 'RP', 'DB'))
+    rows = [[r['room'], r['name'], f"{r['area']:.0f}", r['type'], f"{r['n']}", f"{r['lux']}", f"{r['E']}", r['owner']] for r in P['E']['lighting'] if r['level'] == 'ffl']
+    s.table(226, 104, [('ห้อง', 12, 'c'), ('ชื่อ', 40, 'l'), ('ตร.ม.', 12, 'c'), ('โคม', 10, 'c'), ('ชุด', 10, 'c'), ('เป้า lux', 14, 'c'), ('ได้ lux', 14, 'c'), ('งบ', 8, 'c')], rows, h=2.0, wrap=True)
+    s.ref('E-102')
+    return s
+
+def upper_views(s, P, items_fn, title):
+    out = []
+    for i, (lvl, xr, yr, w0, ox) in enumerate((('mezz', (1.6, 17.3), (88.0, 102.6), (88.0, 1.0), 40), ('deck', (-2.0, 12.8), (66.6, 76.2), (66.6, 2.0), 222))):
+        V = View(s, ox, 268, 100, w0=w0, axes=('y', '-x'))
+        D.grids(s, V, xr=xr, yr=yr, labels_y=[k for k, v in P['gy'].items() if yr[0] <= v <= yr[1]])
+        s.clip_view(V, xr, yr)
+        D.plan_base(s, V, lvl, P, rooms=False, grid=False)
+        items_fn(s, V, lvl)
+        s.clip = None
+        out.append(V)
+    s.view_title(40, 72, f'{title} ชั้นลอย +4.20', '1:100', num='1'); s.view_title(222, 108, f'{title} ลาน bouldering +6.30', '1:100', num='2')
+    return out
+
+def e202(P):
+    s = Sheet('E-202', 'ผังแสงสว่าง ชั้นลอย และลาน bouldering', 'E', '1:100')
+    def items(s, V, lvl):
+        L = [l for l in P['E']['lights'] if l['level'] == lvl]; placed = []
+        for l in L: q = V.P(tuple(l['at'])); sym(s, q, l['type'], r=2.0); placed.append((q[0] - 2.5, q[1] - 2.5, q[0] + 2.5, q[1] + 2.5))
+        ckt_labels(s, V, P, L, placed)
+    upper_views(s, P, items, 'ผังแสงสว่าง')
+    legend(s, 222, 92, keys=('HB', 'PD'))
+    return s
+
+def e301(P):
+    s, V = plan_sheet('E-301', 'ผังเต้ารับ แอร์ ตู้ไฟ ชั้นล่าง')
+    base(s, V, P)
+    E = P['E']; placed = []
+    O = [o for o in E['outlets'] if o['level'] == 'ffl']
+    for o in O: q = V.P(tuple(o['at'])); sym(s, q, 'OUT'); placed.append((q[0] - 1.5, q[1] - 1.5, q[0] + 1.5, q[1] + 1.5))
+    ckt_labels(s, V, P, O, placed)
+    for a in E['ac']:
+        q = V.P(tuple(a['at'])); sym(s, q, 'AC')
+        cc = [code(c) for c in E['circuits'] if a['id'] in c['desc']]
+        for c in cc: s.tag('circuit', c)
+        place(s, q, f"{a['id']} {a['units']} x {a['btu_each'] // 1000}k BTU ({a['owner']}) {cc[0]}-{cc[-1]}", 2.0, placed, [(0, -5), (0, 5), (-20, 0)], kind='tag')
+    for f in E['feeders']:
+        q = V.P(tuple(f['at'])); sym(s, q, 'DB'); place(s, q, f['db'], 2.0, placed, [(0, 3.6), (0, -3.6), (8, 0), (-8, 0), (6, 5), (-6, 5)], bold=True, kind='tag'); s.tag('db', f['db'])
+    m = E['mdb']; q = V.P(tuple(m['at'])); sym(s, q, 'DB'); place(s, q, 'MDB', 2.0, placed, [(0, -3.6), (0, 3.6), (-7, 0), (7, 0)], bold=True, kind='tag')
+    for o in P['electrical']['other_loads']:
+        q = V.P(tuple(o['at'])); s.circle(q, 1.0, 'MED', fillc='#000')
+        cc = [c for c in E['circuits'] if c['desc'][:12] == o['desc'][:12]]
+        cd = (' ' + code(cc[0])) if cc else ''
+        if cc: s.tag('circuit', code(cc[0]))
+        place(s, q, f"{o['id']} {o['kw']} kW ({o['owner']}){cd}", 2.0, placed, [(0, 3.4), (0, -3.4), (12, 0), (-12, 0)], kind='tag')
+    s.view_title(26, 104, 'ผังเต้ารับ จุดไฟแอร์ ตู้ไฟ ชั้นล่าง', '1:200', num='1'); s.north(120, 72, ang=-90); s.scale_bar(26, 92, 200)
+    legend(s, 140, 104, keys=('OUT', 'AC', 'DB'))
+    notes(s, 226, 104, ['หมายเหตุ', '1. จุดแอร์: isolator 3 เฟส IP65 ข้างคอยล์ร้อน เดินสายจาก DB-ACG / DB-ACE ตาม E-103', '2. เต้ารับชั้นลอย ดูหมายเหตุตาราง E-102 (6 จุด ผนังรอบ R21)',
+        '3. จุดดำ = จุดต่อโหลดอื่น (พัดลม ปั๊ม ระบบหน้าร้าน)', '4. แนวท่อสายป้อน MDB ถึง DB เดินลอยบนรางเคเบิลใต้ชั้นลอย / ใต้จันทัน'], w=118)
+    s.ref('E-103')
+    return s
+
+def e401(P):
+    s, V = plan_sheet('E-401', 'ผังไฟฉุกเฉิน ป้ายทางออก ถังดับเพลิง')
+    base(s, V, P)
+    E = P['E']; placed = []
+    for k in ('EM', 'EX', 'FE'):
+        for it in E[k]:
+            if it['level'] != 'ffl': continue
+            q = V.P(tuple(it['at'])); sym(s, q, k); placed.append((q[0] - 2.2, q[1] - 2.2, q[0] + 2.2, q[1] + 2.2))
+    for o in P['openings']:
+        if o['tag'] in ('D01', 'D02'):
+            q = V.P(tuple(o['at'])); place(s, q, f"ทางออก {o['tag']}", 2.0, placed, [(0, 6), (0, -6), (10, 0), (-10, 0)], bold=True, kind='note')
+    s.view_title(26, 104, 'ผังไฟฉุกเฉิน ป้ายทางออก ถังดับเพลิง ชั้นล่าง', '1:200', num='1'); s.north(120, 72, ang=-90); s.scale_bar(26, 92, 200)
+    legend(s, 140, 104, keys=('EM', 'EX', 'FE'))
+    cnt = {k: collections.Counter(i['level'] for i in E[k]) for k in ('EM', 'EX', 'FE')}
+    notes(s, 226, 104, ['หมายเหตุ (กฎกระทรวงฉบับที่ 39)', f"1. ไฟฉุกเฉิน {len(E['EM'])} ชุด (ชั้นล่าง {cnt['EM']['ffl']} ชั้นลอย {cnt['EM']['mezz']} ลาน {cnt['EM']['deck']}) สำรอง 2 ชม. ความสว่างทางหนีไม่น้อยกว่า 10 lux วงจรชาร์จ {[code(c) for c in E['circuits'] if c['desc'].startswith('ไฟฉุกเฉิน')][0]} (ห้ามต่อผ่านสวิตช์)",
+        f"2. ป้ายทางออก {len(E['EX'])} ชุด เหนือประตูทางออกและทางเปลี่ยนทิศ", f"3. ถังดับเพลิง ABC 4 กก. {len(E['FE'])} ถัง ระยะห่างสูงสุดถึงถังใกล้สุด {E['fe_max_dist']} ม. (เกณฑ์ ≤ 45 ม.) ติดสูง 1.50 ม. ถึงหัวถัง",
+        '4. พื้นที่รวมไม่เกิน 2,000 ตร.ม. ไม่บังคับระบบสัญญาณเตือนเพลิงไหม้ (ใส่ detector ได้ตามผู้เช่า)', '5. ชั้นลอย / ลาน: EM EX FE ตำแหน่งตาม E-402'], w=118)
+    s.ref('E-402'); s.tag('circuit', [code(c) for c in E['circuits'] if c['desc'].startswith('ไฟฉุกเฉิน')][0])
+    return s
+
+def e402(P):
+    s = Sheet('E-402', 'ผังเต้ารับ ไฟฉุกเฉิน ชั้นลอยและลาน bouldering', 'E', '1:100')
+    E = P['E']
+    def items(s, V, lvl):
+        placed = []
+        for k in ('EM', 'EX', 'FE'):
+            for it in E[k]:
+                if it['level'] == lvl: q = V.P(tuple(it['at'])); sym(s, q, k)
+        O = [o for o in E['outlets'] if o['level'] == lvl]
+        for o in O: q = V.P(tuple(o['at'])); sym(s, q, 'OUT'); placed.append((q[0] - 1.5, q[1] - 1.5, q[0] + 1.5, q[1] + 1.5))
+        ckt_labels(s, V, P, O, placed)
+    upper_views(s, P, items, 'ผังไฟฟ้า')
+    legend(s, 222, 92, keys=('OUT', 'EM', 'EX', 'FE'))
+    return s
+
+def e501(P):
+    s, V = plan_sheet('E-501', 'ระบบสายดิน ป้องกันฟ้าผ่า และมิเตอร์ย่อย')
+    D.grids(s, V); D.envelope(s, V); D.columns(s, V, z=1.5, systems=('MAIN',))
+    E = P['E']; g = E['grounding']; lp = E['lps']
+    rods = lp['rods']
+    for a, b in zip(rods, [rods[1], rods[3], rods[0], rods[2]]): pass
+    ring = [rods[0], rods[1], rods[3], rods[2], rods[0]]
+    for a, b in zip(ring[:-1], ring[1:]): V.line(tuple(a), tuple(b), 'HIDDEN')
+    for r in rods: q = V.P(tuple(r)); sym(s, q, 'GR')
+    m = E['mdb']; q = V.P(tuple(m['at'])); sym(s, q, 'DB'); s.text(q[0] + 3.5, q[1] + 1.0, 'MDB', 2.0, va='b', bold=True, mask=True, kind='tag')
+    for i in range(g['n']):
+        r = (m['at'][0] + 1.5 + i * 3.0, m['at'][1] + 1.5); qq = V.P(r); sym(s, qq, 'GR'); s.line(q, qq, 'MED')
+    s.view_title(26, 104, 'ผังระบบสายดินและป้องกันฟ้าผ่า', '1:200', num='1'); s.north(120, 72, ang=-90); s.scale_bar(26, 92, 200)
+    yy = notes(s, 140, 104, ['ระบบสายดิน', f"1. {g['rod']} {g['n']} แท่ง ห่างกัน ≥ 3 ม. ที่ MDB ค่าความต้านทาน ≤ {g['R_max_ohm']} Ω วัดก่อนส่งมอบ ถ้าเกินเพิ่มแท่ง",
+        f"2. สายต่อหลักดิน {g['main_gnd']} ตร.มม. เชื่อมด้วย exothermic / {g['note']}", 'ระบบป้องกันฟ้าผ่า', f"3. {lp['basis']}", f"4. {lp['provided']} (เส้นประ = สายดินทองแดงเปลือย 50 ตร.มม. ฝังดิน 0.5 ม. รอบอาคาร)"], w=200)
+    rows = [[m_['id'], ', '.join(m_['dbs']), m_['owner'], m_['meter']] for m_ in E['service']['submeters']]
+    s.table(140, yy - 6, [('มิเตอร์', 16, 'c'), ('ตู้', 36, 'l'), ('งบ', 10, 'c'), ('ชนิด', 130, 'l')], rows, h=2.0, wrap=True)
+    return s
+
+def plan():
+    return [('E-001', 'หมายเหตุทั่วไป สัญลักษณ์ งานไฟฟ้า', e001), ('E-101', 'ไดอะแกรมเส้นเดียว (SLD)', e101), ('E-102', 'ตารางตู้ไฟ DB-L', e102),
+            ('E-103', 'ตารางตู้ไฟ DB-G DB-E DB-ACG DB-ACE', e103), ('E-201', 'ผังแสงสว่าง ชั้นล่าง', e201), ('E-202', 'ผังแสงสว่าง ชั้นลอย และลาน bouldering', e202),
+            ('E-301', 'ผังเต้ารับ แอร์ ตู้ไฟ ชั้นล่าง', e301), ('E-401', 'ผังไฟฉุกเฉิน ป้ายทางออก ถังดับเพลิง', e401),
+            ('E-402', 'ผังเต้ารับ ไฟฉุกเฉิน ชั้นลอยและลาน bouldering', e402), ('E-501', 'ระบบสายดิน ป้องกันฟ้าผ่า และมิเตอร์ย่อย', e501)]
