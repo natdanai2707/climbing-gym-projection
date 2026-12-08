@@ -207,3 +207,13 @@ step was already closed. Cache tag eco11.
 - Cladding: some walls show ribs (original corrugated geometry: courtyard sides, corner strips), the converted
   COLORBOND faces are flat. Same sheet; BOQ uses the measured flat area once.
 - Clash 25 (was 27), UR max 0.949, support audit unchanged. Cache tag eco12.
+
+## AC head wall to the facade, open soffit top, eco13 (8 Dec 2026)
+- Surf: close the gap beside the glass so AC does not leak, and leave the top of the white front soffit open.
+- Head wall (`fitout_eco.py` step 6) now runs west past the Edge-side glass line to the facade soffit (x -4.89): outline
+  soffit +4.20 -> glass line -> ribbon underside +3.60 -> glass head +6.30 -> roof sheet underside. Steel cut out with
+  shapely. 35.03 m2 (was 23.76). zone check co-working | Edge above +4.35: SEPARATED.
+- The white soffit (Material3, COLORBOND 0.47) was always a single exterior sheet, no top board. Its back framing is now
+  drawn: GALV C-line runners @1.2 m (step 8, 38 pieces, clipped where they meet steel).
+- BOQ: soffit sheet 134.7 m2 added as 07.71 (was missing); head wall item 09 uses 35.03 m2.
+- Clash 25 (same as eco12), airtight SEALED, support audit unchanged (75), terrace reachable, UR max 0.949. Cache tag eco13.

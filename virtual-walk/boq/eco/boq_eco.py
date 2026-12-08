@@ -88,7 +88,8 @@ def extras(p):   # plates+bolts+welds/UT/grout, paint, crane, treads from cost.p
 
 # ------------------------------------------------------------------ eco take-off (model/eco, structure/out_eco, ECO_SPEC.md)
 RIB_GYP = 191.9                                   # ribbon bulkhead: underside + sides 0.6 m + top on the two outdoor ends only (ribbon_eco.py total_gyp_m2, eco12)
-AC_HEAD = 23.76                                   # gypsum head wall over the grid 5 glass, co-working AC (fitout_eco.py ac_head_wall_m2, eco12)
+AC_HEAD = 35.03                                   # gypsum head wall on grid 5, co-working AC, glass head / facade soffit to the roof (fitout_eco.py ac_head_wall_m2, eco13)
+SOFFIT = 134.7                                    # front facade soffit under the upper wall, plan area measured in model/eco (eco13), was not priced
 RIB_OUT = (67.75 - 66.10 + 119.10 - 117.25) * 2.0 # the two ends outside the gable walls, width ~2.0 m [ASSUMED]
 PARAPET_OUT = 166 * 1.4                           # outer parapet faces above the roof line (06.12 length x 1.4 m)
 TOILET_AAC = 113.0                                # [ASSUMED] share of 09.01 (251.1 m2) that is toilets / wash rooms, rest -> C75 gypsum
@@ -174,6 +175,8 @@ def build(plan):
     for k in range(1, 9):
         r = by[f'07.0{k}']; r['qty'] = round(r['qty'] * (wall - PARAPET_OUT) / wall, 2); r['item'] = r['item'].replace('ผนังเมทัลชีทเคลือบสี 0.47 มม.', 'ผนัง COLORBOND ขาว 0.47 มม.')
         r['chg'] = 'แก้'; r['status'] = OK; r['note'] = f'หักส่วน parapet เหนือแนวหลังคาไปเป็น Zincalume (ECO_SPEC) สัดส่วน {PARAPET_OUT:.0f}/{wall:.0f}'
+    add('07', 'ฝ้าชายคาหน้าอาคาร ใต้ผนังหน้าส่วนบน: แผ่นเมทัลชีท COLORBOND ขาว 0.47 มม. ปิดท้องชั้นเดียว บนโครง C-line ยึดแปผนัง', 'แนวหน้าทั้งแนว กว้าง ~3 ม. หักช่องคอร์ตต้นไม้และ ribbon; ด้านบนไม่ปิด (เป็นพื้นที่ในอาคาร เห็นโครง)', SOFFIT, 'ตร.ม.', 'L', 'ภายนอก', 10,
+        'model/eco วัดพื้นที่ฝ้าชายคา', price=(650.0, 0.0, 'Surf 28 พ.ย.: งานหลังคาและผนัง 650 บาท/ตร.ม. (ใช้กับฝ้าชายคาเมทัลชีท)'), note='Surf 8 ธ.ค.: ไม่ปิดด้านบน; รายการนี้ตกหล่นใน BOQ เดิม')
     r = by['07.09']; r['old_spec'] = f"{r['item']} | {r['qty']} ตร.ม."; r['item'] = 'ผนัง parapet ZINCALUME 0.42 มม. ด้านใน + หน้าจั่วเหนือหลังคา'; r['chg'] = 'แก้'
     r['price'] = ('ZINC', None, None); r['status'] = WAIT
     add('07', 'ผนัง parapet ZINCALUME 0.42 มม. ด้านนอก (เหนือแนวหลังคา)', 'ส่วนสูง 86 + ส่วนต่ำ 80 ม. x สูง 1.4 ม.', PARAPET_OUT, 'ตร.ม.', 'L', 'ภายนอก', 10, 'ECO_SPEC + 06.12', price=('ZINC', None, None),
@@ -192,7 +195,7 @@ def build(plan):
     edit('09.06', 'ECO_SPEC: ผนังบุ Edge หน้าเดียว ทาสีเข้ม', item='ผนังบุภายใน Edge ปลายทิศเหนือ C75 ยิปซัม 12 มม. หน้าเดียว ทาสีเข้ม', price=('MKT', 'N04'), status=OK)
     by['12.03']['qty'] = round(by['12.03']['qty'] - (251.08 - TOILET_AAC) * 2 + (251.08 - TOILET_AAC) * 2 + 146.1 + 93.1, 2); by['12.03']['chg'] = 'แก้'
     by['12.03']['note'] = 'เพิ่มผนังบุ Edge ยิปซัมที่ต้องทาสี + ผนังเหนือกระจกแนวเสา 5 สองหน้า'
-    add('09', 'ผนังเบาเหนือกระจกกั้น co-working แนวเสา 5 (กันแอร์) C75 @600 ยิปซัม 12 มม. สองหน้า', 'หัวกระจก +6.30 ถึงใต้แผ่นหลังคา ยาว 17.0 ม. ตัดรอบแป อุดโฟม/flashing', AC_HEAD, 'ตร.ม.', 'L', 'ส่วนกลาง', 11,
+    add('09', 'ผนังเบากั้นแอร์ co-working แนวเสา 5 C75 @600 ยิปซัม 12 มม. สองหน้า', 'เหนือหัวกระจก +6.30 และเหนือฝ้าชายคา +4.2 ถึงใต้แผ่นหลังคา ยาว 21.8 ม. ตัดรอบแป อุดโฟม/flashing', AC_HEAD, 'ตร.ม.', 'L', 'ส่วนกลาง', 11,
         'fitout_eco.py ac_head_wall_m2', price=('MKT', 'N03'), note='Surf 8 ธ.ค.: ปิดเหนือกระจกด้วยยิปซัม กันแอร์ห้อง co-working')
     by['12.03']['qty'] = round(by['12.03']['qty'] + 2 * AC_HEAD, 2)
     # front ribbon: closed gypsum bulkhead under the facade soffit, light-gauge frame (steel edge beams / brackets / posts in 05.64)

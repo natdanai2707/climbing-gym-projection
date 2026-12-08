@@ -161,9 +161,16 @@ def apply(mats, C):
     # ---- 7. the ribbon top is open inside the building (eco12), so the box is capped on the two gable wall lines: no air path
     #         along the box to its outdoor ends. 12 mm gypsum, cut around the edge members, sealed.
     rep['ribbon_caps_m2'] = _rib_caps(mats, C)
+    # ---- 8. front facade soffit (single metal sheet under the upper wall, +3.4..+4.2): no top board, the light-gauge frame
+    #         on its back is left open to the space above (Surf 8 Dec 2026) and drawn: C-line runners across the soffit @1.2 m
+    rep['soffit_runners'] = _soffit_frame(mats, C)
     return rep
 
-HW = dict(x=(-0.09, 16.91), y=(97.565, 97.665), z0=6.30, ridge=6.0, us_ridge=8.113, slope=np.tan(np.radians(5.0)))
+HW = dict(x=(-0.09, 16.91), y=(97.565, 97.665), z0=6.30, ridge=6.0, us_ridge=8.113, slope=np.tan(np.radians(5.0)),
+          # eco12b (Surf 8 Dec 2026): west of the glass the void over the facade soffit (+4.2) ran open from the co-working to
+          # the Edge zone; the wall carries on to the facade inner face, down to the soffit, and to the ribbon underside
+          # (+3.6) in the 0.1 m strip between the soffit edge and the glass end (x -2.05 .. -1.95)
+          xf=-4.89, soffit=4.20, gl=(-2.05, -1.95), rib_us=3.60)
 HW_KEY = 'interior#(0.85, 0.84, 0.8)|0.9|0|0|0'
 RIB_CAP_Y = (68.15, 117.0)                               # inside the south / north gable cladding
 
@@ -171,7 +178,9 @@ def _head_wall(mats, C, L, SEC):
     from shapely.geometry import Polygon
     x0, x1 = HW['x']; z0 = HW['z0']
     us = lambda x: HW['us_ridge'] - HW['slope'] * abs(x - HW['ridge'])      # roof sheet underside (model/eco roof faces)
-    return _panel_y(mats, C, Polygon([(x0, z0), (x1, z0), (x1, us(x1)), (HW['ridge'], us(HW['ridge'])), (x0, us(x0))]), HW['y'],
+    xf = HW['xf']; ga, gb = HW['gl']
+    return _panel_y(mats, C, Polygon([(xf, HW['soffit']), (ga, HW['soffit']), (ga, HW['rib_us']), (gb, HW['rib_us']), (gb, z0), (x0, z0),
+                                      (x1, z0), (x1, us(x1)), (HW['ridge'], us(HW['ridge'])), (xf, us(xf))]), HW['y'],
                     HW_KEY, 'GYP_head_wall_AC', [0.85, 0.84, 0.8])
 
 def _rib_caps(mats, C):
@@ -211,3 +220,52 @@ def _panel_y(mats, C, wall, yb, key, name, color):
     if key not in mats: mats[key] = dict(color=color, rough=0.9, metal=0.0, glass=0.0, emit=0.0, names=[name])
     C.append(dict(k=key, v=np.array(V, float), f=np.array(F, np.int64), inst=None))
     return float(wall.area)
+
+SOF_KEY = 'interior#(0.7, 0.72, 0.74)|0.45|1|0|0'
+
+def _soffit_frame(mats, C):
+    """C-line runners (38 x 12 galv, drawn 50 x 25) across the facade soffit at 1.2 m, laid on the sheet's back"""
+    from shapely.geometry import Polygon, LineString
+    from shapely.ops import unary_union
+    T = []
+    for ch in C:
+        nm = ((mats.get(ch['k']) or {}).get('names') or ['?'])[0]
+        if ch['inst'] is not None or not len(ch['f']) or nm != 'Material3#1' or not ch['k'].startswith('wall'): continue
+        P = ch['v'][ch['f']]; c = P.mean(1); n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); l = np.linalg.norm(n, axis=1)
+        s = (l > 1e-9) & (np.abs(n[:, 2]) > 0.9 * l) & (c[:, 0] > -5.1) & (c[:, 0] < -1.8) & (c[:, 1] > 67.5) & (c[:, 1] < 117.7) & (c[:, 2] > 3.2) & (c[:, 2] < 4.3)
+        T.append(P[s])
+    T = np.concatenate(T); U = unary_union([Polygon(t[:, :2]).buffer(0) for t in T])
+    def zat(x, y):
+        A, B, Cc = T[:, 0], T[:, 1], T[:, 2]; v0 = B[:, :2] - A[:, :2]; v1 = Cc[:, :2] - A[:, :2]; v2 = np.array([x, y]) - A[:, :2]
+        d = v0[:, 0] * v1[:, 1] - v0[:, 1] * v1[:, 0]; ok = np.abs(d) > 1e-12; dd = np.where(ok, d, 1)
+        u = (v2[:, 0] * v1[:, 1] - v2[:, 1] * v1[:, 0]) / dd; w = (v0[:, 0] * v2[:, 1] - v0[:, 1] * v2[:, 0]) / dd
+        m = ok & (u >= -1e-6) & (w >= -1e-6) & (u + w <= 1 + 1e-6)
+        return float((A[m, 2] + u[m] * (B[m, 2] - A[m, 2]) + w[m] * (Cc[m, 2] - A[m, 2])).max()) if m.any() else None
+    V, F = [], []
+    def box(p, q, hw=0.025, h=0.025):
+        p = np.array(p); q = np.array(q); d = q - p; L = np.linalg.norm(d)
+        if L < 1e-6: return
+        u = d / L; w = np.cross([0, 0, 1], u); w /= np.linalg.norm(w); n0 = len(V)
+        for t in (p, q):
+            for a, b in ((-1, 0), (1, 0), (1, 1), (-1, 1)): V.append(t + w * hw * a + np.array([0, 0, h * b + 0.002]))
+        for a, b, c_, d_ in ((0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (0, 3, 2, 1), (4, 5, 6, 7)):
+            F.extend([[n0 + a, n0 + b, n0 + c_], [n0 + a, n0 + c_, n0 + d_]])
+    SB = _steel_boxes()
+    def clear(p, q):                 # runner piece stops short of any steel (ends on a cleat at the girt / column)
+        P = np.array([np.array(p) + (np.array(q) - np.array(p)) * t + [0, dy, dz] for t in (0, 0.5, 1) for dy in (-0.03, 0.03) for dz in (0.0, 0.03)])
+        return _hits_steel(P, SB, tol=0.01) is None
+    nrun = 0; y0, y1 = U.bounds[1], U.bounds[3]
+    for y in np.arange(np.ceil(y0 / 1.2) * 1.2, y1, 1.2):
+        seg = U.intersection(LineString([(U.bounds[0] - 1, y), (U.bounds[2] + 1, y)]))
+        for g in getattr(seg, 'geoms', [seg]):
+            if g.is_empty or g.length < 0.3: continue
+            (xa, _), (xb, _) = list(g.coords)[0], list(g.coords)[-1]
+            xa, xb = sorted((xa, xb)); xa += 0.03; xb -= 0.03
+            xs = np.linspace(xa, xb, max(2, int((xb - xa) / 0.1) + 1)); pts = [(x, y, zat(x, y)) for x in xs]
+            pts = [p for p in pts if p[2] is not None]
+            for p, q in zip(pts[:-1], pts[1:]):
+                if clear(p, q): box(p, q)
+            nrun += 1
+    if SOF_KEY not in mats: mats[SOF_KEY] = dict(color=[0.7, 0.72, 0.74], rough=0.45, metal=1.0, glass=0.0, emit=0.0, names=['GALV_C-line_soffit'])
+    C.append(dict(k=SOF_KEY, v=np.array(V, float), f=np.array(F, np.int64), inst=None))
+    return nrun
