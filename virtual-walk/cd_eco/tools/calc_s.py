@@ -174,7 +174,7 @@ def f4(P):
     ci = col_items[0]; colz = shs(100, 6); phiMc = 0.9 * FY * shs_zp(100, 6) / 1e6
     pr = ci['Nu'] / ci['phiPn']; urc = pr + 8 / 9 * Mf / phiMc if pr >= 0.2 else pr / 2 + Mf / phiMc
     out['items'].append(dict(id='GR1-F4', what='ราวกันตกขอบส่วนขยาย F4 แนว y 101.95 x 10.70-16.81 ทั้งแนว: เสา SHS75x75x3.2 เฉพาะแนวตง/เสา (x 10.70 12.57 14.49 16.30) แทนเสาโมเดล HP047-HP050 ราวยื่นถึงผนัง 0.51 ม.',
-                             sec='SHS75x75x3.2', Mu=round(Mf, 2), phiMn=round(phiMp, 2), ur=round(max(Mf / phiMp, urc), 3), n=len(xf) - 1, length=hpost,
+                             sec='SHS75x75x3.2', Mu=round(Mf, 2), phiMn=round(phiMp, 2), ur=round(max(Mf / phiMp, urc), 3), n=len(xf), length=hpost,
                              note=f'ระยะเสาสูงสุด {spf:.2f} ม. / เสา x 12.57 14.49 ยึดปลายตง CM_J4 ด้วย GR1-5J / เสา x 10.70 16.30 บนปีกบน CM_E4 ตรงหัวเสา CM_C4: SHS100x6 รับ N+M Pr/Pc {pr:.2f} + M {Mf:.2f}/{phiMc:.1f} → UR {urc:.2f}'))
     Lr_ = (10.70 - 2.10) + (16.76 - 10.70)
     out['items'].append(dict(id='GR1-R', what='ราวบน + ราวล่าง GR1-5 / GR1-F4 CHS48.6x3.2 (ราวบน +1.10 จากผิวพื้น)', sec='CHS48.6x3.2', Mu=round(hl * max(sp, spf) ** 2 / 8, 2), phiMn=round(phiMr, 2),
@@ -207,7 +207,7 @@ def f4(P):
                phiRn=round(wld(4 * 100, 6, 1), 1), ur=round(Nu39 / wld(4 * 100, 6, 1), 3)))
     Mp5 = max(it_['GR1-5']['Mu'], it_['GR1-F4']['Mu']); Sw = 75 * 75 + 75 ** 2 / 3; fw = Mp5 * 1e6 / Sw; phiw = 0.75 * 0.6 * 490 * 0.707 * 6
     cs.append(dict(id='GRB-1', what='ฐานเสาราว GR1-5 / GR1-F4: เสาเชื่อมรอบบนปีกบนคาน/ตงโดยตรง (ไม่มีแผ่นฐาน ไม่ใช้สลัก ปีกกว้าง ≥ 100 มม.) + แผ่นค้ำเอวใต้เสา 2-PL8', Vu=round(fw, 1),
-               spec='SHS75 เชื่อมรอบ FW6 บนปีกบน / แผ่นค้ำ 2-PL8x45 ใต้ปีกตรงเสา', phiRn=round(phiw, 1), ur=round(fw / phiw, 3), n=len(xs) + len(xf) - 1))
+               spec='SHS75 เชื่อมรอบ FW6 บนปีกบน / แผ่นค้ำ 2-PL8x45 ใต้ปีกตรงเสา', phiRn=round(phiw, 1), ur=round(fw / phiw, 3), n=len(xs) + len(xf)))
     out['conn'] = cs
     out['f4_col_Nu_max'] = round(Nu39, 1)
     out['guard'] = dict(line='y 101.95: เสาเดิมถึง x 14.81 + GR1-F4 ถึงผนัง x 16.81 / grid 5: GR1-5', spec='ราวกันตก MISC_HR/HP/HI ตามแบบชั้นลอยเดิม สูง 1.10 ม.')
