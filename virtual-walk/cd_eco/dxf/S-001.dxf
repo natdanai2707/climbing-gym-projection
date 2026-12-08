@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461383.8642708333
+2461383.870277778
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461383.8642708333
+2461383.870277778
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{BE92EE83-642E-460B-A279-85112ADD7F58}
+{C73838B4-FB5E-4F92-84FE-BB40DF976145}
   9
 $VERSIONGUID
   2
-{0FFB19C3-C29C-4FB9-A5E9-90D09B78B70C}
+{3B7A6129-D2F9-469B-A331-E758D4109A29}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -7507,7 +7507,7 @@ AcDbText
  40
 2.0
   1
-ระยะยึดน็อตจากขอบ ≥ 1.5d รูเผื่อ +2 มม. รูยาวตามระบุเท่านั้น
+ระยะศูนย์สลักถึงขอบแผ่น ≥ 1.5d และไม่น้อยกว่า 35 มม. (M20) / 28 มม. (M16) / 22 มม. (M12) รูเผื่อ +2 มม. รูยาวตามระบุเท่านั้น
   7
 SARABUN
  11
@@ -11313,7 +11313,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-08T20:44:33.815651+00:00
+1.4.5 @ 2026-12-08T20:53:12.490563+00:00
   0
 VISUALSTYLE
   5
@@ -17875,7 +17875,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-08T20:44:33.821201+00:00
+1.4.5 @ 2026-12-08T20:53:12.498129+00:00
   0
 ENDSEC
   0

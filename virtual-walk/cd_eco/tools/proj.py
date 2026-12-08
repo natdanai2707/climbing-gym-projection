@@ -83,7 +83,8 @@ def footings(P):
     for c in bases.values():
         n = c['note']
         if n.startswith('fixed base') or n.startswith('pinned base'): continue
-        if 'mezz column in wall' in n: k, piles = 'pile1', 1
+        if c['id'] == 'BPP-039': k, piles = 'piled2', 2          # C039 also carries CM_N4 + CM_J4 of the F4 extension: 2 piles (S_calc C039+)
+        elif 'mezz column in wall' in n: k, piles = 'pile1', 1
         elif 'deck column' in n: k, piles = 'piled2', 2
         else: k, piles = 'pad', 0
         cap = P['fdn_caps'][piles][:3] if piles else P['fdn_pad']

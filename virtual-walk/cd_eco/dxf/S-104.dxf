@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461383.8642824073
+2461383.870277778
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461383.8642824073
+2461383.870277778
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{79632F89-CEFF-4842-B971-AE9DF37AD33F}
+{D996196E-CD08-4B1B-A01A-13C9C1994A53}
   9
 $VERSIONGUID
   2
-{E1BB38CC-9313-4B15-9190-58813141FCB9}
+{B47D156F-022F-4B89-9E10-FBAF12578EFF}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -16839,7 +16839,7 @@ AcDbText
  40
 2.0
   1
-(ดูคอลัมน์แผ่นฐาน): สลัก 4 ตัวมุมชนแนวเชื่อม ให้ใช้ 2-M20 บนแนวศูนย์แผ่น ระยะขอบ ≥ 35 มม. (S-001 ≥ 1.5d:
+(ดูคอลัมน์แผ่นฐาน): สลัก 4 ตัวมุมชนแนวเชื่อม ให้ใช้ 2-M20 บนแนวศูนย์แผ่น ระยะขอบ ≥ 35 มม. (ตาม S-001:
   7
 SARABUN
  11
@@ -20271,7 +20271,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-08T20:44:34.119445+00:00
+1.4.5 @ 2026-12-08T20:53:12.860247+00:00
   0
 VISUALSTYLE
   5
@@ -26833,7 +26833,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-08T20:44:34.130328+00:00
+1.4.5 @ 2026-12-08T20:53:12.871363+00:00
   0
 ENDSEC
   0
