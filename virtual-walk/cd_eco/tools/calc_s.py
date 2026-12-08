@@ -115,6 +115,16 @@ def f4(P):
     out['items'].append(dict(id='CM_C4', what='เสาส่วนขยาย SHS ที่ (10.66, 101.95) และ (16.30, 101.95)', sec=col['name'], Nu=round(Nu_c, 1), phiPn=round(phiPn, 1),
                              ur=round(Nu_c / phiPn + 0.05, 3), n=2, length=round(Lc, 2), kgm=round(col['kgm'], 1), note='+0.05 สำหรับ eccentricity ของจุดต่อคาน (shear tab 100 มม.)'))
     out['col_service_kN'] = round((Ra + R_edge_u) / 1.45, 1)
+    # added guard GR1 on the open mezz edge along grid 5 (x 2.10 - 10.70): not in the model; same post / rail spec as MISC_HP/HR
+    wg = 1.6 * 0.75                                          # factored guard line load kN/m (0.75 kN/m at +1.10)
+    hp = P['ur']['MISC_HP']; out['items'].append(dict(id='GR1-5', what='ราวกันตกเพิ่ม ขอบชั้นลอยกริด 5 x 2.10-10.70 (เสา SHS50 @ ≤ 1.20 สูง 1.24 จากหลังคาน)', sec=hp['sec'], ur=hp['ur'],
+                             n=8, length=1.24, note='เหมือน MISC_HP ในโมเดล: ' + hp['checks'][0][2] if hp.get('checks') else 'เหมือน MISC_HP'))
+    for g, L_, how in (('BR_B', 4.17, 'simple'), ('CM_K', 2.34, 'cant')):
+        u = P['ur'][g]; ms = re.findall(r'Mu ([\d.]+) / φMn ([\d.]+)', ' '.join(str(c[2]) for c in u.get('checks', [])))
+        Mu0, phiM = max(((float(x), float(y)) for x, y in ms), key=lambda q: q[0] / q[1])
+        dM = wg * L_ ** 2 / (8 if how == 'simple' else 2)
+        out['items'].append(dict(id=g + '+GR', what=('คาน B062 ขอบสะพานกริด 5' if g == 'BR_B' else 'คาน B059/B060 กริด 5') + ' รับราวกันตกเพิ่ม', sec=u['sec'], Mu=round(Mu0 + dM, 1), phiMn=phiM,
+                                 ur=round((Mu0 + dM) / phiM, 3), n=0, note=f'ΔMu {dM:.1f} kNm บวกกับ Mu วิกฤตของกลุ่ม (ปลอดภัย)'))
     out['guard'] = dict(line='y 101.95, x 10.66-16.81 (ขอบเปิดด้าน Edge) และขอบ x 16.81 ไม่ต้อง (ผนังอาคาร)', spec='ราวกันตก MISC_HR/HP/HI ตามแบบชั้นลอยเดิม สูง 1.10 ม.')
     return out
 

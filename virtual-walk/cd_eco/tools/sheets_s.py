@@ -426,6 +426,7 @@ def s401(P):
     s.dim(V.P((16.30, 102.3)), V.P((16.86, 102.3)), 3.0, value=0.56, chain='s401c4', h=2.0)
     for a_, b_ in ((88.45, 91.67), (91.67, 94.85), (94.85, 95.55), (95.55, 97.45), (97.45, 101.95)): s.dim(V.P((1.9, a_)), V.P((1.9, b_)), 6.0, value=round(b_ - a_, 2), chain='s401y', h=2.0)
     s.north(176, 82, ang=-90)
+    V.line((2.10, 97.62), (10.70, 97.62), 'HIDDEN'); q = V.P((8.6, 98.3)); s.text(q[0], q[1], 'GR1-5 ราวกันตกเพิ่ม (เสา SHS50 @ ≤ 1.20)', 2.0, ha='c', va='m', mask=True, kind='member'); s.tag('member', 'GR1-5')
     q = V.P((16.30, 103.3)); s.text(q[0], q[1], f"CM_C4 {[i for i in P['S']['f4']['items'] if i['id'] == 'CM_C4'][0]['sec']}", 2.0, ha='c', va='m', mask=True, kind='member'); s.tag('member', 'CM_C4')
     for txt, p in ((f"CM_J4 {F4['CM_J4']['sec']}", (13.5, 99.7)), (f"CM_E4 {F4['CM_E4']['sec']} (ขอบ y 101.95)", (15.4, 99.9)), (f"CM_N4 {F4['CM_N4']['sec']}", (15.6, 95.4))):
         q = V.P(p); s.text(q[0], q[1], txt, 2.0, ha='c', va='m', mask=True, kind='member'); s.tag('member', txt.split()[0])

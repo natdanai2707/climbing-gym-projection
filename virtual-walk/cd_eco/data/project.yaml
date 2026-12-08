@@ -85,9 +85,9 @@ openings:   # doors: centre on wall line; w = clear opening; swing in/out side r
   - {tag: D02, type: DG2, wall: G1-01, at: [-1.97, 111.75], w: 1.50, h: 2.10, hinge: pair, swing: '+', room: ทางเข้า Edge, owner: L}
   - {tag: D03, tag_d: -1.4, type: DS1, wall: W1-05, at: [8.56, 89.15], w: 0.80, h: 2.10, hinge: left, swing: '-', room: ห้องไฟฟ้า, owner: L}
   - {tag: D04, tag_d: -1.4, type: DS1, wall: W1-05, at: [8.56, 90.45], w: 0.80, h: 2.10, hinge: left, swing: '-', room: ห้องแม่บ้าน, owner: L}
-  - {tag: D05, tag_d: -0.7, type: DSL, wall: W1-05, at: [8.56, 92.55], w: 1.00, h: 2.10, hinge: slide, swing: '+', room: ห้องน้ำผู้พิการ, owner: L}
+  - {tag: D05, tag_d: -0.7, type: DSL, wall: W1-05, at: [8.56, 92.55], w: 1.00, h: 2.10, hinge: slide, slide: -1, swing: '-', room: ห้องน้ำผู้พิการ, owner: L}
   - {tag: D06, type: DS1, wall: W1-04, at: [6.26, 94.35], w: 0.80, h: 2.10, hinge: left, swing: '-', room: ออฟฟิศ, owner: L}
-  - {tag: D07, type: DS1, wall: W1-01, at: [10.66, 92.25], w: 0.80, h: 2.10, hinge: right, swing: '+', room: ห้องน้ำชาย, owner: L}
+  - {tag: D07, type: DS1, wall: W1-01, at: [10.66, 92.25], w: 0.80, h: 2.10, hinge: right, swing: '-', room: ห้องน้ำชาย, owner: L}
   - {tag: D08, type: DS1, wall: W1-01, at: [10.66, 95.50], w: 0.80, h: 2.10, hinge: left, swing: '+', room: ห้องน้ำหญิง, owner: L}
   - {tag: D09, type: DS1, wall: W2-02, at: [15.76, 84.45], w: 0.90, h: 2.10, hinge: left, swing: '-', room: ห้องเก็บของโซนผา, owner: L}
   - {tag: D11, type: DS1, wall: W1-03, at: [14.735, 101.95], w: 0.90, h: 2.10, hinge: left, swing: '+', room: ห้องส้วมหญิงส่วนต่อ (เข้าจาก R10), owner: L}
@@ -95,8 +95,8 @@ openings:   # doors: centre on wall line; w = clear opening; swing in/out side r
 
 glazing:
   - {tag: WG1, desc: ผนังกระจกหน้าชั้นล่าง เทมเปอร์ใส 8 มม. กรอบอลูมิเนียม, len: 48.9, h: 2.60, area: 105.35, owner: L, boq: '08.01'}
-  - {tag: WG2, desc: กระจกช่องแสงสูง หน้าจั่ว 2 ด้าน (E3 โซนผาแบบขั้นบันได + E4 เหนือทางเข้า Edge) เทมเปอร์/ลามิเนต, area: 96.34, owner: L, boq: '08.03'}
-  - {tag: WG3, desc: ผนังกระจกกั้นส่วนกลาง | Edge แนวเสา 5 เทมเปอร์ 6 มม., area: 47.95, owner: L, boq: '08.04'}
+  - {tag: WG2, desc: กระจกช่องแสงสูง หน้าจั่ว 2 ด้าน (E3 โซนผาแบบขั้นบันได + E4 ปลาย Edge) + ช่องแสงเหนือทางเข้า E1 เทมเปอร์/ลามิเนต, area: 96.34, owner: L, boq: '08.03'}
+  - {tag: WG3, desc: ผนังกระจกกั้นส่วนกลาง | Edge แนวเสา 5 เทมเปอร์ 10 มม., area: 47.95, owner: L, boq: '08.04'}
   - {tag: WG4, desc: กระจกหลังระแนงคอร์ตต้นไม้ 2 แผง 3.0 x 4.2 ม., area: 25.2, owner: L, boq: '08.34'}
 
 door_types:
@@ -108,14 +108,14 @@ rooms:      # polygon = outline inside finished walls; level key; owner; finishe
   - {id: R01, name: โถงปีนผา, level: ffl, owner: G, poly: [[-1.97, 68.10], [16.81, 68.10], [16.81, 84.40], [12.86, 84.40], [12.86, 88.40], [-1.97, 88.40]], fin: [F1, WL0, C0], h: ใต้หลังคา}
   - {id: R02, name: ห้องเก็บของโซนผา, level: ffl, owner: L, poly: [[12.96, 84.50], [16.81, 84.50], [16.81, 88.40], [12.96, 88.40]], fin: [F1, WL2, C2], h: 3.20}
   - {id: R03, name: โถงต้อนรับ / ร้านค้า, level: ffl, owner: L, lab: [0.8, 90.2], poly: [[-1.97, 88.45], [6.21, 88.45], [6.21, 97.50], [-1.97, 97.50]], fin: [F1, WL2, C1], h: 2.60}
-  - {id: R04, name: ทางเดิน, level: ffl, owner: L, poly: [[8.61, 88.50], [10.61, 88.50], [10.61, 97.50], [8.61, 97.50]], fin: [F1, WL2, C1], h: 2.40}
+  - {id: R04, name: ทางเดิน, lab: [9.6, 96.6], level: ffl, owner: L, poly: [[8.61, 88.50], [10.61, 88.50], [10.61, 97.50], [8.61, 97.50]], fin: [F1, WL2, C1], h: 2.20}
   - {id: R05, name: ห้องไฟฟ้า (EE), level: ffl, owner: L, poly: [[6.31, 88.50], [8.51, 88.50], [8.51, 89.75], [6.31, 89.75]], fin: [F1, WL1, C0], h: 2.60}
-  - {id: R06, name: ห้องแม่บ้าน, lab: [6.75, 90.25], level: ffl, owner: L, poly: [[6.31, 89.85], [8.51, 89.85], [8.51, 90.90], [6.31, 90.90]], fin: [F2, WL3, C2], h: 2.60}
-  - {id: R07, name: ห้องน้ำผู้พิการ, lab: [7.20, 91.40], level: ffl, owner: L, poly: [[6.31, 91.00], [8.51, 91.00], [8.51, 93.25], [6.31, 93.25]], fin: [F2, WL3, C2], h: 2.40}
+  - {id: R06, name: ห้องแม่บ้าน, lab: [6.75, 90.25], level: ffl, owner: L, poly: [[6.31, 89.85], [8.51, 89.85], [8.51, 90.90], [6.31, 90.90]], fin: [F2, WL3, C2], h: 2.20}
+  - {id: R07, name: ห้องน้ำผู้พิการ, lab: [7.20, 91.40], level: ffl, owner: L, poly: [[6.31, 91.00], [8.51, 91.00], [8.51, 93.25], [6.31, 93.25]], fin: [F2, WL3, C2], h: 2.22}
   - {id: R08, name: ออฟฟิศ, level: ffl, owner: L, poly: [[6.31, 93.35], [8.51, 93.35], [8.51, 95.60], [6.31, 95.60]], fin: [F1, WL2, C1], h: 2.40}
-  - {id: R09, name: ห้องน้ำ + อาบน้ำชาย, lab: [13.5, 92.5], level: ffl, owner: L, poly: [[10.71, 88.50], [16.81, 88.50], [16.81, 94.80], [10.71, 94.80]], fin: [F2, WL3, C2], h: 2.40}
-  - {id: R10, name: ห้องน้ำ + อาบน้ำหญิง, lab: [13.5, 100.4], level: ffl, owner: L, poly: [[10.71, 94.90], [16.81, 94.90], [16.81, 101.90], [10.71, 101.90]], fin: [F2, WL3, C2], h: 2.40}
-  - {id: R11, name: ห้องส้วมหญิง (ส่วนต่อ), lab: [14.7, 105.5], level: ffl, owner: L, poly: [[12.66, 102.00], [16.81, 102.00], [16.81, 108.45], [12.66, 108.45]], fin: [F2, WL3, C2], h: 2.40}
+  - {id: R09, name: ห้องน้ำ + อาบน้ำชาย, lab: [13.5, 92.5], level: ffl, owner: L, poly: [[10.71, 88.50], [16.81, 88.50], [16.81, 94.80], [10.71, 94.80]], fin: [F2, WL3, C2], h: 2.22}
+  - {id: R10, name: ห้องน้ำ + อาบน้ำหญิง, lab: [13.5, 100.4], level: ffl, owner: L, poly: [[10.71, 94.90], [16.81, 94.90], [16.81, 101.90], [10.71, 101.90]], fin: [F2, WL3, C2], h: 2.22}
+  - {id: R11, name: ห้องส้วมหญิง (ส่วนต่อ), lab: [14.7, 105.5], level: ffl, owner: L, poly: [[12.66, 102.00], [16.81, 102.00], [16.81, 108.45], [12.66, 108.45]], fin: [F2, WL3, C2], h: 2.22}
   - {id: R12, name: โซน Edge (Hyrox), level: ffl, owner: E, poly: [[-1.97, 97.60], [10.61, 97.60], [10.61, 102.00], [12.56, 102.00], [12.56, 108.55], [14.76, 108.55], [14.76, 112.55], [16.81, 112.55], [16.81, 117.08], [-1.97, 117.08]], fin: [F3, WL4, C0], h: ใต้หลังคา}
   - {id: R13, name: ห้องเก็บของ Edge, level: ffl, owner: L, poly: [[14.86, 108.55], [16.81, 108.55], [16.81, 112.45], [14.86, 112.45]], fin: [F1, WL2, C0], h: 2.60}
   - {id: R21, name: ชั้นลอย co-working, level: mezz, owner: L, lab: [12.0, 92.0], poly: [[6.27, 88.45], [16.81, 88.45], [16.81, 101.95], [10.66, 101.95], [10.66, 97.45], [2.10, 97.45], [2.10, 95.55], [6.27, 95.55]], fin: [F4, WL0, C0], h: ใต้หลังคา, note: 'ส่วน y 97.45-101.95 เหนือห้องน้ำหญิง: เพิ่มโครงเหล็ก (F4 ใน ASSUMPTIONS)'}
@@ -205,8 +205,8 @@ electrical:
     EM:  {name: 'ไฟฉุกเฉิน LED 2 x 3W แบตเตอรี่ 2 ชม.', W: 6, lm: 0, mount: ผนัง +2.50, boq: '15.16'}
     EX:  {name: 'ป้ายทางออก LED มีแบตเตอรี่ 2 ชม. ตัวอักษร/สัญลักษณ์ สูง >= 10 ซม.', W: 3, lm: 0, mount: เหนือประตู +2.40, boq: '15.16'}
   ac_points:    # tenant prep only (no AC design): isolator + breaker + cable to point
-    - {id: AC-G1, zone: climb, owner: G, units: 10, btu_each: 60000, kw_each: 5.6, phase: 3, at: [17.6, 80.0], span: [69.6, 91.4], note: 'แอร์โซนผา + ส่วนกลาง 10 x 60,000 BTU (งานบริษัทยิม)'}
-    - {id: AC-E1, zone: edge, owner: L, units: 6, btu_each: 60000, kw_each: 5.6, phase: 3, at: [17.6, 114.0], span: [99.0, 116.4], note: 'แอร์ Edge 6 x 60,000 BTU (เจ้าของอาคาร)'}
+    - {id: AC-G1, zone: climb, owner: G, units: 10, btu_each: 60000, kw_each: 5.6, phase: 3, at: [18.0, 80.0], span: [69.6, 89.6], note: 'แอร์โซนผา + ส่วนกลาง 10 x 60,000 BTU (งานบริษัทยิม)'}
+    - {id: AC-E1, zone: edge, owner: L, units: 6, btu_each: 60000, kw_each: 5.6, phase: 3, at: [18.0, 114.0], span: [103.0, 116.4], note: 'แอร์ Edge 6 x 60,000 BTU (เจ้าของอาคาร)'}
   other_loads:
     - {id: HVLS, desc: 'พัดลม HVLS 5.5 ม. โถงผา', kw: 1.5, phase: 1, owner: G, at: [4.3, 78.25]}
     - {id: CF, desc: 'พัดลมเพดาน Edge 6 ตัว', kw: 0.45, phase: 1, owner: L, at: [6.0, 107.0]}

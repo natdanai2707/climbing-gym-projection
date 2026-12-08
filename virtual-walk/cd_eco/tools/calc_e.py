@@ -110,8 +110,8 @@ def run():
     # exit signs: above the two exits + directional at the corridor / mezz / deck stair heads
     EX = [dict(at=[-1.85, 94.6], level='ffl', kind='ทางออก', dir='-'), dict(at=[-1.85, 111.75], level='ffl', kind='ทางออก', dir='-'),
           dict(at=[9.6, 93.5], level='ffl', kind='ลูกศร', dir='ไป D01', to=[9.6, 96.0]), dict(at=[6.0, 80.0], level='ffl', kind='ลูกศร', dir='ไป D01', to=[6.0, 94.6]),
-          dict(at=[8.0, 112.0], level='ffl', kind='ลูกศร', dir='ไป D02', to=[-1.85, 112.0]), dict(at=[4.3, 97.0], level='mezz', kind='ลูกศร', dir='ลง'),
-          dict(at=[0.8, 73.0], level='deck', kind='ลูกศร', dir='ลง'), dict(at=[13.8, 103.5], level='ffl', kind='ลูกศร', dir='ไป D11 → R10', to=[13.8, 100.0])]
+          dict(at=[8.0, 112.0], level='ffl', kind='ลูกศร', dir='ไป D02', to=[-1.85, 112.0]), dict(at=[4.3, 97.0], level='mezz', kind='ลูกศร', dir='ลง SP2', to=[2.0, 96.8]),
+          dict(at=[0.8, 73.0], level='deck', kind='ลูกศร', dir='ลง SP1', to=[0.0, 74.3]), dict(at=[13.8, 103.5], level='ffl', kind='ลูกศร', dir='ไป D11 → R10', to=[13.8, 100.0])]
     # extinguishers: 4 kg dry chemical (ABC) <= 45 m apart, >= 1 per floor, top <= 1.50 m (MR 39 ข้อ 3); CO2 5 lb outside the electrical room
     FE = [dict(at=[-1.6, 92.2], level='ffl', kind='ABC 4 กก.'), dict(at=[-1.6, 110.5], level='ffl', kind='ABC 4 กก.'),
           dict(at=[-1.6, 70.0], level='ffl', kind='ABC 4 กก.'), dict(at=[16.5, 78.0], level='ffl', kind='ABC 4 กก.'),

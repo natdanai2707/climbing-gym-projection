@@ -64,7 +64,7 @@ def sn101(P):
     SN = P['SN']; pl = []
     meter = tuple(P['site']['utilities']['water']['at']); meter = (-7.0, meter[1]); tank = SN['tank']['at']; pump = SN['pump']['at']
     q = V.P(meter); s.rect(q[0] - 2, q[1] - 1.5, 4, 3, 'MED'); place(s, q, 'มาตรวัดน้ำ 25 มม.', 2.0, pl, [(0, -4.5), (12, 0)], kind='tag')
-    pipe(s, V, [meter, (-7.0, 66.6), (20.9, 66.6), (20.9, tank[1] - 1.2), (20.75, tank[1] - 1.2)], 'HIDDEN', f"PE Ø {32} ฝังดิน 0.50 ม.", pl, at=0.45)
+    pipe(s, V, [meter, (-7.0, 66.6), (21.1, 66.6), (21.1, tank[1] - 1.2), (20.75, tank[1] - 1.2)], 'HIDDEN', f"PE Ø {32} ฝังดิน 0.50 ม.", pl, at=0.45)
     for i in range(SN['tank']['n']):
         V.circle((tank[0], tank[1] - 1.2 + i * 2.6), 1.15, 'MED')
     place(s, V.P((tank[0], tank[1])), f"ถังเก็บน้ำ {SN['tank']['n']} x {SN['tank']['each_m3']:.0f} ลบ.ม.", 2.0, pl, [(0, -8.5)], kind='tag')
@@ -81,8 +81,9 @@ def sn101(P):
         pipe(s, V, pts, 'MED', f"Ø {B[k]['nom']}", pl, at=0.5)
         a0, a1 = np.array(pts[0], float), np.array(pts[1], float); u = (a1 - a0) / np.linalg.norm(a1 - a0)
         gv(s, V, tuple(a0 + u * 0.6), u)
-    hb = list(B)[3]; pipe(s, V, [(18.0, pump[1]), (18.0, 84.0)], 'MED', f"Ø {B[hb]['nom']} ก๊อกสนาม 2 จุด", pl, at=0.55)
-    gv(s, V, (18.0, pump[1] - 0.8), np.array([0.0, -1.0])); V.circle((18.0, 84.0), 0.3, 'MED')
+    hb = list(B)[3]; pipe(s, V, [(20.6, pump[1] - 0.5), (20.6, 70.0)], 'MED', f"Ø {B[hb]['nom']} ก๊อกสนาม 2 จุด (หลังแนวคอยล์ร้อน)", pl, at=0.45)
+    gv(s, V, (20.6, pump[1] - 1.0), np.array([0.0, -1.0]))
+    for yb in (84.0, 70.0): V.circle((20.6, yb), 0.3, 'MED')
     for f in P['sanitary_fixtures'].values():
         for k, pts in f.items():
             if isinstance(pts, list):
@@ -90,7 +91,7 @@ def sn101(P):
     s.view_title(26, 104, 'ผังระบบน้ำประปา', '1:200', num='1'); s.north(120, 72, ang=-90); s.scale_bar(26, 92, 200)
     rows = [[b['group'], str(b['wsfu']), f"{b['q_ls']}", f"{b['nom']}", f"{b['v']}"] for b in SN['branches']]
     yy = s.table(140, 104, [('กลุ่มท่อแยก', 56, 'l'), ('WSFU', 14, 'c'), ('ล./วินาที', 18, 'c'), ('Ø มม.', 14, 'c'), ('ม./วินาที', 18, 'c')], rows, h=2.0)
-    notes(s, 140, yy - 6, ['หมายเหตุ', '1. เส้นประ = ท่อฝังดิน เส้นเต็ม = ท่อเดินลอยในอาคาร สูง +3.80 เหนือฝ้า ลอดระหว่างตงซีไลน์ (เหนือท้องคาน CM_K1 ใช้ปลอกท่อลอดข้างคาน ห้ามเจาะเอวคาน) / จุดดำ = จุดต่อสุขภัณฑ์', '2. สามเหลี่ยมคู่บนท่อ = ประตูน้ำ (gate valve) ต้นทางทุกกลุ่มท่อแยก + ทุกห้อง / check valve หลังปั๊ม / ก๊อกสนาม 2 จุดที่ลานหลังอาคาร',
+    notes(s, 140, yy - 6, ['หมายเหตุ', '1. เส้นประ = ท่อฝังดิน เส้นเต็ม = ท่อเดินลอยในอาคาร สูง +3.30 ใต้ท้องคานชั้นลอย (ต่ำสุด +3.46) เหนือฝ้า +3.20 ห้ามเจาะเอวคาน / จุดดำ = จุดต่อสุขภัณฑ์', '2. สามเหลี่ยมคู่บนท่อ = ประตูน้ำ (gate valve) ต้นทางทุกกลุ่มท่อแยก + ทุกห้อง / check valve หลังปั๊ม / ก๊อกสนาม 2 จุดที่ลานหลังอาคาร',
         '3. รายละเอียดผังขยายห้องน้ำ A-401 A-402 / ไอโซเมตริก SN-201'], w=200)
     for r in ('A-401', 'A-402', 'SN-201'): s.ref(r)
     return s
@@ -118,7 +119,7 @@ def sn102(P):
     R = runs(P); lanes = sorted(range(len(R)), key=lambda i: R[i][1][1])
     for k, (r, (x, y)) in enumerate(R):
         ly = iy + (lanes.index(k) - (len(R) - 1) / 2) * 0.35
-        pts = [(x, y), (16.9 - 0.25 * lanes.index(k), y), (16.9 - 0.25 * lanes.index(k), ly), (ix - 0.3, ly)]
+        pts = [(x, y), (15.6 - 0.25 * lanes.index(k), y), (15.6 - 0.25 * lanes.index(k), ly), (ix - 0.3, ly)]
         pipe(s, V, pts, 'THICK')
         q = V.P((x, y)); s.circle(q, 1.2, 'MED'); s.circle(q, 0.6, 'THIN', fillc='#000')
         place(s, q, f"S{k + 1}", 2.0, pl, [(-3.5, 2.5), (3.5, 2.5), (-3.5, -2.5), (3.5, -2.5)], bold=True, kind='tag')

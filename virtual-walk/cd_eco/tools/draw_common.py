@@ -126,7 +126,7 @@ def doors(s, V, P=None, tags=True, tag_h=2.0, tag_r=2.9):
         c = np.array(o['at'], float); hw = o['w'] / 2; sg = 1 if o['swing'] == '+' else -1
         if o['hinge'] == 'slide':
             p0 = c - u * hw + n * sg * 0.08; p1 = c + u * hw * 1.0 + n * sg * 0.08
-            V.line(p0 + u * o['w'] * 0.9, p1 + u * o['w'] * 0.9, 'MED'); V.line(p0, p1, 'HIDDEN')
+            sd = o.get('slide', 1); V.line(p0 + u * sd * o['w'] * 0.9, p1 + u * sd * o['w'] * 0.9, 'MED'); V.line(p0, p1, 'HIDDEN')
         elif o['hinge'] == 'pair':
             for side in (-1, 1):
                 hp = c + u * side * hw; L = hw
@@ -253,8 +253,8 @@ def cubicles(s, V, P=None):
         u = _face(P, pts[0]); depth = 1.50
         back = np.array(pts[0]) + u * 0.45            # wall line approx (fixture centre 0.45 from the wall)
         along = np.array([u[1], -u[0]]) if abs(u[0]) > 0.5 else np.array([1.0, 0])
-        coords = [np.dot(np.array(p), along) for p in pts]
-        pitch = min(np.diff(coords)) if len(coords) > 1 else 0.925
+        coords = sorted(float(np.dot(np.array(p), along)) for p in pts)
+        pitch = float(min(np.diff(coords))) if len(coords) > 1 else 0.925
         edges = sorted({round(c + d, 3) for c in coords for d in (-pitch / 2, pitch / 2)})   # stall faces (a gap row for an encased column gets both faces)
         base = back - along * np.dot(back, along)
         for e in edges:
