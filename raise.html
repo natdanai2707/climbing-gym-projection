@@ -375,7 +375,7 @@ body.deck-mode .deck-nav { display: flex; }
       <div class="ptbl-wrap"><table class="ptbl" id="tbl-buckets"></table></div>
       <div style="padding:12px 16px;border-top:1px solid var(--border);">
         <div class="note-box" id="n-raise-round">—</div>
-        <div class="note-box" style="margin-top:8px;background:var(--bg2);">ยอดระดมทุนคำนวณอัตโนมัติจากรายการด้านล่าง: งาน in-kind ของ Founder ซื้อหุ้นเต็มที่ราคาหุ้นเดียวกับนักลงทุน · sweat และหุ้นแทน royalty เป็นหุ้นฟรี · นักลงทุนรับส่วนที่เหลือ — แก้รายการใดยอดจะอัปเดตทั้งหน้าและ Pitch Deck ทันที</div>
+        <div class="note-box" style="margin-top:8px;background:var(--bg2);">ยอดระดมทุนคำนวณอัตโนมัติจากรายการด้านล่าง: ทุกรายการซื้อด้วยเงินสด · Founder ซื้อหน่วยด้วยเงินสดในราคาเดียวกับนักลงทุน · sweat และหุ้นแทน royalty เป็นหุ้นฟรี · นักลงทุนรับส่วนที่เหลือ — แก้รายการใดยอดจะอัปเดตทั้งหน้าและ Pitch Deck ทันที</div>
       </div>
     </div>
   </div>
@@ -417,10 +417,10 @@ body.deck-mode .deck-nav { display: flex; }
   </div>
   <div class="card">
     <div class="card-header">
-      <span class="card-title">🔨 In-kind — งานที่ Founder สร้างและโอนเข้าบริษัท</span>
+      <span class="card-title">🏗️ งานระบบอาคาร — แอร์ ไฟฟ้า ฉนวน (ซื้อด้วยเงินสด)</span>
       <span class="card-total" id="t-inkind">—</span>
     </div>
-    <div style="padding:0 0 10px;font-size:12px;color:var(--text3);line-height:1.7;">เป็นส่วนหนึ่งของ fit-out และเป็นทรัพย์สินของบริษัท แต่ Founder เป็นผู้สร้างแล้วโอนเข้าบริษัทในราคาต้นทุน แลกหุ้น in-kind ในราคาหุ้นเดียวกับนักลงทุน · เจ้าของที่ดินสร้างอาคารเปล่า ห้องน้ำ ห้องอาบน้ำ และห้องเปล่า (รวมชั้นลอย co-working) <strong>ไม่อยู่ในการระดมทุน</strong> — ยิมจ่ายค่าส่วนกลาง ค่าเช่าละเว้นจนกว่านักลงทุนจะคืนทุน</div>
+    <div style="padding:0 0 10px;font-size:12px;color:var(--text3);line-height:1.7;">บริษัทยิมซื้อด้วยเงินสดเหมือนรายการอื่น · แอร์และไฟฟ้าจ้างผู้รับเหมาภายนอก · S-2000 (บริษัทของ founder) รับเฉพาะงานโครงสร้าง แผ่นหลังคา ผนัง และฉนวน ราคาตาม BOQ · เจ้าของที่ดินสร้างอาคารเปล่า ห้องน้ำ ห้องอาบน้ำ และห้องเปล่า (รวมชั้นลอย co-working) <strong>ไม่อยู่ในการระดมทุน</strong> — ยิมจ่ายค่าส่วนกลาง ค่าเช่าละเว้นจนกว่านักลงทุนจะคืนทุน</div>
     <table class="etbl"><colgroup><col class="c-nm"><col class="c-am"><col class="c-dl"></colgroup>
       <thead><tr><th>รายการ</th><th class="r">THB</th><th></th></tr></thead>
       <tbody id="tb-inkind"></tbody>
@@ -560,9 +560,9 @@ body.deck-mode .deck-nav { display: flex; }
           <span class="field-hint">อาคาร sourcing บริหาร + ค่าเช่าที่เว้นจนนักลงทุนคืนทุน</span>
         </div>
         <div class="field">
-          <span class="field-label">Founder — หุ้นที่จ่ายด้วยงาน in-kind (คำนวณ)</span>
-          <div class="field-computed" id="in-inkind-view">—</div>
-          <span class="field-hint">= มูลค่างานในการ์ด In-kind ÷ ราคาหุ้น ปัดเป็นหุ้นเต็ม (ราคาหุ้นเดียวกับนักลงทุน)</span>
+          <span class="field-label">Founder — ซื้อหน่วยด้วยเงินสด (%)</span>
+          <input class="field-input" id="in-fcash-pct" type="number" step="1" value="16" oninput="recalcAll()">
+          <span class="field-hint" id="in-inkind-view">ราคาต่อหน่วยเดียวกับนักลงทุน ไม่มีงาน in-kind</span>
         </div>
         <div class="field">
           <span class="field-label">Project Rock — หุ้นแทน royalty (%) ฟรี</span>
@@ -721,17 +721,16 @@ const RAISE = {
       { name: 'ค่าเช่าเครื่องมือติดตั้ง',                        amt: 50000 },
       { name: 'ไฟส่องสว่างเพิ่มเติม (Extra lighting)',           amt: 300000 },
     ]},
-    // Founder builds these and transfers them to the company at cost for the in-kind shares.
-    // Landlord builds only the bare shell, toilets/showers and empty rooms (incl. the co-working
-    // mezzanine as an empty room). Reception sits in the gym's fit-out. Gym pays CAM from month 1.
-    // In-kind budget = 3,040,000 for 19 units at 160,000 (the buffer row covers overruns).
-    { key: 'inkind', icon: '🔨', label: 'In-kind — งานที่ Founder สร้างและโอนเข้าบริษัท', items: [
-      { name: 'ระบบแอร์ VRV + พัดลม',                          amt: 1600000 },
+    // Building systems, bought with cash like every other bucket (Dec 8: in-kind cancelled, the founder buys units in cash).
+    // AC and electrical by outside contractors; S-2000 (related party) only structure, roof/wall sheets and insulation.
+    // Landlord builds only the bare shell, toilets/showers and empty rooms (incl. the co-working mezzanine). Gym pays CAM from month 1.
+    { key: 'inkind', icon: '🏗️', label: 'งานระบบอาคาร — แอร์ ไฟฟ้า ฉนวน (ซื้อด้วยเงินสด)', items: [
+      { name: 'ระบบแอร์ VRV + พัดลม HVLS (ผู้รับเหมาแอร์ · ประมาณการ รอใบเสนอราคา)', amt: 2200000 },
+      { name: 'ระบบไฟฟ้า (ผู้รับเหมาไฟฟ้า)',                     amt: 540000 },
+      { name: 'ฉนวนผนัง PU + skylight opal กันความร้อน (S-2000 ตาม BOQ)', amt: 375000 },
       { name: 'งานรีโนเวท (เพิ่มเติม)',                         amt: 300000 },
-      { name: 'เครื่องกรองน้ำ + ตู้กดน้ำ',                       amt: 15000 },
       { name: 'ออกแบบยิม (Gym design)',                          amt: 200000 },
-      { name: 'ระบบไฟฟ้า (Electrical)',                          amt: 540000 },
-      { name: 'สำรองงาน in-kind (เผื่อเกินงบ)',                   amt: 385000 },
+      { name: 'เครื่องกรองน้ำ + ตู้กดน้ำ',                       amt: 15000 },
     ]},
   ],
 
@@ -829,38 +828,36 @@ function computeModel(){
   const bucketGross = buckets.reduce((s,b)=>s+b.gross,0);
   const bucketTotal = buckets.reduce((s,b)=>s+b.total,0);             // net of Project Rock discount
   const prDiscount  = bucketGross - bucketTotal;
-  const inkindValue = buckets[3].total;                                // works the founder builds (In-kind bucket)
+  const sysValue    = buckets[3].total;                                // building systems (AC, electrical, insulation), bought with cash
+  const inkindValue = 0;                                               // no in-kind since Dec 8
 
-  // Equity: sweat (free) + Project Rock (free) come off the top. The remaining
-  // "capital pool" is priced at ONE price per share: investors pay cash, the
-  // founder pays with the in-kind works. Share count = smallest whole-share
-  // structure whose capital pool covers the net fit-out.
-  // Sweat and the royalty-swap are free % of the company. The founder's in-kind works and
-  // Project Rock's discount buy whole shares at the share price. Investors take the rest, and
-  // the share count is the smallest one where the investors' cash covers the cash-bought items.
+  // Equity: sweat (free) + Project Rock (free) come off the top. Every other unit is bought with
+  // cash at ONE price: investors and the founder (fixed % of the company). Share count = smallest
+  // whole-unit structure whose cash covers every bucket; what is left is the construction reserve.
   const gcd = (a,b) => b ? gcd(b, a%b) : a;
   const sharePrice = Math.max(1000, num('in-share-price'));
   const sPct = Math.max(0, num('in-sweat-pct'));
   const rPct = Math.max(0, num('in-kaevin-pct'));                     // Project Rock shares in lieu of royalty
-  const inkindShares  = Math.max(0, Math.round(inkindValue/sharePrice));
+  const fPct = Math.max(0, num('in-fcash-pct'));                      // founder units bought with cash
   const prDiscShares  = Math.max(0, Math.round(prDiscount/sharePrice));
-  const cashNeed      = bucketTotal - inkindValue;                    // items bought with investors' cash
-  const needInv       = Math.max(1, Math.ceil(cashNeed/sharePrice));
-  const ms=Math.round(sPct*10), mr=Math.round(rPct*10);
-  const unit = 1000 / gcd(gcd(ms,mr),1000);
+  const cashNeed      = bucketTotal;                                  // every bucket is bought with cash
+  const needUnits     = Math.max(1, Math.ceil(cashNeed/sharePrice));
+  const ms=Math.round(sPct*10), mr=Math.round(rPct*10), mf=Math.round(fPct*10);
+  const unit = 1000 / gcd(gcd(gcd(ms,mr),mf||1000),1000);
   let totalShares = unit;
-  while (totalShares*(1000-ms-mr)/1000 - inkindShares - prDiscShares < needInv) totalShares += unit;
+  while (totalShares*(1000-ms-mr)/1000 - prDiscShares < needUnits || totalShares*(1000-ms-mr-mf)/1000 - prDiscShares < 1) totalShares += unit;
   const sweatShares    = totalShares*ms/1000;
   const royShares      = totalShares*mr/1000;
+  const inkindShares   = totalShares*mf/1000;                         // founder cash units (name kept for the pitch bundle)
   const investorShares = totalShares - sweatShares - royShares - inkindShares - prDiscShares;
   const kaeVinShares   = prDiscShares + royShares;
   const founderShares  = sweatShares + inkindShares;
   const raise          = investorShares * sharePrice;                 // investors' cash
-  const founderPrice   = inkindShares * sharePrice;                   // value the founder must contribute
+  const founderPrice   = inkindShares * sharePrice;                   // founder's cash
   const capitalPool    = raise + founderPrice;
   const contingency    = capitalPool - bucketTotal;
-  const founderTopUp   = Math.max(0, founderPrice - inkindValue);
-  const inkindExcess   = Math.max(0, inkindValue - founderPrice);
+  const founderTopUp   = 0;
+  const inkindExcess   = 0;
   const postMoney      = totalShares * sharePrice;
   const investorPct    = investorShares / totalShares;
   const founderPct     = founderShares  / totalShares;
@@ -954,7 +951,7 @@ function computeModel(){
   const rentMoY = y => rentBase*Math.pow(1+rentEsc/100, Math.floor((y-1)/RAISE.rent.everyYears));   // schedule once started
   return { daypass, days, gear, rpv, anc, memFee, wiPct, visAmo, opexMo, opexAnn, opexY, opexPreRent, rentMoY, rentBase, rentEsc,
            royaltyPct, consultingMo, consultingAnn, camMo, camAnn,
-           shellTotal, buckets, bucketGross, bucketTotal, prDiscount, inkindValue,
+           shellTotal, buckets, bucketGross, bucketTotal, prDiscount, inkindValue, sysValue, fPct,
            sharePrice, raise, founderPrice, capitalPool, contingency, founderTopUp, inkindExcess,
            investorShares, sweatShares, inkindShares, founderShares, kaeVinShares, prDiscShares, royShares, cashNeed,
            investorPct, founderPct, sweatPct, inkindPct, kaeVinPct, prDiscPct, royPct, controlPct,
@@ -991,9 +988,9 @@ function renderProjection(m){
     `<tr><td style="color:var(--text3);font-weight:400;">เงินสำรองก่อสร้าง (ถ้าเหลือหลังสร้างเสร็จ คืนเป็นเงินต้น)</td><td></td><td class="neutral">${fmt(m.contingency)}</td></tr>
      <tr class="total-row"><td>ทุนที่ต้องใส่ (capital pool ${pc(m.investorPct+m.inkindPct)})</td><td></td><td class="pos">${fmt(m.capitalPool)}</td></tr>
      <tr><td>· นักลงทุน — เงินสด (${m.investorShares} หุ้น)</td><td></td><td class="pos">${fmt(m.raise)}</td></tr>
-     <tr><td>· Founder — งาน in-kind (${m.inkindShares} หุ้น)</td><td></td><td class="pos">${fmt(m.founderPrice)}</td></tr></tbody>`;
+     <tr><td>· Founder — เงินสด (${m.inkindShares} หุ้น)</td><td></td><td class="pos">${fmt(m.founderPrice)}</td></tr></tbody>`;
   document.getElementById('n-raise-round').innerHTML =
-    `หน่วยละ <strong>THB ${fmt(m.sharePrice)}</strong> = หุ้น ${fmt(m.parV)} + เงินให้บริษัทกู้ไม่มีดอกเบี้ย ${fmt(m.loanPer)} · ${m.totalShares} หน่วย มูลค่ารวม THB ${fmt(m.postMoney)} · ทุนจดทะเบียน THB ${fmt(m.paidUp)} · เงินกู้นักลงทุน ${fmt(m.invLoan)} · founder ${fmt(m.fdrLoan)} · นักลงทุนใส่เงินสด <strong>THB ${fmt(m.raise)}</strong> ได้ ${pc(m.investorPct)} · Founder ใส่งานที่สร้างเอง (แอร์ รีโนเวท เครื่องกรองน้ำ ออกแบบยิม ระบบไฟฟ้า) มูลค่า THB ${fmt(m.inkindValue)} ได้ ${pc(m.inkindPct)}` +
+    `หน่วยละ <strong>THB ${fmt(m.sharePrice)}</strong> = หุ้น ${fmt(m.parV)} + เงินให้บริษัทกู้ไม่มีดอกเบี้ย ${fmt(m.loanPer)} · ${m.totalShares} หน่วย มูลค่ารวม THB ${fmt(m.postMoney)} · ทุนจดทะเบียน THB ${fmt(m.paidUp)} · เงินกู้นักลงทุน ${fmt(m.invLoan)} · founder ${fmt(m.fdrLoan)} · นักลงทุนใส่เงินสด <strong>THB ${fmt(m.raise)}</strong> ได้ ${pc(m.investorPct)} · Founder ใส่เงินสด THB ${fmt(m.founderPrice)} ได้ ${pc(m.inkindPct)}` +
     (m.founderTopUp>0 ? ` + เงินสด ${fmt(m.founderTopUp)}` : m.inkindExcess>0 ? ` (เกินราคาหุ้น ${fmt(m.inkindExcess)})` : '') +
     ` · Founder รวม ${pc(m.founderPct)} (sweat ${pc(m.sweatPct)}) · Project Rock ${pc(m.kaeVinPct)} · <strong>Founder + Project Rock = ${pc(m.controlPct)}</strong>`;
 
@@ -1021,11 +1018,11 @@ function renderProjection(m){
     <tr class="total-row"><td>รวมทั้งหมด (Base)</td><td class="warn">${fmt(m.opexPreRent+base.royalty)}</td></tr></tbody>`;
 
   document.getElementById('h-kaevin').innerHTML =
-    `<strong>Cap table</strong> — นักลงทุน ${pc(m.investorPct)} (${m.investorShares} หุ้น เงินสด THB ${fmt(m.raise)}) · Founder ${pc(m.founderPct)} = sweat ${pc(m.sweatPct)} + in-kind ${pc(m.inkindPct)} (งาน THB ${fmt(m.inkindValue)}${m.founderTopUp>0?' + เงินสด '+fmt(m.founderTopUp):''}) · Project Rock ${pc(m.kaeVinPct)}<br>` +
+    `<strong>Cap table</strong> — นักลงทุน ${pc(m.investorPct)} (${m.investorShares} หุ้น เงินสด THB ${fmt(m.raise)}) · Founder ${pc(m.founderPct)} = sweat ${pc(m.sweatPct)} + เงินสด ${pc(m.inkindPct)} (THB ${fmt(m.founderPrice)}) · Project Rock ${pc(m.kaeVinPct)}<br>` +
     `<strong>Founder + Project Rock = ${pc(m.controlPct)}</strong>${m.controlPct>0.5?' ✓':' ⚠ ต่ำกว่า 51%'} · หุ้นละ THB ${fmt(m.sharePrice)} · ${m.totalShares} หุ้น`;
   const hp=document.getElementById('h-price');
-  if(hp) hp.textContent = `${m.totalShares} หุ้น · นักลงทุน ${m.investorShares} หุ้น ครอบคลุมรายการที่ซื้อด้วยเงินสด THB ${fmt(m.cashNeed)} · เงินสดสำรอง THB ${fmt(m.raise-m.cashNeed)}`;
-  const iv=document.getElementById('in-inkind-view'); if(iv) iv.textContent = `${m.inkindShares} หุ้น = ${pc(m.inkindPct)} · งาน THB ${fmt(m.inkindValue)} ÷ ${fmt(m.sharePrice)}${m.founderTopUp>0?' → เติมเงินสด '+fmt(m.founderTopUp):m.inkindExcess>0?' (เกิน '+fmt(m.inkindExcess)+')':''}`;
+  if(hp) hp.textContent = `${m.totalShares} หุ้น · นักลงทุน ${m.investorShares} + founder ${m.inkindShares} หน่วย ครอบคลุมทุกรายการ THB ${fmt(m.cashNeed)} · เงินสำรองก่อสร้าง THB ${fmt(m.contingency)}`;
+  const iv=document.getElementById('in-inkind-view'); if(iv) iv.textContent = `${m.inkindShares} หน่วย = ${pc(m.inkindPct)} · เงินสด THB ${fmt(m.founderPrice)} (หุ้น ${fmt(m.inkindShares*m.parV)} + เงินกู้ ${fmt(m.fdrLoan)})`;
   document.getElementById('t-brand').textContent = 'THB '+fmt(base.royalty+m.consultingAnn)+' /ปี (Base)';
   document.getElementById('tbl-brand').innerHTML =
     `<thead><tr><th>รายการ</th><th>ฐานคิด</th><th>ปี 1 — Base (${base.visitors} คน/วัน)</th></tr></thead><tbody>
@@ -1091,13 +1088,13 @@ function renderProjection(m){
     `<thead><tr><th>ผู้ถือหุ้น</th><th>หุ้น</th><th>%</th><th>มูลค่า (THB)</th><th style="text-align:left;">ที่มา</th></tr></thead><tbody>
     <tr><td>นักลงทุน (Investors)</td><td>${m.investorShares}</td><td>${pc(m.investorPct)}</td><td>${fmt(m.investorShares*m.sharePrice)}</td><td style="text-align:left;font-family:var(--sans);color:var(--text3);">เงินสด THB ${fmt(m.raise)} = หุ้น ${fmt(m.investorShares*m.parV)} + เงินกู้ ${fmt(m.invLoan)}</td></tr>
     <tr><td>Founder — sweat</td><td>${m.sweatShares}</td><td>${pc(m.sweatPct)}</td><td>${fmt(m.sweatShares*m.sharePrice)}</td><td style="text-align:left;font-family:var(--sans);color:var(--text3);">อาคาร sourcing บริหาร</td></tr>
-    <tr><td>Founder — in-kind</td><td>${m.inkindShares}</td><td>${pc(m.inkindPct)}</td><td>${fmt(m.inkindShares*m.sharePrice)}</td><td style="text-align:left;font-family:var(--sans);color:var(--text3);">งานที่สร้างเอง THB ${fmt(m.inkindValue)} (แอร์ รีโนเวท เครื่องกรองน้ำ ออกแบบยิม ระบบไฟฟ้า)</td></tr>
+    <tr><td>Founder — เงินสด</td><td>${m.inkindShares}</td><td>${pc(m.inkindPct)}</td><td>${fmt(m.inkindShares*m.sharePrice)}</td><td style="text-align:left;font-family:var(--sans);color:var(--text3);">เงินสด THB ${fmt(m.founderPrice)} = หุ้น ${fmt(m.inkindShares*m.parV)} + เงินกู้ ${fmt(m.fdrLoan)} ราคาเดียวกับนักลงทุน</td></tr>
     <tr><td>Project Rock — แทน royalty</td><td>${m.royShares}</td><td>${pc(m.royPct)}</td><td>${fmt(m.royShares*m.sharePrice)}</td><td style="text-align:left;font-family:var(--sans);color:var(--text3);">สิทธิ์ใช้แบรนด์ จ่ายเป็นหุ้นแทน royalty</td></tr>
     <tr class="total-row"><td>รวม (post-money)</td><td>${m.totalShares}</td><td>100%</td><td class="pos">${fmt(m.postMoney)}</td><td style="text-align:left;font-family:var(--sans);color:var(--text3);">หุ้นละ THB ${fmt(m.sharePrice)} · Founder + PR ${pc(m.controlPct)}</td></tr></tbody>`;
   document.getElementById('investor-share-note').innerHTML =
-    `<strong>นักลงทุน:</strong> หน่วยละ THB ${fmt(m.sharePrice)} = หุ้น 1 หุ้น (${fmt(m.parV)}) + เงินให้บริษัทกู้ ${fmt(m.loanPer)} = ${(100/m.totalShares).toFixed(2)}% ของบริษัท · นักลงทุนถือรวม ${pc(m.investorPct)} · ปันผลจ่ายทุกหุ้นตามสัดส่วน เงินต้นคืนตามสัดส่วนเงินกู้ (นักลงทุน ${pc(m.invLoanShare)} / founder in-kind ${pc(1-m.invLoanShare)}) · Founder จ่ายหน่วย in-kind ด้วยงานในราคาเดียวกัน`;
+    `<strong>นักลงทุน:</strong> หน่วยละ THB ${fmt(m.sharePrice)} = หุ้น 1 หุ้น (${fmt(m.parV)}) + เงินให้บริษัทกู้ ${fmt(m.loanPer)} = ${(100/m.totalShares).toFixed(2)}% ของบริษัท · นักลงทุนถือรวม ${pc(m.investorPct)} · ปันผลจ่ายทุกหุ้นตามสัดส่วน เงินต้นคืนตามสัดส่วนเงินกู้ (นักลงทุน ${pc(m.invLoanShare)} / founder ${pc(1-m.invLoanShare)}) · Founder ซื้อหน่วยด้วยเงินสดในราคาเดียวกัน`;
   document.getElementById('page-sub').textContent =
-    `ระดมทุนเงินสดสำหรับ fit-out ยิม · อาคารไม่อยู่ในการระดมทุน — บริษัทเช่าเรตโกดังเปล่าหลังนักลงทุนคืนทุน · นักลงทุน ${pc(m.investorPct)} · Founder ${pc(m.founderPct)} · Project Rock ${pc(m.kaeVinPct)}`;
+    `ระดมทุนเงินสดสำหรับ fit-out และงานระบบของยิม · อาคารไม่อยู่ในการระดมทุน — บริษัทเช่าเรตโกดังเปล่าหลังนักลงทุนคืนทุน · นักลงทุน ${pc(m.investorPct)} · Founder ${pc(m.founderPct)} · Project Rock ${pc(m.kaeVinPct)}`;
   document.getElementById('n-cf').innerHTML =
     `ลำดับเงินทุกไตรมาส: ภาษีนิติบุคคล (SME) → เงินสำรองเปลี่ยนอุปกรณ์ ${fmt(m.reserveMo)}/เดือน → ปันผล ${(m.divPct*100).toFixed(0)}% ของกำไรสุทธิ (หักค่าเสื่อม ${fmt(m.depMo)}/เดือนเพื่อคิดภาษี) → เงินสดขั้นต่ำ 600,000 → เงินสดที่เหลือคืนเงินต้น · จ่ายครั้งแรกเมื่อครบ ${m.firstQ*3} เดือน (รวมเงินช่วงก่อนหน้า) จากนั้นทุกไตรมาส · <strong>Investor payback = ปันผล + เงินต้นที่นักลงทุนได้รับจริงสะสม ครบเท่าเงินสด THB ${fmt(m.raise)}</strong> · ค่าเช่าละเว้นจนถึงจุดนั้น เริ่มเดือนถัดไป และปรับขึ้นทุก 3 ปี`;
 }
@@ -1127,8 +1124,8 @@ function renderDeck(m){
   `<div class="slide-kicker">01 · The Offer</div>
    <div class="slide-title">ข้อเสนอการลงทุน</div>
    <div class="slide-body">
-     <p>ระดมทุนเงินสด <strong>THB ${fmt(m.raise)}</strong> (${m.investorShares} หน่วย × THB ${fmt(m.sharePrice)} = หุ้น ${fmt(m.parV)} + เงินกู้ ${fmt(m.loanPer)}) สำหรับ <strong>fit-out ยิม</strong> — ผนังปีน อุปกรณ์ และการตกแต่งภายใน นักลงทุนถือหุ้น <strong>${(m.investorPct*100).toFixed(1)}%</strong> ของบริษัท</p>
-     <p>Founder ถือ ${(m.founderPct*100).toFixed(0)}% (sweat ${(m.sweatPct*100).toFixed(0)}% + ${(m.inkindPct*100).toFixed(0)}% ที่จ่ายด้วยงานก่อสร้างมูลค่า THB ${fmt(m.inkindValue)} ในราคาหุ้นเดียวกับนักลงทุน) · Project Rock ${(m.kaeVinPct*100).toFixed(0)}% = ${m.royShares} หุ้นแทน royalty แบรนด์ + ที่ปรึกษา ออกแบบผนัง และ hold selection · อาคารไม่อยู่ในการระดมทุน — บริษัทเช่าเรตโกดังเปล่า <strong>หลังนักลงทุนคืนทุน</strong></p>
+     <p>ระดมทุนเงินสด <strong>THB ${fmt(m.raise)}</strong> (${m.investorShares} หน่วย × THB ${fmt(m.sharePrice)} = หุ้น ${fmt(m.parV)} + เงินกู้ ${fmt(m.loanPer)}) สำหรับ <strong>fit-out ยิม</strong> — ผนังปีน อุปกรณ์ การตกแต่งภายใน แอร์ และไฟฟ้า นักลงทุนถือหุ้น <strong>${(m.investorPct*100).toFixed(1)}%</strong> ของบริษัท</p>
+     <p>Founder ถือ ${(m.founderPct*100).toFixed(0)}% (sweat ${(m.sweatPct*100).toFixed(0)}% + ${(m.inkindPct*100).toFixed(0)}% ซื้อด้วยเงินสด THB ${fmt(m.founderPrice)} ในราคาเดียวกับนักลงทุน) · Project Rock ${(m.kaeVinPct*100).toFixed(0)}% = ${m.royShares} หุ้นแทน royalty แบรนด์ + ที่ปรึกษา ออกแบบผนัง และ hold selection · อาคารไม่อยู่ในการระดมทุน — บริษัทเช่าเรตโกดังเปล่า <strong>หลังนักลงทุนคืนทุน</strong></p>
      <div class="num-row">
        <div class="num-item"><div class="n accent">${base.payback?'≈ '+base.payback.toFixed(1)+' ปี':'—'}</div><div class="l">Investor payback (Base ${base.visitors} คน/วัน)</div></div>
        <div class="num-item"><div class="n">${fmt(base.perUnit1)}</div><div class="l">ได้รับต่อหน่วย / ปี (Base)</div></div>
@@ -1257,9 +1254,9 @@ function renderDeck(m){
      </table>
      <div class="num-row">
        <div class="num-item"><div class="n accent">THB ${fmt(m.raise)}</div><div class="l">นักลงทุน — เงินสด (${m.investorShares} หุ้น)</div></div>
-       <div class="num-item"><div class="n">THB ${fmt(m.founderPrice)}</div><div class="l">Founder — งานก่อสร้าง in-kind (${m.inkindShares} หุ้น)</div></div>
+       <div class="num-item"><div class="n">THB ${fmt(m.founderPrice)}</div><div class="l">Founder — เงินสด (${m.inkindShares} หุ้น)</div></div>
      </div>
-     <p>ทุนทั้งหมดกลายเป็นทรัพย์สินของบริษัท — รวมระบบแอร์ ไฟฟ้า รีโนเวท และงานออกแบบที่ Founder ทำในงบ in-kind (มีเอกสารตรวจสอบได้) · เจ้าของที่ดินสร้างอาคารเปล่า ห้องน้ำ ห้องอาบน้ำ และห้องเปล่า (รวมชั้นลอย co-working) · ยิมจ่ายค่าส่วนกลางตั้งแต่เดือนแรก ค่าเช่าละเว้นจนกว่านักลงทุนจะคืนทุน · reception อยู่ในงบของยิม</p>
+     <p>ทุนทั้งหมดเป็นเงินสดและกลายเป็นทรัพย์สินของบริษัท — แอร์และไฟฟ้าจ้างผู้รับเหมาภายนอก S-2000 รับเฉพาะงานโครงสร้าง แผ่นหลังคา ผนัง และฉนวน · เจ้าของที่ดินสร้างอาคารเปล่า ห้องน้ำ ห้องอาบน้ำ และห้องเปล่า (รวมชั้นลอย co-working) · ยิมจ่ายค่าส่วนกลางตั้งแต่เดือนแรก ค่าเช่าละเว้นจนกว่านักลงทุนจะคืนทุน · reception อยู่ในงบของยิม</p>
    </div>`,
 
   // 11 — Cap table
@@ -1271,7 +1268,7 @@ function renderDeck(m){
        <tbody>
          <tr><td>นักลงทุน (เงินสด)</td><td>${m.investorShares}</td><td>${(m.investorPct*100).toFixed(1)}%</td><td>${fmt(m.investorShares*m.sharePrice)}</td></tr>
          <tr><td>Founder — sweat (อาคาร sourcing บริหาร + ค่าเช่าที่เว้นจนคืนทุน)</td><td>${m.sweatShares}</td><td>${(m.sweatPct*100).toFixed(1)}%</td><td>${fmt(m.sweatShares*m.sharePrice)}</td></tr>
-         <tr><td>Founder — in-kind (แอร์ รีโนเวท เครื่องกรองน้ำ ออกแบบยิม ระบบไฟฟ้า)</td><td>${m.inkindShares}</td><td>${(m.inkindPct*100).toFixed(1)}%</td><td>${fmt(m.inkindShares*m.sharePrice)}</td></tr>
+         <tr><td>Founder — เงินสด (ราคาเดียวกับนักลงทุน)</td><td>${m.inkindShares}</td><td>${(m.inkindPct*100).toFixed(1)}%</td><td>${fmt(m.inkindShares*m.sharePrice)}</td></tr>
          <tr><td>Project Rock — หุ้นแทน royalty แบรนด์</td><td>${m.royShares}</td><td>${(m.royPct*100).toFixed(1)}%</td><td>${fmt(m.royShares*m.sharePrice)}</td></tr>
          <tr class="total-row"><td>รวม</td><td>${m.totalShares}</td><td>100%</td><td style="color:var(--accent);font-weight:700;">${fmt(m.postMoney)}</td></tr>
        </tbody>
@@ -1305,14 +1302,14 @@ function renderDeck(m){
        <tbody>
          <tr><td>โครงสร้าง</td><td style="text-align:left;font-family:var(--sans);">บริษัทจำกัด (SPV) ดำเนินธุรกิจยิม</td></tr>
          <tr><td>ขนาดการระดมทุน</td><td style="text-align:left;font-family:var(--sans);">เงินสด THB ${fmt(m.raise)} — ${m.investorShares} หน่วย × THB ${fmt(m.sharePrice)} (หุ้น ${fmt(m.parV)} + เงินกู้ไม่มีดอกเบี้ย ${fmt(m.loanPer)}) · มูลค่ารวม THB ${fmt(m.postMoney)} · ทุนจดทะเบียน THB ${fmt(m.paidUp)}</td></tr>
-         <tr><td>สัดส่วนหุ้น</td><td style="text-align:left;font-family:var(--sans);">นักลงทุน ${(m.investorPct*100).toFixed(1)}% · Founder ${(m.founderPct*100).toFixed(1)}% (sweat ${(m.sweatPct*100).toFixed(0)}% + in-kind ${(m.inkindPct*100).toFixed(0)}%) · Project Rock ${(m.kaeVinPct*100).toFixed(1)}% — Founder + PR ${(m.controlPct*100).toFixed(0)}%</td></tr>
-         <tr><td>In-kind</td><td style="text-align:left;font-family:var(--sans);">Founder ทำระบบแอร์ ไฟฟ้า รีโนเวท และงานออกแบบ งบ THB ${fmt(m.inkindValue)} แลก ${m.inkindShares} หน่วย (ราคาเดียวกับนักลงทุน) · ถ้างานจริงเกินงบ Founder ไม่รับส่วนเกิน</td></tr>
+         <tr><td>สัดส่วนหุ้น</td><td style="text-align:left;font-family:var(--sans);">นักลงทุน ${(m.investorPct*100).toFixed(1)}% · Founder ${(m.founderPct*100).toFixed(1)}% (sweat ${(m.sweatPct*100).toFixed(0)}% + เงินสด ${(m.inkindPct*100).toFixed(0)}%) · Project Rock ${(m.kaeVinPct*100).toFixed(1)}% — Founder + PR ${(m.controlPct*100).toFixed(0)}%</td></tr>
+         <tr><td>Founder</td><td style="text-align:left;font-family:var(--sans);">ซื้อ ${m.inkindShares} หน่วยด้วยเงินสด THB ${fmt(m.founderPrice)} ราคาเดียวกับนักลงทุน ไม่มีงาน in-kind · งานระบบอาคาร THB ${fmt(m.sysValue)} ซื้อด้วยเงินสดของบริษัท</td></tr>
          <tr><td>พื้นที่ส่วนกลาง</td><td style="text-align:left;font-family:var(--sans);">อาคารเปล่า ห้องน้ำ/ห้องอาบน้ำ และห้องเปล่า (รวมชั้นลอย co-working) — เจ้าของอาคารสร้าง (ไม่อยู่ในการระดมทุน) · ยิมจ่ายค่าส่วนกลาง ค่าเช่าละเว้นจนกว่านักลงทุนจะคืนทุน · ค่าเช่าที่เว้น ≈ THB ${fmt(m.rentBase*12*(m.scenarios.find(s=>s.name==='Base')?.payback||0))} (Base) ≈ ${m.scenarios.find(s=>s.name==='Base')?.payback?(m.rentBase*12*m.scenarios.find(s=>s.name==='Base').payback/m.postMoney*100).toFixed(1):'—'}% ของมูลค่าบริษัท — ที่มาของ sweat equity</td></tr>
          <tr><td>Project Rock</td><td style="text-align:left;font-family:var(--sans);">ค่าที่ปรึกษา ออกแบบผนัง และ hold selection รวมในแพ็กเกจ · ได้หุ้นแทน royalty ${(m.royPct*100).toFixed(0)}%</td></tr>
          <tr><td>สัญญาเช่า</td><td style="text-align:left;font-family:var(--sans);">THB ${fmt(m.rentBase)}/เดือน เรตโกดังเปล่า · <strong>เริ่มเมื่อนักลงทุนคืนทุน</strong> · +${m.rentEsc}% ทุก 3 ปี · ค่าส่วนกลาง THB ${fmt(m.camMo)}/เดือน จ่ายตั้งแต่เดือน 1</td></tr>
          <tr><td>Brand licence</td><td style="text-align:left;font-family:var(--sans);">ใช้ชื่อแบรนด์ Project Rock · จ่ายเป็นหุ้น ${m.royShares} หุ้น (${(m.royPct*100).toFixed(0)}%) แทน royalty · royalty เงินสด ${m.royaltyPct}% ของรายได้</td></tr>
          <tr><td>ค่าที่ปรึกษา</td><td style="text-align:left;font-family:var(--sans);">THB ${fmt(m.consultingMo)}/เดือน (RM 2,500 retainer) — ที่ปรึกษาด้านการออกแบบผนัง อุปกรณ์ และระบบปฏิบัติการ</td></tr>
-         <tr><td>Related party</td><td style="text-align:left;font-family:var(--sans);">อาคารเช่าจากเจ้าของ (founder), งาน in-kind ของ founder และสัญญาแบรนด์/ที่ปรึกษากับ Project Rock (ผู้ถือหุ้น ${(m.kaeVinPct*100).toFixed(1)}%) — related party ระบุใน shareholders' agreement</td></tr>
+         <tr><td>Related party</td><td style="text-align:left;font-family:var(--sans);">อาคารเช่าจากเจ้าของ (founder), งานโครงสร้าง แผ่นหลังคา ผนัง และฉนวนที่จ้าง S-2000 (บริษัทของ founder) ตามราคา BOQ และสัญญาแบรนด์/ที่ปรึกษากับ Project Rock (ผู้ถือหุ้น ${(m.kaeVinPct*100).toFixed(1)}%) — related party ระบุใน shareholders' agreement</td></tr>
          <tr><td>ไทม์ไลน์</td><td style="text-align:left;font-family:var(--sans);">ปิดรอบระดมทุน → ก่อสร้าง/ติดตั้ง fit-out → เปิดบริการ ภายใน 2026</td></tr>
        </tbody>
      </table>
@@ -1442,14 +1439,14 @@ const I18N_PAIRS = [
 ["Royalty and consulting are deducted before EBITDA — borne by all shareholders pro rata · Project Rock holds {#}% = {#} discount shares + {#} shares in lieu of royalty · investors hold {#}%","Royalty และค่าที่ปรึกษาหักก่อน EBITDA — กระทบผู้ถือหุ้นทุกฝ่ายตามสัดส่วน · Project Rock ถือ {#}% = ส่วนลด {#} หุ้น + แทน royalty {#} หุ้น · นักลงทุนถือ {#}%"],
 ["Project Rock — discount","Project Rock — ส่วนลด"],["Discount given THB {#} (consultation/design waived + −{#}% walls, mats, holds)","ส่วนลดที่ให้ THB {#} (ที่ปรึกษา/ออกแบบฟรี + −{#}% ผนัง เบาะ มือจับ)"],
 ["Project Rock — in lieu of royalty","Project Rock — แทน royalty"],["Brand licence, paid in shares instead of a royalty","สิทธิ์ใช้แบรนด์ จ่ายเป็นหุ้นแทน royalty"],
-["The raise is computed live from the items below: the Founder's in-kind works buy whole shares at the same share price as investors · sweat and the royalty-swap shares are free · investors take the rest — edit any item and the whole page and the Pitch Deck update instantly","ยอดระดมทุนคำนวณอัตโนมัติจากรายการด้านล่าง: งาน in-kind ของ Founder ซื้อหุ้นเต็มที่ราคาหุ้นเดียวกับนักลงทุน · sweat และหุ้นแทน royalty เป็นหุ้นฟรี · นักลงทุนรับส่วนที่เหลือ — แก้รายการใดยอดจะอัปเดตทั้งหน้าและ Pitch Deck ทันที"],
+["The raise is computed live from the items below: the Founder's in-kind works buy whole shares at the same share price as investors · sweat and the royalty-swap shares are free · investors take the rest — edit any item and the whole page and the Pitch Deck update instantly","ยอดระดมทุนคำนวณอัตโนมัติจากรายการด้านล่าง: ทุกรายการซื้อด้วยเงินสด · Founder ซื้อหน่วยด้วยเงินสดในราคาเดียวกับนักลงทุน · sweat และหุ้นแทน royalty เป็นหุ้นฟรี · นักลงทุนรับส่วนที่เหลือ — แก้รายการใดยอดจะอัปเดตทั้งหน้าและ Pitch Deck ทันที"],
 ["· Project Rock {#}% = discount given THB {#} ({#} shares at the same price as investors) + {#} shares in lieu of brand royalty ·","· Project Rock {#}% = ส่วนลดที่ให้ THB {#} ({#} หุ้น ราคาเดียวกับนักลงทุน) + {#} หุ้นแทน royalty แบรนด์ ·"],
 ["Project Rock — wall & equipment discount (THB {#})","Project Rock — ส่วนลดงานผาและอุปกรณ์ (THB {#})"],["Project Rock — shares in lieu of brand royalty","Project Rock — หุ้นแทน royalty แบรนด์"],
 ["Consultation, design and hold selection waived {#}% · the {#}% wall-contract discount is already netted in cash in the Tecton quote · Project Rock receives {#}% in shares in lieu of royalty","ค่าที่ปรึกษา ออกแบบ และ hold selection ฟรี {#}% · ส่วนลด {#}% ของสัญญาผนังหักเป็นเงินสดในใบเสนอราคา Tecton แล้ว · Project Rock ได้หุ้นแทน royalty {#}%"],
 ["Use of the Project Rock brand · paid with {#} shares ({#}%) instead of a royalty · cash royalty {#}% of revenue","ใช้ชื่อแบรนด์ Project Rock · จ่ายเป็นหุ้น {#} หุ้น ({#}%) แทน royalty · royalty เงินสด {#}% ของรายได้"],
 ["— swapped for {#} shares instead · PR discount THB {#} = {#} shares · Cap table: Investors {#}% · Founder {#}% · Project Rock {#}%","— แลกเป็นหุ้น {#} หุ้นแทน · ส่วนลด PR THB {#} = {#} หุ้น · Cap table: นักลงทุน {#}% · Founder {#}% · Project Rock {#}%"],["🖨 Print / PDF","🖨 Print / PDF"],["Read the Pitch Deck / Investor Brief","อ่าน Pitch Deck / Investor Brief"],
 ["Investor Projection — a commercial-grade bouldering gym in Hat Yai","Investor Projection — โครงการยิมปีนหน้าผา (Bouldering) ระดับ commercial ในหาดใหญ่"],
-["Cash raise for the gym fit-out · the building is not part of the raise — the company leases it at a bare-warehouse rate after investors recoup · Investors {#}% · Founder {#}% · Project Rock {#}%","ระดมทุนเงินสดสำหรับ fit-out ยิม · อาคารไม่อยู่ในการระดมทุน — บริษัทเช่าเรตโกดังเปล่าหลังนักลงทุนคืนทุน · นักลงทุน {#}% · Founder {#}% · Project Rock {#}%"],
+["Cash raise for the gym fit-out · the building is not part of the raise — the company leases it at a bare-warehouse rate after investors recoup · Investors {#}% · Founder {#}% · Project Rock {#}%","ระดมทุนเงินสดสำหรับ fit-out และงานระบบของยิม · อาคารไม่อยู่ในการระดมทุน — บริษัทเช่าเรตโกดังเปล่าหลังนักลงทุนคืนทุน · นักลงทุน {#}% · Founder {#}% · Project Rock {#}%"],
 ["Cash raised from investors","ระดมทุนเงินสดจากนักลงทุน"],["{#} shares × {#} · {#}%","{#} หุ้น × {#} · {#}%"],["{#} shares · Founder {#}% · Project Rock {#}%","{#} หุ้น · Founder {#}% · Project Rock {#}%"],["Base Case Payback (investors)","Base Case Payback (นักลงทุน)"],["{#} yrs","{#} ปี"],["{#} visitors/day · {#}% of EBITDA · rent starts after payback","{#} คน/วัน · {#}% ของ EBITDA · ค่าเช่าเริ่มหลังคืนทุน"],["≈ {#} visitors/day","≈ {#} คน/วัน"],["rev/visit THB {#} · {#} days/yr · before rent","rev/visit THB {#} · {#} วัน/ปี · ก่อนค่าเช่า"],
 ["Structure — the deal","Structure — โครงสร้างดีล"],["🏗 Building (not part of the raise)","🏗 อาคาร (ไม่อยู่ในการระดมทุน)"],["Item","รายการ"],["Total","รวม"],["＋ Add item","＋ เพิ่มรายการ"],
 ["The building is a bare warehouse and is not part of the raise — the company leases it at a bare-warehouse rate","อาคารเป็นโกดังเปล่า ไม่อยู่ในการระดมทุน — บริษัทเช่าในเรตโกดังเปล่า"],["THB {#}/month (starts after investors recoup)","THB {#}/เดือน (เริ่มหลังนักลงทุนคืนทุน)"],["which is below the rate for an air-conditioned building (the AC system is part of the fit-out the company owns)","ซึ่งต่ำกว่าเรตอาคารติดแอร์ (ระบบแอร์เป็นส่วนหนึ่งของ fit-out ที่บริษัทเป็นเจ้าของ)"],
@@ -1502,7 +1499,7 @@ const I18N_PAIRS = [
 ["Returns & exit (liquidity)","ผลตอบแทน & ทางออก (Exit / Liquidity)"],["Dividends are the main route","เงินปันผลคือทางหลัก"],["— most of the investment is returned through dividends (base case payback ≈ {#} yrs), after which shares keep yielding","— เงินลงทุนส่วนใหญ่คืนผ่านปันผล (base case คืนทุน ≈ {#} ปี) หลังจากนั้นถือหุ้นรับ yield ต่อเนื่อง"],["Share sale","การขายหุ้น"],["— shares are transferable; existing shareholders / the company hold a right of first refusal at a pre-agreed price formula such as an EBITDA multiple or an independent valuation","— โอนหุ้นได้ โดยผู้ถือหุ้นเดิม/บริษัทมีสิทธิ์ซื้อก่อน (right of first refusal) ที่สูตรราคาตกลงล่วงหน้า เช่น EBITDA multiple หรือการประเมินมูลค่าโดยอิสระ"],["Lock-up {#}–{#} yrs","Lock-up {#}–{#} ปี"],["— through the ramp-up period for company stability","— ช่วง ramp-up เพื่อความมั่นคงของบริษัท"],["— if a buyer takes the whole business, every share gets the same terms","— หากมีผู้ซื้อทั้งกิจการ ทุกหุ้นได้เงื่อนไขเดียวกัน"],["No forced buy-back","ไม่มี forced buy-back"],["— the Founder has no obligation to repurchase shares (no put option)","— Founder ไม่มีภาระผูกพันต้องซื้อหุ้นคืน (ไม่มี put option)"],["All terms will be set out in a shareholders' agreement prepared by legal counsel","เงื่อนไขทั้งหมดจะระบุใน shareholders' agreement ที่จัดทำโดยที่ปรึกษากฎหมาย"],
 ["Terms & timeline","เงื่อนไขและไทม์ไลน์"],["Structure","โครงสร้าง"],["A limited company (SPV) operating the gym","บริษัทจำกัด (SPV) ดำเนินธุรกิจยิม"],["Raise size","ขนาดการระดมทุน"],["Cash THB {#} — {#} shares × THB {#} (post-money THB {#})","เงินสด THB {#} — {#} หุ้น × THB {#} (post-money THB {#})"],["Shareholding","สัดส่วนหุ้น"],["Investors {#}% · Founder {#}% (sweat {#}% + in-kind {#}%) · Project Rock {#}% — Founder + PR {#}%","นักลงทุน {#}% · Founder {#}% (sweat {#}% + in-kind {#}%) · Project Rock {#}% — Founder + PR {#}%"],
 ["The Founder builds the AC, renovation works and water filter worth THB {#} and transfers them to the company at cost for {#} shares (same share price as investors)","Founder สร้างแอร์ งานรีโนเวท เครื่องกรองน้ำ มูลค่า THB {#} โอนเข้าบริษัทในราคาต้นทุน แลกหุ้น {#} หุ้น (ราคาหุ้นเดียวกับนักลงทุน)"],["Common areas","พื้นที่ส่วนกลาง"],["Toilets/showers + hold-washing room + co-working mezzanine — built and owned by the building owner (not part of the raise); the gym uses them rent-free until investors recoup · rent waived ≈ THB {#} (Base) ≈ {#}% of company value — the basis for the sweat equity","ห้องน้ำ/ห้องอาบน้ำ + ห้องล้าง holds + ชั้นลอย co-working — เจ้าของอาคารสร้างและเป็นเจ้าของ (ไม่อยู่ในการระดมทุน) ยิมใช้โดยไม่มีค่าเช่าจนกว่านักลงทุนจะคืนทุน · ค่าเช่าที่เว้น ≈ THB {#} (Base) ≈ {#}% ของมูลค่าบริษัท — ที่มาของ sweat equity"],
-["Project Rock discount","ส่วนลด Project Rock"],["−{#}% on walls, steel, holds, mats and volumes = saves THB {#}","−{#}% บนงานผนัง โครงเหล็ก มือจับ เบาะ volumes = ประหยัด THB {#}"],["Lease","สัญญาเช่า"],["THB {#}/month at a bare-warehouse rate ·","THB {#}/เดือน เรตโกดังเปล่า ·"],["starts when investors recoup","เริ่มเมื่อนักลงทุนคืนทุน"],["· +{#}% every {#} yrs · CAM fee THB {#}/month paid from month {#}","· +{#}% ทุก {#} ปี · ค่าส่วนกลาง THB {#}/เดือน จ่ายตั้งแต่เดือน {#}"],["Use of the Project Rock brand · royalty {#}% of gross revenue","ใช้ชื่อแบรนด์ Project Rock · royalty {#}% ของรายได้รวม"],["THB {#}/month (RM {#} retainer) — advisory on wall design, equipment and operating systems","THB {#}/เดือน (RM {#} retainer) — ที่ปรึกษาด้านการออกแบบผนัง อุปกรณ์ และระบบปฏิบัติการ"],["Building leased from its owner (the founder), the founder's in-kind works, and the brand / advisory contracts with Project Rock (a {#}% shareholder) — related parties disclosed in the shareholders' agreement","อาคารเช่าจากเจ้าของ (founder), งาน in-kind ของ founder และสัญญาแบรนด์/ที่ปรึกษากับ Project Rock (ผู้ถือหุ้น {#}%) — related party ระบุใน shareholders' agreement"],["Timeline","ไทม์ไลน์"],["Close the round → build / install the fit-out → open within {#}","ปิดรอบระดมทุน → ก่อสร้าง/ติดตั้ง fit-out → เปิดบริการ ภายใน {#}"],
+["Project Rock discount","ส่วนลด Project Rock"],["−{#}% on walls, steel, holds, mats and volumes = saves THB {#}","−{#}% บนงานผนัง โครงเหล็ก มือจับ เบาะ volumes = ประหยัด THB {#}"],["Lease","สัญญาเช่า"],["THB {#}/month at a bare-warehouse rate ·","THB {#}/เดือน เรตโกดังเปล่า ·"],["starts when investors recoup","เริ่มเมื่อนักลงทุนคืนทุน"],["· +{#}% every {#} yrs · CAM fee THB {#}/month paid from month {#}","· +{#}% ทุก {#} ปี · ค่าส่วนกลาง THB {#}/เดือน จ่ายตั้งแต่เดือน {#}"],["Use of the Project Rock brand · royalty {#}% of gross revenue","ใช้ชื่อแบรนด์ Project Rock · royalty {#}% ของรายได้รวม"],["THB {#}/month (RM {#} retainer) — advisory on wall design, equipment and operating systems","THB {#}/เดือน (RM {#} retainer) — ที่ปรึกษาด้านการออกแบบผนัง อุปกรณ์ และระบบปฏิบัติการ"],["Building leased from its owner (the founder), the founder's in-kind works, and the brand / advisory contracts with Project Rock (a {#}% shareholder) — related parties disclosed in the shareholders' agreement","อาคารเช่าจากเจ้าของ (founder), งานโครงสร้าง แผ่นหลังคา ผนัง และฉนวนที่จ้าง S-2000 (บริษัทของ founder) ตามราคา BOQ และสัญญาแบรนด์/ที่ปรึกษากับ Project Rock (ผู้ถือหุ้น {#}%) — related party ระบุใน shareholders' agreement"],["Timeline","ไทม์ไลน์"],["Close the round → build / install the fit-out → open within {#}","ปิดรอบระดมทุน → ก่อสร้าง/ติดตั้ง fit-out → เปิดบริการ ภายใน {#}"],
 ["Every key assumption — on the table","สมมติฐานหลักทั้งหมด — อยู่บนโต๊ะ"],["= day pass {#} + gear rental at attach rates · walk-in {#}% · membership {#}/month · open {#} days/yr","= day pass {#} + gear rental ตาม attach rate · walk-in {#}% · สมาชิก {#}/เดือน · เปิด {#} วัน/ปี"],["THB {#}/yr","THB {#}/ปี"],["+ consulting {#}/month + CAM {#}/month → first-year OPEX","+ ค่าที่ปรึกษา {#}/เดือน + ค่าส่วนกลาง {#}/เดือน → OPEX ปีแรก"],["· rent {#}/month starts after investors recoup (+{#}% every {#} yrs)","· ค่าเช่า {#}/เดือน เริ่มหลังนักลงทุนคืนทุน (+{#}% ทุก {#} ปี)"],["Brand royalty","Royalty ค่าแบรนด์"],["— deducted before EBITDA · wall-scope discount {#}% · Cap table: Investors {#}% · Founder {#}% · Project Rock {#}%","— หักก่อน EBITDA · ส่วนลดงานผนัง {#}% · Cap table: นักลงทุน {#}% · Founder {#}% · Project Rock {#}%"],["Scenarios: Conservative {#} · Base {#} · Good {#} · Strong {#} visitors/day · Break-even ≈ {#} visitors/day","Scenarios: Conservative {#} · Base {#} · Good {#} · Strong {#} คน/วัน · Break-even ≈ {#} คน/วัน"],["Investor payback = {#}% of cumulative EBITDA against THB {#} (interpolated in the crossing year)","Payback นักลงทุนคิดจาก {#}% ของ EBITDA สะสม เทียบกับ THB {#} (interpolate ในปีที่ข้ามเส้น)"],["Revenue is held flat every year in the model (no growth assumed) — upside from monthly members, events and market growth is not counted","รายได้คงที่ทุกปีในโมเดล (ไม่ assume การเติบโต) — upside จากสมาชิกรายเดือน กิจกรรม และการเติบโตของตลาดไม่ได้ถูกนับ"],["Every number in this deck is computed live from the same model as the Projection page — change an assumption and see the result instantly","ทุกตัวเลขในเด็คนี้คำนวณสดจากโมเดลเดียวกับหน้า Projection — ปรับสมมติฐานแล้วดูผลได้ทันที"],["The ask (cash)","The ask (เงินสด)"],["This document is a projection, not a promise of returns","เอกสารนี้เป็นประมาณการ ไม่ใช่คำมั่นเรื่องผลตอบแทน"],
 ["← Previous","← ก่อนหน้า"],["Next →","ถัดไป →"],["← Back to Projection","← กลับหน้า Projection"],
 ];

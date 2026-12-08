@@ -24,7 +24,7 @@ function pitchValues(){
   const keep=SCENARIOS; try{ SCENARIOS=[30,25].map(v=>({name:'x'+v,visitors:v})); const mx=computeModel();
     mx.scenarios.forEach(s=>{V['x'+s.visitors+'_pb']=s.payback===null?99:s.payback; V['x'+s.visitors+'_yield']=s.investor1/mx.raise; V['x'+s.visitors+'_ebitda']=s.ebitda1;}); } finally { SCENARIOS=keep; }
   const fo=(RAISE.buckets.find(x=>x.key==='fitout')||{items:[]}).items; fo.forEach((r,i)=>V['fit.'+i]=effAmt(r));
-  V.capTotal=m.capitalPool; V.inkindShown=m.inkindShares*m.sharePrice; V.reserve=m.raise-m.cashNeed; V.freeShares=m.sweatShares+m.kaeVinShares;
+  V.capTotal=m.capitalPool; V.inkindShown=m.inkindShares*m.sharePrice; V.reserve=m.contingency; V.founderCash=m.founderPrice; V.sysValue=m.sysValue; V.freeShares=m.sweatShares+m.kaeVinShares;
   V.wallPct=m.buckets[0].total/V.capTotal; V.equipPct=m.buckets[1].total/V.capTotal; V.fitPct=m.buckets[2].total/V.capTotal; V.inkindPct2=V.inkindShown/V.capTotal; V.reservePct=V.reserve/V.capTotal;
   V.rent2=m.rentMoY(4); V.visPeople=V.b_visYear/4; V.visPct=V.visPeople/741771; V.staffPer6=(+RAISE.opexMonthly[0].amt||0)/6;
   S.forEach((s,i)=>{ if(s.payback==null) V['scenarios.'+i+'.payback']=99; }); if(b.payback==null) V['b.payback']=99;
