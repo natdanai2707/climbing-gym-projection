@@ -76,7 +76,12 @@ def sn101(P):
     B = {b['group']: b for b in SN['branches']}
     br = [(list(B)[0], [(16.6, 93.0), (11.0, 93.0), (11.0, 89.2)]), (list(B)[1], [(16.6, 95.0), (16.6, 96.8), (11.2, 96.8), (11.2, 108.0)]),
           (list(B)[2], [(11.0, 93.0), (10.66, 93.0), (10.66, 90.2), (7.6, 90.2), (7.6, 92.6)])]
-    for k, pts in br: pipe(s, V, pts, 'MED', f"Ø {B[k]['nom']}", pl, at=0.5)
+    for k, pts in br:
+        pipe(s, V, pts, 'MED', f"Ø {B[k]['nom']}", pl, at=0.5)
+        a0, a1 = np.array(pts[0], float), np.array(pts[1], float); u = (a1 - a0) / np.linalg.norm(a1 - a0)
+        gv(s, V, tuple(a0 + u * 0.6), u)
+    hb = list(B)[3]; pipe(s, V, [(18.0, pump[1]), (18.0, 84.0)], 'MED', f"Ø {B[hb]['nom']} ก๊อกสนาม 2 จุด", pl, at=1.0)
+    gv(s, V, (18.0, pump[1] - 0.8), np.array([0.0, -1.0])); V.circle((18.0, 84.0), 0.3, 'MED')
     for f in P['sanitary_fixtures'].values():
         for k, pts in f.items():
             if isinstance(pts, list):
@@ -84,37 +89,56 @@ def sn101(P):
     s.view_title(26, 104, 'ผังระบบน้ำประปา', '1:200', num='1'); s.north(120, 72, ang=-90); s.scale_bar(26, 92, 200)
     rows = [[b['group'], str(b['wsfu']), f"{b['q_ls']}", f"{b['nom']}", f"{b['v']}"] for b in SN['branches']]
     yy = s.table(140, 104, [('กลุ่มท่อแยก', 56, 'l'), ('WSFU', 14, 'c'), ('ล./วินาที', 18, 'c'), ('Ø มม.', 14, 'c'), ('ม./วินาที', 18, 'c')], rows, h=2.0)
-    notes(s, 140, yy - 6, ['หมายเหตุ', '1. เส้นประ = ท่อฝังดิน เส้นเต็ม = ท่อเดินลอยในอาคาร สูง +3.40 ใต้ฝ้าห้องน้ำ / จุดดำ = จุดต่อสุขภัณฑ์', '2. ประตูน้ำ (gate valve) ต้นทางทุกกลุ่มท่อแยก + ทุกห้อง / check valve หลังปั๊ม',
+    notes(s, 140, yy - 6, ['หมายเหตุ', '1. เส้นประ = ท่อฝังดิน เส้นเต็ม = ท่อเดินลอยในอาคาร สูง +3.40 ใต้ฝ้าห้องน้ำ / จุดดำ = จุดต่อสุขภัณฑ์', '2. สามเหลี่ยมคู่บนท่อ = ประตูน้ำ (gate valve) ต้นทางทุกกลุ่มท่อแยก + ทุกห้อง / check valve หลังปั๊ม / ก๊อกสนาม 2 จุดที่ลานหลังอาคาร',
         '3. รายละเอียดผังขยายห้องน้ำ A-401 A-402 / ไอโซเมตริก SN-201'], w=200)
     for r in ('A-401', 'A-402', 'SN-201'): s.ref(r)
     return s
 
 # ------------------------------------------------------------------ SN-102 waste
 def runs(P):
-    out = []
-    for r in P['SN']['soil']:
-        m = re.search(r'\(([-\d.]+), ([-\d.]+)\)', r['run']); out.append((r, (float(m.group(1)), float(m.group(2)))))
-    return out
+    return [(r, tuple(r['at'])) for r in P['SN']['soil']]
+
+def gv(s, V, p, u, w=1.6):
+    """Gate valve: two triangles tip to tip on the pipe."""
+    q = np.array(V.P(tuple(p))); d = np.array(V.P(tuple(np.add(p, u)))) - q; d = d / np.linalg.norm(d); n = np.array([-d[1], d[0]])
+    for sg in (-1, 1): s.pline([tuple(q), tuple(q + sg * d * w + n * w * 0.6), tuple(q + sg * d * w - n * w * 0.6)], 'MED', True)
+
+WASTE = ('LAV', 'UR', 'SH', 'MS', 'FD')
 
 def sn102(P):
     s, V = sn_plan('SN-102', 'ผังระบบน้ำเสีย และถังบำบัด', P)
-    SN = P['SN']; st = SN['septic']; pl = []
-    sx, sy = st['at']
+    SN = P['SN']; st = SN['septic']; ic = st['ic']; pl = []
+    sx, sy = st['at']; ix, iy = ic['at']
     for i in range(st['n']): V.pline([(sx - 1.0, sy - 2.6 + i * 2.7), (sx + 1.0, sy - 2.6 + i * 2.7), (sx + 1.0, sy - 0.2 + i * 2.7), (sx - 1.0, sy - 0.2 + i * 2.7)], 'MED', True)
-    place(s, V.P((sx, sy)), f"ถังบำบัด aerobic {st['n']} x {st['each']:.0f} ลบ.ม.", 2.0, pl, [(14, 0), (0, -10), (0, 10)], bold=True, kind='tag')
-    for r, (x, y) in runs(P):
-        pts = [(x, y), (17.6, y), (17.6, sy - 1.4), (sx - 1.0, sy - 1.4)] if abs(y - sy) > 0.5 else [(x, y), (sx - 1.0, y)]
-        pipe(s, V, pts, 'THICK', f"Ø 100 1:10 IL {D.fmt_lv(r['inv_tank'])}", pl, at=0.3)
-        q = V.P((x, y)); s.circle(q, 1.2, 'MED')
-    for p in P['sanitary_fixtures']['FD']['fixed']:
-        q = V.P(tuple(p)); s.circle(q, 1.0, 'THIN'); s.line((q[0] - 0.7, q[1]), (q[0] + 0.7, q[1]), 'THIN')
-    pipe(s, V, [(sx + 1.0, sy), (20.6, sy), (20.6, 117.9)], 'HIDDEN', 'น้ำทิ้งหลังบำบัด Ø 100', pl, at=0.6)
+    place(s, V.P((sx, sy)), f"ถังบำบัด aerobic {st['n']} x {st['each']:.0f} ลบ.ม. ท่อเข้า IL {D.fmt_lv(st['inlet_inv'])}", 2.0, pl, [(0, -8), (0, 8)], bold=True, kind='tag')
+    q = V.P((ix, iy)); s.rect(q[0] - 1.5, q[1] - 1.5, 3, 3, 'MED'); s.line((q[0] - 1.5, q[1] - 1.5), (q[0] + 1.5, q[1] + 1.5), 'THIN')
+    place(s, q, f"{ic['id']} ก้น {D.fmt_lv(ic['bottom'])}", 2.0, pl, [(0, 4), (0, -4)], kind='tag')
+    V.line((ix + 0.3, iy), (sx - 1.0, iy), 'THICK')
+    R = runs(P); lanes = sorted(range(len(R)), key=lambda i: R[i][1][1])
+    for k, (r, (x, y)) in enumerate(R):
+        ly = iy + (lanes.index(k) - (len(R) - 1) / 2) * 0.35
+        pts = [(x, y), (16.9 - 0.25 * lanes.index(k), y), (16.9 - 0.25 * lanes.index(k), ly), (ix - 0.3, ly)]
+        pipe(s, V, pts, 'THICK')
+        q = V.P((x, y)); s.circle(q, 1.2, 'MED'); s.circle(q, 0.6, 'THIN', fillc='#000')
+        place(s, q, f"S{k + 1}", 2.0, pl, [(-3.5, 2.5), (3.5, 2.5), (-3.5, -2.5), (3.5, -2.5)], bold=True, kind='tag')
+    # waste (grey) Ø 75 1:50: each fixture -> nearest soil run start, orthogonal
+    first = True
+    for g in WASTE:
+        for k, pts_ in P['sanitary_fixtures'].get(g, {}).items():
+            if not isinstance(pts_, list): continue
+            for p_ in pts_:
+                r = min(R, key=lambda rr: abs(rr[1][0] - p_[0]) + abs(rr[1][1] - p_[1]))[1]
+                V.pline([tuple(p_), (p_[0], r[1]), r], 'HIDDEN')
+                if g == 'FD': q = V.P(tuple(p_)); s.circle(q, 1.0, 'THIN'); s.line((q[0] - 0.7, q[1]), (q[0] + 0.7, q[1]), 'THIN')
+    eo = (sx, sy + 2.8); pipe(s, V, [eo, (sx, 103.6), (17.7, 103.6)], 'MED', 'ปั๊มน้ำทิ้ง 0.4 kW ท่อ PE Ø 50 ขึ้นรางระบายน้ำ (SN-103)', pl, at=0.5)
     s.view_title(26, 104, 'ผังระบบน้ำเสีย', '1:200', num='1'); s.north(120, 72, ang=-90); s.scale_bar(26, 92, 200)
-    rows = [[r['run'], f"{r['L']}", r['slope'], D.fmt_lv(r['inv_start']), D.fmt_lv(r['inv_tank']), f"{r['depth_below_site']:.2f}"] for r in SN['soil']]
-    yy = s.table(140, 104, [('แนวท่อส้วม', 66, 'l'), ('ยาว ม.', 14, 'c'), ('ลาด', 12, 'c'), ('IL ต้น', 16, 'c'), ('IL ถัง', 16, 'c'), ('ลึกจากลาน', 18, 'c')], rows, h=2.0, wrap=True)
-    notes(s, 140, yy - 6, ['หมายเหตุ', '1. เส้นหนา = ท่อส้วม PVC 8.5 Ø 100 มม. ลาด 1:10 ฝังใต้พื้น / วงกลม = จุดต่อโถส้วมกลุ่มแรก / วงกลมขีด = floor drain Ø 75 ลาด 1:50',
-        f"2. ถังบำบัดฝังดินหลังอาคาร ท่อเข้า IL {D.fmt_lv(st['inlet_inv'])} ฐานคอนกรีตตามผู้ผลิต + ท่อระบายอากาศ / ฝาเปิดดูดตะกอนเข้าถึงได้", '3. ท่ออากาศ Ø 50 ขึ้นเหนือหลังคา (SN-201)'], w=200)
-    s.ref('SN-201')
+    rows = [[f"S{i + 1} {r['run']}", f"{r['L']}", r['slope'], D.fmt_lv(r['inv_start']), D.fmt_lv(r['inv_tank']), f"{r['depth_below_site']:.2f}"] for i, r in enumerate(SN['soil'])]
+    rows.append([f"{ic['id']} → ถังบำบัด", f"{sx - 1.0 - ix:.1f}", '1:10', D.fmt_lv(ic['out_inv']), D.fmt_lv(st['inlet_inv']), f"{0.2 - st['inlet_inv']:.2f}"])
+    yy = s.table(140, 104, [('แนวท่อส้วม', 50, 'l'), ('ยาว ม.', 14, 'c'), ('ลาด', 12, 'c'), ('IL ต้น', 16, 'c'), ('IL ปลาย', 16, 'c'), ('ลึกจากลาน', 18, 'c')], rows, h=2.0, wrap=True)
+    notes(s, 140, yy - 6, ['หมายเหตุ', '1. เส้นหนา = ท่อส้วม PVC 8.5 Ø 100 มม. ลาด 1:10 ฝังใต้พื้น แยก 4 แนวลงบ่อ IC-1 (ท่อที่สูงกว่าต่อแบบ drop) / วงกลม = ต้นท่อ + ท่ออากาศ VTR Ø 50 / S1-S4 ดูตาราง',
+        '2. เส้นประ = ท่อน้ำทิ้ง PVC Ø 75 มม. ลาด 1:50 จากอ่าง โถปัสสาวะ ฝักบัว floor drain (วงกลมขีด) ต่อเข้าท่อส้วมที่ต้นท่อ ผ่านดักกลิ่น',
+        f"3. ถังบำบัดฝังดินหลังอาคาร ท่อเข้า IL {D.fmt_lv(st['inlet_inv'])} ท่อออก IL {D.fmt_lv(st['outlet_inv'])} ต่ำกว่ารางระบายน้ำ: ใช้ถังรุ่นมีปั๊มน้ำทิ้งในตัว / ฝาเปิดดูดตะกอนเข้าถึงได้"], w=200)
+    s.ref('SN-201'); s.ref('SN-103')
     return s
 
 # ------------------------------------------------------------------ SN-103 rain
@@ -123,9 +147,13 @@ def sn103(P):
     V = D.plan_view(s, 200, oy=258, x_top=-7.6)
     D.grids(s, V); D.envelope(s, V)
     SN = P['SN']; pl = []
+    allp = sorted({tuple(p) for r in SN['rain'] for p in r['dps']}, key=lambda p: (p[0] > 6.0, p[1]))
+    ids = {p: f"DP{i + 1}" for i, p in enumerate(allp)}
     for r in SN['rain']:
+        r['dp_ids'] = sorted((ids[tuple(p)] for p in r['dps']), key=lambda x: int(x[2:]))
         for p in r['dps']:
-            q = V.P(tuple(p)); s.circle(q, 1.4, 'MED'); s.circle(q, 0.5, 'THIN', fillc='#000')
+            q = V.P(tuple(p)); s.circle(q, 1.4, 'MED'); s.circle(q, 0.5, 'THIN', fillc='#000'); pl.append((q[0] - 1.6, q[1] - 1.6, q[0] + 1.6, q[1] + 1.6))
+            place(s, q, ids[tuple(p)], 2.0, pl, [(0, -4.0), (0, 4.0), (4.5, -3), (-4.5, -3)], kind='tag')
     gx = P['gx']; y0, y1 = 67.58, 117.63
     for x in (gx['A'] + 0.3, gx['B'] - 0.3): V.line((x, y0), (x, y1), 'THIN')
     ch = [(-6.0, y0 - 0.5), (17.7, y0 - 0.5), (17.7, y1 + 0.5), (-6.0, y1 + 0.5)]
@@ -133,11 +161,18 @@ def sn103(P):
     V.line(ch[0], ch[1], 'THICK'); V.line(ch[2], ch[3], 'THICK')
     o = SN['storm']['outfall']['at']
     for yy_ in (y0 - 0.5, y1 + 0.5): V.line((-6.0, yy_), (-7.4, yy_), 'HIDDEN')
-    place(s, V.P((-6.6, y1 + 0.5)), 'PVC Ø 200 ลอดทางเดิน → รางสาธารณะ', 2.0, pl, [(0, 11), (0, -4)], kind='tag')
-    place(s, V.P((-6.6, y0 - 0.5)), 'PVC Ø 200 ลอดทางเดิน → รางสาธารณะ', 2.0, pl, [(0, 11), (0, -4)], kind='tag')
+    hp = (17.7, (y0 + y1) / 2); Lr = 17.7 - (-6.0); Ls = (y1 - y0) / 2 + 0.5
+    il_hp = 0.2 - 0.30; il_c = il_hp - Ls / 300; il_o = il_c - Lr / 300
+    for pt, il in ((hp, il_hp), ((17.7, y0 - 0.5), il_c), ((17.7, y1 + 0.5), il_c), ((-6.0, y0 - 0.5), il_o), ((-6.0, y1 + 0.5), il_o)):
+        q = V.P(pt); s.circle(q, 0.6, 'THIN', fillc='#000')
+        c = [(-14, 0), (14, 0)] if pt[1] < hp[1] else [(14, 0), (-14, 0)]
+        place(s, q, f"ท้องราง {D.fmt_lv(il)}", 2.0, pl, ([(0, -4.5), (0, 4.5)] if pt[0] > 0 and pt is not hp else []) + c + [(0, -4.5)], kind='tag')
+    for yy_ in (y1 + 0.5, y0 - 0.5):
+        q0 = V.P((-7.4, yy_)); q = place(s, q0, f"PVC Ø 200 ลอดทางเดิน ลาด 1:100 → รางสาธารณะ (ท้องท่อ {D.fmt_lv(il_o - 0.05)})", 2.0, pl, [(-30 if yy_ > hp[1] else 30, 9)], kind='tag')
+        s.line(q0, (q0[0], q[1] - 1.8), 'THIN')
     s.view_title(26, 104, 'ผังระบบระบายน้ำฝน', '1:200', num='1'); s.north(120, 72, ang=-90); s.scale_bar(26, 92, 200)
-    rows = [[r['side'], r['face'], f"{r['A']:.0f}", f"{r['Q']:.2f}", f"{r['dp']} x Ø {r['dp_nom']}", f"{r['ur']:.2f}"] for r in SN['rain']]
-    yy = s.table(140, 104, [('แนว', 10, 'c'), ('พื้นที่หลังคา', 92, 'l'), ('ตร.ม.', 14, 'c'), ('ล./วินาที', 16, 'c'), ('ท่อลง', 22, 'c'), ('UR ราง', 14, 'c')], rows, h=2.0, wrap=True)
+    rows = [[r['side'], r['face'], f"{r['A']:.0f}", f"{r['Q']:.2f}", f"{r['dp']} x Ø {r['dp_nom']} ({' '.join(r['dp_ids'])})", f"{r['ur']:.2f}"] for r in SN['rain']]
+    yy = s.table(140, 104, [('แนว', 10, 'c'), ('พื้นที่หลังคา', 78, 'l'), ('ตร.ม.', 14, 'c'), ('ล./วินาที', 16, 'c'), ('ท่อลง', 36, 'c'), ('UR ราง', 14, 'c')], rows, h=2.0, wrap=True)
     notes(s, 140, yy - 6, ['หมายเหตุ', f"1. {SN['rain'][0]['gutter']} ภายในหลัง parapet ท่อลง PVC 8.5 Ø 100 มม. ยึดเสาทุก 1.50 ม. ลงรางยู", f"2. {SN['storm']['pipe']} (Q {SN['storm']['Q_total']} ล./วินาที UR {SN['storm']['ur']})",
         '3. ช่องน้ำล้นปลายรางทุกช่วง (A-601 D1)'], w=200)
     s.ref('A-601')
@@ -162,11 +197,12 @@ def sn201(P):
     s.view_title(26, 168, 'ไดอะแกรมระบบน้ำเสีย (ไม่ตามมาตราส่วน)', '-', num='2')
     y = 128; st = SN['septic']
     for i, (r, _) in enumerate(runs(P)):
-        yy = y + 18 - i * 12; box(s, 70, yy, 80, 8, r['run']); s.line((110, yy), (190, yy - 4 - i * 0.5), 'THICK')
+        yy = y + 18 - i * 12; box(s, 70, yy, 80, 8, f"S{i + 1} {r['run']}"); s.line((110, yy), (186, yy - 4 - i * 0.5), 'THICK')
         s.text(150, yy + 1.2, f"Ø 100 ลาด {r['slope']} ยาว {r['L']} ม. IL {D.fmt_lv(r['inv_tank'])}", 2.0, ha='c', va='b', kind='tag')
-    s.line((190, y + 20), (190, y - 22), 'THICK')
-    box(s, 225, y, 60, 12, f"ถังบำบัด {st['n']} x {st['each']:.0f} ลบ.ม."); s.line((190, y), (195, y), 'THICK')
-    s.line((255, y), (280, y), 'HIDDEN'); box(s, 305, y, 46, 10, 'บ่อพัก → รางสาธารณะ')
+    s.rect(186, y - 24, 8, 46, 'THICK'); s.text(190, y + 24, f"{st['ic']['id']} (drop)", 2.0, ha='c', va='b', bold=True, kind='tag')
+    s.line((194, y), (225 - 30, y), 'THICK')
+    box(s, 225, y, 60, 12, f"ถังบำบัด {st['n']} x {st['each']:.0f} ลบ.ม."); s.text(225, y - 9, f"เข้า IL {D.fmt_lv(st['inlet_inv'])} ออก IL {D.fmt_lv(st['outlet_inv'])}", 2.0, ha='c', va='m', kind='tag')
+    s.line((255, y), (268, y), 'HIDDEN'); box(s, 305, y, 74, 10, 'ปั๊มน้ำทิ้งในถัง → PE Ø 50 → รางระบายน้ำ')
     s.line((70, y + 22), (70, y + 34), 'MED'); s.text(72, y + 30, 'ท่ออากาศ Ø 50 เหนือหลังคา 0.30 ม.', 2.0, va='m', kind='note')
     s.para(26, 70, f"หมายเหตุ: ท่ออากาศทุกกลุ่มส้วม {SN['vent']} / บ่อตรวจทุกจุดเลี้ยว / น้ำทิ้ง floor drain และอ่างล้างมือ ต่อเข้าถังบำบัดร่วมกัน (ระบบรวม) ตามกฎกระทรวง ไม่ปล่อยลงรางระบายน้ำโดยตรง", 300, 2.0, kind='note')
     return s

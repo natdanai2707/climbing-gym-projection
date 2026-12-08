@@ -54,7 +54,7 @@ def run():
                   main=f'ท่อ PPR PN20 / PVC 13.5 Ø {main_nom} มม. จากปั๊มเข้าห้องน้ำ', v=main_v)
     # branches: each toilet group gets its own branch sized by its own WSFU
     groups = {'ชาย (R09)': cnt['WC_men'] * 5 + cnt['UR'] * 3 + cnt['LAV_men'] * 2 + 3 * 4, 'หญิง (R10 + R11)': cnt['WC_women'] * 5 + cnt['LAV_women'] * 2 + 3 * 4,
-              'ผู้พิการ + แม่บ้าน (R06 R07)': 5 + 2 + 3}
+              'ผู้พิการ + แม่บ้าน (R06 R07)': 5 + 2 + 3, 'ก๊อกสนาม 2 จุด (หลังอาคาร)': 2 * WSFU['HB']}
     branches = []
     for k, w in groups.items():
         qq = gpm(w) * 0.0631; nom, v = pipe_for(qq); branches.append(dict(group=k, wsfu=w, q_ls=round(qq, 2), nom=nom, v=v))
@@ -63,19 +63,20 @@ def run():
     dfu_waste = nLAV * DFU['LAV'] + cnt['SH'] * DFU['SH'] + cnt['MS'] * DFU['MS'] + 7 * DFU['FD']
     septic_at = [19.3, 99.5]
     ffl = P['levels']['ffl']['z']; inv0 = ffl - 0.35
-    runs = {'ส้วมผู้พิการ (6.79, 92.87)': (6.79, 92.87), 'ส้วมชาย ตัวแรก (12.73, 91.24)': (12.73, 91.24), 'ส้วมหญิง (12.73, 98.06)': (12.73, 98.06),
-            'ส้วมหญิงส่วนต่อ ตัวไกลสุด (13.11, 108.0)': (13.11, 108.0)}
+    ic = [17.9, septic_at[1]]          # inspection / junction chamber IC-1 outside rear wall; 4 soil runs drop in separately
+    runs = [('ส้วมผู้พิการ R07', (6.79, 92.87)), ('ส้วมชาย R09', (12.73, 91.24)), ('ส้วมหญิง R10', (12.73, 98.06)), ('ส้วมหญิงส่วนต่อ R11', (13.11, 108.0))]
     soil = []
-    for k, (x, y) in runs.items():
-        L = abs(septic_at[0] - x) + abs(septic_at[1] - y); inv = inv0 - L / 10
-        soil.append(dict(run=k, L=round(L, 1), slope='1:10', inv_start=round(inv0, 2), inv_tank=round(inv, 2), depth_below_site=round(P['levels']['site']['z'] - inv, 2)))
+    for k, (x, y) in runs:
+        L = abs(ic[0] - x) + abs(ic[1] - y); inv = inv0 - L / 10
+        soil.append(dict(run=k, at=[x, y], L=round(L, 1), slope='1:10', inv_start=round(inv0, 2), inv_tank=round(inv, 2), depth_below_site=round(P['levels']['site']['z'] - inv, 2)))
     deepest = min(s['inv_tank'] for s in soil)
+    ic_out = round(deepest - 0.05, 2); tank_in = round(ic_out - (septic_at[0] - 1.0 - ic[0]) / 10, 2)
     Qww = 0.8 * Qd
     sept_req = max(Qww * 1.0, 4.0)        # aerobic packaged: HRT >= 24 h on average flow
     sept_n = math.ceil(sept_req / 8.0)
-    septic = dict(Q=round(Qww, 1), V_req=round(sept_req, 1), n=sept_n, each=8.0, inlet_inv=round(deepest, 2), at=septic_at, type=S['septic']['type'],
+    septic = dict(Q=round(Qww, 1), V_req=round(sept_req, 1), n=sept_n, each=8.0, inlet_inv=tank_in, ic=dict(id='IC-1', at=ic, size='0.60 x 0.60 ม. ค.ส.ล. ฝาเหล็กหล่อ', out_inv=ic_out, bottom=round(ic_out - 0.10, 2)), outlet_inv=round(tank_in - 0.10, 2), at=septic_at, type=S['septic']['type'],
                   effluent=f"BOD ออก ≤ {S['septic']['bod_out_limit']} มก./ล. (ประกาศ ทส. มาตรฐานน้ำทิ้งอาคาร)",
-                  outlet='น้ำทิ้งหลังบำบัด → บ่อพักท่อระบายน้ำฝนหลังอาคาร → รางระบายน้ำสาธารณะ')
+                  outlet='น้ำทิ้งหลังบำบัด ท้องท่อต่ำกว่ารางระบายน้ำ: ใช้ถังรุ่นมีปั๊มน้ำทิ้งในช่องสุดท้าย 0.4 kW ส่งท่อ PE Ø 50 ขึ้นรางระบายน้ำหลังอาคาร → รางระบายน้ำสาธารณะ')
     # rainwater: 4 roof faces, eaves at A (front, behind the parapet: box gutter) and B (rear eave gutter)
     i = S['rain']['intensity_mm_h']; gx = P['gx']; gy = P['gy']; rx = P['grid']['ridge_x']
     faces = [('หลังคาสูง ด้านหน้า (box gutter หลัง parapet แนว A)', gy['4'] - P['grid']['envelope']['y0'], rx - P['grid']['envelope']['x0']),
