@@ -1,0 +1,18 @@
+# STATUS: ชุดแบบก่อสร้าง eco lean (For Construction)
+
+> รายงานเช้าจะอยู่ส่วนบนสุดของไฟล์นี้เมื่องานเสร็จ
+
+## ขั้นตอน (อัปเดตทุกขั้น)
+| ขั้น | สถานะ | หมายเหตุ |
+|---|---|---|
+| 1 ตรวจ input | เสร็จ | build_eco.py rebuild ได้ geo.json + geo.bin byte-identical (BIN_MATCH, JSON_MATCH); grid y 67.75..117.25, x -4.84 / 16.86 ตรง; structure/out_eco มีผล lean แล้ว (ur max 0.949, 54.9 t) ไม่ต้องรัน brief ขั้น 3-5 |
+| 2 ข้อมูลกลาง project.yaml | กำลังทำ | |
+| 3 คำนวณ E / SN / สรุป S | รอ | |
+| 4 สร้างแผ่นแบบ | รอ | |
+| 5 check_all + review loop | รอ | |
+| 6 รายงานเช้า | รอ | |
+
+## วิธีรันใหม่
+```
+cd virtual-walk/cd_eco/tools && python3 build_all.py
+```
