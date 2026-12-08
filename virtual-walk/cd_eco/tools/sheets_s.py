@@ -43,10 +43,6 @@ def fdn_marks(P):
             g.update(mark=m, cap=pd['size'], piles=0)
         g['ped'] = ped.get(f['base'])
         out.append(g)
-    for it in P['S']['f4']['items']:
-        if it['id'] == 'CM_C4':
-            for x in (10.66, 16.30):
-                t = types[1]; out.append(dict(kind='pile1', grid=None, x=x, y=101.95, piles=1, cap=t['cap'], mark=t['mark'], base='F4 ใหม่', ped=None, note='เสาส่วนขยาย F4'))
     return out
 
 def pile_pts(n, L, B):
@@ -89,7 +85,7 @@ def s001(P):
             ['ผนังปีนผา (งานบริษัทยิม) จุดยึด protection / top anchor / auto-belay (kN)', f"{P['tenant']['climb_loads']['protection_kN']} / {P['tenant']['climb_loads']['top_anchor_kN']} / {P['tenant']['climb_loads']['autobelay_kN']}"]]
     s.text(26, yy - 2, '2. น้ำหนักบรรทุกจร (kPa)', 2.2, bold=True, kind='note')
     yy = s.table(26, yy - 6, [('ตำแหน่ง', 112, 'l'), ('ค่า', 38, 'c')], rows, h=2.0, wrap=True)
-    yy = notes(s, 26, yy - 8, ['3. แรงลม', 'มยผ. 1311-50 วิธีอย่างง่าย พื้นที่ประเภท B (ชานเมือง) ความเร็วลมอ้างอิง 25 ม./วินาที กลุ่ม 1 (หาดใหญ่) Iw 1.0 ใช้ค่าหน่วยแรงลมตามรายการคำนวณ (S_calc.md)',
+    yy = notes(s, 26, yy - 8, ['3. แรงลม', 'มยผ. 1311-50 วิธีอย่างง่าย ความเร็วลมอ้างอิง V50 25 ม./วินาที กลุ่ม 4ก (สงขลา) ตัวคูณไต้ฝุ่น TF 1.2 พื้นที่ประเภท A (โล่ง อนุรักษ์) Iw 1.0 q = 0.469 kPa Ce = (z/10)^0.2 ≥ 0.9 ตัวคูณน้ำหนัก 1.6',
         'ผนังและหลังคาออกแบบรวมแรงดันภายใน Cpi ±0.3 (อาคารปิด มีช่องเปิดกระจายสม่ำเสมอ)'], w=150)
     yy = notes(s, 26, yy - 4, ['4. การรวมน้ำหนัก', '1.4D / 1.2D+1.6L+0.5Lr / 1.2D+1.6Lr+0.5W / 1.2D+1.0W+L / 0.9D+1.0W (เก็บแรงถอนฐานราก 0.9D+1.6W ตามรายการคำนวณ)',
         'การโก่งตัว: คาน L/360 จร L/240 รวม / แป L/150 / girt L/120 / โครงข้อแข็งเคลื่อนด้านข้าง H/150 (ลมคาบ 10 ปี)'], w=150)
@@ -162,20 +158,20 @@ def s102(P):
     s.notes['schedule'] = {'footing': [r[0] for r in rows], 'gbeam': [g['id'] for g in F['grade_beams']]}
     s.text(26, 274, 'ตารางฐานราก', 2.6, bold=True, kind='title')
     yy = s.table(26, 270, [('ฐาน', 12, 'c'), ('เข็ม', 12, 'c'), ('กว้าง x ยาว x หนา (ม.)', 40, 'c'), ('เหล็กเสริม', 120, 'l'), ('แรงต่อต้น max/min kN', 34, 'c'), ('UR', 14, 'c'), ('จำนวน', 16, 'c')], rows, h=2.0, wrap=True)
-    zb = {b['id']: b['at'][2] for b in P['S']['bases']}
-    def ped_h(z):
-        if z >= 0.9: return f'แผ่นฐาน {lv(z)} บนพื้น: ไม่มีตอม่อ พุกเคมีในพื้น'
-        top = 0.85 if z < 0 else z + 0.10
-        return f'ใต้แผ่นฐาน {lv(z - 0.04)} หลังตอม่อ {lv(top)} สูง {top + 0.25:.2f} ม.'
-    rows = [[f"{p['size'][0]} x {p['size'][1]}", p['bars'], ' / '.join(ped_h(z) for z in sorted({zb.get(b, -0.2) for b in p['bases']})), ' '.join(p['bases']), f"{p['count']}"] for p in F['pedestals']]
-    s.text(26, yy - 8, 'ตารางตอม่อ (ขนาด มม. / ระดับ ม.) หลังฐานราก -0.25 ตอม่อหุ้มแผ่นฐานและเสาเหล็กถึงใต้พื้น +0.85', 2.6, bold=True, kind='title')
+    zb = {b['id']: (b['at'][2], int(_re.match(r'PL(\d+)', b['plate'] or 'PL20').group(1)) / 1000) for b in P['S']['bases']}
+    def ped_h(zt):
+        z, tp = zt; seat = round(z - tp - 0.04, 2)        # top of plate z, plate tp, grout 40 mm
+        if z < 0.5: return f'แผ่น {lv(z)} ฐานใต้แผ่น {lv(seat)}'
+        return f'แผ่น {lv(z)} ตอม่อถึง {lv(seat)} สูง {seat + 0.25:.2f}'
+    rows = [[f"{p['size'][0]} x {p['size'][1]}", p['bars'], ' / '.join(ped_h(zt) for zt in sorted({zb.get(b, (-0.2, 0.025)) for b in p['bases']})), ' '.join(p['bases']), f"{p['count']}"] for p in F['pedestals']]
+    s.text(26, yy - 8, 'ตารางตอม่อ (มม. / ม.) หลังฐานราก -0.25 ยกหรือบากเฉพาะใต้แผ่นฐาน ให้ grout 40 มม. / แผ่นฐานต่ำกว่าพื้น: หุ้มเสาถึง +0.85 / ตอม่อผ่านพื้นแยกรอยต่อรอบตอม่อ', 2.6, bold=True, kind='title')
     yy = s.table(26, yy - 12, [('ขนาด', 22, 'c'), ('เหล็กเสริม', 40, 'l'), ('ระดับ / ความสูง', 96, 'l'), ('ฐานเสา', 74, 'l'), ('จำนวน', 14, 'c')], rows, h=2.0, wrap=True)
     rows = [[g['id'], f"{g['b']:.2f} x {g['h']:.2f}", g['bars'], g['stirrups'], f"{g['ur']:.2f}", g['use']] for g in F['grade_beams']]
     s.text(26, yy - 8, 'ตารางคานคอดิน', 2.6, bold=True, kind='title')
     yy = s.table(26, yy - 12, [('คาน', 12, 'c'), ('b x h (ม.)', 22, 'c'), ('เหล็กยืน', 52, 'l'), ('ปลอก', 22, 'c'), ('UR', 12, 'c'), ('ตำแหน่ง', 128, 'l')], rows, h=2.0, wrap=True)
     # typical pile cap section
-    x0, y0, k = 110, 62, 25.0
-    s.view_title(30, yy - 12, 'รูปตัดฐานรากเข็มทั่วไป', '1:50', num='1')
+    k = 16.0; x0, y0 = 120, min(yy - 44, 62)
+    s.view_title(30, yy - 8, 'รูปตัดฐานรากเข็มทั่วไป', '1:60', num='1')
     L, H = 2.1, 0.8
     s.rect(x0 - L / 2 * k, y0, L * k, H * k, 'THICK')
     s.rect(x0 - 0.5 * k, y0 + H * k, 1.0 * k, 0.6 * k, 'THICK')
@@ -184,13 +180,12 @@ def s102(P):
         s.rect(x0 + px * k - 0.11 * k, y0 - 1.6 * k, 0.22 * k, 1.6 * k + 0.075 * k, 'MED')
     s.line((x0 - L / 2 * k + 2, y0 + 2.5), (x0 + L / 2 * k - 2, y0 + 2.5), 'MED'); s.line((x0 - L / 2 * k + 2, y0 + H * k - 2.5), (x0 + L / 2 * k - 2, y0 + H * k - 2.5), 'MED')
     s.rect(x0 - L / 2 * k - 1.25, y0 - 2.5, L * k + 2.5, 1.25, 'THIN'); s.rect(x0 - L / 2 * k - 1.25, y0 - 3.75, L * k + 2.5, 1.25, 'THIN')
-    leader(s, (x0 + 0.3 * k, y0 + 2.5), (x0 + 1.3 * k, y0 - 12), 'เหล็กล่าง ตามตาราง')
+    leader(s, (x0 + 0.3 * k, y0 + 2.5), (x0 + 1.3 * k, y0 - 12), 'เหล็กล่าง / ความหนาฐาน ตามตาราง')
     leader(s, (x0 - 0.3 * k, y0 + H * k - 2.5), (x0 - 1.8 * k, y0 + H * k + 10), 'เหล็กบน DB12@0.20', ha='r')
     leader(s, (x0, y0 + (H + 0.3) * k), (x0 + 1.3 * k, y0 + (H + 0.9) * k), 'ตอม่อ ตามตาราง')
     leader(s, (x0 + 0.7 * k, y0 - 1.0 * k), (x0 + 1.3 * k, y0 - 1.3 * k), 'เข็ม I-0.22 ฝัง 75 มม.')
     leader(s, (x0 - L / 2 * k, y0 - 3), (x0 - L / 2 * k - 6, y0 - 16), 'ทราย 50 + คอนกรีตหยาบ 50 มม.', ha='r')
     s.text(x0 + 1.55 * k, y0 + (H + 0.6) * k, 'ผิวพื้น', 2.0, va='m', kind='note')
-    s.dim((x0 - L / 2 * k, y0), (x0 - L / 2 * k, y0 + H * k), 8.0, txt='ตามตาราง')
     s.ref('S-101')
     return s
 
@@ -453,7 +448,7 @@ def s402(P):
     s.text(160, 274, 'จุดยึดผนังปีนผา (งานบริษัทยิม: โครงผนังโดยผู้ผลิตผนัง)', 2.4, bold=True, kind='title')
     yy = s.table(160, 270, [('ผนัง', 14, 'c'), ('แนว (x, y)', 96, 'l'), ('ระดับ', 50, 'c')], rows, h=2.0)
     yy = notes(s, 160, yy - 8, ['ข้อกำหนดจุดยึด', f"1. แรงออกแบบที่จุดยึด: protection {CL['protection_kN']} kN, top anchor {CL['top_anchor_kN']} kN, auto-belay {CL['autobelay_kN']} kN, น้ำหนักผนัง {CL['wall_DL_kPa']} kPa ({CL['standard']})",
-        '2. ผนัง CW1 ยึดเสาโครงหลัก B/1-2 และ girt ผ่านแผ่นยึด PL10 + 2-M16 ที่ระดับ girt ทุก 1.50 ม. แรงรวมถ่ายลงเสาโครงหลัก (ตรวจใน S_calc)',
+        '2. CW1 (y 69.30-77.30 ข้ามกริด 2 สูง 12 ม.) เป็นโครงยืนอิสระของผู้ผลิต ค้ำยันลงพื้นบนฐานรากของตนเอง ห่างผนังอาคาร ≥ 50 มม. ห้ามยึดหรือถ่ายแรงเข้า girt และเสาโครงหลัก (girt ไม่ได้ออกแบบรับแรงปีนผา)',
         '3. CW2 ตั้งบนพื้นชั้นล่าง ยึดหัวด้วยค้ำไปยังโครงลาน BD_J ห้ามเชื่อมกับ girt', '4. CW3 ยึดกับคาน BD_S / BD_J ด้วยแผ่นยึด ไม่เจาะปีกคาน',
         '5. ผู้ผลิตผนังต้องส่งแบบ + รายการคำนวณจุดยึดให้ผู้ออกแบบตรวจก่อนติดตั้ง ห้ามเชื่อมหรือเจาะชิ้นส่วนหลักโดยไม่ได้รับอนุมัติ', f"6. มิติแนว x ในผังเป็นพิกัด x ของแนวตง BD_J (กริด A = x {P['gx']['A']:.2f}) แนว y ระหว่าง BD_S (y 68.00) และ BD_G (y 74.05)"], w=170)
     s.ref('S-701')
@@ -497,13 +492,21 @@ def s601(P):
     C = P['conn']['connections']; by = collections.defaultdict(list)
     for c in C: by[c['type']].append(c)
     rows = []
+    PT = collections.defaultdict(list); BT = collections.defaultdict(list)
+    for pt in P['conn']['parts']: PT[pt['conn']].append(pt)
+    for b in P['conn']['bolts']: BT[b['conn']].append(b)
+    def kit(c):
+        ps = collections.Counter(f"PL{pt['t'] * 1000:.0f}x{pt['L'] * 1000:.0f}x{pt['W'] * 1000:.0f}" for pt in PT[c['id']] if pt.get('t'))
+        bs = collections.Counter(f"M{b['d'] * 1000:.0f}" for b in BT[c['id']])
+        return ' '.join(f'{n}x{k}' if n > 1 else k for k, n in ps.items()) + ((' / ' + ' '.join(f'{n}-{k}' for k, n in bs.items())) if bs else '')
     for t, cs in sorted(by.items(), key=lambda kv: -max(c.get('ur', 0) for c in kv[1])):
         w = max(cs, key=lambda c: c.get('ur', 0))
         spec = w.get('spec', {}); sp = ' / '.join(f'{v}' for v in spec.values() if str(v).strip() not in ('', '-', 'None')) if spec else (w['checks'][-1][2] if w['checks'] else w['note'])
-        rows.append([t, CTYPE.get(t, t), f'{len(cs)}', f"{w.get('ur', 0):.2f}", w['id'], clean_num(sp)])
+        k = kit(w); sp = clean_num(sp) + (f' / ชิ้นส่วน {k}' if k else '')
+        rows.append([t, CTYPE.get(t, t), f'{len(cs)}', f"{w['ur']:.2f}" if w.get('ur') else 'ตามแบบ', w['id'], sp])
     s.notes['schedule'] = {'conn': list(by)}
-    yy = s.table(26, 272, [('รหัส', 12, 'c'), ('ชนิด', 46, 'l'), ('จำนวน', 14, 'c'), ('UR สูงสุด', 16, 'c'), ('จุดวิกฤต', 20, 'c'), ('ข้อกำหนดของจุดวิกฤต (จุดอื่นในกลุ่มใช้ตามรายการ connections.json / shop drawing)', 210, 'l')], rows, h=2.0, wrap=True)
-    notes(s, 26, yy - 8, ['หมายเหตุ', '1. ผู้รับจ้างทำ shop drawing ทุกจุดต่อตามรายการคำนวณจุดต่อ (structure/out_eco/connections.json) ส่งผู้ออกแบบอนุมัติก่อนผลิต',
+    yy = s.table(26, 272, [('รหัส', 12, 'c'), ('ชนิด', 46, 'l'), ('จำนวน', 14, 'c'), ('UR สูงสุด', 16, 'c'), ('จุดวิกฤต', 20, 'c'), ('ข้อกำหนดของจุดวิกฤต (ทุกจุดรายตัว: แบบขยายจุดต่อ S-2000 ActiveSpace_Steel_ShopDrawings_A3 ออกพร้อมชุดนี้)', 210, 'l')], rows, h=2.0, wrap=True)
+    notes(s, 26, yy - 8, ['หมายเหตุ', '1. แบบขยายจุดต่อรายจุด (haunch สัน ฐานเสา splice cleat ทุกตำแหน่ง ขนาดแผ่น สลัก รอยเชื่อม ระดับ) อยู่ในชุดแบบขยาย S-2000 ActiveSpace_Steel_ShopDrawings_A3 ออกพร้อมชุดนี้ / UR "ตามแบบ" = จุดต่อกำหนดตามรายละเอียดมาตรฐาน ไม่มีแรงออกแบบ',
         '2. F10T ขันตึงเต็มแรงแบบ turn-of-nut ตรวจ 10 % ของจำนวน / 8.8 ขันแน่น snug', '3. รอยเชื่อม fillet ตรวจด้วยสายตา 100 % / CJP ตรวจ UT 100 %',
         '4. ตำแหน่งจุดต่อแต่ละรหัสดูผังโครงหลังคา S-201 โครงข้อแข็ง S-301 ถึง S-303 และโครงชั้นลอย S-401'], w=300)
     for r in ('S-201', 'S-301', 'S-401'): s.ref(r)
@@ -533,7 +536,7 @@ def schedule_sheet(P, no, part, nparts=2):
     s.table(26, 272, [('กลุ่ม', 30, 'l'), ('หน้าตัด', 34, 'l'), ('จำนวน', 14, 'c'), ('ยาวรวม ม.', 18, 'c'), ('UR', 14, 'c'), ('หมายเหตุการออกแบบ', 206, 'l')], chunk, h=2.0, wrap=True)
     if part == 1:
         s.notes['schedule'] = {'member': [r[0] for r in rows]}
-    s.para(26, 16, 'UR = อัตราส่วนแรงต่อกำลัง (ต้องไม่เกิน 1.00 เป้าหมาย 0.85-0.95) ตามรายการคำนวณ calc/S_calc.md และ structure/out_eco/ur.json / กลุ่ม ST_STR ST_LB ST_POST ไม่ใช้ในแบบ eco (ไม่มีบันไดหน้าชั้น 2)', 300, 2.0, kind='note')
+    s.para(26, 16, 'UR = อัตราส่วนแรงต่อกำลัง (ต้องไม่เกิน 1.00 เป้าหมาย 0.85-0.95) ตามรายการคำนวณโครงสร้าง (เล่มแยก ประกอบการขออนุญาต) / กลุ่ม ST_STR ST_LB ST_POST ไม่ใช้ในแบบ eco (ไม่มีบันไดหน้าชั้น 2)', 300, 2.0, kind='note')
     return s
 
 def s701(P): return schedule_sheet(P, 'S-701', 1)

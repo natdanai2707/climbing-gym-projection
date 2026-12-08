@@ -213,7 +213,7 @@ def foundations(P, f4res):
             pm = (Pu / 1.45 + GAMMA_C * L * B * D) / n; pmin = 0.0
             colh = colb = 200
         cd = cap_design(n, L, B, D, arm, pm * 1.5, colb, colh)
-        out['types'].append(dict(mark=t['mark'], piles=n, cap=[L, B, D], count=len(fs) + (2 if n == 1 else 0), pile_max=round(pm, 1), pile_min=round(pmin, 1),
+        out['types'].append(dict(mark=t['mark'], piles=n, cap=[L, B, D], count=len(fs), pile_max=round(pm, 1), pile_min=round(pmin, 1),
                                  ur_pile=round(max(pm / QA, -pmin / QT), 3), design=cd))
     # pads on soil (no pile): size by bearing and uplift (pad + 3 m of grade beam >= 1.5 x uplift)
     pads = {}
@@ -258,10 +258,12 @@ def foundations(P, f4res):
             if Mu / phiMn <= 0.95 and (As >= Asmin or Mu / phiMn <= 0.75): break
         phiVc = 0.75 * 0.17 * math.sqrt(FC) * b_ * 1000 * d / 1000
         Mlat = 1.6 * lat * span ** 2 / 10
+        Pmax = max(c['forces'].get('Pu_max', 0) for c in P['conn']['connections'] if c['type'] == 'BPF')
+        Tu = 0.10 * Pmax; phiTn = 0.9 * 2 * nb * Ab * FYR / 1000      # tie between footings: 10 % of the largest column load, all bars
         out['grade_beams'].append(dict(id=gid, b=b_, h=h_, span=span, top=0.85, bars=f'{nb}-DB{db} บน + {nb}-DB{db} ล่าง' + (' + 2-DB12 กลาง' if h_ > 0.6 else ''), stirrups='RB9@0.20',
                                        Mu=round(Mu, 1), phiMn=round(phiMn, 1), Vu=round(Vu, 1), phiVc=round(phiVc, 1),
-                                       ur=round(max(Mu / phiMn, Vu / phiVc), 3), Mlat=round(Mlat, 2),
-                                       use='คานคอดินภายใน / แนวโครง / แนวกระจก' if gid == 'GB1' else 'คานขอบพื้นยก (กันดินถม 0.80 ม.) แนว A, B, grid 1, grid 8 และขอบทางเดินหน้า x -4.00'))
+                                       ur=round(max(Mu / phiMn, Vu / phiVc, Tu / phiTn), 3), Mlat=round(Mlat, 2), Tu=round(Tu, 1), phiTn=round(phiTn, 1),
+                                       use=f'คานยึดรั้งฐาน แนวโครง / แนวกระจก: ช่วงระหว่างฐาน ≤ 6.9 ม. ตรวจดัด / แนวกริด 2-7 ยาว 21.7 ม. วางบนดินถมบดอัด 95% ตลอดแนว ไม่มีช่วงลอย ตรวจแรงดึงอัด 10% แรงเสา {Tu:.0f} / {phiTn:.0f} kN' if gid == 'GB1' else 'คานขอบพื้นยก (กันดินถม 0.80 ม.) แนว A, B, grid 1, grid 8 และขอบทางเดินหน้า x -4.00'))
     # slab on grade 150 with DB12@0.20 at mid depth: shrinkage + 5 kPa on compacted fill (k 30 MPa/m) - check As >= 0.0018 bh and point load 12 kN (auto-belay base)
     As = 565; Asmin = 0.0018 * 1000 * 150
     t = 150; P_ = 1.6 * 12.0; Rad = 0.10

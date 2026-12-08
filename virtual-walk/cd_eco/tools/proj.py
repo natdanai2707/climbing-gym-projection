@@ -28,12 +28,13 @@ def load():
     P['gy'] = {k: float(v) for k, v in P['grid']['y'].items()}
     P['gx'] = {k: float(v) for k, v in P['grid']['x'].items()}
     _annex(P)
+    _cm_c4(P)
     P['footings'] = footings(P)
     _P = P
     return P
 
 def _annex(P):
-    """F2: women's WC annex in R11, 2 rows x 7 stalls 0.925 m pitch (0.90 clear), 1.50 deep, corridor 1.20."""
+    """F2: women's WC annex in R11, 2 rows x 7 stalls 0.925 m pitch (0.90 clear), 1.50 deep, corridor 1.15 (room clear 4.15)."""
     r = [r for r in P['rooms'] if r['id'] == 'R11'][0]
     xs = [p[0] for p in r['poly']]; ys = [p[1] for p in r['poly']]
     x0, x1, y0 = min(xs), max(xs), min(ys)
@@ -44,6 +45,15 @@ def _annex(P):
         wc.append([round(x0 + 0.45, 3), round(yc, 3)])        # row against the annex west wall, bowl faces +x
     P['sanitary_fixtures']['WC']['women_annex'] = wc
     P['annex_rows'] = dict(x0=x0, x1=x1, y0=y0, pitch=0.925, depth=1.50, n=7)
+
+def _cm_c4(P):
+    """F4: two extension columns CM_C4 (SHS100x100x6) at y 101.95 get the same base as the mezz columns in walls (BPP-030 type) on a 1-pile cap."""
+    C = P['conn']['connections']
+    if any(c['id'].startswith('BPP-C4') for c in C): return
+    src = [c for c in C if c['id'] == 'BPP-030'][0]
+    for k, x in (('A', 10.66), ('B', 16.30)):
+        c = json.loads(json.dumps(src)); c['id'] = f'BPP-C4{k}'; c['at'] = [x, 101.95, 1.0]; c['members'] = []
+        c['note'] = f'base mezz column in wall ext F4 x{x} (CM_C4 SHS100x100x6)'; C.append(c)
 
 def grid_xy(label_y, side):
     P = load(); return (P['gx'][side], P['gy'][label_y])

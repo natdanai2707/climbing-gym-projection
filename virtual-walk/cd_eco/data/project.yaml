@@ -81,8 +81,8 @@ walls:      # GF partitions at +1.00 (from model/eco slice at +2.20; cross-check
   - {id: G1-01, type: G1, a: [-1.97, 68.10], b: [-1.97, 117.58], note: ผนังกระจกหน้าชั้นล่าง}
 
 openings:   # doors: centre on wall line; w = clear opening; swing in/out side relative to wall normal (+ = +axis side)
-  - {tag: D01, type: DG2, wall: G1-01, at: [-1.97, 93.00], w: 1.50, h: 2.60, hinge: pair, swing: '-', room: โถงทางเข้าหลัก, owner: L}
-  - {tag: D02, type: DG2, wall: G1-01, at: [-1.97, 111.33], w: 1.50, h: 2.60, hinge: pair, swing: '-', room: ทางเข้า Edge, owner: L}
+  - {tag: D01, type: DG2, wall: G1-01, at: [-1.97, 93.00], w: 1.50, h: 2.60, hinge: pair, swing: '+', room: โถงทางเข้าหลัก, owner: L}
+  - {tag: D02, type: DG2, wall: G1-01, at: [-1.97, 111.33], w: 1.50, h: 2.10, hinge: pair, swing: '+', room: ทางเข้า Edge, owner: L}
   - {tag: D03, type: DS1, wall: W1-05, at: [8.56, 89.15], w: 0.80, h: 2.10, hinge: left, swing: '+', room: ห้องไฟฟ้า, owner: L}
   - {tag: D04, type: DS1, wall: W1-05, at: [8.56, 90.45], w: 0.80, h: 2.10, hinge: left, swing: '+', room: ห้องแม่บ้าน, owner: L}
   - {tag: D05, type: DSL, wall: W1-05, at: [8.56, 91.55], w: 1.00, h: 2.10, hinge: slide, swing: '+', room: ห้องน้ำผู้พิการ, owner: L}
@@ -90,6 +90,7 @@ openings:   # doors: centre on wall line; w = clear opening; swing in/out side r
   - {tag: D07, type: DS1, wall: W1-01, at: [10.66, 92.15], w: 0.80, h: 2.10, hinge: right, swing: '+', room: ห้องน้ำชาย, owner: L}
   - {tag: D08, type: DS1, wall: W1-01, at: [10.66, 95.50], w: 0.80, h: 2.10, hinge: left, swing: '+', room: ห้องน้ำหญิง, owner: L}
   - {tag: D09, type: DS1, wall: W2-02, at: [15.76, 84.45], w: 0.90, h: 2.10, hinge: left, swing: '-', room: ห้องเก็บของโซนผา, owner: L}
+  - {tag: D11, type: DS1, wall: W1-03, at: [14.735, 101.95], w: 0.90, h: 2.10, hinge: left, swing: '+', room: ห้องส้วมหญิงส่วนต่อ (เข้าจาก R10), owner: L}
   - {tag: D10, type: DS1, wall: W2-03, at: [14.81, 110.50], w: 0.90, h: 2.10, hinge: left, swing: '-', room: ห้องเก็บของ Edge, owner: L}
 
 glazing:
@@ -106,8 +107,8 @@ door_types:
 rooms:      # polygon = outline inside finished walls; level key; owner; finishes = codes in finish_types
   - {id: R01, name: โถงปีนผา, level: ffl, owner: G, poly: [[-1.97, 68.10], [16.81, 68.10], [16.81, 84.40], [12.86, 84.40], [12.86, 88.40], [-1.97, 88.40]], fin: [F1, WL0, C0], h: ใต้หลังคา}
   - {id: R02, name: ห้องเก็บของโซนผา, level: ffl, owner: L, poly: [[12.96, 84.50], [16.81, 84.50], [16.81, 88.40], [12.96, 88.40]], fin: [F1, WL2, C2], h: 3.20}
-  - {id: R03, name: โถงต้อนรับ / ร้านค้า, level: ffl, owner: L, lab: [-0.4, 90.4], poly: [[-1.97, 88.45], [6.21, 88.45], [6.21, 97.50], [-1.97, 97.50]], fin: [F1, WL2, C1], h: 2.95}
-  - {id: R04, name: ทางเดิน, level: ffl, owner: L, poly: [[8.61, 88.50], [10.61, 88.50], [10.61, 97.50], [8.61, 97.50]], fin: [F1, WL2, C1], h: 2.95}
+  - {id: R03, name: โถงต้อนรับ / ร้านค้า, level: ffl, owner: L, lab: [0.8, 90.2], poly: [[-1.97, 88.45], [6.21, 88.45], [6.21, 97.50], [-1.97, 97.50]], fin: [F1, WL2, C1], h: 2.60}
+  - {id: R04, name: ทางเดิน, level: ffl, owner: L, poly: [[8.61, 88.50], [10.61, 88.50], [10.61, 97.50], [8.61, 97.50]], fin: [F1, WL2, C1], h: 2.40}
   - {id: R05, name: ห้องไฟฟ้า (EE), level: ffl, owner: L, poly: [[6.31, 88.50], [8.51, 88.50], [8.51, 89.75], [6.31, 89.75]], fin: [F1, WL1, C0], h: 2.60}
   - {id: R06, name: ห้องแม่บ้าน, level: ffl, owner: L, poly: [[6.31, 89.85], [8.51, 89.85], [8.51, 90.90], [6.31, 90.90]], fin: [F2, WL3, C2], h: 2.60}
   - {id: R07, name: ห้องน้ำผู้พิการ, level: ffl, owner: L, poly: [[6.31, 91.00], [8.51, 91.00], [8.51, 93.25], [6.31, 93.25]], fin: [F2, WL3, C2], h: 2.60}
@@ -231,11 +232,11 @@ sanitary:
 # ---------------------------------------------------------------- tenant prep (shown dashed, budget owner G; design by others)
 tenant:
   climbing_walls:     # Project Rock / บริษัทยิม: only anchor points + loads are in this set (EN 12572 [ASSUMED])
-    - {id: CW1, name: ผนังปีนผาสูงด้านหลัง, a: [16.38, 69.30], b: [16.38, 77.30], z: [1.0, 13.0], anchors: 'เสา B/1, B/2 + girt C200 + แขน auto-belay ที่ +13.00 (5 เลน y 70.1, 71.7, 73.3, 74.9, 76.5)'}
+    - {id: CW1, name: ผนังปีนผาสูงด้านหลัง, a: [16.38, 69.30], b: [16.38, 77.30], z: [1.0, 13.0], anchors: 'โครงยืนอิสระของผู้ผลิต ค้ำลงฐานของตนเอง ไม่ยึดโครงอาคาร / auto-belay ที่ +13.00 บนโครงผนัง (5 เลน y 70.1, 71.7, 73.3, 74.9, 76.5)'}
     - {id: CW2, name: ผนังปีนผาใต้ลาน bouldering, a: [0.27, 71.30], b: [9.63, 71.30], z: [1.0, 6.2], anchors: 'ใต้ตงลาน BD_J + เสา BD_C, ยึดพื้น slab ด้วย chemical anchor M12'}
     - {id: CW3, name: ผนังปีนผาเหนือลาน bouldering, a: [-1.45, 69.10], b: [12.25, 70.50], z: [6.7, 10.0], anchors: 'girt หน้าจั่ว grid 1 + wind post WP_G1'}
   climb_loads: {protection_kN: 8, top_anchor_kN: 12, autobelay_kN: 12, climber_kN: 1, wall_DL_kPa: 0.5, standard: 'EN 12572-1 [ASSUMED]'}
-  counter: {box: [2.40, 90.40, 3.40, 94.40], name: เคาน์เตอร์ต้อนรับ (งานบริษัทยิม)}
+  counter: {box: [2.40, 89.40, 3.40, 93.40], name: เคาน์เตอร์ต้อนรับ (งานบริษัทยิม)}
 
 roof:
   pitch_deg: 5
