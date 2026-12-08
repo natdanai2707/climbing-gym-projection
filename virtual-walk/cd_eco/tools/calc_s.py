@@ -213,6 +213,8 @@ def foundations(P, f4res):
             pm = max(p['pmax'] for p in pl if p['piles'] == n)
             pmin = min(p['pmin'] for p in pl if p['piles'] == n)
             colh = 600; colb = 200
+            sec_ = [c['forces']['Pu_max'] for c in P['conn']['connections'] if c['id'] in [f['base'] for f in fs if f['kind'] != 'main']]
+            if sec_: pm = max(pm, (max(sec_) / 1.45 + GAMMA_C * L * B * D) / n)     # deck / secondary columns on the same cap type
         else:
             Pu = max(([c['forces']['Pu_max'] for c in P['conn']['connections'] if c['id'] in [f['base'] for f in fs]] or [0]))
             if t['mark'] and n == 1: Pu = max(Pu, f4res['col_service_kN'] * 1.45)

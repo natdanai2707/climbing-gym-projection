@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461383.8330555554
+2461383.840127315
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461383.8330555554
+2461383.840127315
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{8ACBE9A9-C742-4AEB-807F-3E4E64672C78}
+{CEC155C1-29C6-4E14-B2F2-54EE25A74122}
   9
 $VERSIONGUID
   2
-{D49BDB3E-BCF7-452B-988C-0AC806ED3500}
+{387B77FB-CD2A-4F7D-BB41-A262B0AF530F}
   9
 $EXTNAMES
 290
@@ -10961,7 +10961,7 @@ AcDbText
  40
 2.0
   1
-SP1 column head prop: overturning of the half-turn pattern 13.8 kNm over H 6.3 m + 2 % of Nu 80 kN
+SP1 column head prop: overturning of the half-turn pattern 13.8 kNm over SP1 column H 5.18 m (+1.00 to +6.18) + 2 % of Nu 80 kN
   7
 SARABUN
  11
@@ -11195,7 +11195,7 @@ AcDbText
  40
 2.0
   1
-SP1 head landing bearers (SHS, top +6.18 under the landing plate), stair live load
+SP1 head landing bearers (RHS, top +6.18 under the landing plate), stair live load
   7
 SARABUN
  11
@@ -16959,7 +16959,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-08T19:59:36.508267+00:00
+1.4.5 @ 2026-12-08T20:09:47.859808+00:00
   0
 VISUALSTYLE
   5
@@ -23521,7 +23521,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-08T19:59:36.516111+00:00
+1.4.5 @ 2026-12-08T20:09:47.868018+00:00
   0
 ENDSEC
   0
