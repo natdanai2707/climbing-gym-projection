@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461383.789826389
+2461383.7949305554
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461383.789826389
+2461383.7949305554
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{332CA0D8-F833-450D-AABB-E7757ECEAB5C}
+{4266E446-3AB2-4B1B-95FE-4923AA80002A}
   9
 $VERSIONGUID
   2
-{7B35E0E2-85E4-4743-B1DD-D5E4E852A448}
+{2DD9636C-441F-44CC-B7C4-DF9EC3A9A6C3}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -6043,7 +6043,7 @@ AcDbText
  40
 2.0
   1
-มิเตอร์ กฟภ. 3 เฟส 4 สาย แรงต่ำ CT 225/5 A
+มิเตอร์ กฟภ. 3 เฟส 4 สาย แรงต่ำ CT 250/5 A
   7
 SARABUN
  11
@@ -6101,7 +6101,7 @@ AcDbText
  40
 2.0
   1
-NYY 4 x 120 + G 35 ตร.มม. ยาว 33 ม. ใน IMC ฝังดิน (VD 0.64 %)
+NYY 4 x 185 + G 35 ตร.มม. ยาว 33 ม. ใน IMC ฝังดิน (VD 0.46 %)
   7
 SARABUN
  11
@@ -6999,7 +6999,7 @@ AcDbText
  40
 2.0
   1
-M-E ผู้ใช้ E
+M-E ผู้ใช้ L (Edge)
   7
 SARABUN_B
  11
@@ -7399,7 +7399,7 @@ AcDbText
  40
 2.0
   1
-30 ช่อง main 32 A
+36 ช่อง main 32 A
   7
 SARABUN
  72
@@ -7503,7 +7503,7 @@ AcDbText
  40
 2.0
   1
-งบ L / โหลด 5.34 kW
+งบ L / โหลด 8.01 kW
   7
 SARABUN
  11
@@ -7891,7 +7891,7 @@ AcDbText
  40
 2.0
   1
-/ โหลด 6.08 kW
+/ โหลด 6.13 kW
   7
 SARABUN
  11
@@ -8039,7 +8039,7 @@ AcDbText
  40
 2.0
   1
-NYY 4 x 50
+NYY 4 x 70
   7
 SARABUN
  11
@@ -8073,7 +8073,7 @@ AcDbText
  40
 2.0
   1
-+ G 16 ตร.มม.
++ G 25 ตร.มม.
   7
 SARABUN
  11
@@ -8107,7 +8107,7 @@ AcDbText
  40
 2.0
   1
-ยาว 27 ม. VD 0.66 %
+ยาว 27 ม. VD 0.47 %
   7
 SARABUN
  11
@@ -8701,7 +8701,7 @@ AcDbText
  40
 2.0
   1
-2.73 kW
+2.76 kW
   7
 SARABUN
  11
@@ -8849,7 +8849,7 @@ AcDbText
  40
 2.0
   1
-NYY 4 x 25
+NYY 4 x 35
   7
 SARABUN
  11
@@ -8917,7 +8917,7 @@ AcDbText
  40
 2.0
   1
-ยาว 45 ม. VD 1.27 %
+ยาว 45 ม. VD 0.93 %
   7
 SARABUN
  11
@@ -9603,7 +9603,7 @@ AcDbText
  40
 2.0
   1
-6.87
+9.54
   7
 SARABUN
  72
@@ -9639,7 +9639,7 @@ AcDbText
  40
 2.0
   1
-5.34
+8.01
   7
 SARABUN
  72
@@ -9675,7 +9675,7 @@ AcDbText
  40
 2.0
   1
-2.3 / 2.3 / 2.3
+3.2 / 3.2 / 3.2
   7
 SARABUN
  72
@@ -9711,7 +9711,7 @@ AcDbText
  40
 2.0
   1
-8.6
+12.9
   7
 SARABUN
  72
@@ -9987,7 +9987,7 @@ AcDbText
  40
 2.0
   1
-6.80
+6.85
   7
 SARABUN
  72
@@ -10023,7 +10023,7 @@ AcDbText
  40
 2.0
   1
-6.08
+6.13
   7
 SARABUN
  72
@@ -10059,7 +10059,7 @@ AcDbText
  40
 2.0
   1
-2.0 / 2.0 / 2.8
+2.0 / 2.0 / 2.9
   7
 SARABUN
  72
@@ -10095,7 +10095,7 @@ AcDbText
  40
 2.0
   1
-12.3
+12.4
   7
 SARABUN
  72
@@ -10551,7 +10551,7 @@ AcDbText
  40
 2.0
   1
-4x50+G16
+4x70+G25
   7
 SARABUN
  72
@@ -10587,7 +10587,7 @@ AcDbText
  40
 2.0
   1
-0.66
+0.47
   7
 SARABUN
  72
@@ -10755,7 +10755,7 @@ AcDbText
  40
 2.0
   1
-3.81
+3.84
   7
 SARABUN
  72
@@ -10791,7 +10791,7 @@ AcDbText
  40
 2.0
   1
-2.73
+2.76
   7
 SARABUN
  72
@@ -11319,7 +11319,7 @@ AcDbText
  40
 2.0
   1
-4x25+G10
+4x35+G10
   7
 SARABUN
  72
@@ -11355,7 +11355,7 @@ AcDbText
  40
 2.0
   1
-1.27
+0.93
   7
 SARABUN
  72
@@ -11523,7 +11523,7 @@ AcDbText
  40
 2.0
   1
-107.1
+109.8
   7
 SARABUN
  72
@@ -11559,7 +11559,7 @@ AcDbText
  40
 2.0
   1
-103.8
+106.5
   7
 SARABUN
  72
@@ -11631,7 +11631,7 @@ AcDbText
  40
 2.0
   1
-166.4
+170.8
   7
 SARABUN
  72
@@ -11703,7 +11703,7 @@ AcDbText
  40
 2.0
   1
-4x120+G35
+4x185+G35
   7
 SARABUN
  72
@@ -11739,7 +11739,7 @@ AcDbText
  40
 2.0
   1
-0.64
+0.46
   7
 SARABUN
  72
@@ -15463,7 +15463,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-08T18:57:21.644383+00:00
+1.4.5 @ 2026-12-08T19:04:42.526827+00:00
   0
 VISUALSTYLE
   5
@@ -22025,7 +22025,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-08T18:57:21.651914+00:00
+1.4.5 @ 2026-12-08T19:04:42.534353+00:00
   0
 ENDSEC
   0

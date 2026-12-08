@@ -10,7 +10,7 @@ DISC = [('G', 'ทั่วไป'), ('A', 'สถาปัตยกรรม'),
 
 def collect():
     import calc_s, calc_e, calc_sn
-    calc_s.run(); calc_e.run(); calc_sn.run()
+    calc_s.run(); calc_sn.run(); calc_e.run()
     P = proj.load(); P['S'] = json.load(open(os.path.join(CD, 'calc', 'S_calc.json'))); P['E'] = json.load(open(os.path.join(CD, 'calc', 'E_calc.json'))); P['SN'] = json.load(open(os.path.join(CD, 'calc', 'SN_calc.json')))
     import sheets_g, sheets_a, sheets_s, sheets_e, sheets_sn
     mods = [sheets_g, sheets_a, sheets_s, sheets_e, sheets_sn]

@@ -7,8 +7,10 @@ from shapely.geometry import Polygon, Point, LineString
 import proj
 
 V3, V1 = 400.0, 230.0
-# copper THW (60227 IEC 01) in conduit, 3 loaded conductors, 40 C (วสท. 2564 group 2, method B): mm2 -> A
-AMP = [(2.5, 21), (4, 28), (6, 36), (10, 50), (16, 66), (25, 84), (35, 104), (50, 125), (70, 160), (95, 194), (120, 225), (150, 260), (185, 297), (240, 350)]
+# copper THW (60227 IEC 01) in conduit, 40 C (วสท. 2564 group 2, method B): mm2 -> A
+# AMP1: 2 loaded conductors (1 phase); AMP3: 3 loaded conductors (3 phase feeders / AC), conservative values
+AMP3 = [(2.5, 18), (4, 24), (6, 31), (10, 42), (16, 57), (25, 72), (35, 90), (50, 108), (70, 138), (95, 167), (120, 188), (150, 216), (185, 245), (240, 290)]
+AMP1 = [(2.5, 21), (4, 28), (6, 36), (10, 50), (16, 66), (25, 84), (35, 104), (50, 125), (70, 160), (95, 194), (120, 225), (150, 260), (185, 297), (240, 350)]
 R70 = {2.5: 8.87, 4: 5.52, 6: 3.69, 10: 2.19, 16: 1.38, 25: 0.870, 35: 0.627, 50: 0.463, 70: 0.321, 95: 0.232, 120: 0.184, 150: 0.150, 185: 0.121, 240: 0.0929}
 XL = 0.08
 BRK = [10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 225, 250, 300, 350, 400, 500, 630]
@@ -34,11 +36,11 @@ def grid_points(poly, n, margin=0.6):
     return pts
 
 def cable_for(I, L, phase, vd_lim, min_mm=2.5):
-    for mm, a in AMP:
+    for mm, a in (AMP3 if phase == 3 else AMP1):
         if mm < min_mm or a < I: continue
         vd = (math.sqrt(3) if phase == 3 else 2) * I * L / 1000 * (R70[mm] * 0.9 + XL * 0.436) / (V3 if phase == 3 else V1) * 100
         if vd <= vd_lim: return mm, a, round(vd, 2)
-    return 240, 350, None
+    return 240, (AMP3 if phase == 3 else AMP1)[-1][1], None
 
 def brk_for(I, cap):
     for b in BRK:
@@ -129,7 +131,12 @@ def run():
             grp = ls[i:i + per]
             add(db, f"แสงสว่าง {rid} {t} x{len(grp)}", len(grp) * W / 1000, 1, own, len(grp), 'L', [g['at'] for g in grp], RISE.get(t, 3.0) + LEVEL_Z.get(grp[0]['level'], 1.0) - 1.0)
             for g in grp: g['ckt'] = len(circuits)
-    add('DB-L', f"ไฟฉุกเฉิน + ป้ายทางออก x{len(EM) + len(EX)} (ไฟเลี้ยงแบตเตอรี่)", (len(EM) * 6 + len(EX) * 3) / 1000, 1, 'L', len(EM) + len(EX), 'EM', [e['at'] for e in EM + EX], 8.0)
+    # emergency / exit units: charged from the unswitched live of the nearest lighting circuit on the same level, so a local trip turns them on
+    for e in EM + EX:
+        cand = [l for l in lights if l['level'] == e['level'] and l.get('ckt')] or [l for l in lights if l.get('ckt')]
+        l = min(cand, key=lambda l: abs(l['at'][0] - e['at'][0]) + abs(l['at'][1] - e['at'][1]))
+        c = circuits[l['ckt'] - 1]; c['kw'] = round(c['kw'] + (0.006 if e in EM else 0.003), 3); c['pts'].append(list(e['at'])); e['ckt'] = l['ckt']
+        c['em'] = c.get('em', 0) + 1
     ob = {}
     for o in outlets: ob.setdefault((o['owner'], o['room']), []).append(o)
     for (own, rid), os_ in sorted(ob.items()):
@@ -137,8 +144,15 @@ def run():
             grp = os_[i:i + 8]
             add(DBMAP[own] if rid != 'R12' else 'DB-E', f"เต้ารับ {rid} x{len(grp)}", len(grp) * 0.18, 1, own, len(grp), 'R', [g['at'] for g in grp], 3.0 + LEVEL_Z.get(grp[0]['level'], 1.0) - 1.0)
             for g in grp: g['ckt'] = len(circuits)
+    loads = []
+    snp = os.path.join(proj.CD, 'calc', 'SN_calc.json')
+    SNc = json.load(open(snp)) if os.path.exists(snp) else None
     for o in E['other_loads']:
+        if o['id'] == 'PUMP' and SNc:
+            pu = SNc['pump']; o = dict(o, kw=pu['motor'], phase=3 if pu['motor'] >= 2.2 else 1, at=pu['at'], desc=f"ปั๊มน้ำดี {pu['motor']} kW x 2 สลับทำงาน (ทำงานครั้งละ 1 ตัว)")
+        if o['id'] == 'BLW' and SNc: o = dict(o, at=[SNc['septic']['at'][0], SNc['septic']['at'][1] + 1.6])
         add({'G': 'DB-G', 'L': 'DB-L', 'E': 'DB-E'}[o['owner']] if o['id'] not in ('CF',) else 'DB-E', o['desc'], o['kw'], o['phase'], o['owner'], 1, 'M', [o['at']], 4.0)
+        loads.append(dict(o, ckt=len(circuits)))
     for a in E['ac_points']:
         db = 'DB-ACG' if a['owner'] == 'G' else 'DB-ACE'
         y0, y1 = a['span']
@@ -169,7 +183,7 @@ def run():
         mn = 2.5 if c['kind'] in ('L', 'EM') else 4
         k = 1.0 if c['kind'] in ('L', 'EM', 'AC', 'M') else 0.8      # VD at design current (outlets: 80 % of breaker, diversity)
         Iv = max(c['I'], k * c['brk'] if c['kind'] == 'R' else c['I'])
-        for mm, amp in AMP:
+        for mm, amp in (AMP3 if c['phase'] == 3 else AMP1):
             if mm < mn or amp < c['brk']: continue
             vd = (math.sqrt(3) if c['phase'] == 3 else 2) * Iv * Lr / 1000 * (R70[mm] * 0.9 + XL * 0.436) / (V3 if c['phase'] == 3 else V1) * 100
             if vd <= E['vd_limit_pct']['branch']: break
@@ -209,15 +223,15 @@ def run():
     meters = {}
     for f in feeders: meters.setdefault(f['meter'], []).append(f['db'])
     svc = dict(demand_kw=round(Dtot, 1), kva=round(S, 1), I=round(Im, 1), main_brk=main_brk, cable=mm, parallel=par, gnd=gnd, vd=vd, L=Lsvc,
-               meter=f"มิเตอร์ กฟภ. 3 เฟส 4 สาย แรงต่ำ CT {main_brk}/5 A", kA=25,
+               meter=f"มิเตอร์ กฟภ. 3 เฟส 4 สาย แรงต่ำ CT {next(c for c in (100, 150, 200, 250, 300, 400, 600) if c >= main_brk)}/5 A", kA=25,
                transformer=f"หม้อแปลงในระบบ กฟภ. (ขอใช้ไฟแรงต่ำ) ขนาดโหลด {S:.0f} kVA [ASSUMED: ถ้าหม้อแปลงในพื้นที่ไม่พอ กฟภ. จะกำหนดให้ติดหม้อแปลงลูกค้า 160 kVA]",
-               submeters=[dict(id=k, dbs=v, owner={'M-L': 'L', 'M-G': 'G', 'M-E': 'E'}[k], meter=(lambda b: f'kWh 3 เฟส 15(45) A ต่อตรง' if b <= 45 else f'kWh 3 เฟส CT {next(c for c in (100, 150, 200, 250) if c >= b)}/5 A')(sum(x['brk'] for x in feeders if x['db'] in v))) for k, v in meters.items()])
+               submeters=[dict(id=k, dbs=v, owner={'M-L': 'L', 'M-G': 'G', 'M-E': 'L (Edge)'}[k], meter=(lambda b: f'kWh 3 เฟส 15(45) A ต่อตรง' if b <= 45 else f'kWh 3 เฟส CT {next(c for c in (100, 150, 200, 250) if c >= b)}/5 A')(sum(x['brk'] for x in feeders if x['db'] in v))) for k, v in meters.items()])
     vd_tot = max((f['vd'] or 0) + (vd or 0) + max((c['vd'] or 0) for c in dbs[f['db']]) for f in feeders)
     grounding = dict(rod='แท่งหลักดินทองแดง 5/8 นิ้ว ยาว 3.0 ม.', n=2, R_max_ohm=5, main_gnd=gnd, note='ต่อประสานเหล็กโครงสร้าง ท่อน้ำโลหะ และแผงรางเคเบิล ที่ MDB (วสท. หมวด 4)')
     lps = dict(required=False, basis='กฎกระทรวงฉบับที่ 33 (อาคารสูง/ขนาดใหญ่พิเศษ) ไม่ใช้กับอาคารนี้ (สูงถึงขอบ parapet +16.40 ม. < 23 ม., พื้นที่ < 10,000 ตร.ม.) ไม่พบข้อบังคับระบบป้องกันฟ้าผ่าโดยตรง',
                provided='ใช้ชิ้นส่วนธรรมชาติตาม วสท./IEC 62305-3: หลังคาเหล็ก + โครงเหล็กเป็นตัวนำลง ต่อประสานเสามุมอาคาร 4 ต้นลงหลักดิน 4 จุด (ราคาต่ำ ป้องกันความเสียหายจากฟ้าผ่าตรง)',
                cols=[[-4.84, 67.75], [16.86, 67.75], [-4.84, 117.25], [16.86, 117.25]], rods=[[-5.79, 66.78], [17.81, 66.78], [-5.79, 118.43], [17.81, 118.43]])
-    out = dict(lighting=rows, lights=lights, EM=EM, EX=EX, FE=FE, fe_max_dist=round(worst, 1), outlets=outlets, circuits=circuits, feeders=feeders,
+    out = dict(lighting=rows, lights=lights, EM=EM, EX=EX, FE=FE, fe_max_dist=round(worst, 1), outlets=outlets, circuits=circuits, feeders=feeders, loads=loads,
                service=svc, vd_total=round(vd_tot, 2), grounding=grounding, lps=lps, ac=E['ac_points'],
                mdb=dict(at=[6.6, 89.1], name='MDB', desc='ตู้ควบคุมไฟฟ้าหลัก + มิเตอร์ย่อย M-L / M-G / M-E'))
     os.makedirs(os.path.join(proj.CD, 'calc'), exist_ok=True)

@@ -70,7 +70,7 @@ def plan_sheet(no, title, scale='1:200'):
 def e001(P):
     s = Sheet('E-001', 'หมายเหตุทั่วไป สัญลักษณ์ งานไฟฟ้า', 'E', '-')
     E = P['E']; sv = E['service']; el = P['electrical']
-    yy = notes(s, 26, 272, ['1. มาตรฐาน', 'มาตรฐานการติดตั้งทางไฟฟ้าสำหรับประเทศไทย วสท. 2001-56 / ข้อกำหนดการไฟฟ้าส่วนภูมิภาค (กฟภ.) / กฎกระทรวงฉบับที่ 39 (2537) ระบบไฟฉุกเฉิน ป้ายทางออก ถังดับเพลิง / มอก. ของอุปกรณ์ทุกชิ้น'], w=150)
+    yy = notes(s, 26, 272, ['1. มาตรฐาน', 'มาตรฐานการติดตั้งทางไฟฟ้าสำหรับประเทศไทย วสท. 2001-64 (2564) / ข้อกำหนดการไฟฟ้าส่วนภูมิภาค (กฟภ.) / กฎกระทรวงฉบับที่ 39 (2537) ระบบไฟฉุกเฉิน ป้ายทางออก ถังดับเพลิง / มอก. ของอุปกรณ์ทุกชิ้น'], w=150)
     yy = notes(s, 26, yy - 4, ['2. ระบบไฟฟ้า', f"{el['supply']['system']} จาก {el['supply']['utility']} / {sv['meter']} / โหลดออกแบบ {sv['demand_kw']} kW {sv['kva']} kVA กระแส {sv['I']} A / เมนเบรกเกอร์ {sv['main_brk']} AT {sv['kA']} kA",
         f"{sv['transformer']}", f"แรงดันตกรวมสูงสุด {E['vd_total']} % (เกณฑ์ ป้อน {el['vd_limit_pct']['feeder']} % ย่อย {el['vd_limit_pct']['branch']} % รวม {el['vd_limit_pct']['total']} %)"], w=150)
     yy = notes(s, 26, yy - 4, ['3. สายไฟและท่อ', 'สายป้อน NYY / สายวงจรย่อย THW-A ไม่ได้ใช้: ใช้ IEC 01 (THW) ในท่อ EMT ภายในอาคาร ท่อ IMC ฝังดิน / สายดินเขียวแถบเหลือง ทุกวงจร',
@@ -203,7 +203,7 @@ def e301(P):
     s, V = plan_sheet('E-301', 'ผังเต้ารับ แอร์ ตู้ไฟ ชั้นล่าง')
     E = P['E']
     O = [o for o in E['outlets'] if o['level'] == 'ffl']
-    placed = base(s, V, P, occupy=[o['at'] for o in O] + [o['at'] for o in P['electrical']['other_loads']] + [f['at'] for f in E['feeders']] + [E['mdb']['at']])
+    placed = base(s, V, P, occupy=[o['at'] for o in O] + [o['at'] for o in E['loads']] + [f['at'] for f in E['feeders']] + [E['mdb']['at']])
     for o in O: q = V.P(tuple(o['at'])); sym(s, q, 'OUT'); placed.append((q[0] - 1.5, q[1] - 1.5, q[0] + 1.5, q[1] + 1.5))
     ckt_labels(s, V, P, O, placed)
     for a in E['ac']:
@@ -217,9 +217,9 @@ def e301(P):
     for f in E['feeders']:
         q = V.P(tuple(f['at'])); sym(s, q, 'DB'); place(s, q, f['db'], 2.0, placed, [(0, 3.6), (0, -3.6), (8, 0), (-8, 0), (6, 5), (-6, 5), (0, 7), (0, -7), (9, -5), (-9, -5)], bold=True, kind='tag'); s.tag('db', f['db'])
     m = E['mdb']; q = V.P(tuple(m['at'])); sym(s, q, 'DB'); place(s, q, 'MDB', 2.0, placed, [(0, -3.6), (0, 3.6), (-7, 0), (7, 0)], bold=True, kind='tag')
-    for o in P['electrical']['other_loads']:
+    for o in E['loads']:
         q = V.P(tuple(o['at'])); s.circle(q, 1.0, 'MED', fillc='#000')
-        cc = [c for c in E['circuits'] if c['desc'][:12] == o['desc'][:12]]
+        cc = [E['circuits'][o['ckt'] - 1]]
         cd = (' ' + code(cc[0])) if cc else ''
         if cc: s.tag('circuit', code(cc[0]))
         place(s, q, f"{o['id']} {o['kw']} kW ({o['owner']}){cd}", 2.0, placed, [(0, 3.4), (0, -3.4), (12, 0), (-12, 0), (0, 6.8), (0, -6.8), (14, 4), (-14, 4), (14, -4), (-14, -4)], kind='tag')
@@ -238,16 +238,17 @@ def e401(P):
         for it in E[k]:
             if it['level'] != 'ffl': continue
             q = V.P(tuple(it['at'])); sym(s, q, k); placed.append((q[0] - 2.2, q[1] - 2.2, q[0] + 2.2, q[1] + 2.2))
+    ckt_labels(s, V, P, [dict(it, room=None) for k in ('EM', 'EX') for it in E[k] if it['level'] == 'ffl'], placed)
     for o in P['openings']:
         if o['tag'] in ('D01', 'D02'):
             q = V.P(tuple(o['at'])); place(s, q, f"ทางออก {o['tag']}", 2.0, placed, [(0, 6), (0, -6), (10, 0), (-10, 0)], bold=True, kind='note')
     s.view_title(26, 104, 'ผังไฟฉุกเฉิน ป้ายทางออก ถังดับเพลิง ชั้นล่าง', '1:200', num='1'); s.north(120, 72, ang=-90); s.scale_bar(26, 92, 200)
     legend(s, 140, 104, keys=('EM', 'EX', 'FE'))
     cnt = {k: collections.Counter(i['level'] for i in E[k]) for k in ('EM', 'EX', 'FE')}
-    notes(s, 226, 104, ['หมายเหตุ (กฎกระทรวงฉบับที่ 39)', f"1. ไฟฉุกเฉิน {len(E['EM'])} ชุด (ชั้นล่าง {cnt['EM']['ffl']} ชั้นลอย {cnt['EM']['mezz']} ลาน {cnt['EM']['deck']}) สำรอง 2 ชม. ความสว่างทางหนีไม่น้อยกว่า 10 lux วงจรชาร์จ {[code(c) for c in E['circuits'] if c['desc'].startswith('ไฟฉุกเฉิน')][0]} (ห้ามต่อผ่านสวิตช์)",
+    notes(s, 226, 104, ['หมายเหตุ (กฎกระทรวงฉบับที่ 39)', f"1. ไฟฉุกเฉิน {len(E['EM'])} ชุด (ชั้นล่าง {cnt['EM']['ffl']} ชั้นลอย {cnt['EM']['mezz']} ลาน {cnt['EM']['deck']}) สำรอง 2 ชม. ความสว่างทางหนีไม่น้อยกว่า 10 lux ชาร์จจากวงจรแสงสว่างของพื้นที่นั้น ต่อก่อนสวิตช์ (ไฟวงจรนั้นดับ = ไฟฉุกเฉินติด) รหัสวงจรกำกับที่ตัวโคม",
         f"2. ป้ายทางออก {len(E['EX'])} ชุด เหนือประตูทางออกและทางเปลี่ยนทิศ", f"3. ถังดับเพลิง ABC 4 กก. {len(E['FE'])} ถัง ระยะห่างสูงสุดถึงถังใกล้สุด {E['fe_max_dist']} ม. (เกณฑ์ ≤ 45 ม.) ติดสูง 1.50 ม. ถึงหัวถัง",
         '4. พื้นที่รวมไม่เกิน 2,000 ตร.ม. ไม่บังคับระบบสัญญาณเตือนเพลิงไหม้ (ใส่ detector ได้ตามผู้เช่า)', '5. ชั้นลอย / ลาน: EM EX FE ตำแหน่งตาม E-402'], w=118)
-    s.ref('E-402'); s.tag('circuit', [code(c) for c in E['circuits'] if c['desc'].startswith('ไฟฉุกเฉิน')][0])
+    s.ref('E-402')
     return s
 
 def e402(P):
@@ -258,12 +259,13 @@ def e402(P):
         for k in ('EM', 'EX', 'FE'):
             for it in E[k]:
                 if it['level'] == lvl: q = V.P(tuple(it['at'])); sym(s, q, k)
+        ckt_labels(s, V, P, [dict(it, room=None) for k in ('EM', 'EX') for it in E[k] if it['level'] == lvl], placed)
         O = [o for o in E['outlets'] if o['level'] == lvl]
         for o in O: q = V.P(tuple(o['at'])); sym(s, q, 'OUT'); placed.append((q[0] - 1.5, q[1] - 1.5, q[0] + 1.5, q[1] + 1.5))
         ckt_labels(s, V, P, O, placed)
     upper_views(s, P, items, 'ผังไฟฟ้า')
     legend(s, 222, 92, keys=('OUT', 'EM', 'EX', 'FE'))
-    s.para(222, 58, 'ป้ายวงจรแสดงที่จุดแรกของวงจร จุดอื่นในห้องเดียวกันต่อวงจรเดียวกัน (เต้ารับ R21 6 จุด วงจรเดียว ตาม E-102) / ไฟฉุกเฉิน ป้ายทางออก ต่อวงจร L14', 112, 2.0, kind='note')
+    s.para(222, 58, 'ป้ายวงจรแสดงที่จุดแรกของวงจร จุดอื่นในห้องเดียวกันต่อวงจรเดียวกัน (เต้ารับ R21 6 จุด วงจรเดียว ตาม E-102) / ไฟฉุกเฉิน ป้ายทางออก ชาร์จจากวงจรแสงสว่างของพื้นที่ (รหัสที่ตัวโคม)', 112, 2.0, kind='note')
     return s
 
 def e501(P):

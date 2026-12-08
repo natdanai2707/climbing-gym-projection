@@ -4,22 +4,25 @@ import sys; sys.dont_write_bytecode = True
 import os, json, math
 import proj
 
-WSFU = {'WC': 5, 'UR': 3, 'LAV': 2, 'SH': 4, 'MS': 3, 'HB': 2}       # public, flush tank (IPC table E103.3(2))
+WSFU = {'WC': 10, 'UR': 5, 'LAV': 2, 'SH': 4, 'MS': 3, 'HB': 2}      # public, WC / UR on flush valves (SN-001 WC1 WC2 UR1) (IPC table E103.3(2))
 DFU = {'WC': 4, 'UR': 2, 'LAV': 1, 'SH': 2, 'MS': 3, 'FD': 2}
-# Hunter curve (flush tank systems): WSFU -> gpm (IPC E103.3(3))
+# Hunter curves WSFU -> gpm (IPC E103.3(3)): flush valve systems (HUNTER_FV) and flush tank (HUNTER, hose bibs only)
+HUNTER_FV = [(10, 27), (20, 35), (30, 41), (40, 46), (50, 51), (60, 55), (80, 62), (100, 68), (120, 73.5), (140, 77.5), (160, 81), (180, 85.5), (200, 90), (250, 101), (300, 108), (400, 127), (500, 143)]
 HUNTER = [(6, 5), (10, 8), (20, 14), (30, 20), (40, 24.8), (50, 29), (60, 32), (80, 38), (100, 43.5), (120, 48), (140, 52.5), (160, 57), (180, 61), (200, 65), (250, 75), (300, 85)]
 PIPE_V = 2.0          # m/s max water velocity
 PVC = [(15, 0.0167), (20, 0.0218), (25, 0.0274), (32, 0.0351), (40, 0.0408), (50, 0.0508), (65, 0.0646), (80, 0.0782), (100, 0.1004)]   # nominal, ID m (PVC 13.5)
 # building drain capacity (DFU) at 1:50 (IPC 710.1(1) 1/4"/ft): 100 mm 216, 150 mm 720; horizontal branch 100 mm 160
 DRAIN_DFU = {(100, 50): 216, (150, 50): 720, (100, 100): 180, (150, 100): 700}
 
-def gpm(w):
-    for (a, qa), (b, qb) in zip(HUNTER[:-1], HUNTER[1:]):
+def gpm(w, fv=True):
+    H = HUNTER_FV if fv else HUNTER
+    for (a, qa), (b, qb) in zip(H[:-1], H[1:]):
         if a <= w <= b: return qa + (qb - qa) * (w - a) / (b - a)
-    return HUNTER[-1][1] if w > HUNTER[-1][0] else HUNTER[0][1]
+    return H[-1][1] if w > H[-1][0] else H[0][1]
 
-def pipe_for(q_ls):
+def pipe_for(q_ls, min_nom=15):
     for nom, d in PVC:
+        if nom < min_nom: continue
         v = q_ls / 1000 / (math.pi * d * d / 4)
         if v <= PIPE_V: return nom, round(v, 2)
     return 100, None
@@ -43,32 +46,37 @@ def run():
     W = nWC * WSFU['WC'] + cnt['UR'] * WSFU['UR'] + nLAV * WSFU['LAV'] + cnt['SH'] * WSFU['SH'] + cnt['MS'] * WSFU['MS'] + 2 * WSFU['HB']
     q = gpm(W) * 0.0631
     main_nom, main_v = pipe_for(q)
-    # pump: static (tank low level 0.2 -> highest outlet +2.2) + friction (main ~ 45 m equiv, Hazen-Williams C 150) + residual 10 m (tank WC + mixer)
+    # pump: static (tank low level +0.30 -> highest pipe run +3.40) + friction (main ~ 45 m equiv x 1.3, Hazen-Williams C 150) + residual 15 m (flush valve, 1.5 bar)
     d = dict(PVC)[main_nom]; Lp = 45 * 1.3
     hf = 10.67 * Lp * (q / 1000) ** 1.852 / (150 ** 1.852 * d ** 4.87)
-    H = (2.2 - 0.2) + hf + 10.0
+    H = (3.40 - 0.30) + hf + 15.0
     kw = 9.81 * q / 1000 * H / 0.55
-    pump = dict(q_ls=round(q, 2), q_lpm=round(q * 60), H=round(H, 1), kw=round(kw, 2), motor=next(m for m in (0.37, 0.55, 0.75, 1.1, 1.5, 2.2) if m >= kw * 1.15),
+    pump = dict(q_ls=round(q, 2), q_lpm=round(q * 60), H=round(H, 1), kw=round(kw, 2), motor=next(m for m in (0.37, 0.55, 0.75, 1.1, 1.5, 2.2, 3.0, 3.7, 4.0, 5.5) if m >= kw * 1.15),
                 type='ปั๊มน้ำอัตโนมัติแบบแรงดันคงที่ + ถังแรงดัน (1 ชุด) + ปั๊มสำรอง 1 ชุด สลับทำงาน', at=[19.2, 91.8])
     supply = dict(meter='มาตรวัดน้ำ กปภ. 1 นิ้ว (25 มม.) ที่แนวเขตด้านหน้า', meter_pipe=25, feed=f'ท่อ PE 100 PN10 Ø 32 มม. มาตรวัด → ถังเก็บน้ำ ฝังดินลึก 0.50 ม.',
-                  main=f'ท่อ PPR PN20 / PVC 13.5 Ø {main_nom} มม. จากปั๊มเข้าห้องน้ำ', v=main_v)
+                  main=f'ท่อ PVC ชั้น 13.5 Ø {main_nom} มม. จากปั๊มเข้าห้องน้ำ (ขนาดคำนวณจากรูใน PVC 13.5 ห้ามเปลี่ยนชนิดท่อโดยไม่คำนวณใหม่)', v=main_v, main_nom=main_nom)
     # branches: each toilet group gets its own branch sized by its own WSFU
-    groups = {'ชาย (R09)': cnt['WC_men'] * 5 + cnt['UR'] * 3 + cnt['LAV_men'] * 2 + 3 * 4, 'หญิง (R10 + R11)': cnt['WC_women'] * 5 + cnt['LAV_women'] * 2 + 3 * 4,
-              'ผู้พิการ + แม่บ้าน (R06 R07)': 5 + 2 + 3, 'ก๊อกสนาม 2 จุด (หลังอาคาร)': 2 * WSFU['HB']}
+    nSH = len(F['SH']['men'])
+    groups = {'ชาย (R09)': (cnt['WC_men'] * WSFU['WC'] + cnt['UR'] * WSFU['UR'] + cnt['LAV_men'] * WSFU['LAV'] + nSH * WSFU['SH'], True),
+              'หญิง (R10 + R11)': (cnt['WC_women'] * WSFU['WC'] + cnt['LAV_women'] * WSFU['LAV'] + (cnt['SH'] - nSH) * WSFU['SH'], True),
+              'ผู้พิการ + แม่บ้าน (R06 R07)': (cnt['WC_acc'] * WSFU['WC'] + cnt['LAV_acc'] * WSFU['LAV'] + cnt['MS'] * WSFU['MS'], True),
+              'ก๊อกสนาม 2 จุด (หลังอาคาร)': (2 * WSFU['HB'], False)}
     branches = []
-    for k, w in groups.items():
-        qq = gpm(w) * 0.0631; nom, v = pipe_for(qq); branches.append(dict(group=k, wsfu=w, q_ls=round(qq, 2), nom=nom, v=v))
+    for k, (w, fv) in groups.items():   # branch serving a flush valve >= 25 mm
+        qq = gpm(w, fv) * 0.0631; nom, v = pipe_for(qq, 25 if fv else 15); branches.append(dict(group=k, wsfu=w, q_ls=round(qq, 2), nom=nom, v=v))
     # drainage DFU, soil pipes 100 mm at 1:10 (MR 39), waste 1:50
     dfu_soil = nWC * DFU['WC'] + cnt['UR'] * DFU['UR']
     dfu_waste = nLAV * DFU['LAV'] + cnt['SH'] * DFU['SH'] + cnt['MS'] * DFU['MS'] + 7 * DFU['FD']
     septic_at = [19.3, 99.5]
     ffl = P['levels']['ffl']['z']; inv0 = ffl - 0.35
-    ic = [17.9, septic_at[1]]          # inspection / junction chamber IC-1 outside rear wall; 4 soil runs drop in separately
+    ud_x = 17.30                       # rear U-drain centreline (0.30 wide, x 17.15-17.45) next to the wall, clear of IC-1 / AC pads
+    ic = [17.9, septic_at[1]]          # inspection / junction chamber IC-1 (x 17.60-18.20) outside the rear U-drain; 4 soil runs drop in separately
+    ic_max = -0.45                     # soil runs pass under the U-drain (invert about -0.12, base -0.22): crown <= -0.25 at the crossing
     runs = [('ส้วมผู้พิการ R07', (6.79, 92.87)), ('ส้วมชาย R09', (12.73, 91.24)), ('ส้วมหญิง R10', (12.73, 98.06)), ('ส้วมหญิงส่วนต่อ R11', (13.11, 108.0))]
     soil = []
     for k, (x, y) in runs:
-        L = abs(ic[0] - x) + abs(ic[1] - y); inv = inv0 - L / 10
-        soil.append(dict(run=k, at=[x, y], L=round(L, 1), slope='1:10', inv_start=round(inv0, 2), inv_tank=round(inv, 2), depth_below_site=round(P['levels']['site']['z'] - inv, 2)))
+        L = abs(ic[0] - x) + abs(ic[1] - y); inv = min(inv0 - L / 10, ic_max); i0 = inv + L / 10
+        soil.append(dict(run=k, at=[x, y], L=round(L, 1), slope='1:10', inv_start=round(i0, 2), inv_tank=round(inv, 2), depth_below_site=round(P['levels']['site']['z'] - inv, 2)))
     deepest = min(s['inv_tank'] for s in soil)
     ic_out = round(deepest - 0.05, 2); tank_in = round(ic_out - (septic_at[0] - 1.0 - ic[0]) / 10, 2)
     Qww = 0.8 * Qd
@@ -98,8 +106,13 @@ def run():
                          cap=round(cap, 2), ur=round(max(qseg / 6.0, qseg / 2 / cap * 2), 3)))
     # open U-channel around the sides and rear (cheaper than a 150 mm pipe ring, which is too small): Manning n 0.013, 1:300, 0.25 m water depth
     b, h, n, s_ = 0.30, 0.25, 0.013, 1 / 300; Ar = b * h; R = Ar / (b + 2 * h); cap = Ar * R ** (2 / 3) * s_ ** 0.5 / n * 1000
-    Qt = sum(r['Q'] for r in rain)
-    storm = dict(pipe='รางระบายน้ำ ค.ส.ล. รูปตัวยู กว้าง 0.30 ม. ลึกเฉลี่ย 0.35 ม. ฝาตะแกรงเหล็ก ลาด 1:300 รอบด้านข้างและด้านหลัง ต่อท่อ PVC Ø 200 มม. ลอดทางเดินหน้า 2 จุด',
+    Qt = sum(r['Q'] for r in rain if r['side'] == 'B')
+    # front downpipes (line A): PVC Ø 150 collector under the planters x -5.30, split at mid length, 1:200 to the corner catch pits of the side drains
+    fr = [p for r in rain if r['side'] == 'A' for p in r['dps']]; qf = sum(r['Q'] for r in rain if r['side'] == 'A')
+    d150 = 0.144; Af = math.pi * d150 ** 2 / 4; capf = Af * (d150 / 4) ** (2 / 3) * (1 / 200) ** 0.5 / 0.010 * 1000
+    front = dict(x=-5.30, nom=150, slope='1:200', Q_half=round(qf / 2, 2), cap=round(capf, 1), ur=round(qf / 2 / capf, 3), il_start=-0.15, il_end=round(-0.15 - 25.5 / 200, 2), n_dp=len(fr),
+                 desc='ท่อรวมน้ำฝนหน้าอาคาร PVC 8.5 Ø 150 มม. ใต้กระบะต้นไม้ แนว x -5.30 แยกไหลสองทางจากกลางอาคาร ลาด 1:200 ลงบ่อพักมุมอาคาร (ต่อท่อ Ø 200 ลอดทางเดิน)')
+    storm = dict(ud_x=ud_x, front=front, pipe='รางระบายน้ำ ค.ส.ล. รูปตัวยู กว้าง 0.30 ม. ลึกเฉลี่ย 0.35 ม. ฝาตะแกรงเหล็ก ลาด 1:300 รอบด้านข้างและด้านหลัง (ด้านหลังชิดผนัง แนว x 17.30) ต่อท่อ PVC Ø 200 มม. ลอดทางเดินหน้า 2 จุด',
                  cap_ls=round(cap, 1), Q_total=round(Qt, 1), outfall=P['site']['utilities']['drain'], ur=round(Qt / cap, 3))
     out = dict(units=units, area=round(area, 1), fixture_count=cnt, fixture_check=fixture_check, demand_m3d=Qd, tank=tank, wsfu=W, peak=round(q, 2),
                pump=pump, supply=supply, branches=branches, dfu=dict(soil=dfu_soil, waste=dfu_waste, building_drain_nom=100 if dfu_soil <= 216 else 150),

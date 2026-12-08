@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461383.789826389
+2461383.7949305554
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461383.789826389
+2461383.7949305554
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{D86E0C1A-9B72-4A08-856A-68C212E52D5E}
+{345327A0-3596-4134-A9DC-1A6AC67288A5}
   9
 $VERSIONGUID
   2
-{DF22AD44-6DD9-4873-AFF5-311C9F7E341E}
+{96E240A8-E68B-4D0E-94D5-8E1A442ECF8E}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -6353,7 +6353,7 @@ AcDbText
  40
 2.0
   1
-0.12
+0.14
   7
 SARABUN
  72
@@ -6389,7 +6389,7 @@ AcDbText
  40
 2.0
   1
-T
+S
   7
 SARABUN
  72
@@ -6425,7 +6425,7 @@ AcDbText
  40
 2.0
   1
-0.6
+0.7
   7
 SARABUN
  72
@@ -6569,7 +6569,7 @@ AcDbText
  40
 2.0
   1
-0.18
+0.21
   7
 SARABUN
  72
@@ -6771,7 +6771,7 @@ AcDbText
  40
 2.0
   1
-S
+R
   7
 SARABUN
  72
@@ -7117,7 +7117,7 @@ AcDbText
  40
 2.0
   1
-0.34
+0.36
   7
 SARABUN
  72
@@ -7189,7 +7189,7 @@ AcDbText
  40
 2.0
   1
-1.7
+1.8
   7
 SARABUN
  72
@@ -7333,7 +7333,7 @@ AcDbText
  40
 2.0
   1
-0.26
+0.28
   7
 SARABUN
  72
@@ -7499,7 +7499,7 @@ AcDbText
  40
 2.0
   1
-0.05
+0.07
   7
 SARABUN
  72
@@ -7535,7 +7535,7 @@ AcDbText
  40
 2.0
   1
-R
+T
   7
 SARABUN
  72
@@ -7679,7 +7679,7 @@ AcDbText
  40
 2.0
   1
-12
+15
   7
 SARABUN
  72
@@ -8299,7 +8299,7 @@ AcDbText
  40
 2.0
   1
-T
+S
   7
 SARABUN
  72
@@ -8681,7 +8681,7 @@ AcDbText
  40
 2.0
   1
-S
+T
   7
 SARABUN
  72
@@ -9063,7 +9063,7 @@ AcDbText
  40
 2.0
   1
-T
+R
   7
 SARABUN
  72
@@ -9409,7 +9409,7 @@ AcDbText
  40
 2.0
   1
-0.18
+0.19
   7
 SARABUN
  72
@@ -9445,7 +9445,7 @@ AcDbText
  40
 2.0
   1
-S
+T
   7
 SARABUN
  72
@@ -9827,7 +9827,7 @@ AcDbText
  40
 2.0
   1
-T
+R
   7
 SARABUN
  72
@@ -10173,7 +10173,7 @@ AcDbText
  40
 2.0
   1
-0.13
+0.14
   7
 SARABUN
  72
@@ -10245,7 +10245,7 @@ AcDbText
  40
 2.0
   1
-0.6
+0.7
   7
 SARABUN
  72
@@ -10389,7 +10389,7 @@ AcDbText
  40
 2.0
   1
-0.13
+0.16
   7
 SARABUN
  72
@@ -10591,7 +10591,7 @@ AcDbText
  40
 2.0
   1
-S
+T
   7
 SARABUN
  72
@@ -10937,7 +10937,7 @@ AcDbText
  40
 2.0
   1
-0.66
+0.69
   7
 SARABUN
  72
@@ -11009,7 +11009,7 @@ AcDbText
  40
 2.0
   1
-3.2
+3.3
   7
 SARABUN
  72
@@ -11117,7 +11117,7 @@ AcDbText
  40
 2.0
   1
-27
+30
   7
 SARABUN
  72
@@ -11153,7 +11153,7 @@ AcDbText
  40
 2.0
   1
-0.6
+0.69
   7
 SARABUN
  72
@@ -11285,7 +11285,7 @@ AcDbText
  40
 2.0
   1
-ไฟฉุกเฉิน + ป้ายทางออก x36 (ไฟเลี้ยงแบตเตอรี่)
+เต้ารับ R03 x4
   7
 SARABUN
  11
@@ -11319,7 +11319,7 @@ AcDbText
  40
 2.0
   1
-0.19
+0.72
   7
 SARABUN
  72
@@ -11355,7 +11355,7 @@ AcDbText
  40
 2.0
   1
-R
+S
   7
 SARABUN
  72
@@ -11391,7 +11391,7 @@ AcDbText
  40
 2.0
   1
-0.9
+3.5
   7
 SARABUN
  72
@@ -11427,7 +11427,7 @@ AcDbText
  40
 2.0
   1
-16/1P
+20/1P
   7
 SARABUN
  72
@@ -11463,7 +11463,7 @@ AcDbText
  40
 2.0
   1
-2.5
+4
   7
 SARABUN
  72
@@ -11499,7 +11499,7 @@ AcDbText
  40
 2.0
   1
-48
+20
   7
 SARABUN
  72
@@ -11535,7 +11535,7 @@ AcDbText
  40
 2.0
   1
-0.3
+1.39
   7
 SARABUN
  72
@@ -11667,7 +11667,7 @@ AcDbText
  40
 2.0
   1
-เต้ารับ R03 x4
+เต้ารับ R04 x2
   7
 SARABUN
  11
@@ -11701,7 +11701,7 @@ AcDbText
  40
 2.0
   1
-0.72
+0.36
   7
 SARABUN
  72
@@ -11737,7 +11737,7 @@ AcDbText
  40
 2.0
   1
-T
+S
   7
 SARABUN
  72
@@ -11773,7 +11773,7 @@ AcDbText
  40
 2.0
   1
-3.5
+1.7
   7
 SARABUN
  72
@@ -11881,7 +11881,7 @@ AcDbText
  40
 2.0
   1
-20
+11
   7
 SARABUN
  72
@@ -11917,7 +11917,7 @@ AcDbText
  40
 2.0
   1
-1.39
+0.77
   7
 SARABUN
  72
@@ -12049,7 +12049,7 @@ AcDbText
  40
 2.0
   1
-เต้ารับ R04 x2
+เต้ารับ R05 x1
   7
 SARABUN
  11
@@ -12083,7 +12083,7 @@ AcDbText
  40
 2.0
   1
-0.36
+0.18
   7
 SARABUN
  72
@@ -12119,7 +12119,7 @@ AcDbText
  40
 2.0
   1
-T
+S
   7
 SARABUN
  72
@@ -12155,7 +12155,7 @@ AcDbText
  40
 2.0
   1
-1.7
+0.9
   7
 SARABUN
  72
@@ -12263,7 +12263,7 @@ AcDbText
  40
 2.0
   1
-11
+10
   7
 SARABUN
  72
@@ -12299,7 +12299,7 @@ AcDbText
  40
 2.0
   1
-0.77
+0.7
   7
 SARABUN
  72
@@ -12431,7 +12431,7 @@ AcDbText
  40
 2.0
   1
-เต้ารับ R05 x1
+เต้ารับ R06 x1
   7
 SARABUN
  11
@@ -12501,7 +12501,7 @@ AcDbText
  40
 2.0
   1
-T
+R
   7
 SARABUN
  72
@@ -12813,7 +12813,7 @@ AcDbText
  40
 2.0
   1
-เต้ารับ R06 x1
+เต้ารับ R08 x3
   7
 SARABUN
  11
@@ -12847,7 +12847,7 @@ AcDbText
  40
 2.0
   1
-0.18
+0.54
   7
 SARABUN
  72
@@ -12883,7 +12883,7 @@ AcDbText
  40
 2.0
   1
-R
+T
   7
 SARABUN
  72
@@ -12919,7 +12919,7 @@ AcDbText
  40
 2.0
   1
-0.9
+2.6
   7
 SARABUN
  72
@@ -13027,7 +13027,7 @@ AcDbText
  40
 2.0
   1
-10
+13
   7
 SARABUN
  72
@@ -13063,7 +13063,7 @@ AcDbText
  40
 2.0
   1
-0.7
+0.9
   7
 SARABUN
  72
@@ -13195,7 +13195,7 @@ AcDbText
  40
 2.0
   1
-เต้ารับ R08 x3
+เต้ารับ R21 x6
   7
 SARABUN
  11
@@ -13229,7 +13229,7 @@ AcDbText
  40
 2.0
   1
-0.54
+1.08
   7
 SARABUN
  72
@@ -13265,7 +13265,7 @@ AcDbText
  40
 2.0
   1
-S
+R
   7
 SARABUN
  72
@@ -13301,7 +13301,7 @@ AcDbText
  40
 2.0
   1
-2.6
+5.2
   7
 SARABUN
  72
@@ -13409,7 +13409,7 @@ AcDbText
  40
 2.0
   1
-13
+31
   7
 SARABUN
  72
@@ -13445,7 +13445,7 @@ AcDbText
  40
 2.0
   1
-0.9
+2.16
   7
 SARABUN
  72
@@ -13577,7 +13577,7 @@ AcDbText
  40
 2.0
   1
-เต้ารับ R21 x6
+พัดลมระบายอากาศห้องน้ำ 6 ตัว
   7
 SARABUN
  11
@@ -13611,7 +13611,7 @@ AcDbText
  40
 2.0
   1
-1.08
+0.24
   7
 SARABUN
  72
@@ -13647,7 +13647,7 @@ AcDbText
  40
 2.0
   1
-S
+T
   7
 SARABUN
  72
@@ -13683,7 +13683,7 @@ AcDbText
  40
 2.0
   1
-5.2
+1.2
   7
 SARABUN
  72
@@ -13791,7 +13791,7 @@ AcDbText
  40
 2.0
   1
-31
+16
   7
 SARABUN
  72
@@ -13827,7 +13827,7 @@ AcDbText
  40
 2.0
   1
-2.16
+0.08
   7
 SARABUN
  72
@@ -13959,7 +13959,7 @@ AcDbText
  40
 2.0
   1
-พัดลมระบายอากาศห้องน้ำ 6 ตัว
+ปั๊มน้ำดี 3.7 kW x 2 สลับทำงาน (ทำงานครั้งละ 1 ตัว)
   7
 SARABUN
  11
@@ -13993,7 +13993,7 @@ AcDbText
  40
 2.0
   1
-0.24
+3.70
   7
 SARABUN
  72
@@ -14029,7 +14029,7 @@ AcDbText
  40
 2.0
   1
-S
+RST
   7
 SARABUN
  72
@@ -14065,7 +14065,7 @@ AcDbText
  40
 2.0
   1
-1.2
+5.9
   7
 SARABUN
  72
@@ -14101,7 +14101,7 @@ AcDbText
  40
 2.0
   1
-20/1P
+20/3P
   7
 SARABUN
  72
@@ -14173,7 +14173,7 @@ AcDbText
  40
 2.0
   1
-16
+21
   7
 SARABUN
  72
@@ -14209,7 +14209,7 @@ AcDbText
  40
 2.0
   1
-0.08
+0.27
   7
 SARABUN
  72
@@ -14341,7 +14341,7 @@ AcDbText
  40
 2.0
   1
-ปั๊มน้ำอัตโนมัติ (ถังพัก)
+ปั๊มน้ำทิ้งถังบำบัด (ในถัง)
   7
 SARABUN
  11
@@ -14375,7 +14375,7 @@ AcDbText
  40
 2.0
   1
-1.10
+0.40
   7
 SARABUN
  72
@@ -14411,7 +14411,7 @@ AcDbText
  40
 2.0
   1
-R
+S
   7
 SARABUN
  72
@@ -14447,7 +14447,7 @@ AcDbText
  40
 2.0
   1
-5.3
+1.9
   7
 SARABUN
  72
@@ -14555,7 +14555,7 @@ AcDbText
  40
 2.0
   1
-25
+33
   7
 SARABUN
  72
@@ -14591,7 +14591,7 @@ AcDbText
  40
 2.0
   1
-0.58
+0.27
   7
 SARABUN
  72
@@ -14723,7 +14723,7 @@ AcDbText
  40
 2.0
   1
-ปั๊มน้ำทิ้งถังบำบัด (ในถัง)
+เครื่องเติมอากาศถังบำบัด aerobic 24 ชม.
   7
 SARABUN
  11
@@ -14757,7 +14757,7 @@ AcDbText
  40
 2.0
   1
-0.40
+0.15
   7
 SARABUN
  72
@@ -14793,7 +14793,7 @@ AcDbText
  40
 2.0
   1
-R
+T
   7
 SARABUN
  72
@@ -14829,7 +14829,7 @@ AcDbText
  40
 2.0
   1
-1.9
+0.7
   7
 SARABUN
  72
@@ -14937,7 +14937,7 @@ AcDbText
  40
 2.0
   1
-33
+32
   7
 SARABUN
  72
@@ -14973,7 +14973,7 @@ AcDbText
  40
 2.0
   1
-0.27
+0.1
   7
 SARABUN
  72
@@ -18731,7 +18731,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-08T18:57:21.696438+00:00
+1.4.5 @ 2026-12-08T19:04:42.579135+00:00
   0
 VISUALSTYLE
   5
@@ -25293,7 +25293,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-08T18:57:21.705180+00:00
+1.4.5 @ 2026-12-08T19:04:42.589029+00:00
   0
 ENDSEC
   0
