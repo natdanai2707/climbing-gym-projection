@@ -1,0 +1,3096 @@
+{
+ "lighting": [
+  {
+   "room": "R01",
+   "name": "โถงปีนผา",
+   "area": 365.4,
+   "type": "HB",
+   "lux": 300,
+   "n": 7,
+   "E": 322,
+   "W": 1400,
+   "owner": "G",
+   "level": "ffl"
+  },
+  {
+   "room": "R02",
+   "name": "ห้องเก็บของโซนผา",
+   "area": 15.0,
+   "type": "DL",
+   "lux": 150,
+   "n": 3,
+   "E": 158,
+   "W": 54,
+   "owner": "L",
+   "level": "ffl"
+  },
+  {
+   "room": "R03",
+   "name": "โถงต้อนรับ / ร้านค้า",
+   "area": 74.0,
+   "type": "DL",
+   "lux": 200,
+   "n": 19,
+   "E": 203,
+   "W": 342,
+   "owner": "L",
+   "level": "ffl"
+  },
+  {
+   "room": "R04",
+   "name": "ทางเดิน",
+   "area": 18.0,
+   "type": "DL",
+   "lux": 100,
+   "n": 3,
+   "E": 132,
+   "W": 54,
+   "owner": "L",
+   "level": "ffl"
+  },
+  {
+   "room": "R05",
+   "name": "ห้องไฟฟ้า (EE)",
+   "area": 2.8,
+   "type": "DL",
+   "lux": 150,
+   "n": 1,
+   "E": 288,
+   "W": 18,
+   "owner": "L",
+   "level": "ffl"
+  },
+  {
+   "room": "R06",
+   "name": "ห้องแม่บ้าน",
+   "area": 2.3,
+   "type": "DL",
+   "lux": 150,
+   "n": 1,
+   "E": 343,
+   "W": 18,
+   "owner": "L",
+   "level": "ffl"
+  },
+  {
+   "room": "R07",
+   "name": "ห้องน้ำผู้พิการ",
+   "area": 5.0,
+   "type": "DL",
+   "lux": 200,
+   "n": 2,
+   "E": 320,
+   "W": 36,
+   "owner": "L",
+   "level": "ffl"
+  },
+  {
+   "room": "R08",
+   "name": "ออฟฟิศ",
+   "area": 5.0,
+   "type": "DL",
+   "lux": 300,
+   "n": 2,
+   "E": 320,
+   "W": 36,
+   "owner": "L",
+   "level": "ffl"
+  },
+  {
+   "room": "R09",
+   "name": "ห้องน้ำ + อาบน้ำชาย",
+   "area": 38.4,
+   "type": "DL",
+   "lux": 200,
+   "n": 10,
+   "E": 206,
+   "W": 180,
+   "owner": "L",
+   "level": "ffl"
+  },
+  {
+   "room": "R10",
+   "name": "ห้องน้ำ + อาบน้ำหญิง",
+   "area": 42.7,
+   "type": "DL",
+   "lux": 200,
+   "n": 11,
+   "E": 204,
+   "W": 198,
+   "owner": "L",
+   "level": "ffl"
+  },
+  {
+   "room": "R11",
+   "name": "ห้องส้วมหญิง (ส่วนต่อ)",
+   "area": 26.8,
+   "type": "DL",
+   "lux": 200,
+   "n": 7,
+   "E": 207,
+   "W": 126,
+   "owner": "L",
+   "level": "ffl"
+  },
+  {
+   "room": "R12",
+   "name": "โซน Edge (Hyrox)",
+   "area": 302.5,
+   "type": "HB",
+   "lux": 300,
+   "n": 6,
+   "E": 333,
+   "W": 1200,
+   "owner": "E",
+   "level": "ffl"
+  },
+  {
+   "room": "R13",
+   "name": "ห้องเก็บของ Edge",
+   "area": 7.6,
+   "type": "DL",
+   "lux": 150,
+   "n": 2,
+   "E": 208,
+   "W": 36,
+   "owner": "L",
+   "level": "ffl"
+  },
+  {
+   "room": "R21",
+   "name": "ชั้นลอย co-working",
+   "area": 130.5,
+   "type": "PD",
+   "lux": 300,
+   "n": 11,
+   "E": 316,
+   "W": 660,
+   "owner": "L",
+   "level": "mezz"
+  },
+  {
+   "room": "R31",
+   "name": "ลาน bouldering ชั้น 2",
+   "area": 80.9,
+   "type": "HB",
+   "lux": 300,
+   "n": 2,
+   "E": 415,
+   "W": 400,
+   "owner": "G",
+   "level": "deck"
+  },
+  {
+   "room": "EXT",
+   "name": "ทางเดินหน้าอาคาร (ใต้ริบบิ้น)",
+   "area": 101.6,
+   "type": "DLX",
+   "lux": 50,
+   "n": 8,
+   "E": 53,
+   "W": 120,
+   "owner": "L",
+   "level": "ffl"
+  }
+ ],
+ "lights": [
+  {
+   "type": "HB",
+   "at": [
+    1.16,
+    71.48
+   ],
+   "room": "R01",
+   "level": "ffl",
+   "owner": "G",
+   "ckt": 2
+  },
+  {
+   "type": "HB",
+   "at": [
+    1.16,
+    78.25
+   ],
+   "room": "R01",
+   "level": "ffl",
+   "owner": "G",
+   "ckt": 2
+  },
+  {
+   "type": "HB",
+   "at": [
+    1.16,
+    85.02
+   ],
+   "room": "R01",
+   "level": "ffl",
+   "owner": "G",
+   "ckt": 2
+  },
+  {
+   "type": "HB",
+   "at": [
+    7.42,
+    71.48
+   ],
+   "room": "R01",
+   "level": "ffl",
+   "owner": "G",
+   "ckt": 2
+  },
+  {
+   "type": "HB",
+   "at": [
+    7.42,
+    78.25
+   ],
+   "room": "R01",
+   "level": "ffl",
+   "owner": "G",
+   "ckt": 2
+  },
+  {
+   "type": "HB",
+   "at": [
+    7.42,
+    85.02
+   ],
+   "room": "R01",
+   "level": "ffl",
+   "owner": "G",
+   "ckt": 2
+  },
+  {
+   "type": "HB",
+   "at": [
+    13.68,
+    71.48
+   ],
+   "room": "R01",
+   "level": "ffl",
+   "owner": "G",
+   "ckt": 2
+  },
+  {
+   "type": "DL",
+   "at": [
+    13.92,
+    85.47
+   ],
+   "room": "R02",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 3
+  },
+  {
+   "type": "DL",
+   "at": [
+    13.92,
+    87.43
+   ],
+   "room": "R02",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 3
+  },
+  {
+   "type": "DL",
+   "at": [
+    15.85,
+    85.47
+   ],
+   "room": "R02",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 3
+  },
+  {
+   "type": "DL",
+   "at": [
+    -0.95,
+    89.36
+   ],
+   "room": "R03",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 4
+  },
+  {
+   "type": "DL",
+   "at": [
+    -0.95,
+    91.17
+   ],
+   "room": "R03",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 4
+  },
+  {
+   "type": "DL",
+   "at": [
+    -0.95,
+    92.97
+   ],
+   "room": "R03",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 4
+  },
+  {
+   "type": "DL",
+   "at": [
+    -0.95,
+    94.78
+   ],
+   "room": "R03",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 4
+  },
+  {
+   "type": "DL",
+   "at": [
+    -0.95,
+    96.59
+   ],
+   "room": "R03",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 4
+  },
+  {
+   "type": "DL",
+   "at": [
+    1.1,
+    89.36
+   ],
+   "room": "R03",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 4
+  },
+  {
+   "type": "DL",
+   "at": [
+    1.1,
+    91.17
+   ],
+   "room": "R03",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 4
+  },
+  {
+   "type": "DL",
+   "at": [
+    1.1,
+    92.97
+   ],
+   "room": "R03",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 4
+  },
+  {
+   "type": "DL",
+   "at": [
+    1.1,
+    94.78
+   ],
+   "room": "R03",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 4
+  },
+  {
+   "type": "DL",
+   "at": [
+    1.1,
+    96.59
+   ],
+   "room": "R03",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 4
+  },
+  {
+   "type": "DL",
+   "at": [
+    3.14,
+    89.36
+   ],
+   "room": "R03",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 4
+  },
+  {
+   "type": "DL",
+   "at": [
+    3.14,
+    91.17
+   ],
+   "room": "R03",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 4
+  },
+  {
+   "type": "DL",
+   "at": [
+    3.14,
+    92.97
+   ],
+   "room": "R03",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 4
+  },
+  {
+   "type": "DL",
+   "at": [
+    3.14,
+    94.78
+   ],
+   "room": "R03",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 4
+  },
+  {
+   "type": "DL",
+   "at": [
+    3.14,
+    96.59
+   ],
+   "room": "R03",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 4
+  },
+  {
+   "type": "DL",
+   "at": [
+    5.19,
+    89.36
+   ],
+   "room": "R03",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 4
+  },
+  {
+   "type": "DL",
+   "at": [
+    5.19,
+    91.17
+   ],
+   "room": "R03",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 4
+  },
+  {
+   "type": "DL",
+   "at": [
+    5.19,
+    92.97
+   ],
+   "room": "R03",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 4
+  },
+  {
+   "type": "DL",
+   "at": [
+    5.19,
+    94.78
+   ],
+   "room": "R03",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 4
+  },
+  {
+   "type": "DL",
+   "at": [
+    9.61,
+    89.62
+   ],
+   "room": "R04",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 6
+  },
+  {
+   "type": "DL",
+   "at": [
+    9.61,
+    91.88
+   ],
+   "room": "R04",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 6
+  },
+  {
+   "type": "DL",
+   "at": [
+    9.61,
+    94.12
+   ],
+   "room": "R04",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 6
+  },
+  {
+   "type": "DL",
+   "at": [
+    7.41,
+    89.12
+   ],
+   "room": "R05",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 7
+  },
+  {
+   "type": "DL",
+   "at": [
+    7.41,
+    90.38
+   ],
+   "room": "R06",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 8
+  },
+  {
+   "type": "DL",
+   "at": [
+    6.86,
+    91.56
+   ],
+   "room": "R07",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 9
+  },
+  {
+   "type": "DL",
+   "at": [
+    6.86,
+    92.69
+   ],
+   "room": "R07",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 9
+  },
+  {
+   "type": "DL",
+   "at": [
+    6.86,
+    93.91
+   ],
+   "room": "R08",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 10
+  },
+  {
+   "type": "DL",
+   "at": [
+    6.86,
+    95.04
+   ],
+   "room": "R08",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 10
+  },
+  {
+   "type": "DL",
+   "at": [
+    11.47,
+    89.29
+   ],
+   "room": "R09",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 11
+  },
+  {
+   "type": "DL",
+   "at": [
+    11.47,
+    90.86
+   ],
+   "room": "R09",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 11
+  },
+  {
+   "type": "DL",
+   "at": [
+    11.47,
+    92.44
+   ],
+   "room": "R09",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 11
+  },
+  {
+   "type": "DL",
+   "at": [
+    11.47,
+    94.01
+   ],
+   "room": "R09",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 11
+  },
+  {
+   "type": "DL",
+   "at": [
+    13.0,
+    89.29
+   ],
+   "room": "R09",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 11
+  },
+  {
+   "type": "DL",
+   "at": [
+    13.0,
+    90.86
+   ],
+   "room": "R09",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 11
+  },
+  {
+   "type": "DL",
+   "at": [
+    13.0,
+    92.44
+   ],
+   "room": "R09",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 11
+  },
+  {
+   "type": "DL",
+   "at": [
+    13.0,
+    94.01
+   ],
+   "room": "R09",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 11
+  },
+  {
+   "type": "DL",
+   "at": [
+    14.52,
+    89.29
+   ],
+   "room": "R09",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 11
+  },
+  {
+   "type": "DL",
+   "at": [
+    14.52,
+    90.86
+   ],
+   "room": "R09",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 11
+  },
+  {
+   "type": "DL",
+   "at": [
+    11.73,
+    95.78
+   ],
+   "room": "R10",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 12
+  },
+  {
+   "type": "DL",
+   "at": [
+    11.73,
+    97.53
+   ],
+   "room": "R10",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 12
+  },
+  {
+   "type": "DL",
+   "at": [
+    11.73,
+    99.28
+   ],
+   "room": "R10",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 12
+  },
+  {
+   "type": "DL",
+   "at": [
+    11.73,
+    101.03
+   ],
+   "room": "R10",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 12
+  },
+  {
+   "type": "DL",
+   "at": [
+    13.76,
+    95.78
+   ],
+   "room": "R10",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 12
+  },
+  {
+   "type": "DL",
+   "at": [
+    13.76,
+    97.53
+   ],
+   "room": "R10",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 12
+  },
+  {
+   "type": "DL",
+   "at": [
+    13.76,
+    99.28
+   ],
+   "room": "R10",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 12
+  },
+  {
+   "type": "DL",
+   "at": [
+    13.76,
+    101.03
+   ],
+   "room": "R10",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 12
+  },
+  {
+   "type": "DL",
+   "at": [
+    15.79,
+    95.78
+   ],
+   "room": "R10",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 12
+  },
+  {
+   "type": "DL",
+   "at": [
+    15.79,
+    97.53
+   ],
+   "room": "R10",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 12
+  },
+  {
+   "type": "DL",
+   "at": [
+    15.79,
+    99.28
+   ],
+   "room": "R10",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 12
+  },
+  {
+   "type": "DL",
+   "at": [
+    13.7,
+    102.81
+   ],
+   "room": "R11",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 13
+  },
+  {
+   "type": "DL",
+   "at": [
+    13.7,
+    104.42
+   ],
+   "room": "R11",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 13
+  },
+  {
+   "type": "DL",
+   "at": [
+    13.7,
+    106.03
+   ],
+   "room": "R11",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 13
+  },
+  {
+   "type": "DL",
+   "at": [
+    13.7,
+    107.64
+   ],
+   "room": "R11",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 13
+  },
+  {
+   "type": "DL",
+   "at": [
+    15.77,
+    102.81
+   ],
+   "room": "R11",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 13
+  },
+  {
+   "type": "DL",
+   "at": [
+    15.77,
+    104.42
+   ],
+   "room": "R11",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 13
+  },
+  {
+   "type": "DL",
+   "at": [
+    15.77,
+    106.03
+   ],
+   "room": "R11",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 13
+  },
+  {
+   "type": "HB",
+   "at": [
+    1.16,
+    100.85
+   ],
+   "room": "R12",
+   "level": "ffl",
+   "owner": "E",
+   "ckt": 14
+  },
+  {
+   "type": "HB",
+   "at": [
+    1.16,
+    107.34
+   ],
+   "room": "R12",
+   "level": "ffl",
+   "owner": "E",
+   "ckt": 14
+  },
+  {
+   "type": "HB",
+   "at": [
+    1.16,
+    113.83
+   ],
+   "room": "R12",
+   "level": "ffl",
+   "owner": "E",
+   "ckt": 14
+  },
+  {
+   "type": "HB",
+   "at": [
+    7.42,
+    100.85
+   ],
+   "room": "R12",
+   "level": "ffl",
+   "owner": "E",
+   "ckt": 14
+  },
+  {
+   "type": "HB",
+   "at": [
+    7.42,
+    107.34
+   ],
+   "room": "R12",
+   "level": "ffl",
+   "owner": "E",
+   "ckt": 14
+  },
+  {
+   "type": "HB",
+   "at": [
+    7.42,
+    113.83
+   ],
+   "room": "R12",
+   "level": "ffl",
+   "owner": "E",
+   "ckt": 14
+  },
+  {
+   "type": "DL",
+   "at": [
+    15.83,
+    109.53
+   ],
+   "room": "R13",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 15
+  },
+  {
+   "type": "DL",
+   "at": [
+    15.83,
+    111.47
+   ],
+   "room": "R13",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 15
+  },
+  {
+   "type": "PD",
+   "at": [
+    3.94,
+    96.89
+   ],
+   "room": "R21",
+   "level": "mezz",
+   "owner": "L",
+   "ckt": 16
+  },
+  {
+   "type": "PD",
+   "at": [
+    7.62,
+    90.14
+   ],
+   "room": "R21",
+   "level": "mezz",
+   "owner": "L",
+   "ckt": 16
+  },
+  {
+   "type": "PD",
+   "at": [
+    7.62,
+    93.51
+   ],
+   "room": "R21",
+   "level": "mezz",
+   "owner": "L",
+   "ckt": 16
+  },
+  {
+   "type": "PD",
+   "at": [
+    7.62,
+    96.89
+   ],
+   "room": "R21",
+   "level": "mezz",
+   "owner": "L",
+   "ckt": 16
+  },
+  {
+   "type": "PD",
+   "at": [
+    11.29,
+    90.14
+   ],
+   "room": "R21",
+   "level": "mezz",
+   "owner": "L",
+   "ckt": 16
+  },
+  {
+   "type": "PD",
+   "at": [
+    11.29,
+    93.51
+   ],
+   "room": "R21",
+   "level": "mezz",
+   "owner": "L",
+   "ckt": 16
+  },
+  {
+   "type": "PD",
+   "at": [
+    11.29,
+    96.89
+   ],
+   "room": "R21",
+   "level": "mezz",
+   "owner": "L",
+   "ckt": 16
+  },
+  {
+   "type": "PD",
+   "at": [
+    11.29,
+    100.26
+   ],
+   "room": "R21",
+   "level": "mezz",
+   "owner": "L",
+   "ckt": 16
+  },
+  {
+   "type": "PD",
+   "at": [
+    14.97,
+    90.14
+   ],
+   "room": "R21",
+   "level": "mezz",
+   "owner": "L",
+   "ckt": 16
+  },
+  {
+   "type": "PD",
+   "at": [
+    14.97,
+    93.51
+   ],
+   "room": "R21",
+   "level": "mezz",
+   "owner": "L",
+   "ckt": 16
+  },
+  {
+   "type": "PD",
+   "at": [
+    14.97,
+    96.89
+   ],
+   "room": "R21",
+   "level": "mezz",
+   "owner": "L",
+   "ckt": 16
+  },
+  {
+   "type": "HB",
+   "at": [
+    2.0,
+    71.07
+   ],
+   "room": "R31",
+   "level": "deck",
+   "owner": "G",
+   "ckt": 17
+  },
+  {
+   "type": "HB",
+   "at": [
+    8.8,
+    71.07
+   ],
+   "room": "R31",
+   "level": "deck",
+   "owner": "G",
+   "ckt": 17
+  },
+  {
+   "type": "DLX",
+   "at": [
+    -2.98,
+    70.71
+   ],
+   "room": "EXT",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 1
+  },
+  {
+   "type": "DLX",
+   "at": [
+    -2.98,
+    76.96
+   ],
+   "room": "EXT",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 1
+  },
+  {
+   "type": "DLX",
+   "at": [
+    -2.98,
+    83.22
+   ],
+   "room": "EXT",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 1
+  },
+  {
+   "type": "DLX",
+   "at": [
+    -2.98,
+    89.48
+   ],
+   "room": "EXT",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 1
+  },
+  {
+   "type": "DLX",
+   "at": [
+    -2.98,
+    95.73
+   ],
+   "room": "EXT",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 1
+  },
+  {
+   "type": "DLX",
+   "at": [
+    -2.98,
+    101.99
+   ],
+   "room": "EXT",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 1
+  },
+  {
+   "type": "DLX",
+   "at": [
+    -2.98,
+    108.25
+   ],
+   "room": "EXT",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 1
+  },
+  {
+   "type": "DLX",
+   "at": [
+    -2.98,
+    114.5
+   ],
+   "room": "EXT",
+   "level": "ffl",
+   "owner": "L",
+   "ckt": 1
+  },
+  {
+   "type": "RP",
+   "at": [
+    3.0,
+    91.2
+   ],
+   "room": "R03",
+   "level": "ffl",
+   "owner": "G",
+   "ckt": 5
+  },
+  {
+   "type": "RP",
+   "at": [
+    3.0,
+    92.2
+   ],
+   "room": "R03",
+   "level": "ffl",
+   "owner": "G",
+   "ckt": 5
+  },
+  {
+   "type": "RP",
+   "at": [
+    3.0,
+    93.2
+   ],
+   "room": "R03",
+   "level": "ffl",
+   "owner": "G",
+   "ckt": 5
+  }
+ ],
+ "EM": [
+  {
+   "at": [
+    -1.2,
+    72.0
+   ],
+   "level": "ffl"
+  },
+  {
+   "at": [
+    -1.2,
+    80.0
+   ],
+   "level": "ffl"
+  },
+  {
+   "at": [
+    -1.2,
+    87.5
+   ],
+   "level": "ffl"
+  },
+  {
+   "at": [
+    -1.2,
+    93.0
+   ],
+   "level": "ffl"
+  },
+  {
+   "at": [
+    -1.2,
+    100.5
+   ],
+   "level": "ffl"
+  },
+  {
+   "at": [
+    -1.2,
+    108.0
+   ],
+   "level": "ffl"
+  },
+  {
+   "at": [
+    -1.2,
+    115.5
+   ],
+   "level": "ffl"
+  },
+  {
+   "at": [
+    6.0,
+    76.0
+   ],
+   "level": "ffl"
+  },
+  {
+   "at": [
+    12.0,
+    80.0
+   ],
+   "level": "ffl"
+  },
+  {
+   "at": [
+    16.3,
+    70.0
+   ],
+   "level": "ffl"
+  },
+  {
+   "at": [
+    9.6,
+    90.0
+   ],
+   "level": "ffl"
+  },
+  {
+   "at": [
+    9.6,
+    96.5
+   ],
+   "level": "ffl"
+  },
+  {
+   "at": [
+    7.4,
+    89.1
+   ],
+   "level": "ffl"
+  },
+  {
+   "at": [
+    11.2,
+    92.0
+   ],
+   "level": "ffl"
+  },
+  {
+   "at": [
+    11.2,
+    98.5
+   ],
+   "level": "ffl"
+  },
+  {
+   "at": [
+    13.8,
+    105.0
+   ],
+   "level": "ffl"
+  },
+  {
+   "at": [
+    6.0,
+    105.0
+   ],
+   "level": "ffl"
+  },
+  {
+   "at": [
+    6.0,
+    112.0
+   ],
+   "level": "ffl"
+  },
+  {
+   "at": [
+    12.0,
+    115.5
+   ],
+   "level": "ffl"
+  },
+  {
+   "at": [
+    3.8,
+    95.0
+   ],
+   "level": "ffl"
+  },
+  {
+   "at": [
+    7.0,
+    90.0
+   ],
+   "level": "mezz"
+  },
+  {
+   "at": [
+    14.0,
+    90.0
+   ],
+   "level": "mezz"
+  },
+  {
+   "at": [
+    12.0,
+    96.0
+   ],
+   "level": "mezz"
+  },
+  {
+   "at": [
+    14.0,
+    100.8
+   ],
+   "level": "mezz"
+  },
+  {
+   "at": [
+    4.0,
+    96.5
+   ],
+   "level": "mezz"
+  },
+  {
+   "at": [
+    0.5,
+    72.0
+   ],
+   "level": "deck"
+  },
+  {
+   "at": [
+    6.0,
+    71.0
+   ],
+   "level": "deck"
+  },
+  {
+   "at": [
+    11.0,
+    71.0
+   ],
+   "level": "deck"
+  }
+ ],
+ "EX": [
+  {
+   "at": [
+    -1.85,
+    93.0
+   ],
+   "level": "ffl",
+   "kind": "ทางออก",
+   "dir": "-"
+  },
+  {
+   "at": [
+    -1.85,
+    111.33
+   ],
+   "level": "ffl",
+   "kind": "ทางออก",
+   "dir": "-"
+  },
+  {
+   "at": [
+    9.6,
+    93.5
+   ],
+   "level": "ffl",
+   "kind": "ลูกศร",
+   "dir": "ซ้าย"
+  },
+  {
+   "at": [
+    6.0,
+    80.0
+   ],
+   "level": "ffl",
+   "kind": "ลูกศร",
+   "dir": "ซ้าย"
+  },
+  {
+   "at": [
+    8.0,
+    112.0
+   ],
+   "level": "ffl",
+   "kind": "ลูกศร",
+   "dir": "ซ้าย"
+  },
+  {
+   "at": [
+    3.2,
+    96.5
+   ],
+   "level": "mezz",
+   "kind": "ลูกศร",
+   "dir": "ลง"
+  },
+  {
+   "at": [
+    0.8,
+    73.0
+   ],
+   "level": "deck",
+   "kind": "ลูกศร",
+   "dir": "ลง"
+  },
+  {
+   "at": [
+    13.8,
+    103.5
+   ],
+   "level": "ffl",
+   "kind": "ลูกศร",
+   "dir": "ซ้าย"
+  }
+ ],
+ "FE": [
+  {
+   "at": [
+    -1.6,
+    92.2
+   ],
+   "level": "ffl",
+   "kind": "ABC 4 กก."
+  },
+  {
+   "at": [
+    -1.6,
+    110.5
+   ],
+   "level": "ffl",
+   "kind": "ABC 4 กก."
+  },
+  {
+   "at": [
+    -1.6,
+    70.0
+   ],
+   "level": "ffl",
+   "kind": "ABC 4 กก."
+  },
+  {
+   "at": [
+    16.5,
+    78.0
+   ],
+   "level": "ffl",
+   "kind": "ABC 4 กก."
+  },
+  {
+   "at": [
+    9.0,
+    89.0
+   ],
+   "level": "ffl",
+   "kind": "CO2 5 ปอนด์ (หน้าห้องไฟฟ้า)"
+  },
+  {
+   "at": [
+    16.5,
+    115.0
+   ],
+   "level": "ffl",
+   "kind": "ABC 4 กก."
+  },
+  {
+   "at": [
+    6.6,
+    96.8
+   ],
+   "level": "mezz",
+   "kind": "ABC 4 กก."
+  },
+  {
+   "at": [
+    -1.0,
+    73.6
+   ],
+   "level": "deck",
+   "kind": "ABC 4 กก."
+  }
+ ],
+ "fe_max_dist": 13.9,
+ "outlets": [
+  {
+   "at": [
+    1.65,
+    68.25
+   ],
+   "room": "R01",
+   "owner": "G",
+   "level": "ffl",
+   "ckt": 19
+  },
+  {
+   "at": [
+    8.88,
+    68.25
+   ],
+   "room": "R01",
+   "owner": "G",
+   "level": "ffl",
+   "ckt": 19
+  },
+  {
+   "at": [
+    16.11,
+    68.25
+   ],
+   "room": "R01",
+   "owner": "G",
+   "level": "ffl",
+   "ckt": 19
+  },
+  {
+   "at": [
+    16.66,
+    74.63
+   ],
+   "room": "R01",
+   "owner": "G",
+   "level": "ffl",
+   "ckt": 19
+  },
+  {
+   "at": [
+    16.66,
+    81.87
+   ],
+   "room": "R01",
+   "owner": "G",
+   "level": "ffl",
+   "ckt": 19
+  },
+  {
+   "at": [
+    12.71,
+    85.15
+   ],
+   "room": "R01",
+   "owner": "G",
+   "level": "ffl",
+   "ckt": 19
+  },
+  {
+   "at": [
+    8.88,
+    88.25
+   ],
+   "room": "R01",
+   "owner": "G",
+   "level": "ffl",
+   "ckt": 19
+  },
+  {
+   "at": [
+    1.65,
+    88.25
+   ],
+   "room": "R01",
+   "owner": "G",
+   "level": "ffl",
+   "ckt": 19
+  },
+  {
+   "at": [
+    0.41,
+    97.75
+   ],
+   "room": "R12",
+   "owner": "L",
+   "level": "ffl",
+   "ckt": 25
+  },
+  {
+   "at": [
+    5.16,
+    97.75
+   ],
+   "room": "R12",
+   "owner": "L",
+   "level": "ffl",
+   "ckt": 25
+  },
+  {
+   "at": [
+    9.91,
+    97.75
+   ],
+   "room": "R12",
+   "owner": "L",
+   "level": "ffl",
+   "ckt": 25
+  },
+  {
+   "at": [
+    10.46,
+    101.66
+   ],
+   "room": "R12",
+   "owner": "L",
+   "level": "ffl",
+   "ckt": 25
+  },
+  {
+   "at": [
+    12.41,
+    104.46
+   ],
+   "room": "R12",
+   "owner": "L",
+   "level": "ffl",
+   "ckt": 25
+  },
+  {
+   "at": [
+    13.22,
+    108.7
+   ],
+   "room": "R12",
+   "owner": "L",
+   "level": "ffl",
+   "ckt": 25
+  },
+  {
+   "at": [
+    14.61,
+    111.77
+   ],
+   "room": "R12",
+   "owner": "L",
+   "level": "ffl",
+   "ckt": 25
+  },
+  {
+   "at": [
+    16.66,
+    114.47
+   ],
+   "room": "R12",
+   "owner": "L",
+   "level": "ffl",
+   "ckt": 25
+  },
+  {
+   "at": [
+    14.67,
+    116.93
+   ],
+   "room": "R12",
+   "owner": "L",
+   "level": "ffl",
+   "ckt": 26
+  },
+  {
+   "at": [
+    9.91,
+    116.93
+   ],
+   "room": "R12",
+   "owner": "L",
+   "level": "ffl",
+   "ckt": 26
+  },
+  {
+   "at": [
+    5.16,
+    116.93
+   ],
+   "room": "R12",
+   "owner": "L",
+   "level": "ffl",
+   "ckt": 26
+  },
+  {
+   "at": [
+    0.41,
+    116.93
+   ],
+   "room": "R12",
+   "owner": "L",
+   "level": "ffl",
+   "ckt": 26
+  },
+  {
+   "at": [
+    1.21,
+    88.6
+   ],
+   "room": "R03",
+   "owner": "L",
+   "level": "ffl",
+   "ckt": 20
+  },
+  {
+   "at": [
+    6.06,
+    89.8
+   ],
+   "room": "R03",
+   "owner": "L",
+   "level": "ffl",
+   "ckt": 20
+  },
+  {
+   "at": [
+    6.06,
+    96.15
+   ],
+   "room": "R03",
+   "owner": "L",
+   "level": "ffl",
+   "ckt": 20
+  },
+  {
+   "at": [
+    1.21,
+    97.35
+   ],
+   "room": "R03",
+   "owner": "L",
+   "level": "ffl",
+   "ckt": 20
+  },
+  {
+   "at": [
+    10.46,
+    92.0
+   ],
+   "room": "R04",
+   "owner": "L",
+   "level": "ffl",
+   "ckt": 21
+  },
+  {
+   "at": [
+    8.76,
+    94.0
+   ],
+   "room": "R04",
+   "owner": "L",
+   "level": "ffl",
+   "ckt": 21
+  },
+  {
+   "at": [
+    8.66,
+    89.75
+   ],
+   "room": "R05",
+   "owner": "L",
+   "level": "ffl",
+   "ckt": 22
+  },
+  {
+   "at": [
+    8.66,
+    90.9
+   ],
+   "room": "R06",
+   "owner": "L",
+   "level": "ffl",
+   "ckt": 23
+  },
+  {
+   "at": [
+    7.79,
+    93.5
+   ],
+   "room": "R08",
+   "owner": "L",
+   "level": "ffl",
+   "ckt": 24
+  },
+  {
+   "at": [
+    8.66,
+    95.6
+   ],
+   "room": "R08",
+   "owner": "L",
+   "level": "ffl",
+   "ckt": 24
+  },
+  {
+   "at": [
+    6.46,
+    94.83
+   ],
+   "room": "R08",
+   "owner": "L",
+   "level": "ffl",
+   "ckt": 24
+  },
+  {
+   "at": [
+    10.97,
+    88.6
+   ],
+   "room": "R21",
+   "owner": "L",
+   "level": "mezz",
+   "ckt": 27
+  },
+  {
+   "at": [
+    16.66,
+    92.02
+   ],
+   "room": "R21",
+   "owner": "L",
+   "level": "mezz",
+   "ckt": 27
+  },
+  {
+   "at": [
+    16.66,
+    101.42
+   ],
+   "room": "R21",
+   "owner": "L",
+   "level": "mezz",
+   "ckt": 27
+  },
+  {
+   "at": [
+    10.81,
+    99.23
+   ],
+   "room": "R21",
+   "owner": "L",
+   "level": "mezz",
+   "ckt": 27
+  },
+  {
+   "at": [
+    3.03,
+    97.3
+   ],
+   "room": "R21",
+   "owner": "L",
+   "level": "mezz",
+   "ckt": 27
+  },
+  {
+   "at": [
+    6.42,
+    93.15
+   ],
+   "room": "R21",
+   "owner": "L",
+   "level": "mezz",
+   "ckt": 27
+  }
+ ],
+ "circuits": [
+  {
+   "db": "DB-L",
+   "desc": "แสงสว่าง EXT DLX x8",
+   "kw": 0.12,
+   "phase": 1,
+   "owner": "L",
+   "n": 8,
+   "kind": "L",
+   "I": 0.6,
+   "brk": 16,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.1,
+   "L": 45.0,
+   "ph": "S",
+   "no": 1
+  },
+  {
+   "db": "DB-G",
+   "desc": "แสงสว่าง R01 HB x7",
+   "kw": 1.4,
+   "phase": 1,
+   "owner": "G",
+   "n": 7,
+   "kind": "L",
+   "I": 6.8,
+   "brk": 16,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.1,
+   "L": 45.0,
+   "ph": "T",
+   "no": 1
+  },
+  {
+   "db": "DB-L",
+   "desc": "แสงสว่าง R02 DL x3",
+   "kw": 0.054,
+   "phase": 1,
+   "owner": "L",
+   "n": 3,
+   "kind": "L",
+   "I": 0.3,
+   "brk": 16,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.1,
+   "L": 45.0,
+   "ph": "T",
+   "no": 2
+  },
+  {
+   "db": "DB-L",
+   "desc": "แสงสว่าง R03 DL x19",
+   "kw": 0.342,
+   "phase": 1,
+   "owner": "L",
+   "n": 19,
+   "kind": "L",
+   "I": 1.7,
+   "brk": 16,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.1,
+   "L": 45.0,
+   "ph": "T",
+   "no": 3
+  },
+  {
+   "db": "DB-G",
+   "desc": "แสงสว่าง R03 RP x3",
+   "kw": 0.06,
+   "phase": 1,
+   "owner": "G",
+   "n": 3,
+   "kind": "L",
+   "I": 0.3,
+   "brk": 16,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.1,
+   "L": 45.0,
+   "ph": "S",
+   "no": 2
+  },
+  {
+   "db": "DB-L",
+   "desc": "แสงสว่าง R04 DL x3",
+   "kw": 0.054,
+   "phase": 1,
+   "owner": "L",
+   "n": 3,
+   "kind": "L",
+   "I": 0.3,
+   "brk": 16,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.1,
+   "L": 45.0,
+   "ph": "R",
+   "no": 4
+  },
+  {
+   "db": "DB-L",
+   "desc": "แสงสว่าง R05 DL x1",
+   "kw": 0.018,
+   "phase": 1,
+   "owner": "L",
+   "n": 1,
+   "kind": "L",
+   "I": 0.1,
+   "brk": 16,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.1,
+   "L": 45.0,
+   "ph": "R",
+   "no": 5
+  },
+  {
+   "db": "DB-L",
+   "desc": "แสงสว่าง R06 DL x1",
+   "kw": 0.018,
+   "phase": 1,
+   "owner": "L",
+   "n": 1,
+   "kind": "L",
+   "I": 0.1,
+   "brk": 16,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.1,
+   "L": 45.0,
+   "ph": "R",
+   "no": 6
+  },
+  {
+   "db": "DB-L",
+   "desc": "แสงสว่าง R07 DL x2",
+   "kw": 0.036,
+   "phase": 1,
+   "owner": "L",
+   "n": 2,
+   "kind": "L",
+   "I": 0.2,
+   "brk": 16,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.1,
+   "L": 45.0,
+   "ph": "T",
+   "no": 7
+  },
+  {
+   "db": "DB-L",
+   "desc": "แสงสว่าง R08 DL x2",
+   "kw": 0.036,
+   "phase": 1,
+   "owner": "L",
+   "n": 2,
+   "kind": "L",
+   "I": 0.2,
+   "brk": 16,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.1,
+   "L": 45.0,
+   "ph": "S",
+   "no": 8
+  },
+  {
+   "db": "DB-L",
+   "desc": "แสงสว่าง R09 DL x10",
+   "kw": 0.18,
+   "phase": 1,
+   "owner": "L",
+   "n": 10,
+   "kind": "L",
+   "I": 0.9,
+   "brk": 16,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.1,
+   "L": 45.0,
+   "ph": "T",
+   "no": 9
+  },
+  {
+   "db": "DB-L",
+   "desc": "แสงสว่าง R10 DL x11",
+   "kw": 0.198,
+   "phase": 1,
+   "owner": "L",
+   "n": 11,
+   "kind": "L",
+   "I": 1.0,
+   "brk": 16,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.1,
+   "L": 45.0,
+   "ph": "S",
+   "no": 10
+  },
+  {
+   "db": "DB-L",
+   "desc": "แสงสว่าง R11 DL x7",
+   "kw": 0.126,
+   "phase": 1,
+   "owner": "L",
+   "n": 7,
+   "kind": "L",
+   "I": 0.6,
+   "brk": 16,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.1,
+   "L": 45.0,
+   "ph": "T",
+   "no": 11
+  },
+  {
+   "db": "DB-E",
+   "desc": "แสงสว่าง R12 HB x6",
+   "kw": 1.2,
+   "phase": 1,
+   "owner": "E",
+   "n": 6,
+   "kind": "L",
+   "I": 5.8,
+   "brk": 16,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.1,
+   "L": 45.0,
+   "ph": "S",
+   "no": 1
+  },
+  {
+   "db": "DB-L",
+   "desc": "แสงสว่าง R13 DL x2",
+   "kw": 0.036,
+   "phase": 1,
+   "owner": "L",
+   "n": 2,
+   "kind": "L",
+   "I": 0.2,
+   "brk": 16,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.1,
+   "L": 45.0,
+   "ph": "T",
+   "no": 12
+  },
+  {
+   "db": "DB-L",
+   "desc": "แสงสว่าง R21 PD x11",
+   "kw": 0.66,
+   "phase": 1,
+   "owner": "L",
+   "n": 11,
+   "kind": "L",
+   "I": 3.2,
+   "brk": 16,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.1,
+   "L": 45.0,
+   "ph": "T",
+   "no": 13
+  },
+  {
+   "db": "DB-G",
+   "desc": "แสงสว่าง R31 HB x2",
+   "kw": 0.4,
+   "phase": 1,
+   "owner": "G",
+   "n": 2,
+   "kind": "L",
+   "I": 1.9,
+   "brk": 16,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.1,
+   "L": 45.0,
+   "ph": "S",
+   "no": 3
+  },
+  {
+   "db": "DB-L",
+   "desc": "ไฟฉุกเฉิน + ป้ายทางออก x36 (ไฟเลี้ยงแบตเตอรี่)",
+   "kw": 0.192,
+   "phase": 1,
+   "owner": "L",
+   "n": 36,
+   "kind": "EM",
+   "I": 0.9,
+   "brk": 16,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.1,
+   "L": 45.0,
+   "ph": "R",
+   "no": 14
+  },
+  {
+   "db": "DB-G",
+   "desc": "เต้ารับ R01 x8",
+   "kw": 1.44,
+   "phase": 1,
+   "owner": "G",
+   "n": 8,
+   "kind": "R",
+   "I": 7.0,
+   "brk": 20,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.63,
+   "L": 45.0,
+   "ph": "T",
+   "no": 4
+  },
+  {
+   "db": "DB-L",
+   "desc": "เต้ารับ R03 x4",
+   "kw": 0.72,
+   "phase": 1,
+   "owner": "L",
+   "n": 4,
+   "kind": "R",
+   "I": 3.5,
+   "brk": 20,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.63,
+   "L": 45.0,
+   "ph": "T",
+   "no": 15
+  },
+  {
+   "db": "DB-L",
+   "desc": "เต้ารับ R04 x2",
+   "kw": 0.36,
+   "phase": 1,
+   "owner": "L",
+   "n": 2,
+   "kind": "R",
+   "I": 1.7,
+   "brk": 20,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.63,
+   "L": 45.0,
+   "ph": "R",
+   "no": 16
+  },
+  {
+   "db": "DB-L",
+   "desc": "เต้ารับ R05 x1",
+   "kw": 0.18,
+   "phase": 1,
+   "owner": "L",
+   "n": 1,
+   "kind": "R",
+   "I": 0.9,
+   "brk": 20,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.63,
+   "L": 45.0,
+   "ph": "S",
+   "no": 17
+  },
+  {
+   "db": "DB-L",
+   "desc": "เต้ารับ R06 x1",
+   "kw": 0.18,
+   "phase": 1,
+   "owner": "L",
+   "n": 1,
+   "kind": "R",
+   "I": 0.9,
+   "brk": 20,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.63,
+   "L": 45.0,
+   "ph": "R",
+   "no": 18
+  },
+  {
+   "db": "DB-L",
+   "desc": "เต้ารับ R08 x3",
+   "kw": 0.54,
+   "phase": 1,
+   "owner": "L",
+   "n": 3,
+   "kind": "R",
+   "I": 2.6,
+   "brk": 20,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.63,
+   "L": 45.0,
+   "ph": "S",
+   "no": 19
+  },
+  {
+   "db": "DB-E",
+   "desc": "เต้ารับ R12 x8",
+   "kw": 1.44,
+   "phase": 1,
+   "owner": "L",
+   "n": 8,
+   "kind": "R",
+   "I": 7.0,
+   "brk": 20,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.63,
+   "L": 45.0,
+   "ph": "R",
+   "no": 2
+  },
+  {
+   "db": "DB-E",
+   "desc": "เต้ารับ R12 x4",
+   "kw": 0.72,
+   "phase": 1,
+   "owner": "L",
+   "n": 4,
+   "kind": "R",
+   "I": 3.5,
+   "brk": 20,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.63,
+   "L": 45.0,
+   "ph": "T",
+   "no": 3
+  },
+  {
+   "db": "DB-L",
+   "desc": "เต้ารับ R21 x6",
+   "kw": 1.08,
+   "phase": 1,
+   "owner": "L",
+   "n": 6,
+   "kind": "R",
+   "I": 5.2,
+   "brk": 20,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.63,
+   "L": 45.0,
+   "ph": "S",
+   "no": 20
+  },
+  {
+   "db": "DB-G",
+   "desc": "พัดลม HVLS 5.5 ม. โถงผา",
+   "kw": 1.5,
+   "phase": 1,
+   "owner": "G",
+   "n": 1,
+   "kind": "M",
+   "I": 7.2,
+   "brk": 20,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.63,
+   "L": 45.0,
+   "ph": "S",
+   "no": 5
+  },
+  {
+   "db": "DB-E",
+   "desc": "พัดลมเพดาน Edge 6 ตัว",
+   "kw": 0.45,
+   "phase": 1,
+   "owner": "L",
+   "n": 1,
+   "kind": "M",
+   "I": 2.2,
+   "brk": 20,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.63,
+   "L": 45.0,
+   "ph": "T",
+   "no": 4
+  },
+  {
+   "db": "DB-L",
+   "desc": "พัดลมระบายอากาศห้องน้ำ 6 ตัว",
+   "kw": 0.24,
+   "phase": 1,
+   "owner": "L",
+   "n": 1,
+   "kind": "M",
+   "I": 1.2,
+   "brk": 20,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.63,
+   "L": 45.0,
+   "ph": "R",
+   "no": 21
+  },
+  {
+   "db": "DB-L",
+   "desc": "ปั๊มน้ำอัตโนมัติ (ถังพัก)",
+   "kw": 1.1,
+   "phase": 1,
+   "owner": "L",
+   "n": 1,
+   "kind": "M",
+   "I": 5.3,
+   "brk": 20,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.63,
+   "L": 45.0,
+   "ph": "R",
+   "no": 22
+  },
+  {
+   "db": "DB-G",
+   "desc": "flap gate + reception + CCTV/network rack (จุดจ่ายไฟ)",
+   "kw": 2.0,
+   "phase": 1,
+   "owner": "G",
+   "n": 1,
+   "kind": "M",
+   "I": 9.7,
+   "brk": 20,
+   "poles": 1,
+   "cable": 6,
+   "amp": 36,
+   "vd": 2.63,
+   "L": 45.0,
+   "ph": "R",
+   "no": 6
+  },
+  {
+   "db": "DB-ACG",
+   "desc": "จุดไฟแอร์ AC-G1-01 60k BTU (เตรียมจุด + isolator)",
+   "kw": 5.6,
+   "phase": 3,
+   "owner": "G",
+   "n": 1,
+   "kind": "AC",
+   "I": 9.0,
+   "brk": 20,
+   "poles": 3,
+   "cable": 4,
+   "amp": 28,
+   "vd": 1.08,
+   "L": 25.0,
+   "ph": "RST",
+   "no": 1
+  },
+  {
+   "db": "DB-ACG",
+   "desc": "จุดไฟแอร์ AC-G1-02 60k BTU (เตรียมจุด + isolator)",
+   "kw": 5.6,
+   "phase": 3,
+   "owner": "G",
+   "n": 1,
+   "kind": "AC",
+   "I": 9.0,
+   "brk": 20,
+   "poles": 3,
+   "cable": 4,
+   "amp": 28,
+   "vd": 1.08,
+   "L": 25.0,
+   "ph": "RST",
+   "no": 2
+  },
+  {
+   "db": "DB-ACG",
+   "desc": "จุดไฟแอร์ AC-G1-03 60k BTU (เตรียมจุด + isolator)",
+   "kw": 5.6,
+   "phase": 3,
+   "owner": "G",
+   "n": 1,
+   "kind": "AC",
+   "I": 9.0,
+   "brk": 20,
+   "poles": 3,
+   "cable": 4,
+   "amp": 28,
+   "vd": 1.08,
+   "L": 25.0,
+   "ph": "RST",
+   "no": 3
+  },
+  {
+   "db": "DB-ACG",
+   "desc": "จุดไฟแอร์ AC-G1-04 60k BTU (เตรียมจุด + isolator)",
+   "kw": 5.6,
+   "phase": 3,
+   "owner": "G",
+   "n": 1,
+   "kind": "AC",
+   "I": 9.0,
+   "brk": 20,
+   "poles": 3,
+   "cable": 4,
+   "amp": 28,
+   "vd": 1.08,
+   "L": 25.0,
+   "ph": "RST",
+   "no": 4
+  },
+  {
+   "db": "DB-ACG",
+   "desc": "จุดไฟแอร์ AC-G1-05 60k BTU (เตรียมจุด + isolator)",
+   "kw": 5.6,
+   "phase": 3,
+   "owner": "G",
+   "n": 1,
+   "kind": "AC",
+   "I": 9.0,
+   "brk": 20,
+   "poles": 3,
+   "cable": 4,
+   "amp": 28,
+   "vd": 1.08,
+   "L": 25.0,
+   "ph": "RST",
+   "no": 5
+  },
+  {
+   "db": "DB-ACG",
+   "desc": "จุดไฟแอร์ AC-G1-06 60k BTU (เตรียมจุด + isolator)",
+   "kw": 5.6,
+   "phase": 3,
+   "owner": "G",
+   "n": 1,
+   "kind": "AC",
+   "I": 9.0,
+   "brk": 20,
+   "poles": 3,
+   "cable": 4,
+   "amp": 28,
+   "vd": 1.08,
+   "L": 25.0,
+   "ph": "RST",
+   "no": 6
+  },
+  {
+   "db": "DB-ACG",
+   "desc": "จุดไฟแอร์ AC-G1-07 60k BTU (เตรียมจุด + isolator)",
+   "kw": 5.6,
+   "phase": 3,
+   "owner": "G",
+   "n": 1,
+   "kind": "AC",
+   "I": 9.0,
+   "brk": 20,
+   "poles": 3,
+   "cable": 4,
+   "amp": 28,
+   "vd": 1.08,
+   "L": 25.0,
+   "ph": "RST",
+   "no": 7
+  },
+  {
+   "db": "DB-ACG",
+   "desc": "จุดไฟแอร์ AC-G1-08 60k BTU (เตรียมจุด + isolator)",
+   "kw": 5.6,
+   "phase": 3,
+   "owner": "G",
+   "n": 1,
+   "kind": "AC",
+   "I": 9.0,
+   "brk": 20,
+   "poles": 3,
+   "cable": 4,
+   "amp": 28,
+   "vd": 1.08,
+   "L": 25.0,
+   "ph": "RST",
+   "no": 8
+  },
+  {
+   "db": "DB-ACG",
+   "desc": "จุดไฟแอร์ AC-G1-09 60k BTU (เตรียมจุด + isolator)",
+   "kw": 5.6,
+   "phase": 3,
+   "owner": "G",
+   "n": 1,
+   "kind": "AC",
+   "I": 9.0,
+   "brk": 20,
+   "poles": 3,
+   "cable": 4,
+   "amp": 28,
+   "vd": 1.08,
+   "L": 25.0,
+   "ph": "RST",
+   "no": 9
+  },
+  {
+   "db": "DB-ACG",
+   "desc": "จุดไฟแอร์ AC-G1-10 60k BTU (เตรียมจุด + isolator)",
+   "kw": 5.6,
+   "phase": 3,
+   "owner": "G",
+   "n": 1,
+   "kind": "AC",
+   "I": 9.0,
+   "brk": 20,
+   "poles": 3,
+   "cable": 4,
+   "amp": 28,
+   "vd": 1.08,
+   "L": 25.0,
+   "ph": "RST",
+   "no": 10
+  },
+  {
+   "db": "DB-ACE",
+   "desc": "จุดไฟแอร์ AC-E1-01 60k BTU (เตรียมจุด + isolator)",
+   "kw": 5.6,
+   "phase": 3,
+   "owner": "L",
+   "n": 1,
+   "kind": "AC",
+   "I": 9.0,
+   "brk": 20,
+   "poles": 3,
+   "cable": 4,
+   "amp": 28,
+   "vd": 1.08,
+   "L": 25.0,
+   "ph": "RST",
+   "no": 1
+  },
+  {
+   "db": "DB-ACE",
+   "desc": "จุดไฟแอร์ AC-E1-02 60k BTU (เตรียมจุด + isolator)",
+   "kw": 5.6,
+   "phase": 3,
+   "owner": "L",
+   "n": 1,
+   "kind": "AC",
+   "I": 9.0,
+   "brk": 20,
+   "poles": 3,
+   "cable": 4,
+   "amp": 28,
+   "vd": 1.08,
+   "L": 25.0,
+   "ph": "RST",
+   "no": 2
+  },
+  {
+   "db": "DB-ACE",
+   "desc": "จุดไฟแอร์ AC-E1-03 60k BTU (เตรียมจุด + isolator)",
+   "kw": 5.6,
+   "phase": 3,
+   "owner": "L",
+   "n": 1,
+   "kind": "AC",
+   "I": 9.0,
+   "brk": 20,
+   "poles": 3,
+   "cable": 4,
+   "amp": 28,
+   "vd": 1.08,
+   "L": 25.0,
+   "ph": "RST",
+   "no": 3
+  },
+  {
+   "db": "DB-ACE",
+   "desc": "จุดไฟแอร์ AC-E1-04 60k BTU (เตรียมจุด + isolator)",
+   "kw": 5.6,
+   "phase": 3,
+   "owner": "L",
+   "n": 1,
+   "kind": "AC",
+   "I": 9.0,
+   "brk": 20,
+   "poles": 3,
+   "cable": 4,
+   "amp": 28,
+   "vd": 1.08,
+   "L": 25.0,
+   "ph": "RST",
+   "no": 4
+  },
+  {
+   "db": "DB-ACE",
+   "desc": "จุดไฟแอร์ AC-E1-05 60k BTU (เตรียมจุด + isolator)",
+   "kw": 5.6,
+   "phase": 3,
+   "owner": "L",
+   "n": 1,
+   "kind": "AC",
+   "I": 9.0,
+   "brk": 20,
+   "poles": 3,
+   "cable": 4,
+   "amp": 28,
+   "vd": 1.08,
+   "L": 25.0,
+   "ph": "RST",
+   "no": 5
+  },
+  {
+   "db": "DB-ACE",
+   "desc": "จุดไฟแอร์ AC-E1-06 60k BTU (เตรียมจุด + isolator)",
+   "kw": 5.6,
+   "phase": 3,
+   "owner": "L",
+   "n": 1,
+   "kind": "AC",
+   "I": 9.0,
+   "brk": 20,
+   "poles": 3,
+   "cable": 4,
+   "amp": 28,
+   "vd": 1.08,
+   "L": 25.0,
+   "ph": "RST",
+   "no": 6
+  }
+ ],
+ "feeders": [
+  {
+   "db": "DB-L",
+   "at": [
+    7.4,
+    89.6
+   ],
+   "owner": "L",
+   "meter": "M-L",
+   "L": 3.0,
+   "desc": "ส่วนกลาง ห้องน้ำ co-working ภายนอก ปั๊ม",
+   "connected_kw": 6.47,
+   "demand_kw": 4.94,
+   "phase_kw": [
+    2.16,
+    2.15,
+    2.15
+   ],
+   "I": 8.0,
+   "brk": 32,
+   "cable": 10,
+   "gnd": 10,
+   "amp": 50,
+   "vd": 0.08,
+   "ways": 30,
+   "n": 22
+  },
+  {
+   "db": "DB-G",
+   "at": [
+    12.81,
+    86.4
+   ],
+   "owner": "G",
+   "meter": "M-G",
+   "L": 30.0,
+   "desc": "โซนผา (บริษัทยิม)",
+   "connected_kw": 6.8,
+   "demand_kw": 6.08,
+   "phase_kw": [
+    2.0,
+    1.96,
+    2.84
+   ],
+   "I": 12.3,
+   "brk": 32,
+   "cable": 10,
+   "gnd": 10,
+   "amp": 50,
+   "vd": 0.83,
+   "ways": 12,
+   "n": 6
+  },
+  {
+   "db": "DB-E",
+   "at": [
+    16.71,
+    109.0
+   ],
+   "owner": "L",
+   "meter": "M-E",
+   "L": 32.0,
+   "desc": "โซน Edge",
+   "connected_kw": 3.81,
+   "demand_kw": 2.73,
+   "phase_kw": [
+    1.44,
+    1.2,
+    1.17
+   ],
+   "I": 5.0,
+   "brk": 32,
+   "cable": 10,
+   "gnd": 10,
+   "amp": 50,
+   "vd": 0.89,
+   "ways": 12,
+   "n": 4
+  },
+  {
+   "db": "DB-ACG",
+   "at": [
+    16.71,
+    80.0
+   ],
+   "owner": "G",
+   "meter": "M-G",
+   "L": 24.0,
+   "desc": "จุดไฟแอร์โซนผา (บริษัทยิม)",
+   "connected_kw": 56.0,
+   "demand_kw": 56.0,
+   "phase_kw": [
+    18.67,
+    18.67,
+    18.67
+   ],
+   "I": 90.2,
+   "brk": 125,
+   "cable": 50,
+   "gnd": 16,
+   "amp": 125,
+   "vd": 0.59,
+   "ways": 18,
+   "n": 10
+  },
+  {
+   "db": "DB-ACE",
+   "at": [
+    16.71,
+    114.5
+   ],
+   "owner": "L",
+   "meter": "M-E",
+   "L": 36.0,
+   "desc": "จุดไฟแอร์ Edge",
+   "connected_kw": 33.6,
+   "demand_kw": 33.6,
+   "phase_kw": [
+    11.2,
+    11.2,
+    11.2
+   ],
+   "I": 54.1,
+   "brk": 80,
+   "cable": 25,
+   "gnd": 10,
+   "amp": 84,
+   "vd": 1.02,
+   "ways": 12,
+   "n": 6
+  }
+ ],
+ "service": {
+  "demand_kw": 103.4,
+  "kva": 114.8,
+  "I": 165.7,
+  "main_brk": 225,
+  "cable": 120,
+  "parallel": 1,
+  "gnd": 35,
+  "vd": 0.64,
+  "L": 33.0,
+  "meter": "มิเตอร์ กฟภ. 3 เฟส 4 สาย แรงต่ำ CT 225/5 A",
+  "kA": 25,
+  "transformer": "หม้อแปลงในระบบ กฟภ. (ขอใช้ไฟแรงต่ำ) ขนาดโหลด 115 kVA [ASSUMED: ถ้าหม้อแปลงในพื้นที่ไม่พอ กฟภ. จะกำหนดให้ติดหม้อแปลงลูกค้า 160 kVA]",
+  "submeters": [
+   {
+    "id": "M-L",
+    "dbs": [
+     "DB-L"
+    ],
+    "owner": "L",
+    "meter": "kWh 3 เฟส 15(45) A ต่อตรง"
+   },
+   {
+    "id": "M-G",
+    "dbs": [
+     "DB-G",
+     "DB-ACG"
+    ],
+    "owner": "G",
+    "meter": "kWh 3 เฟส CT 200/5 A"
+   },
+   {
+    "id": "M-E",
+    "dbs": [
+     "DB-E",
+     "DB-ACE"
+    ],
+    "owner": "E",
+    "meter": "kWh 3 เฟส CT 150/5 A"
+   }
+  ]
+ },
+ "vd_total": 4.16,
+ "grounding": {
+  "rod": "แท่งหลักดินทองแดง 5/8 นิ้ว ยาว 3.0 ม.",
+  "n": 2,
+  "R_max_ohm": 5,
+  "main_gnd": 35,
+  "note": "ต่อประสานเหล็กโครงสร้าง ท่อน้ำโลหะ และแผงรางเคเบิล ที่ MDB (วสท. หมวด 4)"
+ },
+ "lps": {
+  "required": false,
+  "basis": "กฎกระทรวงฉบับที่ 33 (อาคารสูง/ขนาดใหญ่พิเศษ) ไม่ใช้กับอาคารนี้ (สูง 16.4 ม., พื้นที่ < 10,000 ตร.ม.) ไม่พบข้อบังคับระบบป้องกันฟ้าผ่าโดยตรง",
+  "provided": "ใช้ชิ้นส่วนธรรมชาติตาม วสท./IEC 62305-3: หลังคาเหล็ก + โครงเหล็กเป็นตัวนำลง ต่อประสานเสามุมอาคาร 4 ต้นลงหลักดิน 4 จุด (ราคาต่ำ ป้องกันความเสียหายจากฟ้าผ่าตรง)",
+  "rods": [
+   [
+    -4.84,
+    67.75
+   ],
+   [
+    16.86,
+    67.75
+   ],
+   [
+    -4.84,
+    117.25
+   ],
+   [
+    16.86,
+    117.25
+   ]
+  ]
+ },
+ "ac": [
+  {
+   "id": "AC-G1",
+   "zone": "climb",
+   "owner": "G",
+   "units": 10,
+   "btu_each": 60000,
+   "kw_each": 5.6,
+   "phase": 3,
+   "at": [
+    16.5,
+    80.0
+   ],
+   "note": "แอร์โซนผา + ส่วนกลาง 10 x 60,000 BTU (งานบริษัทยิม)"
+  },
+  {
+   "id": "AC-E1",
+   "zone": "edge",
+   "owner": "L",
+   "units": 6,
+   "btu_each": 60000,
+   "kw_each": 5.6,
+   "phase": 3,
+   "at": [
+    16.5,
+    114.0
+   ],
+   "note": "แอร์ Edge 6 x 60,000 BTU (เจ้าของอาคาร)"
+  }
+ ],
+ "mdb": {
+  "at": [
+   6.6,
+   89.1
+  ],
+  "name": "MDB",
+  "desc": "ตู้ควบคุมไฟฟ้าหลัก + มิเตอร์ย่อย M-L / M-G / M-E"
+ }
+}

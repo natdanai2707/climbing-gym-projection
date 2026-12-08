@@ -1,0 +1,1889 @@
+{
+ "steel": [
+  {
+   "group": "PUR",
+   "sec": "C150x75x20x3.2",
+   "ur": 0.945,
+   "note": "span 6.9 m @ 1.5 m, Z lapped continuous (wL2/10), 1 sag row, uplift -0.82 kPa (service)",
+   "gov": "uplift 0.9D+1.6W (R-factor)"
+  },
+  {
+   "group": "PUR9",
+   "sec": "C200x75x25x4.5",
+   "ur": 0.818,
+   "note": "span 9.0 m @ 1.5 m, Z lapped continuous (wL2/10), 1 sag row, uplift -0.82 kPa (service)",
+   "gov": "uplift 0.9D+1.6W (R-factor)"
+  },
+  {
+   "group": "GIRT",
+   "sec": "C200x75x20x3.2",
+   "ur": 0.864,
+   "note": "span 6.9 m @ 1.5 m, wind 0.54 / -0.59 kPa (service)",
+   "gov": "suction (R-factor)"
+  },
+  {
+   "group": "RIB_E",
+   "sec": "RHS150x75x3.2",
+   "ur": 0.842,
+   "note": "edge beam span 6.9 m (9.0 m entrance bay has a mid post), half ribbon width 1.0 m, DL 0.35 kPa, L/360 total; cantilever ends 1.65 m (y 66.1) / 1.85 m (y 119.1) past grids 1 / 8 + end cap",
+   "gov": "deflection total"
+  },
+  {
+   "group": "RIB_X",
+   "sec": "RHS150x75x3.2",
+   "ur": 0.846,
+   "note": "grid bracket: cantilever 1.8 m past the post, inner edge beam reaction 3.6 kN",
+   "gov": "deflection total"
+  },
+  {
+   "group": "RIB_P",
+   "sec": "SHS75x75x2.3",
+   "ur": 0.717,
+   "note": "post H 4.3 m max",
+   "gov": "KL/r ≤ 200"
+  },
+  {
+   "group": "BD_J",
+   "sec": "BH300x125x6x12",
+   "ur": 0.923,
+   "note": "joist span 6.15 m @ 2.24 m + upper wall line load",
+   "gov": "flexure 1.2D+1.6L"
+  },
+  {
+   "group": "BD_G",
+   "sec": "BH375x200x6x10",
+   "ur": 0.928,
+   "note": "girder span 6.025 m, 5 joist point loads, Lb 2.24 m (mid column x 6.08 at the fall-zone edge)",
+   "gov": "flexure 1.2D+1.6L"
+  },
+  {
+   "group": "BD_S",
+   "sec": "BH250x100x6x8",
+   "ur": 0.932,
+   "note": "span 3.7 m between gable posts, UDL from joists + wall",
+   "gov": "flexure 1.2D+1.6L"
+  },
+  {
+   "group": "BD_C",
+   "sec": "BH200x200x4.5x10",
+   "ur": 0.468,
+   "note": "H 4.5 m, girder end reaction D 41 / L 130 kN",
+   "gov": "axial + bending"
+  },
+  {
+   "group": "BD_P",
+   "sec": "SHS150x150x4.5",
+   "ur": 0.099,
+   "note": "SE post, H 5.0 m",
+   "gov": "axial"
+  },
+  {
+   "group": "BD_BR",
+   "sec": "CHS139.8x4.5",
+   "ur": 0.803,
+   "note": "deck lateral 30.5 kN (2.5 % gravity + climbers), 2 planes",
+   "gov": "slenderness KL/r ≤ 200"
+  },
+  {
+   "group": "CM_J",
+   "sec": "BH250x100x4.5x6",
+   "ur": 0.836,
+   "note": "N-S joists, spans 3.22, 3.18, 2.60 m, x [6.27, 8.56, 10.66, 12.57, 14.49, 16.3]",
+   "gov": "flexure 1.2D+1.6L (x 8.56, span 3.22)"
+  },
+  {
+   "group": "CM_K",
+   "sec": "BH375x175x6x10",
+   "ur": 0.926,
+   "note": "cantilever 2.29 m + back span to the x 10.66 column, lines y 94.85 / grid 5 (bridge beam ends at the tip)",
+   "gov": "y94.85 flexure"
+  },
+  {
+   "group": "CM_K1",
+   "sec": "BH400x150x6x8",
+   "ur": 0.882,
+   "note": "cantilever 2.29 m + back span to the x 10.66 column, lines grid 4 / y 91.67",
+   "gov": "y91.67 flexure"
+  },
+  {
+   "group": "CM_E",
+   "sec": "BH350x125x4.5x12",
+   "ur": 0.935,
+   "note": "x 10.66 -> 16.30 / column B, grid 4, y 91.67, y 94.85: 5.6 m span, joists x 12.57 / 14.49 on the beam",
+   "gov": "y91.67 flexure"
+  },
+  {
+   "group": "CM_N",
+   "sec": "BH300x125x4.5x6",
+   "ur": 0.871,
+   "note": "grid 5, x 10.66 -> column B/5 face, 5.8 m span (no wall on the line)",
+   "gov": "grid 5 flexure"
+  },
+  {
+   "group": "CM_CS",
+   "sec": "SHS100x100x6",
+   "ur": 0.843,
+   "note": "SHS inside the 100 mm walls, 10 columns, worst Nu 214 kN",
+   "gov": "axial + cap eccentricity"
+  },
+  {
+   "group": "BR_B",
+   "sec": "BH225x100x4.5x6",
+   "ur": 0.922,
+   "note": "span 4.66 m, trib 1.0 m + glass partition 0.65 kN/m + guard",
+   "gov": "flexure 1.2D+1.6L"
+  },
+  {
+   "group": "BR_J",
+   "sec": "BH150x100x4.5x6",
+   "ur": 0.447,
+   "note": "span 1.95 m @ 1.8 m",
+   "gov": "flexure 1.2D+1.6L"
+  },
+  {
+   "group": "ST_STR",
+   "sec": "BH150x100x4.5x6",
+   "ur": 0.68,
+   "note": "lower flight horizontal span 4.45 m (upper 3.71 m), plan loads",
+   "gov": "deflection live"
+  },
+  {
+   "group": "ST_LB",
+   "sec": "BH150x100x4.5x6",
+   "ur": 0.459,
+   "note": "landing beam span 2.1 m with 2 stringer reactions",
+   "gov": "flexure 1.2D+1.6L"
+  },
+  {
+   "group": "ST_POST",
+   "sec": "SHS100x100x3.2",
+   "ur": 0.095,
+   "note": "landing post H 2.7 m",
+   "gov": "axial"
+  },
+  {
+   "group": "SP_COL",
+   "sec": "CHS165.2x7.1",
+   "ur": 0.716,
+   "note": "eco spirals SP1 / SP2 (model/eco geometry), half-turn pattern load, head propped",
+   "gov": "SP2 axial + overturning"
+  },
+  {
+   "group": "SP_ARM",
+   "sec": "RHS150x50x2.3",
+   "ur": 0.847,
+   "note": "eco spiral tread arms (RHS), SP2 governs (R 1.9)",
+   "gov": "SP2 arm flexure"
+  },
+  {
+   "group": "WP_G1",
+   "sec": "BH225x150x4.5x8",
+   "ur": 0.867,
+   "note": "spans [6.2, 9.4], trib 3.7 m, wind 0.54 kPa",
+   "gov": "span 9.4 m wind + axial"
+  },
+  {
+   "group": "WP_G8",
+   "sec": "BH200x125x4.5x6",
+   "ur": 0.917,
+   "note": "spans [7.6000000000000005], trib 5.4 m, wind 0.47 kPa",
+   "gov": "span 7.6 m wind + axial"
+  },
+  {
+   "group": "WP_G4",
+   "sec": "BH200x125x4.5x8",
+   "ur": 0.938,
+   "note": "spans [8.2], trib 5.4 m, wind 0.54 kPa",
+   "gov": "span 8.2 m wind + axial"
+  },
+  {
+   "group": "WP_B",
+   "sec": "BH200x100x4.5x6",
+   "ur": 0.949,
+   "note": "spans [7.2], trib 4.5 m, wind 0.47 kPa",
+   "gov": "span 7.2 m wind + axial"
+  },
+  {
+   "group": "MF_HI_END_COL",
+   "sec": "BH600x150x6x10",
+   "ur": 0.904,
+   "note": "frame HI_END: grids [1], base fixed",
+   "gov": "column N+M (H1-1)"
+  },
+  {
+   "group": "MF_HI_END_RAF",
+   "sec": "H300x150x6.5x9",
+   "ur": 0.785,
+   "note": "see MF_HI_END_COL",
+   "gov": ""
+  },
+  {
+   "group": "MF_HI_COL",
+   "sec": "BH550x200x6x16",
+   "ur": 0.92,
+   "note": "frame HI: grids [2, 3], base fixed",
+   "gov": "column N+M (H1-1)"
+  },
+  {
+   "group": "MF_HI_RAF",
+   "sec": "BH450x150x6x10",
+   "ur": 0.827,
+   "note": "see MF_HI_COL",
+   "gov": ""
+  },
+  {
+   "group": "MF_STEP_COL",
+   "sec": "H400x200x8x13",
+   "ur": 0.931,
+   "note": "frame STEP: grids [4], base fixed",
+   "gov": "drift"
+  },
+  {
+   "group": "MF_STEP_RAF",
+   "sec": "H350x175x7x11",
+   "ur": 0.855,
+   "note": "see MF_STEP_COL",
+   "gov": ""
+  },
+  {
+   "group": "MF_STEP_LRAF",
+   "sec": "H450x200x9x14",
+   "ur": 0.855,
+   "note": "see MF_STEP_COL",
+   "gov": ""
+  },
+  {
+   "group": "MF_LO_MEZZ_COL",
+   "sec": "BH600x200x6x10",
+   "ur": 0.94,
+   "note": "frame LO_MEZZ: grids [5], base pinned",
+   "gov": "column N+M (H1-1)"
+  },
+  {
+   "group": "MF_LO_MEZZ_RAF",
+   "sec": "BH550x150x6x10",
+   "ur": 0.675,
+   "note": "see MF_LO_MEZZ_COL",
+   "gov": ""
+  },
+  {
+   "group": "MF_LO_COL",
+   "sec": "BH550x200x6x10",
+   "ur": 0.91,
+   "note": "frame LO: grids [6, 7], base pinned",
+   "gov": "column N+M (H1-1)"
+  },
+  {
+   "group": "MF_LO_RAF",
+   "sec": "BH400x150x6x10",
+   "ur": 0.892,
+   "note": "see MF_LO_COL",
+   "gov": ""
+  },
+  {
+   "group": "MF_LO_END_COL",
+   "sec": "BH500x150x6x10",
+   "ur": 0.888,
+   "note": "frame LO_END: grids [8], base pinned",
+   "gov": "column N+M (H1-1)"
+  },
+  {
+   "group": "MF_LO_END_RAF",
+   "sec": "H300x150x6.5x9",
+   "ur": 0.824,
+   "note": "see MF_LO_END_COL",
+   "gov": ""
+  },
+  {
+   "group": "ROD_ROOF_HI",
+   "sec": "RB30",
+   "ur": 0.87,
+   "note": "high roof X-brace: gable force 376 kN, 55 % to roof, panel shear 103 kN",
+   "gov": "tension (threaded)"
+  },
+  {
+   "group": "ROD_ROOF_LO",
+   "sec": "RB20",
+   "ur": 0.877,
+   "note": "low roof X-brace: gable 8 force 165 kN",
+   "gov": "tension (threaded)"
+  },
+  {
+   "group": "ROD_WALL_HI",
+   "sec": "CHS114.3x4.5",
+   "ur": 0.872,
+   "note": "CHS X-brace bay 3-4 (A and B), tension + compression: eave 103 kN + low-zone line A 45 kN",
+   "gov": "compression diagonal (Lc = L/2)"
+  },
+  {
+   "group": "ROD_WALL_LO",
+   "sec": "RB24",
+   "ur": 0.675,
+   "note": "wall X-brace line B bay 7-8",
+   "gov": "tension (threaded)"
+  },
+  {
+   "group": "STRUT_ROOF",
+   "sec": "CHS114.3x4.5",
+   "ur": 0.888,
+   "note": "roof strut at panel points (gable post reactions)",
+   "gov": "KL/r ≤ 200"
+  },
+  {
+   "group": "STRUT_WALL",
+   "sec": "SHS125x125x4.5",
+   "ur": 0.865,
+   "note": "wall strut at +7.0 / +7.6 tiers",
+   "gov": "compression"
+  },
+  {
+   "group": "EAVE_HI",
+   "sec": "CHS139.8x4.5",
+   "ur": 0.721,
+   "note": "eave strut grid 1 -> bay 3-4 (compression from roof bracing)",
+   "gov": "compression"
+  },
+  {
+   "group": "EAVE_LO",
+   "sec": "CHS139.8x4.5",
+   "ur": 0.94,
+   "note": "low eave strut line A, 4 bays (9.0 m lobby bay governs) into node A/4; + courtyard front-post props 2 x 6.0 kN",
+   "gov": "KL/r ≤ 200"
+  },
+  {
+   "group": "SAG",
+   "sec": "RB12",
+   "ur": 0.526,
+   "note": "1 sag row(s), eave -> ridge, ridge ends tied across (balanced), threaded ends",
+   "gov": "tension gravity 1.2D+1.6Lr"
+  },
+  {
+   "group": "MISC_HR",
+   "sec": "CHS48.6x3.2",
+   "ur": 0.309,
+   "note": "top rail continuous over posts @ <= 1.2 m (deck, walkway) / one tread (spiral, 0.41-0.51 m); checked as simple span 1.2 m",
+   "gov": "flexure point load"
+  },
+  {
+   "group": "MISC_HP",
+   "sec": "SHS50x50x3.2",
+   "ur": 0.769,
+   "note": "guard post cantilever from the beam / joist top flange, h 1.24 m max (top of steel -> rail), posts @ <= 1.2 m (base plate checked in connections)",
+   "gov": "cantilever flexure"
+  },
+  {
+   "group": "MISC_HB",
+   "sec": "SHS50x50x3.2",
+   "ur": 0.558,
+   "note": "spiral baluster on each tread arm tip, h 0.90 m, rail span 0.51 m; the tread plate welded to arm + column takes the base torsion",
+   "gov": "cantilever flexure"
+  },
+  {
+   "group": "MISC_HI",
+   "sec": "RB16",
+   "ur": 0.58,
+   "note": "guard infill bars @ <= 110 mm (clear < 100 mm), welded to the top and bottom rails",
+   "gov": "flexure 0.22 kN mid-span"
+  },
+  {
+   "group": "BR_P",
+   "sec": "SHS100x100x3.2",
+   "ur": 0.357,
+   "note": "trib 1/3 of the walkway 3.0 m2 + guard",
+   "gov": "KL/r ≤ 200"
+  },
+  {
+   "group": "SP_TIE",
+   "sec": "SHS100x100x4.5",
+   "ur": 0.17,
+   "note": "SP1 column head prop: overturning of the half-turn pattern 13.8 kNm over H 6.3 m + 2 % of Nu 80 kN",
+   "gov": "KL/r ≤ 200"
+  },
+  {
+   "group": "SP_LND",
+   "sec": "RHS150x50x2.3",
+   "ur": 0.701,
+   "note": "SP1 head landing bearers (SHS, top +6.18 under the landing plate), stair live load",
+   "gov": "A flexure (cantilever)"
+  },
+  {
+   "group": "CY_P",
+   "sec": "SHS125x125x4.5",
+   "ur": 0.727,
+   "note": "4 corner posts (front inside the pier box, 125 max: eave strut clearance), pinned base -0.2, propped at +7.05 (front y: cleat to the eave strut; back y and all x: roof-level beam + strip X-rods), top +8.35; side wall 0.68 kPa (Cf 1.5), panel / returns 0.55 kPa; props front Ry 3.8 kN, back Rx 3.6 kN (service)",
+   "gov": "KL/r ≤ 200"
+  },
+  {
+   "group": "CY_G",
+   "sec": "C150x50x20x3.2",
+   "ur": 0.77,
+   "note": "courtyard girts: side walls, glass-line panel, line A front returns (top girt N cantilevers 1.8 m past the post)",
+   "gov": "back flexure 1.6W"
+  },
+  {
+   "group": "CY_R",
+   "sec": "SHS75x75x2.3",
+   "ur": 0.651,
+   "note": "roof-level beam of each side wall: strip purlins (span 1.85 m) on top, side wall wind, back-post prop into the strip X-rod panel",
+   "gov": "axial + biaxial"
+  },
+  {
+   "group": "CY_RB",
+   "sec": "RB12",
+   "ur": 0.388,
+   "note": "courtyard strip X-rod: back-post prop Rx 3.6 kN (1.6W) as panel shear into rafter 4 / 5",
+   "gov": "tension (threaded)"
+  },
+  {
+   "group": "CY_PS",
+   "sec": "SHS75x75x2.3",
+   "ur": 0.353,
+   "note": "parapet stub post on the column A/5 cap (base plate PL12 + 4-M16), carries the courtyard return top girt N",
+   "gov": "cantilever flexure 1.6W"
+  }
+ ],
+ "f4": {
+  "basis": "floor D 4.6 kPa (composite slab 2.6 + finish/MEP 1.0 + partitions 1.0), L 5.0 kPa, 1.2D+1.6L, L/360 live, L/240 total",
+  "items": [
+   {
+    "id": "CM_J4",
+    "what": "ตงชั้นลอยส่วนขยาย x [10.66, 12.57, 14.49, 16.3]",
+    "sec": "BH250x125x4.5x9",
+    "span": 4.5,
+    "trib": 1.92,
+    "Mu": 66.4,
+    "phiMn": 73.1,
+    "Vu": 59.1,
+    "ur": 0.909,
+    "n": 4,
+    "length": 4.5,
+    "kgm": 25.9
+   },
+   {
+    "id": "CM_E4",
+    "what": "คานขอบส่วนขยาย แนว y 101.95 (x 10.66 - 16.30)",
+    "sec": "BH350x150x4.5x9",
+    "span": 5.64,
+    "Mu": 116.8,
+    "phiMn": 126.6,
+    "Vu": 62.8,
+    "ur": 0.922,
+    "n": 1,
+    "length": 5.64,
+    "kgm": 32.9
+   },
+   {
+    "id": "CM_N4",
+    "what": "คานแนว grid 5 (x 10.66 - เสา B/5) เพิ่มขนาดจาก BH300x125x4.5x6",
+    "sec": "BH350x175x6x12",
+    "span": 5.84,
+    "Mu": 177.1,
+    "phiMn": 191.7,
+    "Vu": 93.3,
+    "ur": 0.924,
+    "n": 1,
+    "length": 5.84,
+    "kgm": 48.3,
+    "was": "BH300x125x4.5x6"
+   },
+   {
+    "id": "MF_LO_MEZZ_COL+",
+    "what": "เสาโครงหลัก B/5 รับแรงเพิ่มจากคาน grid 5",
+    "sec": "BH600x200x6x10",
+    "ur": 0.969,
+    "note": "ΔNu 58 kN (1.2D+1.6L), H1-1 จาก UR เดิม 0.94",
+    "n": 0
+   },
+   {
+    "id": "CM_C4",
+    "what": "เสาส่วนขยาย SHS ที่ (10.66, 101.95) และ (16.30, 101.95)",
+    "sec": "SHS100x100x6",
+    "Nu": 92.6,
+    "phiPn": 347.1,
+    "ur": 0.317,
+    "n": 2,
+    "length": 3.2,
+    "kgm": 17.7,
+    "note": "+0.05 สำหรับ eccentricity ของจุดต่อคาน (shear tab 100 มม.)"
+   }
+  ],
+  "col_service_kN": 63.9,
+  "guard": {
+   "line": "y 101.95, x 10.66-16.81 (ขอบเปิดด้าน Edge) และขอบ x 16.81 ไม่ต้อง (ผนังอาคาร)",
+   "spec": "ราวกันตก MISC_HR/HP/HI ตามแบบชั้นลอยเดิม สูง 1.10 ม."
+  }
+ },
+ "fdn": {
+  "basis": "เสาเข็ม I-0.22 ยาว 15 ม. รับน้ำหนักปลอดภัย 196 kN แรงถอน 49 kN [ASSUMED รอผลเจาะสำรวจดิน + ทดสอบเข็ม]; คอนกรีต f'c 24 MPa, เหล็ก SD40 fy 390 MPa, SR24; ฐานแผ่บนดินถมบดอัด qa 100 kPa [ASSUMED]; ACI 318-19 / วสท.",
+  "piles": [
+   {
+    "grp": "MF_HI_END_COL",
+    "y": 67.75,
+    "side": "A",
+    "piles": 6,
+    "L": 2.1,
+    "pmax": 73.1,
+    "pmin": -44.4,
+    "ur": 0.907
+   },
+   {
+    "grp": "MF_HI_END_COL",
+    "y": 67.75,
+    "side": "B",
+    "piles": 6,
+    "L": 2.1,
+    "pmax": 65.0,
+    "pmin": -48.8,
+    "ur": 0.995
+   },
+   {
+    "grp": "MF_HI_COL",
+    "y": 74.65,
+    "side": "A",
+    "piles": 8,
+    "L": 2.9,
+    "pmax": 72.7,
+    "pmin": -43.2,
+    "ur": 0.881
+   },
+   {
+    "grp": "MF_HI_COL",
+    "y": 74.65,
+    "side": "B",
+    "piles": 8,
+    "L": 2.9,
+    "pmax": 64.8,
+    "pmin": -47.5,
+    "ur": 0.969
+   },
+   {
+    "grp": "MF_HI_COL",
+    "y": 81.55,
+    "side": "A",
+    "piles": 8,
+    "L": 2.9,
+    "pmax": 64.6,
+    "pmin": -43.9,
+    "ur": 0.896
+   },
+   {
+    "grp": "MF_HI_COL",
+    "y": 81.55,
+    "side": "B",
+    "piles": 8,
+    "L": 2.9,
+    "pmax": 63.4,
+    "pmin": -46.1,
+    "ur": 0.941
+   },
+   {
+    "grp": "MF_STEP_COL",
+    "y": 88.45,
+    "side": "A",
+    "piles": 6,
+    "L": 2.1,
+    "pmax": 65.3,
+    "pmin": -47.0,
+    "ur": 0.96
+   },
+   {
+    "grp": "MF_STEP_COL",
+    "y": 88.45,
+    "side": "B",
+    "piles": 6,
+    "L": 2.1,
+    "pmax": 69.1,
+    "pmin": -45.8,
+    "ur": 0.935
+   },
+   {
+    "grp": "MF_LO_MEZZ_COL",
+    "y": 97.45,
+    "side": "A",
+    "piles": 2,
+    "L": 1.3,
+    "pmax": 49.1,
+    "pmin": -8.1,
+    "ur": 0.25
+   },
+   {
+    "grp": "MF_LO_MEZZ_COL",
+    "y": 97.45,
+    "side": "B",
+    "piles": 2,
+    "L": 1.3,
+    "pmax": 79.3,
+    "pmin": 0,
+    "ur": 0.405
+   },
+   {
+    "grp": "MF_LO_COL",
+    "y": 104.05,
+    "side": "A",
+    "piles": 2,
+    "L": 1.3,
+    "pmax": 42.7,
+    "pmin": -6.1,
+    "ur": 0.218
+   },
+   {
+    "grp": "MF_LO_COL",
+    "y": 104.05,
+    "side": "B",
+    "piles": 2,
+    "L": 1.3,
+    "pmax": 41.4,
+    "pmin": -6.9,
+    "ur": 0.211
+   },
+   {
+    "grp": "MF_LO_COL",
+    "y": 110.65,
+    "side": "A",
+    "piles": 2,
+    "L": 1.3,
+    "pmax": 42.7,
+    "pmin": -6.1,
+    "ur": 0.218
+   },
+   {
+    "grp": "MF_LO_COL",
+    "y": 110.65,
+    "side": "B",
+    "piles": 2,
+    "L": 1.3,
+    "pmax": 41.4,
+    "pmin": -6.9,
+    "ur": 0.211
+   },
+   {
+    "grp": "MF_LO_END_COL",
+    "y": 117.25,
+    "side": "A",
+    "piles": 2,
+    "L": 1.3,
+    "pmax": 29.4,
+    "pmin": -0.7,
+    "ur": 0.15
+   },
+   {
+    "grp": "MF_LO_END_COL",
+    "y": 117.25,
+    "side": "B",
+    "piles": 2,
+    "L": 1.3,
+    "pmax": 28.4,
+    "pmin": -1.3,
+    "ur": 0.145
+   }
+  ],
+  "types": [
+   {
+    "mark": "F1",
+    "piles": 8,
+    "cap": [
+     2.9,
+     1.4,
+     0.9
+    ],
+    "count": 4,
+    "pile_max": 72.7,
+    "pile_min": -47.5,
+    "ur_pile": 0.969,
+    "design": {
+     "d": 809,
+     "bars": "12-DB16 ทางยาว ล่าง, DB16@0.20 ทางสั้น ล่าง (15 เส้น), DB12@0.20 บน 2 ทาง",
+     "ur": 0.282,
+     "checks": [
+      [
+       "ดัด ที่ผิวเสา",
+       0.282,
+       "Mu 189 / φMn 671 kNm"
+      ],
+      [
+       "เฉือนทะลุ (d/2)",
+       0.092,
+       "Vu 436 / φVc 4744 kN"
+      ],
+      [
+       "เฉือนทางเดียว (d)",
+       0.0,
+       "Vu 0 / φVc 707 kN"
+      ]
+     ],
+     "nb": 12,
+     "nt": 15
+    }
+   },
+   {
+    "mark": "F2",
+    "piles": 6,
+    "cap": [
+     2.1,
+     1.4,
+     0.8
+    ],
+    "count": 4,
+    "pile_max": 73.1,
+    "pile_min": -48.8,
+    "ur_pile": 0.996,
+    "design": {
+     "d": 709,
+     "bars": "11-DB16 ทางยาว ล่าง, DB16@0.20 ทางสั้น ล่าง (11 เส้น), DB12@0.20 บน 2 ทาง",
+     "ur": 0.183,
+     "checks": [
+      [
+       "ดัด ที่ผิวเสา",
+       0.183,
+       "Mu 99 / φMn 539 kNm"
+      ],
+      [
+       "เฉือนทะลุ (d/2)",
+       0.115,
+       "Vu 439 / φVc 3813 kN"
+      ],
+      [
+       "เฉือนทางเดียว (d)",
+       0.0,
+       "Vu 0 / φVc 620 kN"
+      ]
+     ],
+     "nb": 11,
+     "nt": 11
+    }
+   },
+   {
+    "mark": "F3",
+    "piles": 2,
+    "cap": [
+     1.3,
+     0.6,
+     0.6
+    ],
+    "count": 11,
+    "pile_max": 79.3,
+    "pile_min": -8.1,
+    "ur_pile": 0.405,
+    "design": {
+     "d": 509,
+     "bars": "4-DB16 ทางยาว ล่าง, DB16@0.20 ทางสั้น ล่าง (7 เส้น), DB12@0.20 บน 2 ทาง",
+     "ur": 0.085,
+     "checks": [
+      [
+       "ดัด ที่ผิวเสา",
+       0.085,
+       "Mu 12 / φMn 140 kNm"
+      ],
+      [
+       "เฉือนทะลุ (d/2)",
+       0.0,
+       "Vu 0 / φVc 2244 kN"
+      ],
+      [
+       "เฉือนทางเดียว (d)",
+       0.0,
+       "Vu 0 / φVc 191 kN"
+      ]
+     ],
+     "nb": 4,
+     "nt": 7
+    }
+   },
+   {
+    "mark": "F4",
+    "piles": 1,
+    "cap": [
+     0.7,
+     0.7,
+     0.6
+    ],
+    "count": 12,
+    "pile_max": 154.4,
+    "pile_min": 0.0,
+    "ur_pile": 0.788,
+    "design": {
+     "d": 509,
+     "bars": "4-DB16 แต่ละทาง ล่าง + 4-DB12 บน",
+     "ur": 0.0,
+     "checks": [
+      [
+       "เข็มต้นเดียว ใต้เสาโดยตรง ไม่มีโมเมนต์ (ใช้ As min)",
+       0.0
+      ]
+     ]
+    }
+   }
+  ],
+  "pads": [
+   {
+    "size": [
+     0.9,
+     0.9,
+     0.5
+    ],
+    "count": 2,
+    "ur": 0.872,
+    "bars": "DB12@0.15 สองทาง ล่าง",
+    "bases": [
+     {
+      "base": "BPP-041",
+      "note": "base spiral centre column SP1 (CHS165.2x7.1)",
+      "N": 60.9,
+      "q": 87.2,
+      "ur": 0.872
+     },
+     {
+      "base": "BPP-042",
+      "note": "base spiral centre column SP2 (CHS165.2x7.1)",
+      "N": 60.9,
+      "q": 87.2,
+      "ur": 0.872
+     }
+    ]
+   },
+   {
+    "size": [
+     0.8,
+     0.8,
+     0.5
+    ],
+    "count": 8,
+    "ur": 0.767,
+    "bars": "DB12@0.15 สองทาง ล่าง",
+    "bases": [
+     {
+      "base": "BPP-009",
+      "note": "base gable wind post 1 (BH225x150x4.5x8)",
+      "N": 41.4,
+      "q": 76.7,
+      "ur": 0.767
+     },
+     {
+      "base": "BPP-010",
+      "note": "base gable wind post 1 (BH225x150x4.5x8)",
+      "N": 41.4,
+      "q": 76.7,
+      "ur": 0.767
+     },
+     {
+      "base": "BPP-011",
+      "note": "base gable wind post 1 (BH225x150x4.5x8)",
+      "N": 41.4,
+      "q": 76.7,
+      "ur": 0.767
+     },
+     {
+      "base": "BPP-012",
+      "note": "base gable wind post 1 (BH225x150x4.5x8)",
+      "N": 41.4,
+      "q": 76.7,
+      "ur": 0.767
+     },
+     {
+      "base": "BPP-013",
+      "note": "base gable wind post 8 (BH200x125x4.5x6)",
+      "N": 41.4,
+      "q": 76.7,
+      "ur": 0.767
+     },
+     {
+      "base": "BPP-014",
+      "note": "base gable wind post 8 (BH200x125x4.5x6)",
+      "N": 41.4,
+      "q": 76.7,
+      "ur": 0.767
+     },
+     {
+      "base": "BPP-015",
+      "note": "base gable wind post 8 (BH200x125x4.5x6)",
+      "N": 41.4,
+      "q": 76.7,
+      "ur": 0.767
+     },
+     {
+      "base": "BPP-016",
+      "note": "base wind post B lobby bay (BH200x100x4.5x6)",
+      "N": 41.4,
+      "q": 76.7,
+      "ur": 0.767
+     }
+    ]
+   },
+   {
+    "size": [
+     0.7,
+     0.7,
+     0.4
+    ],
+    "count": 1,
+    "ur": 0.94,
+    "bars": "DB12@0.15 สองทาง ล่าง",
+    "bases": [
+     {
+      "base": "BPP-029",
+      "note": "base deck SE post (inside the gable glass, gap glass 67.71 / wall 68.06) (SHS150x150x4.5)",
+      "N": 41.4,
+      "q": 94.0,
+      "ur": 0.94
+     }
+    ]
+   },
+   {
+    "size": [
+     0.6,
+     0.6,
+     0.4
+    ],
+    "count": 14,
+    "ur": 0.851,
+    "bars": "DB12@0.15 สองทาง ล่าง",
+    "bases": [
+     {
+      "base": "BPP-017",
+      "note": "base ribbon post 1 (SHS75x75x2.3)",
+      "N": 6.7,
+      "q": 28.2,
+      "ur": 0.282
+     },
+     {
+      "base": "BPP-018",
+      "note": "base ribbon post 2 (SHS75x75x2.3)",
+      "N": 6.7,
+      "q": 28.2,
+      "ur": 0.282
+     },
+     {
+      "base": "BPP-019",
+      "note": "base ribbon post 3 (SHS75x75x2.3)",
+      "N": 6.7,
+      "q": 28.2,
+      "ur": 0.282
+     },
+     {
+      "base": "BPP-020",
+      "note": "base ribbon post 4 (SHS75x75x2.3)",
+      "N": 6.7,
+      "q": 28.2,
+      "ur": 0.282
+     },
+     {
+      "base": "BPP-021",
+      "note": "base ribbon post 5 (SHS75x75x2.3)",
+      "N": 6.7,
+      "q": 28.2,
+      "ur": 0.282
+     },
+     {
+      "base": "BPP-022",
+      "note": "base ribbon post 6 (SHS75x75x2.3)",
+      "N": 6.7,
+      "q": 28.2,
+      "ur": 0.282
+     },
+     {
+      "base": "BPP-023",
+      "note": "base ribbon post 7 (SHS75x75x2.3)",
+      "N": 6.7,
+      "q": 28.2,
+      "ur": 0.282
+     },
+     {
+      "base": "BPP-024",
+      "note": "base ribbon post 8 (SHS75x75x2.3)",
+      "N": 6.7,
+      "q": 28.2,
+      "ur": 0.282
+     },
+     {
+      "base": "BPP-025",
+      "note": "base ribbon post y92.95 (SHS75x75x2.3)",
+      "N": 6.7,
+      "q": 28.2,
+      "ur": 0.282
+     },
+     {
+      "base": "BPP-040",
+      "note": "base bridge NW post (SHS100x100x3.2)",
+      "N": 27.2,
+      "q": 85.1,
+      "ur": 0.851
+     },
+     {
+      "base": "BPP-043",
+      "note": "base courtyard corner post S (SHS125x125x4.5)",
+      "N": 4.0,
+      "q": 20.8,
+      "ur": 0.208
+     },
+     {
+      "base": "BPP-044",
+      "note": "base courtyard corner post S (SHS125x125x4.5)",
+      "N": 4.0,
+      "q": 20.8,
+      "ur": 0.208
+     },
+     {
+      "base": "BPP-045",
+      "note": "base courtyard corner post N (SHS125x125x4.5)",
+      "N": 4.0,
+      "q": 20.8,
+      "ur": 0.208
+     },
+     {
+      "base": "BPP-046",
+      "note": "base courtyard corner post N (SHS125x125x4.5)",
+      "N": 4.0,
+      "q": 20.8,
+      "ur": 0.208
+     }
+    ]
+   }
+  ],
+  "pedestals": [
+   {
+    "size": [
+     1000,
+     600
+    ],
+    "count": 4,
+    "bars": "30-DB16 ปลอก RB9@0.15",
+    "bases": [
+     "BPF-003",
+     "BPF-004",
+     "BPF-005",
+     "BPF-006"
+    ],
+    "note": "ตอม่อหุ้มแผ่นฐาน 100 มม. ทุกด้าน + หุ้มเสาเหล็กถึงใต้พื้น (กันสนิมในดิน), As 1 %"
+   },
+   {
+    "size": [
+     1000,
+     500
+    ],
+    "count": 2,
+    "bars": "24-DB16 ปลอก RB9@0.15",
+    "bases": [
+     "BPF-001",
+     "BPF-002"
+    ],
+    "note": "ตอม่อหุ้มแผ่นฐาน 100 มม. ทุกด้าน + หุ้มเสาเหล็กถึงใต้พื้น (กันสนิมในดิน), As 1 %"
+   },
+   {
+    "size": [
+     900,
+     500
+    ],
+    "count": 6,
+    "bars": "22-DB16 ปลอก RB9@0.15",
+    "bases": [
+     "BPP-001",
+     "BPP-002",
+     "BPP-003",
+     "BPP-004",
+     "BPP-005",
+     "BPP-006"
+    ],
+    "note": "ตอม่อหุ้มแผ่นฐาน 100 มม. ทุกด้าน + หุ้มเสาเหล็กถึงใต้พื้น (กันสนิมในดิน), As 1 %"
+   },
+   {
+    "size": [
+     800,
+     500
+    ],
+    "count": 4,
+    "bars": "20-DB16 ปลอก RB9@0.15",
+    "bases": [
+     "BPF-007",
+     "BPF-008",
+     "BPP-007",
+     "BPP-008"
+    ],
+    "note": "ตอม่อหุ้มแผ่นฐาน 100 มม. ทุกด้าน + หุ้มเสาเหล็กถึงใต้พื้น (กันสนิมในดิน), As 1 %"
+   },
+   {
+    "size": [
+     600,
+     500
+    ],
+    "count": 4,
+    "bars": "14-DB16 ปลอก RB9@0.15",
+    "bases": [
+     "BPP-009",
+     "BPP-010",
+     "BPP-011",
+     "BPP-012"
+    ],
+    "note": "ตอม่อหุ้มแผ่นฐาน 100 มม. ทุกด้าน + หุ้มเสาเหล็กถึงใต้พื้น (กันสนิมในดิน), As 1 %"
+   },
+   {
+    "size": [
+     500,
+     500
+    ],
+    "count": 13,
+    "bars": "12-DB16 ปลอก RB9@0.15",
+    "bases": [
+     "BPP-013",
+     "BPP-014",
+     "BPP-015",
+     "BPP-026",
+     "BPP-027",
+     "BPP-028",
+     "BPP-029",
+     "BPP-041",
+     "BPP-042",
+     "BPP-043",
+     "BPP-044",
+     "BPP-045",
+     "BPP-046"
+    ],
+    "note": "ตอม่อหุ้มแผ่นฐาน 100 มม. ทุกด้าน + หุ้มเสาเหล็กถึงใต้พื้น (กันสนิมในดิน), As 1 %"
+   },
+   {
+    "size": [
+     500,
+     400
+    ],
+    "count": 1,
+    "bars": "10-DB16 ปลอก RB9@0.15",
+    "bases": [
+     "BPP-016"
+    ],
+    "note": "ตอม่อหุ้มแผ่นฐาน 100 มม. ทุกด้าน + หุ้มเสาเหล็กถึงใต้พื้น (กันสนิมในดิน), As 1 %"
+   },
+   {
+    "size": [
+     400,
+     400
+    ],
+    "count": 20,
+    "bars": "8-DB16 ปลอก RB9@0.15",
+    "bases": [
+     "BPP-017",
+     "BPP-018",
+     "BPP-019",
+     "BPP-020",
+     "BPP-021",
+     "BPP-022",
+     "BPP-023",
+     "BPP-024",
+     "BPP-025",
+     "BPP-030",
+     "BPP-031",
+     "BPP-032",
+     "BPP-033",
+     "BPP-034",
+     "BPP-035",
+     "BPP-036",
+     "BPP-037",
+     "BPP-038",
+     "BPP-039",
+     "BPP-040"
+    ],
+    "note": "ตอม่อหุ้มแผ่นฐาน 100 มม. ทุกด้าน + หุ้มเสาเหล็กถึงใต้พื้น (กันสนิมในดิน), As 1 %"
+   }
+  ],
+  "grade_beams": [
+   {
+    "id": "GB1",
+    "b": 0.25,
+    "h": 0.5,
+    "span": 6.9,
+    "top": 0.85,
+    "bars": "3-DB16 บน + 3-DB16 ล่าง",
+    "stirrups": "RB9@0.20",
+    "Mu": 69.9,
+    "phiMn": 88.9,
+    "Vu": 50.6,
+    "phiVc": 69.2,
+    "ur": 0.786,
+    "Mlat": 0.0,
+    "use": "คานคอดินภายใน / แนวโครง / แนวกระจก"
+   },
+   {
+    "id": "GB2",
+    "b": 0.25,
+    "h": 0.8,
+    "span": 6.9,
+    "top": 0.85,
+    "bars": "2-DB16 บน + 2-DB16 ล่าง + 2-DB12 กลาง",
+    "stirrups": "RB9@0.20",
+    "Mu": 68.2,
+    "phiMn": 102.7,
+    "Vu": 49.4,
+    "phiVc": 116.0,
+    "ur": 0.664,
+    "Mlat": 14.48,
+    "use": "คานขอบพื้นยก (กันดินถม 0.80 ม.) แนว A, B, grid 1, grid 8 และขอบทางเดินหน้า x -4.00"
+   }
+  ],
+  "slab": {
+   "t": 0.15,
+   "mesh": "DB12@0.20 กลางความหนา",
+   "As": 565,
+   "Asmin": 270,
+   "ur": 0.478,
+   "note": "พื้นวางบนดินถมบดอัด รับ 5 kPa + จุดยึด auto-belay 12 kN; เหล็กเสริมกันแตกร้าว ≥ 0.0018bh",
+   "checks": [
+    [
+     "As min",
+     0.478
+    ],
+    [
+     "punching จุดโหลด 12 kN",
+     0.192
+    ]
+   ]
+  }
+ },
+ "bases": [
+  {
+   "id": "BPF-001",
+   "at": [
+    -4.68,
+    67.75,
+    -0.2
+   ],
+   "note": "fixed base BH600x150x6x10, grid 1/A",
+   "plate": "PL32x800x250",
+   "anchors": "6-M24 SS400, embed 432 mm, plate washer PL12x80x80",
+   "ur": 0.971
+  },
+  {
+   "id": "BPF-002",
+   "at": [
+    16.7,
+    67.75,
+    -0.2
+   ],
+   "note": "fixed base BH600x150x6x10, grid 1/B",
+   "plate": "PL36x800x250",
+   "anchors": "6-M24 SS400, embed 432 mm, plate washer PL12x80x80",
+   "ur": 0.938
+  },
+  {
+   "id": "BPF-003",
+   "at": [
+    -4.705,
+    74.65,
+    -0.2
+   ],
+   "note": "fixed base BH550x200x6x16, grid 2/A",
+   "plate": "PL40x750x400",
+   "anchors": "6-M36 SS400, embed 648 mm, plate washer PL12x80x80",
+   "ur": 0.936
+  },
+  {
+   "id": "BPF-004",
+   "at": [
+    16.725,
+    74.65,
+    -0.2
+   ],
+   "note": "fixed base BH550x200x6x16, grid 2/B",
+   "plate": "PL40x750x400",
+   "anchors": "6-M36 SS400, embed 648 mm, plate washer PL12x80x80",
+   "ur": 0.97
+  },
+  {
+   "id": "BPF-005",
+   "at": [
+    -4.705,
+    81.55,
+    -0.2
+   ],
+   "note": "fixed base BH550x200x6x16, grid 3/A",
+   "plate": "PL40x750x400",
+   "anchors": "6-M36 SS400, embed 648 mm, plate washer PL12x80x80",
+   "ur": 0.942
+  },
+  {
+   "id": "BPF-006",
+   "at": [
+    16.725,
+    81.55,
+    -0.2
+   ],
+   "note": "fixed base BH550x200x6x16, grid 3/B",
+   "plate": "PL40x750x400",
+   "anchors": "6-M36 SS400, embed 648 mm, plate washer PL12x80x80",
+   "ur": 0.959
+  },
+  {
+   "id": "BPF-007",
+   "at": [
+    -4.78,
+    88.45,
+    -0.2
+   ],
+   "note": "fixed base H400x200x8x13, grid 4/A",
+   "plate": "PL36x600x300",
+   "anchors": "4-M36 SS400, embed 648 mm, plate washer PL12x80x80",
+   "ur": 0.97
+  },
+  {
+   "id": "BPF-008",
+   "at": [
+    16.8,
+    88.45,
+    -0.2
+   ],
+   "note": "fixed base H400x200x8x13, grid 4/B",
+   "plate": "PL36x600x300",
+   "anchors": "4-M36 SS400, embed 648 mm, plate washer PL12x80x80",
+   "ur": 0.969
+  },
+  {
+   "id": "BPP-001",
+   "at": [
+    -4.68,
+    97.45,
+    -0.2
+   ],
+   "note": "pinned base BH600x200x6x10, grid 5/A",
+   "plate": "PL16x700x300",
+   "anchors": "4-M24 SS400, embed 360 mm",
+   "ur": 0.678
+  },
+  {
+   "id": "BPP-002",
+   "at": [
+    16.7,
+    97.45,
+    -0.2
+   ],
+   "note": "pinned base BH600x200x6x10, grid 5/B",
+   "plate": "PL16x700x300",
+   "anchors": "4-M24 SS400, embed 360 mm",
+   "ur": 0.455
+  },
+  {
+   "id": "BPP-003",
+   "at": [
+    -4.705,
+    104.05,
+    -0.2
+   ],
+   "note": "pinned base BH550x200x6x10, grid 6/A",
+   "plate": "PL16x650x300",
+   "anchors": "4-M24 SS400, embed 360 mm",
+   "ur": 0.624
+  },
+  {
+   "id": "BPP-004",
+   "at": [
+    16.725,
+    104.05,
+    -0.2
+   ],
+   "note": "pinned base BH550x200x6x10, grid 6/B",
+   "plate": "PL16x650x300",
+   "anchors": "4-M24 SS400, embed 360 mm",
+   "ur": 0.642
+  },
+  {
+   "id": "BPP-005",
+   "at": [
+    -4.705,
+    110.65,
+    -0.2
+   ],
+   "note": "pinned base BH550x200x6x10, grid 7/A",
+   "plate": "PL16x650x300",
+   "anchors": "4-M24 SS400, embed 360 mm",
+   "ur": 0.624
+  },
+  {
+   "id": "BPP-006",
+   "at": [
+    16.725,
+    110.65,
+    -0.2
+   ],
+   "note": "pinned base BH550x200x6x10, grid 7/B",
+   "plate": "PL16x650x300",
+   "anchors": "4-M24 SS400, embed 360 mm",
+   "ur": 0.642
+  },
+  {
+   "id": "BPP-007",
+   "at": [
+    -4.73,
+    117.25,
+    -0.2
+   ],
+   "note": "pinned base BH500x150x6x10, grid 8/A",
+   "plate": "PL16x600x250",
+   "anchors": "4-M24 SS400, embed 360 mm",
+   "ur": 0.45
+  },
+  {
+   "id": "BPP-008",
+   "at": [
+    16.75,
+    117.25,
+    -0.2
+   ],
+   "note": "pinned base BH500x150x6x10, grid 8/B",
+   "plate": "PL16x600x250",
+   "anchors": "4-M24 SS400, embed 360 mm",
+   "ur": 0.47
+  },
+  {
+   "id": "BPP-009",
+   "at": [
+    -1.4,
+    67.75,
+    -0.2
+   ],
+   "note": "base gable wind post 1 (BH225x150x4.5x8)",
+   "plate": "PL12x325x250",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.443
+  },
+  {
+   "id": "BPP-010",
+   "at": [
+    2.3,
+    67.75,
+    -0.2
+   ],
+   "note": "base gable wind post 1 (BH225x150x4.5x8)",
+   "plate": "PL12x325x250",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.443
+  },
+  {
+   "id": "BPP-011",
+   "at": [
+    5.6,
+    67.75,
+    -0.2
+   ],
+   "note": "base gable wind post 1 (BH225x150x4.5x8)",
+   "plate": "PL12x325x250",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.443
+  },
+  {
+   "id": "BPP-012",
+   "at": [
+    9.62,
+    67.75,
+    -0.2
+   ],
+   "note": "base gable wind post 1 (BH225x150x4.5x8)",
+   "plate": "PL12x325x250",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.443
+  },
+  {
+   "id": "BPP-013",
+   "at": [
+    0.6,
+    117.25,
+    -0.2
+   ],
+   "note": "base gable wind post 8 (BH200x125x4.5x6)",
+   "plate": "PL12x300x225",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.468
+  },
+  {
+   "id": "BPP-014",
+   "at": [
+    5.6,
+    117.25,
+    -0.2
+   ],
+   "note": "base gable wind post 8 (BH200x125x4.5x6)",
+   "plate": "PL12x300x225",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.468
+  },
+  {
+   "id": "BPP-015",
+   "at": [
+    11.4,
+    117.25,
+    -0.2
+   ],
+   "note": "base gable wind post 8 (BH200x125x4.5x6)",
+   "plate": "PL12x300x225",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.468
+  },
+  {
+   "id": "BPP-016",
+   "at": [
+    16.86,
+    92.95,
+    -0.2
+   ],
+   "note": "base wind post B lobby bay (BH200x100x4.5x6)",
+   "plate": "PL12x300x200",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.476
+  },
+  {
+   "id": "BPP-017",
+   "at": [
+    -2.1,
+    67.75,
+    0.2
+   ],
+   "note": "base ribbon post 1 (SHS75x75x2.3)",
+   "plate": "PL12x175x175",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.257
+  },
+  {
+   "id": "BPP-018",
+   "at": [
+    -2.1,
+    74.65,
+    0.2
+   ],
+   "note": "base ribbon post 2 (SHS75x75x2.3)",
+   "plate": "PL12x175x175",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.257
+  },
+  {
+   "id": "BPP-019",
+   "at": [
+    -1.85,
+    81.55,
+    1.0
+   ],
+   "note": "base ribbon post 3 (SHS75x75x2.3)",
+   "plate": "PL12x175x175",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.257
+  },
+  {
+   "id": "BPP-020",
+   "at": [
+    -1.85,
+    88.45,
+    1.1
+   ],
+   "note": "base ribbon post 4 (SHS75x75x2.3)",
+   "plate": "PL12x175x175",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.257
+  },
+  {
+   "id": "BPP-021",
+   "at": [
+    -1.85,
+    97.45,
+    1.0
+   ],
+   "note": "base ribbon post 5 (SHS75x75x2.3)",
+   "plate": "PL12x175x175",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.257
+  },
+  {
+   "id": "BPP-022",
+   "at": [
+    -1.85,
+    104.05,
+    1.0
+   ],
+   "note": "base ribbon post 6 (SHS75x75x2.3)",
+   "plate": "PL12x175x175",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.257
+  },
+  {
+   "id": "BPP-023",
+   "at": [
+    -2.1,
+    110.65,
+    0.0
+   ],
+   "note": "base ribbon post 7 (SHS75x75x2.3)",
+   "plate": "PL12x175x175",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.257
+  },
+  {
+   "id": "BPP-024",
+   "at": [
+    -2.1,
+    117.25,
+    0.0
+   ],
+   "note": "base ribbon post 8 (SHS75x75x2.3)",
+   "plate": "PL12x175x175",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.257
+  },
+  {
+   "id": "BPP-025",
+   "at": [
+    -1.85,
+    92.95,
+    1.0
+   ],
+   "note": "base ribbon post y92.95 (SHS75x75x2.3)",
+   "plate": "PL12x175x175",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.257
+  },
+  {
+   "id": "BPP-026",
+   "at": [
+    0.05,
+    74.05,
+    1.0
+   ],
+   "note": "base bouldering deck column NW (BH200x200x4.5x10)",
+   "plate": "PL12x300x300",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.974
+  },
+  {
+   "id": "BPP-027",
+   "at": [
+    6.08,
+    74.05,
+    1.0
+   ],
+   "note": "base bouldering deck column mid (fall-zone edge) (BH200x200x4.5x10)",
+   "plate": "PL12x300x300",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.974
+  },
+  {
+   "id": "BPP-028",
+   "at": [
+    12.1,
+    74.05,
+    1.0
+   ],
+   "note": "base bouldering deck column NE (BH200x200x4.5x10)",
+   "plate": "PL12x300x300",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.974
+  },
+  {
+   "id": "BPP-029",
+   "at": [
+    12.2,
+    67.95,
+    1.0
+   ],
+   "note": "base deck SE post (inside the gable glass, gap glass 67.71 / wall 68.06) (SHS150x150x4.5)",
+   "plate": "PL12x250x250",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.505
+  },
+  {
+   "id": "BPP-030",
+   "at": [
+    8.56,
+    88.45,
+    1.0
+   ],
+   "note": "base mezz column in wall grid 4 x8.56 (SHS100x100x6)",
+   "plate": "PL16x200x200",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.825
+  },
+  {
+   "id": "BPP-031",
+   "at": [
+    10.66,
+    88.45,
+    1.0
+   ],
+   "note": "base mezz column in wall grid 4 x10.66 (SHS100x100x6)",
+   "plate": "PL16x200x200",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.825
+  },
+  {
+   "id": "BPP-032",
+   "at": [
+    8.56,
+    91.67,
+    1.0
+   ],
+   "note": "base mezz column in wall y91.67 x8.56 (SHS100x100x6)",
+   "plate": "PL16x200x200",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.825
+  },
+  {
+   "id": "BPP-033",
+   "at": [
+    10.66,
+    91.67,
+    1.0
+   ],
+   "note": "base mezz column in wall y91.67 x10.66 (SHS100x100x6)",
+   "plate": "PL16x200x200",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.825
+  },
+  {
+   "id": "BPP-034",
+   "at": [
+    16.3,
+    91.67,
+    1.0
+   ],
+   "note": "base mezz column in wall y91.67 x16.30 (SHS100x100x6)",
+   "plate": "PL16x200x200",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.825
+  },
+  {
+   "id": "BPP-035",
+   "at": [
+    8.56,
+    94.85,
+    1.0
+   ],
+   "note": "base mezz column in wall y94.85 x8.56 (SHS100x100x6)",
+   "plate": "PL16x200x200",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.825
+  },
+  {
+   "id": "BPP-036",
+   "at": [
+    10.66,
+    94.85,
+    1.0
+   ],
+   "note": "base mezz column in wall y94.85 x10.66 (SHS100x100x6)",
+   "plate": "PL16x200x200",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.825
+  },
+  {
+   "id": "BPP-037",
+   "at": [
+    16.3,
+    94.85,
+    1.0
+   ],
+   "note": "base mezz column in wall y94.85 x16.30 (SHS100x100x6)",
+   "plate": "PL16x200x200",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.825
+  },
+  {
+   "id": "BPP-038",
+   "at": [
+    8.56,
+    97.45,
+    1.0
+   ],
+   "note": "base mezz column in wall grid 5 x8.56 (SHS100x100x6)",
+   "plate": "PL16x200x200",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.825
+  },
+  {
+   "id": "BPP-039",
+   "at": [
+    10.66,
+    97.45,
+    1.0
+   ],
+   "note": "base mezz column in wall grid 5 x10.66 (SHS100x100x6)",
+   "plate": "PL16x200x200",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.825
+  },
+  {
+   "id": "BPP-040",
+   "at": [
+    2.1,
+    97.45,
+    1.0
+   ],
+   "note": "base bridge NW post (SHS100x100x3.2)",
+   "plate": "PL12x200x200",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.473
+  },
+  {
+   "id": "BPP-041",
+   "at": [
+    -0.5,
+    75.5,
+    1.0
+   ],
+   "note": "base spiral centre column SP1 (CHS165.2x7.1)",
+   "plate": "PL12x265x265",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.592
+  },
+  {
+   "id": "BPP-042",
+   "at": [
+    2.0,
+    95.6,
+    1.0
+   ],
+   "note": "base spiral centre column SP2 (CHS165.2x7.1)",
+   "plate": "PL12x265x265",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.592
+  },
+  {
+   "id": "BPP-043",
+   "at": [
+    -4.56,
+    90.3,
+    -0.2
+   ],
+   "note": "base courtyard corner post S (SHS125x125x4.5)",
+   "plate": "PL12x225x225",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.169
+  },
+  {
+   "id": "BPP-044",
+   "at": [
+    -2.32,
+    90.3,
+    -0.2
+   ],
+   "note": "base courtyard corner post S (SHS125x125x4.5)",
+   "plate": "PL12x225x225",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.169
+  },
+  {
+   "id": "BPP-045",
+   "at": [
+    -4.56,
+    95.6,
+    -0.2
+   ],
+   "note": "base courtyard corner post N (SHS125x125x4.5)",
+   "plate": "PL12x225x225",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.169
+  },
+  {
+   "id": "BPP-046",
+   "at": [
+    -2.32,
+    95.6,
+    -0.2
+   ],
+   "note": "base courtyard corner post N (SHS125x125x4.5)",
+   "plate": "PL12x225x225",
+   "anchors": "4-M20 SS400, embed 300 mm",
+   "ur": 0.169
+  }
+ ]
+}

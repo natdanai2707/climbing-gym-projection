@@ -6,9 +6,9 @@
 | ขั้น | สถานะ | หมายเหตุ |
 |---|---|---|
 | 1 ตรวจ input | เสร็จ | build_eco.py rebuild ได้ geo.json + geo.bin byte-identical (BIN_MATCH, JSON_MATCH); grid y 67.75..117.25, x -4.84 / 16.86 ตรง; structure/out_eco มีผล lean แล้ว (ur max 0.949, 54.9 t) ไม่ต้องรัน brief ขั้น 3-5 |
-| 2 ข้อมูลกลาง project.yaml | กำลังทำ | |
-| 3 คำนวณ E / SN / สรุป S | รอ | |
-| 4 สร้างแผ่นแบบ | รอ | |
+| 2 ข้อมูลกลาง project.yaml | เสร็จ | data/project.yaml + tools/proj.py |
+| 3 คำนวณ E / SN / สรุป S | เสร็จ | calc/S_calc, E_calc, SN_calc (.json + .md) |
+| 4 สร้างแผ่นแบบ | กำลังทำ | |
 | 5 check_all + review loop | รอ | |
 | 6 รายงานเช้า | รอ | |
 

@@ -1,0 +1,232 @@
+"""Electrical design for the CD set: lumen-method layouts, emergency/exit/extinguisher positions, outlets, AC tenant points,
+circuits, DB schedules, cable + breaker sizing, voltage drop, PEA service, sub-meters L/G/E, grounding. Writes calc/E_calc.json + .md."""
+import sys; sys.dont_write_bytecode = True
+import os, json, math
+import numpy as np
+from shapely.geometry import Polygon, Point, LineString
+import proj
+
+V3, V1 = 400.0, 230.0
+# copper THW (60227 IEC 01) in conduit, 3 loaded conductors, 40 C (วสท. 2564 group 2, method B): mm2 -> A
+AMP = [(2.5, 21), (4, 28), (6, 36), (10, 50), (16, 66), (25, 84), (35, 104), (50, 125), (70, 160), (95, 194), (120, 225), (150, 260), (185, 297), (240, 350)]
+R70 = {2.5: 8.87, 4: 5.52, 6: 3.69, 10: 2.19, 16: 1.38, 25: 0.870, 35: 0.627, 50: 0.463, 70: 0.321, 95: 0.232, 120: 0.184, 150: 0.150, 185: 0.121, 240: 0.0929}
+XL = 0.08
+BRK = [10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 225, 250, 300, 350, 400, 500, 630]
+GND = [(35, 10), (50, 16), (95, 25), (185, 35), (300, 50), (500, 70)]       # main conductor <= mm2 -> ground mm2 (วสท. ตาราง 4-1)
+UF = {'HB': 0.70, 'PD': 0.60, 'DL': 0.55, 'DLX': 0.60}
+MF = 0.80
+ROOM_FIX = {'R01': 'HB', 'R12': 'HB', 'R31': 'HB', 'R21': 'PD'}
+LUX_KEY = {'R01': 'climb', 'R02': 'store', 'R03': 'lobby', 'R04': 'corridor', 'R05': 'store', 'R06': 'store', 'R07': 'toilet', 'R08': 'office',
+           'R09': 'toilet', 'R10': 'toilet', 'R11': 'toilet', 'R12': 'edge', 'R13': 'store', 'R21': 'cowork', 'R31': 'deck'}
+LEVEL_Z = {'ffl': 1.0, 'mezz': 4.2, 'deck': 6.3}
+
+def grid_points(poly, n, margin=0.6):
+    pg = Polygon(poly); x0, y0, x1, y1 = pg.bounds
+    inner = pg.buffer(-margin) if pg.buffer(-margin).area > 0.2 else pg
+    A = pg.area; s = math.sqrt(A / n)
+    for k in range(60):
+        nx = max(1, round((x1 - x0) / s)); ny = max(1, round((y1 - y0) / s))
+        xs = [x0 + (i + 0.5) * (x1 - x0) / nx for i in range(nx)]; ys = [y0 + (j + 0.5) * (y1 - y0) / ny for j in range(ny)]
+        pts = [(round(x, 2), round(y, 2)) for x in xs for y in ys if inner.contains(Point(x, y))]
+        if len(pts) >= n: return pts
+        s *= 0.93
+    return pts
+
+def cable_for(I, L, phase, vd_lim, min_mm=2.5):
+    for mm, a in AMP:
+        if mm < min_mm or a < I: continue
+        vd = (math.sqrt(3) if phase == 3 else 2) * I * L / 1000 * (R70[mm] * 0.9 + XL * 0.436) / (V3 if phase == 3 else V1) * 100
+        if vd <= vd_lim: return mm, a, round(vd, 2)
+    return 240, 350, None
+
+def brk_for(I, cap):
+    for b in BRK:
+        if b >= I * 1.0 and b <= cap: return b
+    return None
+
+def perim_points(poly, n, skip_x=None, off=0.15):
+    pg = Polygon(poly); ring = list(pg.exterior.coords)
+    segs = []
+    for a, b in zip(ring[:-1], ring[1:]):
+        if skip_x is not None and abs(a[0] - skip_x) < 0.05 and abs(b[0] - skip_x) < 0.05: continue
+        segs.append((np.array(a), np.array(b)))
+    Ltot = sum(np.linalg.norm(b - a) for a, b in segs); step = Ltot / n; out = []; acc = step / 2
+    for a, b in segs:
+        Ls = np.linalg.norm(b - a); u = (b - a) / Ls
+        while acc <= Ls:
+            p = a + u * acc; nrm = np.array([-u[1], u[0]]); q = p + nrm * off
+            if not pg.contains(Point(*q)): q = p - nrm * off
+            out.append((round(float(q[0]), 2), round(float(q[1]), 2))); acc += step
+        acc -= Ls
+    return out[:n]
+
+def run():
+    P = proj.load(); E = P['electrical']; FX = E['fixtures']
+    rooms = {r['id']: r for r in P['rooms']}
+    lights = []; rows = []
+    for rid, r in rooms.items():
+        t = ROOM_FIX.get(rid, 'DL'); lux = E['lux_target'][LUX_KEY[rid]]
+        A = proj.poly_area(r['poly']); lm = FX[t]['lm']
+        n = max(1, math.ceil(lux * A / (lm * UF[t] * MF)))
+        pts = grid_points(r['poly'], n, margin=0.5 if A > 20 else 0.3)[:n] if n > 1 else [proj.centroid(r['poly'])]
+        n = len(pts); Eav = n * lm * UF[t] * MF / A
+        owner = r['owner'] if t in ('HB', 'PD') or r['owner'] != 'L' else 'L'
+        rows.append(dict(room=rid, name=r['name'], area=round(A, 1), type=t, lux=lux, n=n, E=round(Eav), W=n * FX[t]['W'], owner=owner, level=r['level']))
+        for p in pts: lights.append(dict(type=t, at=[round(p[0], 2), round(p[1], 2)], room=rid, level=r['level'], owner=owner))
+    # exterior walkway downlights under the ribbon: 50 lux on x -4.00..-1.97
+    wk = P['site']['walkway']['box']; A = (wk[2] - wk[0]) * (wk[3] - wk[1]); t = 'DLX'
+    n = math.ceil(E['lux_target']['walkway'] * A / (FX[t]['lm'] * UF[t] * MF)); xs = (wk[0] + wk[2]) / 2
+    ys = [wk[1] + (i + 0.5) * (wk[3] - wk[1]) / n for i in range(n)]
+    for y in ys: lights.append(dict(type=t, at=[round(xs, 2), round(y, 2)], room='EXT', level='ffl', owner='L'))
+    rows.append(dict(room='EXT', name='ทางเดินหน้าอาคาร (ใต้ริบบิ้น)', area=round(A, 1), type=t, lux=E['lux_target']['walkway'], n=n,
+                     E=round(n * FX[t]['lm'] * UF[t] * MF / A), W=n * FX[t]['W'], owner='L', level='ffl'))
+    # tenant reception pendants / track (G): counter is tenant work, show 3 RP points at the counter zone + 4 TR in lobby retail
+    for i in range(3): lights.append(dict(type='RP', at=[3.0, round(91.2 + i * 1.0, 2)], room='R03', level='ffl', owner='G'))
+    # emergency lights (2 h battery, MR 39 ข้อ 7/17): egress path <= 12 m spacing + each toilet room + EE + stairs
+    em = [(-1.2, 72.0), (-1.2, 80.0), (-1.2, 87.5), (-1.2, 93.0), (-1.2, 100.5), (-1.2, 108.0), (-1.2, 115.5),
+          (6.0, 76.0), (12.0, 80.0), (16.3, 70.0), (9.6, 90.0), (9.6, 96.5), (7.4, 89.1), (11.2, 92.0), (11.2, 98.5), (13.8, 105.0),
+          (6.0, 105.0), (6.0, 112.0), (12.0, 115.5), (3.8, 95.0)]
+    em_m = [(7.0, 90.0), (14.0, 90.0), (12.0, 96.0), (14.0, 100.8), (4.0, 96.5)]
+    em_d = [(0.5, 72.0), (6.0, 71.0), (11.0, 71.0)]
+    EM = [dict(at=list(p), level='ffl') for p in em] + [dict(at=list(p), level='mezz') for p in em_m] + [dict(at=list(p), level='deck') for p in em_d]
+    # exit signs: above the two exits + directional at the corridor / mezz / deck stair heads
+    EX = [dict(at=[-1.85, 93.0], level='ffl', kind='ทางออก', dir='-'), dict(at=[-1.85, 111.33], level='ffl', kind='ทางออก', dir='-'),
+          dict(at=[9.6, 93.5], level='ffl', kind='ลูกศร', dir='ซ้าย'), dict(at=[6.0, 80.0], level='ffl', kind='ลูกศร', dir='ซ้าย'),
+          dict(at=[8.0, 112.0], level='ffl', kind='ลูกศร', dir='ซ้าย'), dict(at=[3.2, 96.5], level='mezz', kind='ลูกศร', dir='ลง'),
+          dict(at=[0.8, 73.0], level='deck', kind='ลูกศร', dir='ลง'), dict(at=[13.8, 103.5], level='ffl', kind='ลูกศร', dir='ซ้าย')]
+    # extinguishers: 4 kg dry chemical (ABC) <= 45 m apart, >= 1 per floor, top <= 1.50 m (MR 39 ข้อ 3); CO2 5 lb at the EE room
+    FE = [dict(at=[-1.6, 92.2], level='ffl', kind='ABC 4 กก.'), dict(at=[-1.6, 110.5], level='ffl', kind='ABC 4 กก.'),
+          dict(at=[-1.6, 70.0], level='ffl', kind='ABC 4 กก.'), dict(at=[16.5, 78.0], level='ffl', kind='ABC 4 กก.'),
+          dict(at=[9.0, 89.0], level='ffl', kind='CO2 5 ปอนด์ (หน้าห้องไฟฟ้า)'), dict(at=[16.5, 115.0], level='ffl', kind='ABC 4 กก.'),
+          dict(at=[6.6, 96.8], level='mezz', kind='ABC 4 กก.'), dict(at=[-1.0, 73.6], level='deck', kind='ABC 4 กก.')]
+    # max distance check: every point of the GF to the nearest extinguisher (straight line, conservative proxy)
+    gf = [Polygon(rooms[r]['poly']) for r in rooms if rooms[r]['level'] == 'ffl']
+    from shapely.ops import unary_union
+    U = unary_union(gf); worst = 0
+    for x in np.arange(U.bounds[0], U.bounds[2], 1.0):
+        for y in np.arange(U.bounds[1], U.bounds[3], 1.0):
+            if U.contains(Point(x, y)): worst = max(worst, min(math.hypot(x - f['at'][0], y - f['at'][1]) for f in FE if f['level'] == 'ffl'))
+    # outlets (counts from the BOQ)
+    oc = E['outlets']; outlets = []
+    for p in perim_points(rooms['R01']['poly'], oc['climb']['n'], skip_x=-1.97): outlets.append(dict(at=list(p), room='R01', owner='G', level='ffl'))
+    for p in perim_points(rooms['R12']['poly'], oc['edge']['n'], skip_x=-1.97): outlets.append(dict(at=list(p), room='R12', owner='E' if False else 'L', level='ffl'))
+    common = [('R03', 4), ('R04', 2), ('R05', 1), ('R06', 1), ('R08', 3), ('R21', 6)]
+    for rid, k in common:
+        for p in perim_points(rooms[rid]['poly'], k, skip_x=-1.97): outlets.append(dict(at=list(p), room=rid, owner='L', level=rooms[rid]['level']))
+    assert sum(k for _, k in common) == oc['common']['n']
+    # ---- circuits
+    circuits = []
+    def add(db, desc, kw, phase, owner, n=0, kind='L', pts=None):
+        circuits.append(dict(db=db, desc=desc, kw=round(kw, 3), phase=phase, owner=owner, n=n, kind=kind))
+    by = {}
+    for l in lights: by.setdefault((l['room'], l['type']), []).append(l)
+    DBMAP = {'G': 'DB-G', 'E': 'DB-E', 'L': 'DB-L'}
+    for (rid, t), ls in sorted(by.items()):
+        W = FX[t]['W']; per = max(1, int(1500 // W)); own = ls[0]['owner']
+        db = DBMAP[own] if rid not in ('R21',) else 'DB-L'
+        for i in range(0, len(ls), per):
+            grp = ls[i:i + per]
+            add(db, f"แสงสว่าง {rid} {t} x{len(grp)}", len(grp) * W / 1000, 1, own, len(grp), 'L')
+            for g in grp: g['ckt'] = len(circuits)
+    add('DB-L', f"ไฟฉุกเฉิน + ป้ายทางออก x{len(EM) + len(EX)} (ไฟเลี้ยงแบตเตอรี่)", (len(EM) * 6 + len(EX) * 3) / 1000, 1, 'L', len(EM) + len(EX), 'EM')
+    ob = {}
+    for o in outlets: ob.setdefault((o['owner'], o['room']), []).append(o)
+    for (own, rid), os_ in sorted(ob.items()):
+        for i in range(0, len(os_), 8):
+            grp = os_[i:i + 8]
+            add(DBMAP[own] if rid != 'R12' else 'DB-E', f"เต้ารับ {rid} x{len(grp)}", len(grp) * 0.18, 1, own, len(grp), 'R')
+            for g in grp: g['ckt'] = len(circuits)
+    for o in E['other_loads']:
+        add({'G': 'DB-G', 'L': 'DB-L', 'E': 'DB-E'}[o['owner']] if o['id'] not in ('CF',) else 'DB-E', o['desc'], o['kw'], o['phase'], o['owner'], 1, 'M')
+    for a in E['ac_points']:
+        db = 'DB-ACG' if a['owner'] == 'G' else 'DB-ACE'
+        for i in range(a['units']):
+            add(db, f"จุดไฟแอร์ {a['id']}-{i + 1:02d} {a['btu_each'] // 1000}k BTU (เตรียมจุด + isolator)", a['kw_each'], 3, a['owner'], 1, 'AC')
+    # size branch circuits
+    for c in circuits:
+        S = c['kw'] / E['pf'] * 1000
+        I = S / (math.sqrt(3) * V3) if c['phase'] == 3 else S / V1
+        Lr = 45.0 if c['kind'] != 'AC' else 25.0
+        mn = 2.5 if c['kind'] in ('L', 'EM') else 4 if c['kind'] in ('R', 'M') else 4
+        brk = 16 if c['kind'] in ('L', 'EM') else 20 if c['kind'] in ('R', 'M') else max(20, brk_for(I * 1.25, 630))
+        mm, amp, vd = cable_for(max(I, brk), Lr, c['phase'], E['vd_limit_pct']['branch'], min_mm=mn)
+        if amp < brk:
+            for mm2, a2 in AMP:
+                if a2 >= brk and mm2 >= mm: mm, amp = mm2, a2; break
+        c.update(I=round(I, 1), brk=brk, poles=3 if c['phase'] == 3 else 1, cable=mm, amp=amp, vd=vd, L=Lr)
+    # assign phases (balance) and group per DB
+    dbs = {}
+    for c in circuits: dbs.setdefault(c['db'], []).append(c)
+    DB_INFO = {'DB-L': dict(at=[7.4, 89.6], owner='L', meter='M-L', L=3.0, desc='ส่วนกลาง ห้องน้ำ co-working ภายนอก ปั๊ม'),
+               'DB-G': dict(at=[12.81, 86.4], owner='G', meter='M-G', L=30.0, desc='โซนผา (บริษัทยิม)'),
+               'DB-E': dict(at=[16.71, 109.0], owner='L', meter='M-E', L=32.0, desc='โซน Edge'),
+               'DB-ACG': dict(at=[16.71, 80.0], owner='G', meter='M-G', L=24.0, desc='จุดไฟแอร์โซนผา (บริษัทยิม)'),
+               'DB-ACE': dict(at=[16.71, 114.5], owner='L', meter='M-E', L=36.0, desc='จุดไฟแอร์ Edge')}
+    feeders = []
+    for db, cs in dbs.items():
+        ph = [0.0, 0.0, 0.0]
+        for c in sorted(cs, key=lambda c: -c['kw']):
+            if c['phase'] == 3: c['ph'] = 'RST'; ph = [p + c['kw'] / 3 for p in ph]
+            else:
+                k = ph.index(min(ph)); c['ph'] = 'RST'[k]; ph[k] += c['kw']
+        for i, c in enumerate(cs): c['no'] = i + 1
+        conn = sum(c['kw'] for c in cs)
+        dem = sum(c['kw'] * E['demand_factor'][{'L': 'lighting', 'EM': 'lighting', 'R': 'outlets', 'M': 'fans', 'AC': 'ac'}[c['kind']]] for c in cs)
+        Iph = max(ph) * 1000 / E['pf'] / V1
+        Id = max(Iph * dem / conn, dem * 1000 / E['pf'] / (math.sqrt(3) * V3))
+        brk = max(32, brk_for(Id * 1.25, 630))
+        mm, amp, vd = cable_for(brk, DB_INFO[db]['L'], 3, E['vd_limit_pct']['feeder'], min_mm=10)
+        gnd = next(g for m, g in GND if mm <= m)
+        spare = 4 if len(cs) <= 18 else 6
+        ways = len(cs) + spare
+        ways = next(w for w in (12, 18, 24, 30, 36, 42) if w >= ways)
+        feeders.append(dict(db=db, **DB_INFO[db], connected_kw=round(conn, 2), demand_kw=round(dem, 2), phase_kw=[round(p, 2) for p in ph],
+                            I=round(Id, 1), brk=brk, cable=mm, gnd=gnd, amp=amp, vd=vd, ways=ways, n=len(cs)))
+    # MDB + service
+    Dtot = sum(f['demand_kw'] for f in feeders)
+    S = Dtot / E['pf']; Im = S * 1000 / (math.sqrt(3) * V3)
+    main_brk = brk_for(Im * 1.25, 630)
+    Lsvc = 33.0
+    mm, amp, vd = cable_for(main_brk, Lsvc, 3, 1.5, min_mm=35)
+    # parallel if needed
+    par = 1
+    while amp < main_brk:
+        par += 1; mm, amp1, vd = cable_for(main_brk / par, Lsvc, 3, 1.5, min_mm=35); amp = amp1 * par * 0.8
+    gnd = next(g for m, g in GND if mm * par <= m)
+    meters = {}
+    for f in feeders: meters.setdefault(f['meter'], []).append(f['db'])
+    svc = dict(demand_kw=round(Dtot, 1), kva=round(S, 1), I=round(Im, 1), main_brk=main_brk, cable=mm, parallel=par, gnd=gnd, vd=vd, L=Lsvc,
+               meter=f"มิเตอร์ กฟภ. 3 เฟส 4 สาย แรงต่ำ CT {main_brk}/5 A", kA=25,
+               transformer=f"หม้อแปลงในระบบ กฟภ. (ขอใช้ไฟแรงต่ำ) ขนาดโหลด {S:.0f} kVA [ASSUMED: ถ้าหม้อแปลงในพื้นที่ไม่พอ กฟภ. จะกำหนดให้ติดหม้อแปลงลูกค้า 160 kVA]",
+               submeters=[dict(id=k, dbs=v, owner={'M-L': 'L', 'M-G': 'G', 'M-E': 'E'}[k], meter=(lambda b: f'kWh 3 เฟส 15(45) A ต่อตรง' if b <= 45 else f'kWh 3 เฟส CT {next(c for c in (100, 150, 200, 250) if c >= b)}/5 A')(sum(x['brk'] for x in feeders if x['db'] in v))) for k, v in meters.items()])
+    vd_tot = max((f['vd'] or 0) + (vd or 0) + max((c['vd'] or 0) for c in dbs[f['db']]) for f in feeders)
+    grounding = dict(rod='แท่งหลักดินทองแดง 5/8 นิ้ว ยาว 3.0 ม.', n=2, R_max_ohm=5, main_gnd=gnd, note='ต่อประสานเหล็กโครงสร้าง ท่อน้ำโลหะ และแผงรางเคเบิล ที่ MDB (วสท. หมวด 4)')
+    lps = dict(required=False, basis='กฎกระทรวงฉบับที่ 33 (อาคารสูง/ขนาดใหญ่พิเศษ) ไม่ใช้กับอาคารนี้ (สูง 16.4 ม., พื้นที่ < 10,000 ตร.ม.) ไม่พบข้อบังคับระบบป้องกันฟ้าผ่าโดยตรง',
+               provided='ใช้ชิ้นส่วนธรรมชาติตาม วสท./IEC 62305-3: หลังคาเหล็ก + โครงเหล็กเป็นตัวนำลง ต่อประสานเสามุมอาคาร 4 ต้นลงหลักดิน 4 จุด (ราคาต่ำ ป้องกันความเสียหายจากฟ้าผ่าตรง)',
+               rods=[[-4.84, 67.75], [16.86, 67.75], [-4.84, 117.25], [16.86, 117.25]])
+    out = dict(lighting=rows, lights=lights, EM=EM, EX=EX, FE=FE, fe_max_dist=round(worst, 1), outlets=outlets, circuits=circuits, feeders=feeders,
+               service=svc, vd_total=round(vd_tot, 2), grounding=grounding, lps=lps, ac=E['ac_points'],
+               mdb=dict(at=[6.6, 89.1], name='MDB', desc='ตู้ควบคุมไฟฟ้าหลัก + มิเตอร์ย่อย M-L / M-G / M-E'))
+    os.makedirs(os.path.join(proj.CD, 'calc'), exist_ok=True)
+    json.dump(out, open(os.path.join(proj.CD, 'calc', 'E_calc.json'), 'w'), ensure_ascii=False, indent=1)
+    md(out); P['E'] = out
+    return out
+
+def md(o):
+    L = ['# รายการคำนวณไฟฟ้า Active Space Hat Yai eco lean', '', 'มาตรฐาน: มาตรฐานการติดตั้งทางไฟฟ้าสำหรับประเทศไทย วสท. 2564, ข้อกำหนด กฟภ., กฎกระทรวงฉบับที่ 39 (ไฟฉุกเฉิน ป้ายทางออก ถังดับเพลิง)', '',
+         '## แสงสว่าง (lumen method, MF 0.8)', '', '| ห้อง | ชื่อ | พื้นที่ | โคม | ลักซ์เป้า | จำนวน | ลักซ์ได้ | W |', '|---|---|---|---|---|---|---|---|']
+    for r in o['lighting']: L.append(f"| {r['room']} | {r['name']} | {r['area']} | {r['type']} | {r['lux']} | {r['n']} | {r['E']} | {r['W']} |")
+    L += ['', f"ถังดับเพลิง {len(o['FE'])} ถัง ระยะไกลสุดจากจุดใดในชั้นล่างถึงถัง {o['fe_max_dist']} ม. (เกณฑ์ ≤ 45 ม.)", '',
+          '## ตู้ไฟฟ้าย่อย', '', '| ตู้ | ต่อ kW | demand kW | I (A) | เบรกเกอร์ | สาย (มม.²) | ดิน | VD % | ช่อง |', '|---|---|---|---|---|---|---|---|---|']
+    for f in o['feeders']: L.append(f"| {f['db']} | {f['connected_kw']} | {f['demand_kw']} | {f['I']} | {f['brk']} AT 3P | 4x{f['cable']} | {f['gnd']} | {f['vd']} | {f['ways']} |")
+    s = o['service']
+    L += ['', f"ความต้องการไฟฟ้ารวม {s['demand_kw']} kW = {s['kva']} kVA, I {s['I']} A, เบรกเกอร์เมน {s['main_brk']} AT, สายเมน {s['parallel']}x(4x{s['cable']}) มม.² + G {s['gnd']} มม.², VD {s['vd']} %", '',
+          f"แรงดันตกรวมสูงสุด {o['vd_total']} % (เกณฑ์ ≤ 5 %)", '', s['transformer'], '']
+    open(os.path.join(proj.CD, 'calc', 'E_calc.md'), 'w').write('\n'.join(L))
+
+if __name__ == '__main__':
+    o = run()
+    for r in o['lighting']: print(r)
+    for f in o['feeders']: print({k: f[k] for k in ('db', 'connected_kw', 'demand_kw', 'I', 'brk', 'cable', 'vd', 'ways', 'n', 'phase_kw')})
+    print(o['service']); print('vd tot', o['vd_total'], 'fe dist', o['fe_max_dist'], 'circuits', len(o['circuits']))
+    print([ (c['desc'], c['brk'], c['cable'], c['vd']) for c in o['circuits'] if c['vd'] is None or c['vd'] > 3])

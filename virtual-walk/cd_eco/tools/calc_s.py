@@ -1,0 +1,317 @@
+"""Structural calcs for the CD set.
+1. Steel: collects every member group UR from structure/out_eco (already designed by AISC 360-16 LRFD) -> schedule.
+2. F4 co-working extension over the women's room (new steel, not in out_eco): joists, edge beam y 101.95, grid 5 beam upsize, columns.
+3. Foundations: pile loads per footing, cap flexure / punching / one-way shear, pedestal (encasement) sizes from the base plates,
+   pads on soil, grade beams, slab on grade.
+Writes calc/S_calc.json + calc/S_calc.md. No prices."""
+import sys; sys.dont_write_bytecode = True
+import os, json, math
+import proj
+
+E = 200000.0; FY = 245.0; FC = 24.0; FYR = 390.0; FYT = 235.0
+QA, QT = 196.0, 49.0
+QA_SOIL = 100.0            # kPa, pads / slab on compacted fill [ASSUMED, verify by plate load test]
+GAMMA_C = 24.0
+
+# ------------------------------------------------------------------ steel sections
+def bh(d, b, tw, tf):
+    hw = d - 2 * tf
+    A = 2 * b * tf + hw * tw
+    Ix = (b * d ** 3 - (b - tw) * hw ** 3) / 12
+    Zx = b * tf * (d - tf) + tw * hw ** 2 / 4
+    Iy = 2 * tf * b ** 3 / 12 + hw * tw ** 3 / 12
+    ry = math.sqrt(Iy / A)
+    return dict(name=f'BH{d}x{b}x{tw}x{tf}', d=d, b=b, tw=tw, tf=tf, A=A, Ix=Ix, Zx=Zx, ry=ry, kgm=A * 7.85e-3)
+
+def shs(B, t):
+    b = B - 2 * t; A = B * B - b * b; I = (B ** 4 - b ** 4) / 12; r = math.sqrt(I / A)
+    return dict(name=f'SHS{B}x{B}x{t}', A=A, I=I, r=r, kgm=A * 7.85e-3, B=B, t=t)
+
+CAT = [bh(*s) for s in [(200, 100, 4.5, 6), (250, 100, 4.5, 6), (250, 125, 4.5, 6), (250, 125, 4.5, 9), (300, 125, 4.5, 6), (300, 125, 4.5, 9),
+                        (300, 150, 4.5, 9), (350, 150, 4.5, 9), (350, 175, 6, 9), (350, 175, 6, 12), (400, 175, 6, 9), (400, 175, 6, 12),
+                        (400, 200, 6, 12), (450, 200, 6, 12)]]
+
+def flex(sec, Lb):
+    """AISC F2 (compact doubly symmetric I, compact flanges checked)."""
+    lam_f = sec['b'] / (2 * sec['tf']); lam_w = (sec['d'] - 2 * sec['tf']) / sec['tw']
+    Mp = FY * sec['Zx']
+    Mn = Mp
+    if lam_f > 0.38 * math.sqrt(E / FY):              # noncompact flange (F3)
+        lpf = 0.38 * math.sqrt(E / FY); lrf = 1.0 * math.sqrt(E / FY)
+        Sx = sec['Ix'] / (sec['d'] / 2)
+        Mn = min(Mn, Mp - (Mp - 0.7 * FY * Sx) * (lam_f - lpf) / (lrf - lpf))
+    Lp = 1.76 * sec['ry'] * math.sqrt(E / FY) / 1000
+    if Lb > Lp:                                        # conservative linear LTB to Lr ~ 3 Lp
+        Sx = sec['Ix'] / (sec['d'] / 2); Lr = 3.0 * Lp
+        Mn = min(Mn, Mp - (Mp - 0.7 * FY * Sx) * min(1, (Lb - Lp) / (Lr - Lp))) if Lb < Lr else min(Mn, 0.7 * FY * Sx * (Lr / Lb) ** 2)
+    assert lam_w <= 3.76 * math.sqrt(E / FY)
+    return 0.9 * Mn / 1e6
+
+def shear(sec): return 1.0 * 0.6 * FY * sec['d'] * sec['tw'] / 1000
+
+def pick_beam(Mu, Vu, defl_fn, Lb, target=0.95):
+    for s in sorted(CAT, key=lambda s: s['kgm']):
+        ur = max(Mu / flex(s, Lb), Vu / shear(s), defl_fn(s))
+        if ur <= target: return s, ur
+    raise RuntimeError('no section')
+
+# ------------------------------------------------------------------ F4 extension
+def f4(P):
+    b = P['calc_s']['basis']['loads']
+    D = 2.6 + 1.0 + 1.0; L = 5.0                      # kPa, same basis as the existing mezz (calc.json basis)
+    wD_s = 0.30                                         # joist self weight kN/m allowance
+    xs = [10.66, 12.57, 14.49, 16.30]; y0, y1 = P['gy']['5'], 101.95
+    Lj = y1 - y0
+    out = dict(basis=f'floor D {D} kPa (composite slab 2.6 + finish/MEP 1.0 + partitions 1.0), L {L} kPa, 1.2D+1.6L, L/360 live, L/240 total', items=[])
+    trib = {x: ((xs[i + 1] - x if i + 1 < len(xs) else 16.81 - x) + (x - xs[i - 1] if i > 0 else 0)) / 2 for i, x in enumerate(xs)}
+    tj = max(trib.values())
+    wu = (1.2 * (D * tj + wD_s) + 1.6 * L * tj); Mu = wu * Lj ** 2 / 8; Vu = wu * Lj / 2
+    wl = L * tj; wt = D * tj + wD_s + wl
+    dfl = lambda s: max(5 * wl * Lj ** 4 * 1e12 / (384 * E * s['Ix']) / (Lj * 1000 / 360), 5 * wt * Lj ** 4 * 1e12 / (384 * E * s['Ix']) / (Lj * 1000 / 240))
+    sj, urj = pick_beam(Mu, Vu, dfl, Lb=0.3)
+    out['items'].append(dict(id='CM_J4', what=f'ตงชั้นลอยส่วนขยาย x {xs}', sec=sj['name'], span=round(Lj, 2), trib=round(tj, 2), Mu=round(Mu, 1), phiMn=round(flex(sj, 0.3), 1),
+                             Vu=round(Vu, 1), ur=round(urj, 3), n=len(xs), length=round(Lj, 2), kgm=round(sj['kgm'], 1)))
+    # reactions of the interior joists (factored and service)
+    R_int_u = wu * Lj / 2
+    R_int_s = (D * trib[12.57] + wD_s + L * trib[12.57]) * Lj / 2
+    R_edge_u = (1.2 * (D * trib[10.66] + wD_s) + 1.6 * L * trib[10.66]) * Lj / 2
+    # edge beam y 101.95, columns x 10.66 and 16.30, joist loads at 12.57 / 14.49 + guard line 0.75 kN/m (L) + glass/AAC none (wall below is not loadbearing)
+    Lb_ = 16.30 - 10.66
+    a1, a2 = 12.57 - 10.66, 14.49 - 10.66
+    def mmax(P1, P2, w):
+        ra = (P1 * (Lb_ - a1) + P2 * (Lb_ - a2)) / Lb_ + w * Lb_ / 2
+        return max(ra * a1 - w * a1 ** 2 / 2, ra * a2 - P1 * (a2 - a1) - w * a2 ** 2 / 2), ra
+    wg = 1.2 * 0.4 + 1.6 * 0.75
+    Mu_e, Ra = mmax(R_int_u, R_int_u, wg); Vu_e = Ra
+    Ps = R_int_s
+    def dfl_e(s):
+        d = sum(Pq * a * (3 * Lb_ ** 2 - 4 * a ** 2) / (48 * E * s['Ix']) * 1e12 for Pq, a in ((Ps, min(a1, Lb_ - a1)), (Ps, min(a2, Lb_ - a2))))
+        return d / (Lb_ * 1000 / 240)
+    se, ure = pick_beam(Mu_e, Vu_e, dfl_e, Lb=a1)
+    out['items'].append(dict(id='CM_E4', what='คานขอบส่วนขยาย แนว y 101.95 (x 10.66 - 16.30)', sec=se['name'], span=round(Lb_, 2), Mu=round(Mu_e, 1), phiMn=round(flex(se, a1), 1),
+                             Vu=round(Vu_e, 1), ur=round(ure, 3), n=1, length=round(Lb_, 2), kgm=round(se['kgm'], 1)))
+    # grid 5 beam (was CM_N BH300x125x4.5x6, UR 0.871 under the south bay only): joists from both sides now
+    ex = P['ur']['CM_N']
+    Rs_south = 1.2 * (D * 1.92 + wD_s) + 1.6 * L * 1.92
+    Rs_south *= 2.60 / 2
+    Mu5, Ra5 = mmax(Rs_south + R_int_u, Rs_south + R_int_u, 1.2 * 0.5)
+    Mu5 = max(Mu5, float(ex['checks'][0][2].split('Mu ')[1].split(' ')[0]))
+    s5, ur5 = pick_beam(Mu5, Ra5, lambda s: 0.0, Lb=a1)
+    out['items'].append(dict(id='CM_N4', what='คานแนว grid 5 (x 10.66 - เสา B/5) เพิ่มขนาดจาก ' + ex['sec'], sec=s5['name'], span=5.84, Mu=round(Mu5, 1), phiMn=round(flex(s5, a1), 1),
+                             Vu=round(Ra5, 1), ur=round(ur5, 3), n=1, length=5.84, kgm=round(s5['kgm'], 1), was=ex['sec']))
+    # added reaction on portal column B/5 (MF_LO_MEZZ_COL)
+    dN = (R_int_u * (a1 + a2)) / 5.84
+    mc = P['ur']['MF_LO_MEZZ_COL']; txt = mc['checks'][0][2]
+    import re
+    m = re.search(r'Nu (-?[\d.]+) kN / φPn ([\d.]+)', txt)
+    Nu0, phiPn = float(m.group(1)), float(m.group(2))
+    ur_c = mc['ur'] + (dN * 0.5 / phiPn if (Nu0 + dN) / phiPn < 0.2 else dN / phiPn)
+    out['items'].append(dict(id='MF_LO_MEZZ_COL+', what='เสาโครงหลัก B/5 รับแรงเพิ่มจากคาน grid 5', sec=mc['sec'], ur=round(ur_c, 3), note=f'ΔNu {dN:.0f} kN (1.2D+1.6L), H1-1 จาก UR เดิม {mc["ur"]}', n=0))
+    # columns of the edge beam
+    Nu_c = Ra + R_edge_u
+    col = shs(100, 6); Lc = 4.2 - 1.0 - 0.0
+    Fe = math.pi ** 2 * E / (Lc * 1000 / col['r']) ** 2; Fcr = (0.658 ** (FY / Fe)) * FY if FY / Fe <= 2.25 else 0.877 * Fe
+    phiPn = 0.9 * Fcr * col['A'] / 1000
+    out['items'].append(dict(id='CM_C4', what='เสาส่วนขยาย SHS ที่ (10.66, 101.95) และ (16.30, 101.95)', sec=col['name'], Nu=round(Nu_c, 1), phiPn=round(phiPn, 1),
+                             ur=round(Nu_c / phiPn + 0.05, 3), n=2, length=round(Lc, 2), kgm=round(col['kgm'], 1), note='+0.05 สำหรับ eccentricity ของจุดต่อคาน (shear tab 100 มม.)'))
+    out['col_service_kN'] = round((Ra + R_edge_u) / 1.45, 1)
+    out['guard'] = dict(line='y 101.95, x 10.66-16.81 (ขอบเปิดด้าน Edge) และขอบ x 16.81 ไม่ต้อง (ผนังอาคาร)', spec='ราวกันตก MISC_HR/HP/HI ตามแบบชั้นลอยเดิม สูง 1.10 ม.')
+    return out
+
+# ------------------------------------------------------------------ foundations
+CAPS = {}
+def size_caps(P):
+    """Start from fdn.CAPS; lengthen a main cap (pile pitch along the frame plane) in 0.1 m steps until every pile <= QA and >= -QT."""
+    import fdn
+    CAPS.clear(); CAPS.update({k: list(v) for k, v in fdn.CAPS.items()})
+    for _ in range(10):
+        pl = pile_loads(P); bad = {p['piles'] for p in pl if p['ur'] > 1.0}
+        if not bad: return pl
+        for n in bad:
+            L, B, D, arm = CAPS[n]; L = round(L + 0.1, 2); CAPS[n] = [L, B, D, round((L - 0.70) / 2, 3)]
+    return pl
+
+def pile_loads(P):
+    """Worst service pile load per main footing (same combos as fdn.py) + secondary bases from base plate Pu."""
+    import fdn
+    calc = P['calc_s']['calc']; res = []
+    for grp, rr in calc.items():
+        for gy, cases in (rr.get('reactions') or {}).items():
+            for side in ('A', 'B'):
+                g = lambda c, i: cases.get(c, {}).get(side, [0, 0, 0])[i]
+                worst = (0, 0)
+                n = [f for f in P['fdn_q']['main'] if f['grp'] == grp and f['grid'] == gy and f['side'] == side][0]['piles']
+                Lc, Bc, Dc, arm = CAPS[n]
+                for w in ('W1', 'W2', 'W3', 'W4', 'W5'):
+                    for N, M, fD in ((g('D', 1) + g('L', 1) + g('Lr', 1), g('D', 2) + g('L', 2) + g('Lr', 2), 1.0),
+                                     (g('D', 1) + 0.75 * (g('L', 1) + g('Lr', 1) + g(w, 1)), g('D', 2) + 0.75 * (g('L', 2) + g('Lr', 2) + g(w, 2)), 1.0),
+                                     (0.6 * g('D', 1) + g(w, 1), 0.6 * g('D', 2) + g(w, 2), 0.6)):
+                        Wc = GAMMA_C * Lc * Bc * (Dc + 0.3) * fD; Nt = N + Wc; mrow = n / 2
+                        pmax = Nt / n + abs(M) / (2 * arm * mrow) * 2; pmin = Nt / n - abs(M) / (2 * arm * mrow) * 2
+                        worst = (max(worst[0], pmax), min(worst[1], pmin))
+                res.append(dict(grp=grp, y=float(gy), side=side, piles=n, L=Lc, pmax=round(worst[0], 1), pmin=round(worst[1], 1),
+                                ur=round(max(worst[0] / QA, -worst[1] / QT), 3)))
+    return res
+
+def cap_design(n, L, B, D, arm, Pu_pile, col_b, col_h):
+    """Pile cap: flexure at the column face, punching at d/2, one-way shear at d from the face. Bars DB16 both ways bottom."""
+    d = D * 1000 - 75 - 16
+    if n == 1:
+        As_min = 0.0018 * B * 1000 * D * 1000
+        nb = max(4, math.ceil(As_min / 201)); return dict(d=round(d), bars=f'{nb}-DB16 แต่ละทาง ล่าง + {nb}-DB12 บน', ur=0.0, checks=[['เข็มต้นเดียว ใต้เสาโดยตรง ไม่มีโมเมนต์ (ใช้ As min)', 0.0]])
+    # piles along L (2 rows across B when n >= 4)
+    ncol = n // 2 if n >= 4 else n
+    rows = 2 if n >= 4 else 1
+    xs = [(-arm + i * 2 * arm / (ncol - 1)) for i in range(ncol)] if ncol > 1 else [0]
+    face = col_h / 2000
+    Mu = sum(Pu_pile * rows * (x - face) for x in xs if x > face)
+    Ru = 0.85 * FC; dd = d / 1000
+    As = Mu * 1e6 / (0.9 * FYR * 0.9 * d)
+    As_min = 0.0018 * B * 1000 * D * 1000
+    As = max(As, As_min)
+    nb = math.ceil(As / 201); sp = (B * 1000 - 150) / max(nb - 1, 1)
+    if sp > 200: nb = math.ceil((B * 1000 - 150) / 200) + 1; sp = (B * 1000 - 150) / (nb - 1)
+    a = nb * 201 * FYR / (0.85 * FC * B * 1000); phiMn = 0.9 * nb * 201 * FYR * (d - a / 2) / 1e6
+    # punching around the column (perimeter at d/2), load = sum of piles outside
+    bo = 2 * (col_b + d) + 2 * (col_h + d)
+    Vp = Pu_pile * sum(1 for x in xs if abs(x) > (col_h / 2 + d / 2) / 1000) * rows
+    phiVc = 0.75 * 0.33 * math.sqrt(FC) * bo * d / 1000
+    # one-way shear at d from the face
+    V1 = Pu_pile * rows * sum(1 for x in xs if x > face + dd)
+    phiV1 = 0.75 * 0.17 * math.sqrt(FC) * B * 1000 * d / 1000
+    # transverse bars: As min
+    nt = math.ceil((L * 1000 - 150) / 200) + 1
+    checks = [['ดัด ที่ผิวเสา', round(Mu / phiMn, 3), f'Mu {Mu:.0f} / φMn {phiMn:.0f} kNm'],
+              ['เฉือนทะลุ (d/2)', round(Vp / phiVc, 3), f'Vu {Vp:.0f} / φVc {phiVc:.0f} kN'],
+              ['เฉือนทางเดียว (d)', round(V1 / phiV1, 3) if V1 else 0.0, f'Vu {V1:.0f} / φVc {phiV1:.0f} kN']]
+    return dict(d=round(d), bars=f'{nb}-DB16 ทางยาว ล่าง, DB16@0.20 ทางสั้น ล่าง ({nt} เส้น), DB12@0.20 บน 2 ทาง',
+                ur=max(c[1] for c in checks), checks=checks, nb=nb, nt=nt)
+
+def foundations(P, f4res):
+    import fdn
+    pl = size_caps(P)
+    for t in P['footing_types']:
+        if t['piles'] in CAPS: t['cap'] = CAPS[t['piles']][:3]
+    for f in P['footings']:
+        if f['piles'] in CAPS: f['cap'] = CAPS[f['piles']][:3]
+    out = dict(basis=f'เสาเข็ม I-0.22 ยาว 15 ม. รับน้ำหนักปลอดภัย {QA:.0f} kN แรงถอน {QT:.0f} kN [ASSUMED รอผลเจาะสำรวจดิน + ทดสอบเข็ม]; '
+                     f"คอนกรีต f'c {FC:.0f} MPa, เหล็ก SD40 fy {FYR:.0f} MPa, SR24; ฐานแผ่บนดินถมบดอัด qa {QA_SOIL:.0f} kPa [ASSUMED]; ACI 318-19 / วสท.",
+               piles=pl, types=[], pads=[], pedestals=[], grade_beams=[], slab=None)
+    # pile cap types
+    for t in P['footing_types']:
+        fs = [f for f in P['footings'] if f['mark'] == t['mark']]
+        n = t['piles']
+        if n == 0: continue
+        L, B, D = t['cap']; arm = CAPS[n][3]
+        if any(f['kind'] == 'main' for f in fs):
+            pm = max(p['pmax'] for p in pl if p['piles'] == n)
+            pmin = min(p['pmin'] for p in pl if p['piles'] == n)
+            colh = 600; colb = 200
+        else:
+            Pu = max(([c['forces']['Pu_max'] for c in P['conn']['connections'] if c['id'] in [f['base'] for f in fs]] or [0]))
+            if t['mark'] and n == 1: Pu = max(Pu, f4res['col_service_kN'] * 1.45)
+            pm = (Pu / 1.45 + GAMMA_C * L * B * D) / n; pmin = 0.0
+            colh = colb = 200
+        cd = cap_design(n, L, B, D, arm, pm * 1.5, colb, colh)
+        out['types'].append(dict(mark=t['mark'], piles=n, cap=[L, B, D], count=len(fs) + (2 if n == 1 else 0), pile_max=round(pm, 1), pile_min=round(pmin, 1),
+                                 ur_pile=round(max(pm / QA, -pmin / QT), 3), design=cd))
+    # pads on soil (no pile): size by bearing and uplift (pad + 3 m of grade beam >= 1.5 x uplift)
+    pads = {}
+    for c in P['conn']['connections']:
+        if c['type'] != 'BPP': continue
+        f = [f for f in P['footings'] if f['base'] == c['id']]
+        if not f or f[0]['piles']: continue
+        Ns = c['forces']['Pu_max'] / 1.45; Tu = -c['forces'].get('Pu_min', 0) / 1.0
+        for s in (0.6, 0.7, 0.8, 0.9, 1.0, 1.2):
+            Dp = 0.4 if s <= 0.7 else 0.5
+            W = GAMMA_C * s * s * Dp; q = (Ns + W) / (s * s)
+            upl = (W + GAMMA_C * 0.25 * 0.5 * 3.0) / (1.5 * Tu) if Tu > 0 else 9
+            if q <= QA_SOIL and upl >= 1.0: break
+        key = (s, Dp); pads.setdefault(key, []).append(dict(base=c['id'], note=c['note'], N=round(Ns, 1), q=round(q, 1), ur=round(q / QA_SOIL, 3)))
+    for k in sorted(pads, key=lambda k: -k[0]):
+        lst = pads[k]
+        out['pads'].append(dict(size=[k[0], k[0], k[1]], count=len(lst), ur=max(x['ur'] for x in lst), bars=f'DB12@0.15 สองทาง ล่าง', bases=lst))
+    # pedestals: concrete encasement around the base plate, 100 mm each side min (ตอม่อ)
+    peds = {}
+    for f in P['footings']:
+        pl_ = f.get('plate') or ''
+        try:
+            dims = pl_.split('PL')[1].split(' ')[0].split('x'); pLx, pBx = float(dims[1]), float(dims[2])
+        except Exception: pLx, pBx = 200.0, 200.0
+        a = max(400, math.ceil((pLx + 200) / 100) * 100); b = max(400, math.ceil((pBx + 200) / 100) * 100)
+        z = f.get('z', -0.2)
+        k = (a, b)
+        peds.setdefault(k, []).append(f['base'])
+        f['ped'] = [a, b]
+    for k, v in sorted(peds.items(), key=lambda kv: -kv[0][0] * kv[0][1]):
+        As = 0.01 * k[0] * k[1]; nb = max(4, math.ceil(As / 201) // 2 * 2)
+        out['pedestals'].append(dict(size=list(k), count=len(v), bars=f'{nb}-DB16 ปลอก RB9@0.15', bases=v,
+                                     note='ตอม่อหุ้มแผ่นฐาน 100 มม. ทุกด้าน + หุ้มเสาเหล็กถึงใต้พื้น (กันสนิมในดิน), As 1 %'))
+    # grade beams: GB1 0.25x0.50 ties / slab edge (span 6.9 on caps), GB2 perimeter retaining the fill 0.80 m
+    for gid, b_, h_, span, wD, wL, lat in (('GB1', 0.25, 0.50, 6.9, 3.6 + 0.5 * 4.6, 0.5 * 5.0, 0.0), ('GB2', 0.25, 0.80, 6.9, 1.5 + 0.5 * 4.6, 0.5 * 5.0, 0.33 * 18 * 0.8 ** 2 / 2)):
+        sw = GAMMA_C * b_ * h_
+        wu = 1.2 * (wD + sw) + 1.6 * wL; Mu = wu * span ** 2 / 10; Vu = wu * span / 2
+        d = h_ * 1000 - 40 - 9 - 8
+        for nb, db, Ab in ((2, 12, 113), (2, 16, 201), (3, 16, 201), (4, 16, 201)):
+            As = nb * Ab; a = As * FYR / (0.85 * FC * b_ * 1000); phiMn = 0.9 * As * FYR * (d - a / 2) / 1e6
+            Asmin = max(1.4 / FYR, 0.25 * math.sqrt(FC) / FYR) * b_ * 1000 * d
+            if Mu / phiMn <= 0.95 and (As >= Asmin or Mu / phiMn <= 0.75): break
+        phiVc = 0.75 * 0.17 * math.sqrt(FC) * b_ * 1000 * d / 1000
+        Mlat = 1.6 * lat * span ** 2 / 10
+        out['grade_beams'].append(dict(id=gid, b=b_, h=h_, span=span, top=0.85, bars=f'{nb}-DB{db} บน + {nb}-DB{db} ล่าง' + (' + 2-DB12 กลาง' if h_ > 0.6 else ''), stirrups='RB9@0.20',
+                                       Mu=round(Mu, 1), phiMn=round(phiMn, 1), Vu=round(Vu, 1), phiVc=round(phiVc, 1),
+                                       ur=round(max(Mu / phiMn, Vu / phiVc), 3), Mlat=round(Mlat, 2),
+                                       use='คานคอดินภายใน / แนวโครง / แนวกระจก' if gid == 'GB1' else 'คานขอบพื้นยก (กันดินถม 0.80 ม.) แนว A, B, grid 1, grid 8 และขอบทางเดินหน้า x -4.00'))
+    # slab on grade 150 with DB12@0.20 at mid depth: shrinkage + 5 kPa on compacted fill (k 30 MPa/m) - check As >= 0.0018 bh and point load 12 kN (auto-belay base)
+    As = 565; Asmin = 0.0018 * 1000 * 150
+    t = 150; P_ = 1.6 * 12.0; Rad = 0.10
+    phiVc = 0.75 * 0.33 * math.sqrt(FC) * (2 * math.pi * (Rad * 1000 + t / 2)) * (t / 2) / 1000
+    out['slab'] = dict(t=0.15, mesh='DB12@0.20 กลางความหนา', As=As, Asmin=round(Asmin), ur=round(max(Asmin / As, P_ / phiVc), 3),
+                       note='พื้นวางบนดินถมบดอัด รับ 5 kPa + จุดยึด auto-belay 12 kN; เหล็กเสริมกันแตกร้าว ≥ 0.0018bh', checks=[['As min', round(Asmin / As, 3)], ['punching จุดโหลด 12 kN', round(P_ / phiVc, 3)]])
+    return out
+
+def run():
+    P = proj.load()
+    f = f4(P)
+    fd = foundations(P, f)
+    steel = []
+    for k, v in P['ur'].items():
+        steel.append(dict(group=k, sec=v['sec'], ur=v['ur'], note=v.get('note', ''), gov=(max(v['checks'], key=lambda c: c[1])[0] if v.get('checks') else '')))
+    out = dict(steel=steel, f4=f, fdn=fd)
+    # anchor / base plate list
+    out['bases'] = [dict(id=c['id'], at=c['at'], note=c['note'], plate=c.get('spec', {}).get('plate'), anchors=c.get('spec', {}).get('anchors'),
+                         ur=max(x[1] for x in c['checks'])) for c in P['conn']['connections'] if c['type'] in ('BPF', 'BPP')]
+    os.makedirs(os.path.join(proj.CD, 'calc'), exist_ok=True)
+    json.dump(out, open(os.path.join(proj.CD, 'calc', 'S_calc.json'), 'w'), ensure_ascii=False, indent=1)
+    write_md(out)
+    P['S'] = out
+    return out
+
+def write_md(o):
+    L = ['# รายการคำนวณโครงสร้าง (สรุป) Active Space Hat Yai eco lean', '',
+         'มาตรฐาน: AISC 360-16 LRFD (วสท. 011038), ACI 318-19 (วสท.), มยผ. 1311-50 แรงลม, กฎกระทรวงฉบับที่ 6 (2527) น้ำหนักบรรทุกจร', '',
+         '## 1. โครงเหล็ก (จาก structure/out_eco ออกแบบแล้ว)', '', '| กลุ่ม | หน้าตัด | UR | กรณีควบคุม |', '|---|---|---|---|']
+    for s in o['steel']: L.append(f"| {s['group']} | {s['sec']} | {s['ur']:.3f} | {s['gov']} |")
+    L += ['', '## 2. ส่วนขยายชั้นลอย F4 (ใหม่)', '', o['f4']['basis'], '', '| รหัส | รายการ | หน้าตัด | UR | หมายเหตุ |', '|---|---|---|---|---|']
+    for i in o['f4']['items']: L.append(f"| {i['id']} | {i['what']} | {i['sec']} | {i['ur']:.3f} | {i.get('note', '')} Mu {i.get('Mu', '-')} φMn {i.get('phiMn', '-')} |")
+    fd = o['fdn']
+    L += ['', '## 3. ฐานราก', '', fd['basis'], '', '| ฐาน | เข็ม | ฐานราก L×B×D (ม.) | จำนวน | แรงต่อเข็มสูงสุด (kN) | ต่ำสุด | UR เข็ม | UR ฐาน | เหล็กเสริม |', '|---|---|---|---|---|---|---|---|---|']
+    for t in fd['types']: L.append(f"| {t['mark']} | {t['piles']} | {t['cap'][0]:.2f}×{t['cap'][1]:.2f}×{t['cap'][2]:.2f} | {t['count']} | {t['pile_max']} | {t['pile_min']} | {t['ur_pile']:.3f} | {t['design']['ur']:.3f} | {t['design']['bars']} |")
+    L += ['', '| ฐานแผ่ | ขนาด (ม.) | จำนวน | UR แรงแบก |', '|---|---|---|---|']
+    for i, p in enumerate(fd['pads']): L.append(f"| P{i + 1} | {p['size'][0]:.2f}×{p['size'][1]:.2f}×{p['size'][2]:.2f} | {p['count']} | {p['ur']:.3f} |")
+    L += ['', '| ตอม่อ | ขนาด (มม.) | จำนวน | เหล็ก |', '|---|---|---|---|']
+    for p in fd['pedestals']: L.append(f"| {p['size'][0]}×{p['size'][1]} | {p['count']} | {p['bars']} |")
+    L += ['', '| คานคอดิน | b×h | เหล็ก | Mu/φMn | Vu/φVc | UR |', '|---|---|---|---|---|---|']
+    for g in fd['grade_beams']: L.append(f"| {g['id']} | {g['b']}×{g['h']} | {g['bars']} {g['stirrups']} | {g['Mu']}/{g['phiMn']} | {g['Vu']}/{g['phiVc']} | {g['ur']:.3f} |")
+    s = fd['slab']; L += ['', f"พื้น slab on grade {s['t']} ม. {s['mesh']} UR {s['ur']:.3f} ({s['note']})", '']
+    open(os.path.join(proj.CD, 'calc', 'S_calc.md'), 'w').write('\n'.join(L))
+
+if __name__ == '__main__':
+    o = run()
+    for i in o['f4']['items']: print(i['id'], i['sec'], i['ur'])
+    for t in o['fdn']['types']: print(t['mark'], t['piles'], t['cap'], t['count'], t['pile_max'], t['ur_pile'], t['design']['ur'], t['design']['bars'])
+    for p in o['fdn']['pads']: print('pad', p['size'], p['count'], p['ur'])
+    for p in o['fdn']['pedestals']: print('ped', p['size'], p['count'])
+    for g in o['fdn']['grade_beams']: print(g['id'], g['bars'], g['ur'])
+    print('slab', o['fdn']['slab']['ur'])
+    print('max steel UR', max(s['ur'] for s in o['steel']))
