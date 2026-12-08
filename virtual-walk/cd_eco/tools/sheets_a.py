@@ -224,7 +224,11 @@ def a202(P):
     D.mesh_draw(s, V2, 1, 117.55, ARCH, LAYM_E)
     ground(s, V2, (18.5, 117.63), (-7.5, 117.63), 0.2)
     grid_v(s, V2, ['B', 'A'], [(v, 117.63) for v in (gx['B'], gx['A'])])
-    elev_levels(s, V2, 182, ['ffl', 'eave_lo', 'parapet_lo'], P=P)
+    lvz = lambda k: P['levels'][k]['z']
+    V2.pline([(-4.99, 117.63, lvz('parapet_lo')), (-4.99, 117.63, lvz('parapet_hi')), (17.01, 117.63, lvz('parapet_hi')), (17.01, 117.63, lvz('parapet_lo'))], 'MED')
+    V2.line((-4.99, 117.63, lvz('eave_hi')), (17.01, 117.63, lvz('eave_hi')), 'THIN')
+    q = V2.P((6.0, 117.63, 12.0)); s.text(q[0], q[1], 'ผนังต่างระดับแนวกริด 4 (ด้านหลัง ห่าง 29.2 ม.)', 2.0, ha='c', va='m', mask=True, kind='note')
+    elev_levels(s, V2, 182, ['ffl', 'eave_lo', 'parapet_lo', 'eave_hi', 'parapet_hi'], P=P)
     s.view_title(36, 50, 'รูปด้าน E4 ทิศเหนือ (Edge)', '1:200', num='E4')
     tagc(s, V.P((12.2, 67.58, 9.0)), 'WG2', 'glazing'); tagc(s, V2.P((2.0, 117.63, 4.0)), 'WG2', 'glazing')
     notes(s, 230, 260, ['วัสดุ', '1. ผนังหน้าจั่ว COLORBOND ขาว 0.47 มม. บน girt C200 / wind post (S-201)', '2. กระจกหน้าจั่ว WG2 ตาม A-701',
