@@ -18,7 +18,7 @@ def plan_view(s, scale=200, ox=None, oy=None, x_top=-6.8, y_left=None):
     if oy is None: oy = 235
     return View(s, ox, oy, scale, w0=(y_left, -x_top), axes=('y', '-x'))
 
-def grids(s, V, xr=(XF - 1.2, XR + 0.4), yr=(Y0 - 1.0, Y1 + 1.0), bubbles=('top', 'left'), labels_y=None, bubble_r=3.0):
+def grids(s, V, xr=(XF - 1.9, XR + 0.4), yr=(Y0 - 1.0, Y1 + 1.0), bubbles=('top', 'left'), labels_y=None, bubble_r=3.0):
     P = proj.load()
     gy = P['gy']; gx = P['gx']
     ys = labels_y or list(gy.keys())
@@ -45,7 +45,7 @@ def grids(s, V, xr=(XF - 1.2, XR + 0.4), yr=(Y0 - 1.0, Y1 + 1.0), bubbles=('top'
 def grid_dims(s, V, off_top=3.0, off_left=3.0, x_at=None):
     """Grid dimension chains: along y (top) and along x (left)."""
     P = proj.load(); gy = P['gy']; gx = P['gx']
-    xs = x_at if x_at is not None else XF - 1.2 - 7.0 / V.k
+    xs = x_at if x_at is not None else XF - 1.9 - 7.0 / V.k
     ks = list(gy.keys())
     ys = [gy[k] for k in ks]
     for a, b in zip(ys[:-1], ys[1:]):

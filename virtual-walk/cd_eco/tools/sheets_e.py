@@ -63,7 +63,7 @@ def ckt_labels(s, V, P, items, placed):
 
 def plan_sheet(no, title, scale='1:200'):
     s = Sheet(no, title, 'E', scale)
-    V = D.plan_view(s, 200, oy=250, x_top=-7.6)
+    V = D.plan_view(s, 200, oy=256, x_top=-7.6)
     return s, V
 
 # ------------------------------------------------------------------ E-001
@@ -111,7 +111,7 @@ def e101(P):
     for m in order:
         gxs = [x for x, f in zip(xs, F) if f['meter'] == m]; mx = (gxs[0] + gxs[-1]) / 2
         s.line((mx, bus), (mx, bus - 5), 'MED'); s.rect(mx - 5, bus - 11, 10, 6, 'MED'); s.text(mx, bus - 8, 'kWh', 2.0, ha='c', va='m', kind='sym')
-        s.text(mx + 6, bus - 6.6, f"{m} ผู้ใช้ {sm[m]['owner']}", 2.0, va='m', bold=True, kind='note'); s.text(mx + 6, bus - 10.0, sm[m]['meter'], 2.0, va='m', kind='note')
+        s.text(mx + 6, bus - 6.2, f"{m} ผู้ใช้ {sm[m]['owner']}", 2.0, va='m', bold=True, kind='note'); s.text(mx + 6, bus - 10.4, sm[m]['meter'], 2.0, va='m', kind='note')
         s.line((mx, bus - 11), (mx, bus - 14), 'MED')
         if len(gxs) > 1: s.line((gxs[0], bus - 14), (gxs[-1], bus - 14), 'MED')
     for x, f in zip(xs, F):
@@ -213,7 +213,7 @@ def e301(P):
             place(s, q, code(c), 2.0, placed, [(0, -4.2), (0, -7.4)], kind='tag')
         ys = [c['pts'][0][1] for c in cs]
         q = V.P((cs[0]['pts'][0][0], (ys[0] + ys[-1]) / 2))
-        place(s, q, f"จุดไฟแอร์ {a['id']} {a['units']} x {a['btu_each'] // 1000}k BTU (งบ {a['owner']}) isolator บนลานหลังอาคาร ระยะห่าง {(ys[-1] - ys[0]) / max(1, len(ys) - 1):.2f} ม.", 2.0, placed, [(0, -11), (0, -14)], kind='tag')
+        place(s, q, f"{a['id']} {a['units']} x {a['btu_each'] // 1000}k BTU (งบ {a['owner']}) @{(ys[-1] - ys[0]) / max(1, len(ys) - 1):.2f} ม.", 2.0, placed, [(0, -8.4), (-26, -8.4), (26, -8.4), (0, -11.6)], kind='tag')
     for f in E['feeders']:
         q = V.P(tuple(f['at'])); sym(s, q, 'DB'); place(s, q, f['db'], 2.0, placed, [(0, 3.6), (0, -3.6), (8, 0), (-8, 0), (6, 5), (-6, 5), (0, 7), (0, -7), (9, -5), (-9, -5)], bold=True, kind='tag'); s.tag('db', f['db'])
     m = E['mdb']; q = V.P(tuple(m['at'])); sym(s, q, 'DB'); place(s, q, 'MDB', 2.0, placed, [(0, -3.6), (0, 3.6), (-7, 0), (7, 0)], bold=True, kind='tag')
