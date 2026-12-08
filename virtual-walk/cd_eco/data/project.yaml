@@ -42,7 +42,8 @@ levels:
 areas:      # floor areas used for law checks (m2); GF from BOQ 04.05 (inside the glass line)
   gf: 952.8
   mezz: 134.0
-  deck: 64.4
+  deck: 80.9            # measured from room R31 (BOQ 04.07 uses 64.4, see BOQ_DIFF)
+areas_boq: {gf: 952.8, mezz: 134.0, deck: 64.4}
 
 # ---------------------------------------------------------------- architecture
 wall_types:
