@@ -191,10 +191,10 @@ def septic_inset(s, P):
     a, b = V.P((sx - 1.0, tanks[0][0])), V.P((sx + 1.0, tanks[0][0])); s.dim(a, b, -5, value=2.0)
     a, b = V.P((B, tanks[0][0])), V.P((sx - 1.0, tanks[0][0])); s.dim(a, b, -5, value=sx - 1.0 - B)
     s.view_title(100, 25, 'ผังขยายถังบำบัด', '1:100', num='2')
-    oi = st['outlet_inv']
+    oi = st['outlet_inv']; sm = st['sump']
     fl = st['flotation']
     for y_, l_ in zip((18.6, 13.9), [f"IL: IC-1 {D.fmt_lv(ic['out_inv'])} / บ่อแบ่ง {D.fmt_lv(ic['out_inv'] - 0.02)} ฝาย {D.fmt_lv(st['inlet_inv'] + 0.02)} / ถังเข้า {D.fmt_lv(st['inlet_inv'])} ออก {D.fmt_lv(oi)} / ฐานถัง {D.fmt_lv(fl['tank']['base'])} ขุด {D.fmt_lv(fl['slab']['excav'])}",
-                                     f"บ่อสูบรวม เข้า {D.fmt_lv(oi)} ก้น -2.20 / ปั๊มหยุด -1.95 เดิน -1.60 เตือน -1.45 / ถังห่าง 0.50"]): s.text(26, y_, l_, 2.0, kind='note')
+                                     f"บ่อสูบรวม เข้า {D.fmt_lv(sm['inlet'])} ก้น {D.fmt_lv(sm['bottom'])} / ปั๊มหยุด {D.fmt_lv(sm['stop'])} เดิน {D.fmt_lv(sm['start'])} เตือน {D.fmt_lv(sm['alarm'])} / ถังห่าง 0.50"]): s.text(26, y_, l_, 2.0, kind='note')
 
 # ------------------------------------------------------------------ SN-103 rain
 def sn103(P):
@@ -230,6 +230,13 @@ def sn103(P):
     for r in SN['rain']:
         for p in r['dps']:
             if r['side'] == 'A': V.line(tuple(p), (fr['x'], p[1]), 'HIDDEN')
+    ct = SN['storm']['court']                          # entrance court: edge gutter DP -> catch pit CP-C -> Ø 100 lateral to the front collector
+    q = V.P(tuple(ct['dp'])); s.circle(q, 1.4, 'MED'); s.circle(q, 0.5, 'THIN', fillc='#000'); pl.append((q[0] - 1.6, q[1] - 1.6, q[0] + 1.6, q[1] + 1.6))
+    V.line((-1.97, 90.40), (-1.97, 95.60), 'THICK')
+    pc = ct['pit']; hw = ct['pit_size'] / 2
+    V.pline([(pc[0] - hw, pc[1] - hw), (pc[0] + hw, pc[1] - hw), (pc[0] + hw, pc[1] + hw), (pc[0] - hw, pc[1] + hw)], 'MED', True)
+    V.line(tuple(ct['dp']), tuple(pc), 'HIDDEN'); V.line((pc[0] - hw, pc[1]), (fr['x'], pc[1]), 'HIDDEN')
+    q = V.P(tuple(pc)); leader(s, q, (q[0] + 10, q[1] - 16), f"DP-C + บ่อพัก CP-C พื้นคอร์ต → PVC Ø 100 1:100 ลงท่อรวมหน้า ({ct['Q']:.2f} ล./วินาที UR {ct['lat']['ur']:.2f})", mask=True)
     for pt in ((px, y0 - e0), (px, y1 + e1)): q = V.P(pt); s.rect(q[0] - 1.5, q[1] - 1.5, 3, 3, 'MED')
     q = V.P((fr['x'], 78.5)); place(s, q, f"ท่อรวมน้ำฝนหน้า PVC Ø {fr['nom']} ฝังดิน ลาด {fr['slope']} IL {D.fmt_lv(fr['il_start'])} (กลาง) → {D.fmt_lv(fr['il_end'])} (มุม)", 2.0, pl, [(0, -3.5), (0, 3.0)], kind='tag')
     for yy_ in (y1 + e1, y0 - e0):
@@ -237,10 +244,12 @@ def sn103(P):
         s.line(q0, (q0[0], q[1] - 1.8), 'THIN')
     s.view_title(26, 104, 'ผังระบบระบายน้ำฝน', '1:200', num='1'); s.north(120, 72, ang=-90); s.scale_bar(26, 92, 200)
     rows = [[r['side'], r['face'], f"{r['A']:.0f}", f"{r['Q']:.2f}", f"{r['dp']} x Ø {r['dp_nom']} ({' '.join(r['dp_ids'])})", f"{r['ur']:.2f}"] for r in SN['rain']]
-    yy = s.table(140, 104, [('แนว', 10, 'c'), ('พื้นที่หลังคา', 78, 'l'), ('ตร.ม.', 14, 'c'), ('ล./วินาที', 16, 'c'), ('ท่อลง', 36, 'c'), ('UR', 14, 'c')], rows, h=2.0, wrap=True)
+    rows.append(['A', 'คอร์ตทางเข้า: หลังคาลาดเข้าคอร์ต + พื้นคอร์ต → CP-C', f"{ct['A_roof'] + ct['A_floor']:.0f}", f"{ct['Q']:.2f}", '1 x Ø 100 (DP-C)', f"{max(ct['ur_dp'], ct['ur_gutter'], ct['lat']['ur']):.2f}"])
+    yy = s.table(140, 110, [('แนว', 10, 'c'), ('พื้นที่หลังคา', 78, 'l'), ('ตร.ม.', 14, 'c'), ('ล./วินาที', 16, 'c'), ('ท่อลง', 36, 'c'), ('UR', 14, 'c')], rows, h=2.0, wrap=True)
     notes(s, 140, yy - 6, ['หมายเหตุ', f"1. {SN['rain'][0]['gutter']} ภายในหลัง parapet ท่อลง PVC 8.5 Ø 100 มม. ยึดเสาทุก 1.50 ม. / ด้านหลัง (แนว B) ลงรางยู / ด้านหน้า (แนว A) ลงท่อรวม Ø {SN['storm']['front']['nom']} แนว x {SN['storm']['front']['x']:.2f} นอกฐานราก F1 (คิดฝั่งที่รับน้ำมากกว่า {SN['storm']['front']['Q_half']} ล./วินาที UR {SN['storm']['front']['ur']}) → บ่อพักมุมอาคาร → ท่อ Ø 200 ลอดทางเดิน", f"2. {SN['storm']['pipe']} (Q {SN['storm']['Q_total']} ล./วินาที UR {SN['storm']['ur']})",
         f"3. ความเข้มฝน {P['sanitary']['rain']['intensity_mm_h']} มม./ชม. [ASSUMED ค่าปลอดภัยสงขลา ยืนยันกับกราฟ IDF ท้องถิ่น] / ช่องรับน้ำ Ø 100 ในราง รับได้ {SN['rain'][0]['cap_out']} ล./วินาที ที่ระดับน้ำ 75 มม. (ค่าต่ำสุดของ weir / orifice) UR ในตาราง = max(ท่อลง, ช่องรับน้ำ, ราง) ≤ 1.0 / ท่อลงตำแหน่งตามพื้นที่รับน้ำจริง (ยึดผนัง / เสา ทุก 1.50 ม.) ด้านหน้าอยู่ในแนวกระบะต้นไม้เท่านั้น",
-        '4. ช่องน้ำล้นทะลุผนัง parapet ทุกช่วงราง (สถาปนิกเพิ่มใน A-601 D1) ขนาดรับ Q เต็มของช่วงนั้นเมื่อท่อลงอุดตัน ท้องช่องน้ำล้นต่ำกว่าขอบรางด้านอาคาร 25 มม.'], w=200)
+        '4. ช่องน้ำล้นทะลุผนัง parapet ทุกช่วงราง (สถาปนิกเพิ่มใน A-601 D1) ขนาดรับ Q เต็มของช่วงนั้นเมื่อท่อลงอุดตัน ท้องช่องน้ำล้นต่ำกว่าขอบรางด้านอาคาร 25 มม.',
+        f"5. คอร์ตทางเข้า: {ct['gutter']} → DP-C Ø 100 (x {ct['dp'][0]:.2f} y {ct['dp'][1]:.2f}) → บ่อพัก CP-C {ct['pit_size']:.2f} x {ct['pit_size']:.2f} ฝาตะแกรง ท่อออก {D.fmt_lv(ct['pit_il'])} → PVC Ø 100 1:100 ยาว {ct['lat']['L']:.1f} ม. เข้าท่อรวม / พื้นคอร์ตลาด 1:100 ออกจาก D01 ลง CP-C หลุมต้นไม้มีท่อซับน้ำต่อ CP-C (A-601 D8)"], w=200)
     s.ref('A-601')
     return s
 
@@ -290,7 +299,7 @@ def sn301(P):
     s.line((x0 - 30, y0 + 26), (x0, y0 + 26), 'THICK'); s.line((x0 + 60, y0 + 22), (x0 + 72, y0 + 22), 'MED')
     s.rect(x0 + 72, y0 + 2, 9, 38, 'MED'); s.rect(x0 + 69, y0 - 3, 15, 5, 'MED'); s.rect(x0 + 73.5, y0 + 4, 6, 6, 'THIN'); s.pline([(x0 + 76.5, y0 + 10), (x0 + 76.5, y0 + 44), (x0 + 90, y0 + 44)], 'MED')
     leader(s, (x0 - 15, y0 + 26), (x0 - 25, y0 + 52), f"ท่อเข้า Ø 100 IL {D.fmt_lv(st['inlet_inv'])}", ha='l')
-    leader(s, (x0 + 76.5, y0 + 7), (x0 + 100, y0 + 4), 'บ่อสูบรวม ค.ส.ล. ก้น -2.20 ปั๊ม 0.4 kW')
+    leader(s, (x0 + 76.5, y0 + 7), (x0 + 100, y0 + 4), f"บ่อสูบรวม ค.ส.ล. ก้น {D.fmt_lv(P['SN']['septic']['sump']['bottom'])} ปั๊ม 0.4 kW")
     leader(s, (x0 + 85, y0 + 44), (x0 + 100, y0 + 62), 'ท่อ PE Ø 50 ขึ้นรางระบายน้ำหลังอาคาร (SN-103)')
     leader(s, (x0 + 30, y0 - tb * 0.5), (x0 + 100, y0 - 10), f"แผ่นฐาน ค.ส.ล. หนา {fl['slab']['t']:.2f} ยื่น {fl['slab']['proj']:.2f} ม.")
     leader(s, (x0 + 54, y0 + 20), (x0 + 100, y0 + 18), f"สายรัด {fl['straps']} เส้น/ถัง SWL ≥ {fl['strap_swl_kN']} kN")

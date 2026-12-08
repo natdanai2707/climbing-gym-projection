@@ -6,9 +6,21 @@
    "area": 284.5,
    "type": "HB",
    "lux": 300,
-   "n": 7,
-   "E": 325,
-   "W": 1400,
+   "n": 9,
+   "E": 418,
+   "W": 1800,
+   "owner": "G",
+   "level": "ffl"
+  },
+  {
+   "room": "R01",
+   "name": "หน้าผนัง CW1 (Ev แนวตั้ง)",
+   "area": 0.0,
+   "type": "FL",
+   "lux": 200,
+   "n": 1,
+   "E": 298,
+   "W": 150,
    "owner": "G",
    "level": "ffl"
   },
@@ -18,9 +30,9 @@
    "area": 37.4,
    "type": "SF",
    "lux": 300,
-   "n": 5,
-   "E": 313,
-   "W": 250,
+   "n": 6,
+   "E": 350,
+   "W": 420,
    "owner": "G",
    "level": "ffl"
   },
@@ -217,6 +229,25 @@
    "level": "ffl"
   }
  ],
+ "spd": {
+  "type": "T1+2",
+  "iimp": 12.5,
+  "backup": "ฟิวส์ gG 125 A 3P (ฐานฟิวส์ NH00)",
+  "backup_A": 125,
+  "gnd": 16,
+  "note": "ขนาดฟิวส์สำรองตาม datasheet ผู้ผลิต SPD [ASSUMED]"
+ },
+ "ud_sleeve": {
+  "x": [
+   17.25,
+   17.75
+  ],
+  "base": -0.35,
+  "crown": -0.5,
+  "n": 16,
+  "cable": 4,
+  "L": 1.7
+ },
  "lights": [
   {
    "type": "HB",
@@ -227,7 +258,9 @@
    "room": "R01",
    "level": "ffl",
    "owner": "G",
-   "ckt": 3
+   "z": 12.5,
+   "roof_under": 15.07,
+   "ckt": 4
   },
   {
    "type": "HB",
@@ -238,7 +271,9 @@
    "room": "R01",
    "level": "ffl",
    "owner": "G",
-   "ckt": 3
+   "z": 12.5,
+   "roof_under": 15.07,
+   "ckt": 4
   },
   {
    "type": "HB",
@@ -249,7 +284,9 @@
    "room": "R01",
    "level": "ffl",
    "owner": "G",
-   "ckt": 3
+   "z": 12.5,
+   "roof_under": 15.07,
+   "ckt": 4
   },
   {
    "type": "HB",
@@ -260,7 +297,9 @@
    "room": "R01",
    "level": "ffl",
    "owner": "G",
-   "ckt": 3
+   "z": 12.5,
+   "roof_under": 15.37,
+   "ckt": 4
   },
   {
    "type": "HB",
@@ -271,7 +310,9 @@
    "room": "R01",
    "level": "ffl",
    "owner": "G",
-   "ckt": 3
+   "z": 12.5,
+   "roof_under": 15.37,
+   "ckt": 4
   },
   {
    "type": "HB",
@@ -282,7 +323,9 @@
    "room": "R01",
    "level": "ffl",
    "owner": "G",
-   "ckt": 3
+   "z": 12.5,
+   "roof_under": 15.37,
+   "ckt": 5
   },
   {
    "type": "HB",
@@ -293,62 +336,124 @@
    "room": "R01",
    "level": "ffl",
    "owner": "G",
+   "z": 12.5,
+   "roof_under": 14.83,
+   "ckt": 5
+  },
+  {
+   "type": "HB",
+   "at": [
+    13.3,
+    73.35
+   ],
+   "room": "R01",
+   "level": "ffl",
+   "owner": "G",
+   "z": 12.5,
+   "roof_under": 14.86,
+   "ckt": 5
+  },
+  {
+   "type": "HB",
+   "at": [
+    13.3,
+    76.55
+   ],
+   "room": "R01",
+   "level": "ffl",
+   "owner": "G",
+   "z": 12.5,
+   "roof_under": 14.86,
+   "ckt": 5
+  },
+  {
+   "type": "FL",
+   "at": [
+    13.3,
+    67.9
+   ],
+   "room": "R01",
+   "level": "ffl",
+   "owner": "G",
+   "z": 4.5,
+   "aim": [
+    16.38,
+    71.0,
+    6.0
+   ],
    "ckt": 3
   },
   {
    "type": "SF",
    "at": [
-    -0.04,
+    -0.23,
     73.75
    ],
    "room": "R01",
    "level": "ffl",
    "owner": "G",
-   "ckt": 4
+   "z": 5.86,
+   "ckt": 6
   },
   {
    "type": "SF",
    "at": [
-    2.68,
+    2.01,
     73.75
    ],
    "room": "R01",
    "level": "ffl",
    "owner": "G",
-   "ckt": 4
+   "z": 5.86,
+   "ckt": 6
   },
   {
    "type": "SF",
    "at": [
-    5.4,
+    4.25,
     73.75
    ],
    "room": "R01",
    "level": "ffl",
    "owner": "G",
-   "ckt": 4
+   "z": 5.86,
+   "ckt": 6
   },
   {
    "type": "SF",
    "at": [
-    8.12,
+    6.5,
     73.75
    ],
    "room": "R01",
    "level": "ffl",
    "owner": "G",
-   "ckt": 4
+   "z": 5.86,
+   "ckt": 6
   },
   {
    "type": "SF",
    "at": [
-    10.84,
+    8.74,
     73.75
    ],
    "room": "R01",
    "level": "ffl",
    "owner": "G",
-   "ckt": 4
+   "z": 5.86,
+   "ckt": 6
+  },
+  {
+   "type": "SF",
+   "at": [
+    10.98,
+    73.75
+   ],
+   "room": "R01",
+   "level": "ffl",
+   "owner": "G",
+   "z": 5.86,
+   "ckt": 6
   },
   {
    "type": "DL",
@@ -359,6 +464,7 @@
    "room": "R01",
    "level": "ffl",
    "owner": "G",
+   "z": 5.86,
    "ckt": 2
   },
   {
@@ -370,6 +476,7 @@
    "room": "R01",
    "level": "ffl",
    "owner": "G",
+   "z": 5.86,
    "ckt": 2
   },
   {
@@ -381,6 +488,7 @@
    "room": "R01",
    "level": "ffl",
    "owner": "G",
+   "z": 5.86,
    "ckt": 2
   },
   {
@@ -392,7 +500,8 @@
    "room": "R02",
    "level": "ffl",
    "owner": "L",
-   "ckt": 5
+   "z": 4.2,
+   "ckt": 7
   },
   {
    "type": "DL",
@@ -403,7 +512,8 @@
    "room": "R02",
    "level": "ffl",
    "owner": "L",
-   "ckt": 5
+   "z": 4.2,
+   "ckt": 7
   },
   {
    "type": "DL",
@@ -414,7 +524,8 @@
    "room": "R02",
    "level": "ffl",
    "owner": "L",
-   "ckt": 5
+   "z": 4.2,
+   "ckt": 7
   },
   {
    "type": "DL",
@@ -425,7 +536,8 @@
    "room": "R03",
    "level": "ffl",
    "owner": "L",
-   "ckt": 6
+   "z": 3.6,
+   "ckt": 8
   },
   {
    "type": "DL",
@@ -436,7 +548,8 @@
    "room": "R03",
    "level": "ffl",
    "owner": "L",
-   "ckt": 6
+   "z": 3.6,
+   "ckt": 8
   },
   {
    "type": "DL",
@@ -447,7 +560,8 @@
    "room": "R03",
    "level": "ffl",
    "owner": "L",
-   "ckt": 6
+   "z": 3.6,
+   "ckt": 8
   },
   {
    "type": "DL",
@@ -458,7 +572,8 @@
    "room": "R03",
    "level": "ffl",
    "owner": "L",
-   "ckt": 6
+   "z": 3.6,
+   "ckt": 8
   },
   {
    "type": "DL",
@@ -469,7 +584,8 @@
    "room": "R03",
    "level": "ffl",
    "owner": "L",
-   "ckt": 6
+   "z": 3.6,
+   "ckt": 8
   },
   {
    "type": "DL",
@@ -480,7 +596,8 @@
    "room": "R03",
    "level": "ffl",
    "owner": "L",
-   "ckt": 6
+   "z": 3.6,
+   "ckt": 8
   },
   {
    "type": "DL",
@@ -491,7 +608,8 @@
    "room": "R03",
    "level": "ffl",
    "owner": "L",
-   "ckt": 6
+   "z": 3.6,
+   "ckt": 8
   },
   {
    "type": "DL",
@@ -502,7 +620,8 @@
    "room": "R03",
    "level": "ffl",
    "owner": "L",
-   "ckt": 6
+   "z": 3.6,
+   "ckt": 8
   },
   {
    "type": "DL",
@@ -513,7 +632,8 @@
    "room": "R03",
    "level": "ffl",
    "owner": "L",
-   "ckt": 6
+   "z": 3.6,
+   "ckt": 8
   },
   {
    "type": "DL",
@@ -524,7 +644,8 @@
    "room": "R03",
    "level": "ffl",
    "owner": "L",
-   "ckt": 6
+   "z": 3.6,
+   "ckt": 8
   },
   {
    "type": "DL",
@@ -535,7 +656,8 @@
    "room": "R03",
    "level": "ffl",
    "owner": "L",
-   "ckt": 6
+   "z": 3.6,
+   "ckt": 8
   },
   {
    "type": "DL",
@@ -546,7 +668,8 @@
    "room": "R03",
    "level": "ffl",
    "owner": "L",
-   "ckt": 6
+   "z": 3.6,
+   "ckt": 8
   },
   {
    "type": "DL",
@@ -557,7 +680,8 @@
    "room": "R03",
    "level": "ffl",
    "owner": "L",
-   "ckt": 6
+   "z": 3.6,
+   "ckt": 8
   },
   {
    "type": "DL",
@@ -568,7 +692,8 @@
    "room": "R03",
    "level": "ffl",
    "owner": "L",
-   "ckt": 6
+   "z": 3.6,
+   "ckt": 8
   },
   {
    "type": "DL",
@@ -579,7 +704,8 @@
    "room": "R03",
    "level": "ffl",
    "owner": "L",
-   "ckt": 6
+   "z": 3.6,
+   "ckt": 8
   },
   {
    "type": "DL",
@@ -590,7 +716,8 @@
    "room": "R03",
    "level": "ffl",
    "owner": "L",
-   "ckt": 6
+   "z": 3.6,
+   "ckt": 8
   },
   {
    "type": "DL",
@@ -601,7 +728,8 @@
    "room": "R03",
    "level": "ffl",
    "owner": "L",
-   "ckt": 6
+   "z": 3.6,
+   "ckt": 8
   },
   {
    "type": "DL",
@@ -612,7 +740,8 @@
    "room": "R03",
    "level": "ffl",
    "owner": "L",
-   "ckt": 6
+   "z": 3.6,
+   "ckt": 8
   },
   {
    "type": "DL",
@@ -623,7 +752,8 @@
    "room": "R03",
    "level": "ffl",
    "owner": "L",
-   "ckt": 6
+   "z": 3.6,
+   "ckt": 8
   },
   {
    "type": "DL",
@@ -634,7 +764,8 @@
    "room": "R04",
    "level": "ffl",
    "owner": "L",
-   "ckt": 8
+   "z": 3.2,
+   "ckt": 10
   },
   {
    "type": "DL",
@@ -645,7 +776,8 @@
    "room": "R04",
    "level": "ffl",
    "owner": "L",
-   "ckt": 8
+   "z": 3.2,
+   "ckt": 10
   },
   {
    "type": "DL",
@@ -656,7 +788,8 @@
    "room": "R04",
    "level": "ffl",
    "owner": "L",
-   "ckt": 8
+   "z": 3.2,
+   "ckt": 10
   },
   {
    "type": "DL",
@@ -667,7 +800,8 @@
    "room": "R05",
    "level": "ffl",
    "owner": "L",
-   "ckt": 9
+   "z": 3.6,
+   "ckt": 11
   },
   {
    "type": "DL",
@@ -678,7 +812,8 @@
    "room": "R06",
    "level": "ffl",
    "owner": "L",
-   "ckt": 10
+   "z": 3.22,
+   "ckt": 12
   },
   {
    "type": "DL",
@@ -689,7 +824,8 @@
    "room": "R07",
    "level": "ffl",
    "owner": "L",
-   "ckt": 11
+   "z": 3.22,
+   "ckt": 13
   },
   {
    "type": "DL",
@@ -700,7 +836,8 @@
    "room": "R07",
    "level": "ffl",
    "owner": "L",
-   "ckt": 11
+   "z": 3.22,
+   "ckt": 13
   },
   {
    "type": "DL",
@@ -711,7 +848,8 @@
    "room": "R08",
    "level": "ffl",
    "owner": "L",
-   "ckt": 12
+   "z": 3.4,
+   "ckt": 14
   },
   {
    "type": "DL",
@@ -722,7 +860,8 @@
    "room": "R08",
    "level": "ffl",
    "owner": "L",
-   "ckt": 12
+   "z": 3.4,
+   "ckt": 14
   },
   {
    "type": "DL",
@@ -733,7 +872,8 @@
    "room": "R09",
    "level": "ffl",
    "owner": "L",
-   "ckt": 13
+   "z": 3.22,
+   "ckt": 15
   },
   {
    "type": "DL",
@@ -744,7 +884,8 @@
    "room": "R09",
    "level": "ffl",
    "owner": "L",
-   "ckt": 13
+   "z": 3.22,
+   "ckt": 15
   },
   {
    "type": "DL",
@@ -755,7 +896,8 @@
    "room": "R09",
    "level": "ffl",
    "owner": "L",
-   "ckt": 13
+   "z": 3.22,
+   "ckt": 15
   },
   {
    "type": "DL",
@@ -766,7 +908,8 @@
    "room": "R09",
    "level": "ffl",
    "owner": "L",
-   "ckt": 13
+   "z": 3.22,
+   "ckt": 15
   },
   {
    "type": "DL",
@@ -777,7 +920,8 @@
    "room": "R09",
    "level": "ffl",
    "owner": "L",
-   "ckt": 13
+   "z": 3.22,
+   "ckt": 15
   },
   {
    "type": "DL",
@@ -788,7 +932,8 @@
    "room": "R09",
    "level": "ffl",
    "owner": "L",
-   "ckt": 13
+   "z": 3.22,
+   "ckt": 15
   },
   {
    "type": "DL",
@@ -799,7 +944,8 @@
    "room": "R09",
    "level": "ffl",
    "owner": "L",
-   "ckt": 13
+   "z": 3.22,
+   "ckt": 15
   },
   {
    "type": "DL",
@@ -810,7 +956,8 @@
    "room": "R09",
    "level": "ffl",
    "owner": "L",
-   "ckt": 13
+   "z": 3.22,
+   "ckt": 15
   },
   {
    "type": "DL",
@@ -821,7 +968,8 @@
    "room": "R09",
    "level": "ffl",
    "owner": "L",
-   "ckt": 13
+   "z": 3.22,
+   "ckt": 15
   },
   {
    "type": "DL",
@@ -832,7 +980,8 @@
    "room": "R09",
    "level": "ffl",
    "owner": "L",
-   "ckt": 13
+   "z": 3.22,
+   "ckt": 15
   },
   {
    "type": "DL",
@@ -843,7 +992,8 @@
    "room": "R10",
    "level": "ffl",
    "owner": "L",
-   "ckt": 14
+   "z": 3.22,
+   "ckt": 16
   },
   {
    "type": "DL",
@@ -854,7 +1004,8 @@
    "room": "R10",
    "level": "ffl",
    "owner": "L",
-   "ckt": 14
+   "z": 3.22,
+   "ckt": 16
   },
   {
    "type": "DL",
@@ -865,7 +1016,8 @@
    "room": "R10",
    "level": "ffl",
    "owner": "L",
-   "ckt": 14
+   "z": 3.22,
+   "ckt": 16
   },
   {
    "type": "DL",
@@ -876,7 +1028,8 @@
    "room": "R10",
    "level": "ffl",
    "owner": "L",
-   "ckt": 14
+   "z": 3.22,
+   "ckt": 16
   },
   {
    "type": "DL",
@@ -887,7 +1040,8 @@
    "room": "R10",
    "level": "ffl",
    "owner": "L",
-   "ckt": 14
+   "z": 3.22,
+   "ckt": 16
   },
   {
    "type": "DL",
@@ -898,7 +1052,8 @@
    "room": "R10",
    "level": "ffl",
    "owner": "L",
-   "ckt": 14
+   "z": 3.22,
+   "ckt": 16
   },
   {
    "type": "DL",
@@ -909,7 +1064,8 @@
    "room": "R10",
    "level": "ffl",
    "owner": "L",
-   "ckt": 14
+   "z": 3.22,
+   "ckt": 16
   },
   {
    "type": "DL",
@@ -920,7 +1076,8 @@
    "room": "R10",
    "level": "ffl",
    "owner": "L",
-   "ckt": 14
+   "z": 3.22,
+   "ckt": 16
   },
   {
    "type": "DL",
@@ -931,7 +1088,8 @@
    "room": "R10",
    "level": "ffl",
    "owner": "L",
-   "ckt": 14
+   "z": 3.22,
+   "ckt": 16
   },
   {
    "type": "DL",
@@ -942,7 +1100,8 @@
    "room": "R10",
    "level": "ffl",
    "owner": "L",
-   "ckt": 14
+   "z": 3.22,
+   "ckt": 16
   },
   {
    "type": "DL",
@@ -953,7 +1112,8 @@
    "room": "R10",
    "level": "ffl",
    "owner": "L",
-   "ckt": 14
+   "z": 3.22,
+   "ckt": 16
   },
   {
    "type": "DL",
@@ -964,7 +1124,8 @@
    "room": "R11",
    "level": "ffl",
    "owner": "L",
-   "ckt": 15
+   "z": 3.22,
+   "ckt": 17
   },
   {
    "type": "DL",
@@ -975,7 +1136,8 @@
    "room": "R11",
    "level": "ffl",
    "owner": "L",
-   "ckt": 15
+   "z": 3.22,
+   "ckt": 17
   },
   {
    "type": "DL",
@@ -986,7 +1148,8 @@
    "room": "R11",
    "level": "ffl",
    "owner": "L",
-   "ckt": 15
+   "z": 3.22,
+   "ckt": 17
   },
   {
    "type": "DL",
@@ -997,7 +1160,8 @@
    "room": "R11",
    "level": "ffl",
    "owner": "L",
-   "ckt": 15
+   "z": 3.22,
+   "ckt": 17
   },
   {
    "type": "DL",
@@ -1008,7 +1172,8 @@
    "room": "R11",
    "level": "ffl",
    "owner": "L",
-   "ckt": 15
+   "z": 3.22,
+   "ckt": 17
   },
   {
    "type": "DL",
@@ -1019,7 +1184,8 @@
    "room": "R11",
    "level": "ffl",
    "owner": "L",
-   "ckt": 15
+   "z": 3.22,
+   "ckt": 17
   },
   {
    "type": "DL",
@@ -1030,7 +1196,8 @@
    "room": "R11",
    "level": "ffl",
    "owner": "L",
-   "ckt": 15
+   "z": 3.22,
+   "ckt": 17
   },
   {
    "type": "HB",
@@ -1041,7 +1208,9 @@
    "room": "R12",
    "level": "ffl",
    "owner": "E",
-   "ckt": 16
+   "z": 6.5,
+   "roof_under": 6.97,
+   "ckt": 18
   },
   {
    "type": "HB",
@@ -1052,7 +1221,9 @@
    "room": "R12",
    "level": "ffl",
    "owner": "E",
-   "ckt": 16
+   "z": 6.5,
+   "roof_under": 6.97,
+   "ckt": 18
   },
   {
    "type": "HB",
@@ -1063,7 +1234,9 @@
    "room": "R12",
    "level": "ffl",
    "owner": "E",
-   "ckt": 16
+   "z": 6.5,
+   "roof_under": 6.97,
+   "ckt": 18
   },
   {
    "type": "HB",
@@ -1074,7 +1247,9 @@
    "room": "R12",
    "level": "ffl",
    "owner": "E",
-   "ckt": 16
+   "z": 6.5,
+   "roof_under": 7.27,
+   "ckt": 18
   },
   {
    "type": "HB",
@@ -1085,7 +1260,9 @@
    "room": "R12",
    "level": "ffl",
    "owner": "E",
-   "ckt": 16
+   "z": 6.5,
+   "roof_under": 7.27,
+   "ckt": 18
   },
   {
    "type": "HB",
@@ -1096,7 +1273,9 @@
    "room": "R12",
    "level": "ffl",
    "owner": "E",
-   "ckt": 16
+   "z": 6.5,
+   "roof_under": 7.27,
+   "ckt": 18
   },
   {
    "type": "HB",
@@ -1107,7 +1286,9 @@
    "room": "R12",
    "level": "ffl",
    "owner": "E",
-   "ckt": 16
+   "z": 6.5,
+   "roof_under": 6.73,
+   "ckt": 18
   },
   {
    "type": "DL",
@@ -1118,7 +1299,8 @@
    "room": "R13",
    "level": "ffl",
    "owner": "L",
-   "ckt": 17
+   "z": 3.6,
+   "ckt": 19
   },
   {
    "type": "DL",
@@ -1129,7 +1311,8 @@
    "room": "R13",
    "level": "ffl",
    "owner": "L",
-   "ckt": 17
+   "z": 3.6,
+   "ckt": 19
   },
   {
    "type": "PD",
@@ -1140,7 +1323,9 @@
    "room": "R21",
    "level": "mezz",
    "owner": "L",
-   "ckt": 18
+   "z": 6.6,
+   "roof_under": 7.22,
+   "ckt": 20
   },
   {
    "type": "PD",
@@ -1151,7 +1336,9 @@
    "room": "R21",
    "level": "mezz",
    "owner": "L",
-   "ckt": 18
+   "z": 6.6,
+   "roof_under": 7.26,
+   "ckt": 20
   },
   {
    "type": "PD",
@@ -1162,7 +1349,9 @@
    "room": "R21",
    "level": "mezz",
    "owner": "L",
-   "ckt": 18
+   "z": 6.6,
+   "roof_under": 7.26,
+   "ckt": 20
   },
   {
    "type": "PD",
@@ -1173,7 +1362,9 @@
    "room": "R21",
    "level": "mezz",
    "owner": "L",
-   "ckt": 18
+   "z": 6.6,
+   "roof_under": 7.26,
+   "ckt": 20
   },
   {
    "type": "PD",
@@ -1184,7 +1375,9 @@
    "room": "R21",
    "level": "mezz",
    "owner": "L",
-   "ckt": 18
+   "z": 6.6,
+   "roof_under": 6.94,
+   "ckt": 20
   },
   {
    "type": "PD",
@@ -1195,7 +1388,9 @@
    "room": "R21",
    "level": "mezz",
    "owner": "L",
-   "ckt": 18
+   "z": 6.6,
+   "roof_under": 6.94,
+   "ckt": 20
   },
   {
    "type": "PD",
@@ -1206,7 +1401,9 @@
    "room": "R21",
    "level": "mezz",
    "owner": "L",
-   "ckt": 18
+   "z": 6.6,
+   "roof_under": 6.94,
+   "ckt": 20
   },
   {
    "type": "PD",
@@ -1217,7 +1414,9 @@
    "room": "R21",
    "level": "mezz",
    "owner": "L",
-   "ckt": 18
+   "z": 6.6,
+   "roof_under": 6.94,
+   "ckt": 20
   },
   {
    "type": "PD",
@@ -1228,7 +1427,9 @@
    "room": "R21",
    "level": "mezz",
    "owner": "L",
-   "ckt": 18
+   "z": 6.6,
+   "roof_under": 6.61,
+   "ckt": 20
   },
   {
    "type": "PD",
@@ -1239,7 +1440,9 @@
    "room": "R21",
    "level": "mezz",
    "owner": "L",
-   "ckt": 18
+   "z": 6.6,
+   "roof_under": 6.61,
+   "ckt": 20
   },
   {
    "type": "PD",
@@ -1250,29 +1453,35 @@
    "room": "R21",
    "level": "mezz",
    "owner": "L",
-   "ckt": 18
+   "z": 6.6,
+   "roof_under": 6.61,
+   "ckt": 20
   },
   {
    "type": "HB",
    "at": [
     2.0,
-    71.07
+    73.35
    ],
    "room": "R31",
    "level": "deck",
    "owner": "G",
-   "ckt": 19
+   "z": 12.5,
+   "roof_under": 15.15,
+   "ckt": 21
   },
   {
    "type": "HB",
    "at": [
     8.8,
-    71.07
+    73.35
    ],
    "room": "R31",
    "level": "deck",
    "owner": "G",
-   "ckt": 19
+   "z": 12.5,
+   "roof_under": 15.25,
+   "ckt": 21
   },
   {
    "type": "DLX",
@@ -1283,6 +1492,7 @@
    "room": "EXT",
    "level": "ffl",
    "owner": "L",
+   "z": 3.24,
    "ckt": 1
   },
   {
@@ -1294,6 +1504,7 @@
    "room": "EXT",
    "level": "ffl",
    "owner": "L",
+   "z": 3.24,
    "ckt": 1
   },
   {
@@ -1305,6 +1516,7 @@
    "room": "EXT",
    "level": "ffl",
    "owner": "L",
+   "z": 3.24,
    "ckt": 1
   },
   {
@@ -1316,6 +1528,7 @@
    "room": "EXT",
    "level": "ffl",
    "owner": "L",
+   "z": 3.24,
    "ckt": 1
   },
   {
@@ -1327,6 +1540,7 @@
    "room": "EXT",
    "level": "ffl",
    "owner": "L",
+   "z": 3.24,
    "ckt": 1
   },
   {
@@ -1338,6 +1552,7 @@
    "room": "EXT",
    "level": "ffl",
    "owner": "L",
+   "z": 3.24,
    "ckt": 1
   },
   {
@@ -1349,6 +1564,7 @@
    "room": "EXT",
    "level": "ffl",
    "owner": "L",
+   "z": 3.24,
    "ckt": 1
   },
   {
@@ -1360,6 +1576,7 @@
    "room": "EXT",
    "level": "ffl",
    "owner": "L",
+   "z": 3.24,
    "ckt": 1
   },
   {
@@ -1371,7 +1588,8 @@
    "room": "R03",
    "level": "ffl",
    "owner": "G",
-   "ckt": 7
+   "z": 3.0,
+   "ckt": 9
   },
   {
    "type": "RP",
@@ -1382,7 +1600,8 @@
    "room": "R03",
    "level": "ffl",
    "owner": "G",
-   "ckt": 7
+   "z": 3.0,
+   "ckt": 9
   },
   {
    "type": "RP",
@@ -1393,7 +1612,8 @@
    "room": "R03",
    "level": "ffl",
    "owner": "G",
-   "ckt": 7
+   "z": 3.0,
+   "ckt": 9
   }
  ],
  "switches": [
@@ -1418,7 +1638,7 @@
    ],
    "level": "ffl",
    "ckts": [
-    5
+    7
    ]
   },
   {
@@ -1430,7 +1650,7 @@
    ],
    "level": "ffl",
    "ckts": [
-    7
+    9
    ]
   },
   {
@@ -1442,7 +1662,7 @@
    ],
    "level": "ffl",
    "ckts": [
-    9
+    11
    ]
   },
   {
@@ -1454,7 +1674,7 @@
    ],
    "level": "ffl",
    "ckts": [
-    10
+    12
    ]
   },
   {
@@ -1466,7 +1686,7 @@
    ],
    "level": "ffl",
    "ckts": [
-    11
+    13
    ]
   },
   {
@@ -1478,7 +1698,7 @@
    ],
    "level": "ffl",
    "ckts": [
-    12
+    14
    ]
   },
   {
@@ -1490,7 +1710,7 @@
    ],
    "level": "ffl",
    "ckts": [
-    13
+    15
    ]
   },
   {
@@ -1502,7 +1722,7 @@
    ],
    "level": "ffl",
    "ckts": [
-    14
+    16
    ]
   },
   {
@@ -1514,7 +1734,7 @@
    ],
    "level": "ffl",
    "ckts": [
-    15
+    17
    ]
   },
   {
@@ -1526,7 +1746,7 @@
    ],
    "level": "ffl",
    "ckts": [
-    17
+    19
    ]
   },
   {
@@ -1538,7 +1758,7 @@
    ],
    "level": "mezz",
    "ckts": [
-    18
+    20
    ]
   }
  ],
@@ -1548,64 +1768,418 @@
    71.3,
    73.3
   ],
-  "clear": 0.45
+  "clear": 0.45,
+  "joists": [
+   -1.35,
+   0.892,
+   3.133,
+   5.375,
+   7.617,
+   9.858,
+   12.1
+  ],
+  "bays": [
+   -0.23,
+   2.01,
+   4.25,
+   6.5,
+   8.74,
+   10.98
+  ],
+  "z": 5.86,
+  "uf": 0.3,
+  "strip": [
+   13.6,
+   2.75
+  ],
+  "n_req": 6
+ },
+ "cw1_ev": {
+  "lanes": [
+   70.1,
+   71.7,
+   73.3,
+   74.9,
+   76.5
+  ],
+  "z": [
+   2.0,
+   4.5,
+   7.0,
+   9.5,
+   12.0
+  ],
+  "Ev": [
+   [
+    72,
+    987,
+    639,
+    137,
+    39
+   ],
+   [
+    86,
+    530,
+    459,
+    383,
+    95
+   ],
+   [
+    98,
+    340,
+    373,
+    445,
+    164
+   ],
+   [
+    108,
+    264,
+    336,
+    463,
+    172
+   ],
+   [
+    115,
+    166,
+    313,
+    452,
+    212
+   ]
+  ],
+  "avg": 298,
+  "min": 39,
+  "target": 200,
+  "hb": [
+   [
+    13.3,
+    73.35
+   ],
+   [
+    13.3,
+    76.55
+   ]
+  ],
+  "fl": [
+   13.3,
+   67.9
+  ]
+ },
+ "mounts": [
+  {
+   "type": "HB",
+   "room": "R01",
+   "level": "ffl",
+   "z": 12.5,
+   "above": 11.5,
+   "n": 9,
+   "roof_under": 14.83
+  },
+  {
+   "type": "HB",
+   "room": "R12",
+   "level": "ffl",
+   "z": 6.5,
+   "above": 5.5,
+   "n": 7,
+   "roof_under": 6.73
+  },
+  {
+   "type": "HB",
+   "room": "R31",
+   "level": "deck",
+   "z": 12.5,
+   "above": 6.2,
+   "n": 2,
+   "roof_under": 15.15
+  },
+  {
+   "type": "PD",
+   "room": "R21",
+   "level": "mezz",
+   "z": 6.6,
+   "above": 2.4,
+   "n": 11,
+   "roof_under": 6.61
+  },
+  {
+   "type": "SF",
+   "room": "R01",
+   "level": "ffl",
+   "z": 5.86,
+   "above": 4.86,
+   "n": 6,
+   "roof_under": null
+  },
+  {
+   "type": "FL",
+   "room": "R01",
+   "level": "ffl",
+   "z": 4.5,
+   "above": 3.5,
+   "n": 1,
+   "roof_under": null
+  },
+  {
+   "type": "DL",
+   "room": "R01",
+   "level": "ffl",
+   "z": 5.86,
+   "above": 4.86,
+   "n": 3,
+   "roof_under": null
+  },
+  {
+   "type": "DL",
+   "room": "R02",
+   "level": "ffl",
+   "z": 4.2,
+   "above": 3.2,
+   "n": 3,
+   "roof_under": null
+  },
+  {
+   "type": "DL",
+   "room": "R03",
+   "level": "ffl",
+   "z": 3.6,
+   "above": 2.6,
+   "n": 19,
+   "roof_under": null
+  },
+  {
+   "type": "DL",
+   "room": "R04",
+   "level": "ffl",
+   "z": 3.2,
+   "above": 2.2,
+   "n": 3,
+   "roof_under": null
+  },
+  {
+   "type": "DL",
+   "room": "R05",
+   "level": "ffl",
+   "z": 3.6,
+   "above": 2.6,
+   "n": 1,
+   "roof_under": null
+  },
+  {
+   "type": "DL",
+   "room": "R06",
+   "level": "ffl",
+   "z": 3.22,
+   "above": 2.22,
+   "n": 1,
+   "roof_under": null
+  },
+  {
+   "type": "DL",
+   "room": "R07",
+   "level": "ffl",
+   "z": 3.22,
+   "above": 2.22,
+   "n": 2,
+   "roof_under": null
+  },
+  {
+   "type": "DL",
+   "room": "R08",
+   "level": "ffl",
+   "z": 3.4,
+   "above": 2.4,
+   "n": 2,
+   "roof_under": null
+  },
+  {
+   "type": "DL",
+   "room": "R09",
+   "level": "ffl",
+   "z": 3.22,
+   "above": 2.22,
+   "n": 10,
+   "roof_under": null
+  },
+  {
+   "type": "DL",
+   "room": "R10",
+   "level": "ffl",
+   "z": 3.22,
+   "above": 2.22,
+   "n": 11,
+   "roof_under": null
+  },
+  {
+   "type": "DL",
+   "room": "R11",
+   "level": "ffl",
+   "z": 3.22,
+   "above": 2.22,
+   "n": 7,
+   "roof_under": null
+  },
+  {
+   "type": "DL",
+   "room": "R13",
+   "level": "ffl",
+   "z": 3.6,
+   "above": 2.6,
+   "n": 2,
+   "roof_under": null
+  },
+  {
+   "type": "DLX",
+   "room": "EXT",
+   "level": "ffl",
+   "z": 3.24,
+   "above": 2.24,
+   "n": 8,
+   "roof_under": null
+  },
+  {
+   "type": "RP",
+   "room": "R03",
+   "level": "ffl",
+   "z": 3.0,
+   "above": 2.0,
+   "n": 3,
+   "roof_under": null
+  },
+  {
+   "type": "EM",
+   "room": "ffl",
+   "level": "ffl",
+   "z": 3.5,
+   "above": 2.5,
+   "n": 20,
+   "roof_under": null
+  },
+  {
+   "type": "EM",
+   "room": "mezz",
+   "level": "mezz",
+   "z": 6.7,
+   "above": 2.5,
+   "n": 5,
+   "roof_under": null
+  },
+  {
+   "type": "EM",
+   "room": "deck",
+   "level": "deck",
+   "z": 8.8,
+   "above": 2.5,
+   "n": 3,
+   "roof_under": null
+  },
+  {
+   "type": "EX",
+   "room": "D01",
+   "level": "ffl",
+   "z": 3.75,
+   "above": 2.75,
+   "n": 1,
+   "roof_under": null
+  },
+  {
+   "type": "EX",
+   "room": "D02",
+   "level": "ffl",
+   "z": 3.25,
+   "above": 2.25,
+   "n": 1,
+   "roof_under": null
+  },
+  {
+   "type": "EX",
+   "room": "ลูกศร",
+   "level": "ffl",
+   "z": 3.4,
+   "above": 2.4,
+   "n": 6,
+   "roof_under": null
+  }
+ ],
+ "hvls": {
+  "at": [
+   4.3,
+   78.25
+  ],
+  "r": 2.75,
+  "z": 9.5,
+  "hb_min": 4.02,
+  "hb_req": 3.75,
+  "deck_gap": 1.45,
+  "above_deck": 3.2,
+  "roof_under": 15.35
+ },
+ "cw_rule": {
+  "clear": 3.0,
+  "reach": 3.0
  },
  "EM": [
   {
    "at": [
-    -1.2,
+    -1.85,
     72.0
    ],
    "level": "ffl",
-   "ckt": 4
-  },
-  {
-   "at": [
-    -1.2,
-    80.0
-   ],
-   "level": "ffl",
-   "ckt": 3
-  },
-  {
-   "at": [
-    -1.2,
-    87.5
-   ],
-   "level": "ffl",
-   "ckt": 3
-  },
-  {
-   "at": [
-    -1.2,
-    93.0
-   ],
-   "level": "ffl",
+   "z": 3.5,
    "ckt": 6
   },
   {
    "at": [
-    -1.2,
+    -1.85,
+    80.0
+   ],
+   "level": "ffl",
+   "z": 3.5,
+   "ckt": 4
+  },
+  {
+   "at": [
+    -1.85,
+    87.5
+   ],
+   "level": "ffl",
+   "z": 3.5,
+   "ckt": 4
+  },
+  {
+   "at": [
+    -1.85,
+    93.0
+   ],
+   "level": "ffl",
+   "z": 3.5,
+   "ckt": 8
+  },
+  {
+   "at": [
+    -1.85,
     100.5
    ],
    "level": "ffl",
-   "ckt": 16
+   "z": 3.5,
+   "ckt": 18
   },
   {
    "at": [
-    -1.2,
+    -1.85,
     108.0
    ],
    "level": "ffl",
-   "ckt": 16
+   "z": 3.5,
+   "ckt": 18
   },
   {
    "at": [
-    -1.2,
+    -1.85,
     115.5
    ],
    "level": "ffl",
-   "ckt": 16
+   "z": 3.5,
+   "ckt": 18
   },
   {
    "at": [
@@ -1613,7 +2187,8 @@
     76.0
    ],
    "level": "ffl",
-   "ckt": 3
+   "z": 3.5,
+   "ckt": 4
   },
   {
    "at": [
@@ -1621,7 +2196,8 @@
     80.0
    ],
    "level": "ffl",
-   "ckt": 3
+   "z": 3.5,
+   "ckt": 5
   },
   {
    "at": [
@@ -1629,7 +2205,8 @@
     79.0
    ],
    "level": "ffl",
-   "ckt": 3
+   "z": 3.5,
+   "ckt": 5
   },
   {
    "at": [
@@ -1637,7 +2214,8 @@
     90.0
    ],
    "level": "ffl",
-   "ckt": 8
+   "z": 3.5,
+   "ckt": 10
   },
   {
    "at": [
@@ -1645,7 +2223,8 @@
     96.5
    ],
    "level": "ffl",
-   "ckt": 8
+   "z": 3.5,
+   "ckt": 10
   },
   {
    "at": [
@@ -1653,7 +2232,8 @@
     89.1
    ],
    "level": "ffl",
-   "ckt": 9
+   "z": 3.5,
+   "ckt": 11
   },
   {
    "at": [
@@ -1661,7 +2241,8 @@
     92.0
    ],
    "level": "ffl",
-   "ckt": 13
+   "z": 3.5,
+   "ckt": 15
   },
   {
    "at": [
@@ -1669,7 +2250,8 @@
     98.5
    ],
    "level": "ffl",
-   "ckt": 14
+   "z": 3.5,
+   "ckt": 16
   },
   {
    "at": [
@@ -1677,7 +2259,8 @@
     105.0
    ],
    "level": "ffl",
-   "ckt": 15
+   "z": 3.5,
+   "ckt": 17
   },
   {
    "at": [
@@ -1685,7 +2268,8 @@
     105.0
    ],
    "level": "ffl",
-   "ckt": 16
+   "z": 3.5,
+   "ckt": 18
   },
   {
    "at": [
@@ -1693,7 +2277,8 @@
     112.0
    ],
    "level": "ffl",
-   "ckt": 16
+   "z": 3.5,
+   "ckt": 18
   },
   {
    "at": [
@@ -1701,7 +2286,8 @@
     115.5
    ],
    "level": "ffl",
-   "ckt": 16
+   "z": 3.5,
+   "ckt": 18
   },
   {
    "at": [
@@ -1709,7 +2295,8 @@
     95.0
    ],
    "level": "ffl",
-   "ckt": 6
+   "z": 3.5,
+   "ckt": 8
   },
   {
    "at": [
@@ -1717,7 +2304,8 @@
     90.0
    ],
    "level": "mezz",
-   "ckt": 18
+   "z": 6.7,
+   "ckt": 20
   },
   {
    "at": [
@@ -1725,7 +2313,8 @@
     90.0
    ],
    "level": "mezz",
-   "ckt": 18
+   "z": 6.7,
+   "ckt": 20
   },
   {
    "at": [
@@ -1733,7 +2322,8 @@
     96.0
    ],
    "level": "mezz",
-   "ckt": 18
+   "z": 6.7,
+   "ckt": 20
   },
   {
    "at": [
@@ -1741,7 +2331,8 @@
     100.8
    ],
    "level": "mezz",
-   "ckt": 18
+   "z": 6.7,
+   "ckt": 20
   },
   {
    "at": [
@@ -1749,7 +2340,8 @@
     96.5
    ],
    "level": "mezz",
-   "ckt": 18
+   "z": 6.7,
+   "ckt": 20
   },
   {
    "at": [
@@ -1757,7 +2349,8 @@
     72.0
    ],
    "level": "deck",
-   "ckt": 19
+   "z": 8.8,
+   "ckt": 21
   },
   {
    "at": [
@@ -1765,7 +2358,8 @@
     71.0
    ],
    "level": "deck",
-   "ckt": 19
+   "z": 8.8,
+   "ckt": 21
   },
   {
    "at": [
@@ -1773,7 +2367,8 @@
     71.0
    ],
    "level": "deck",
-   "ckt": 19
+   "z": 8.8,
+   "ckt": 21
   }
  ],
  "EX": [
@@ -1785,7 +2380,9 @@
    "level": "ffl",
    "kind": "ทางออก",
    "dir": "-",
-   "ckt": 6
+   "z": 3.75,
+   "door": "D01",
+   "ckt": 8
   },
   {
    "at": [
@@ -1795,7 +2392,9 @@
    "level": "ffl",
    "kind": "ทางออก",
    "dir": "-",
-   "ckt": 16
+   "z": 3.25,
+   "door": "D02",
+   "ckt": 18
   },
   {
    "at": [
@@ -1809,7 +2408,9 @@
     9.6,
     96.0
    ],
-   "ckt": 8
+   "z": 3.4,
+   "door": "",
+   "ckt": 10
   },
   {
    "at": [
@@ -1823,7 +2424,9 @@
     6.0,
     94.6
    ],
-   "ckt": 3
+   "z": 3.4,
+   "door": "",
+   "ckt": 4
   },
   {
    "at": [
@@ -1837,7 +2440,9 @@
     -1.85,
     112.0
    ],
-   "ckt": 16
+   "z": 3.4,
+   "door": "",
+   "ckt": 18
   },
   {
    "at": [
@@ -1851,7 +2456,9 @@
     2.0,
     96.8
    ],
-   "ckt": 18
+   "z": 6.6,
+   "door": "",
+   "ckt": 20
   },
   {
    "at": [
@@ -1865,7 +2472,9 @@
     0.0,
     74.3
    ],
-   "ckt": 19
+   "z": 8.7,
+   "door": "",
+   "ckt": 21
   },
   {
    "at": [
@@ -1879,7 +2488,9 @@
     13.8,
     100.0
    ],
-   "ckt": 15
+   "z": 3.4,
+   "door": "",
+   "ckt": 17
   }
  ],
  "FE": [
@@ -1958,7 +2569,7 @@
    "room": "R01",
    "owner": "G",
    "level": "ffl",
-   "ckt": 20
+   "ckt": 22
   },
   {
    "at": [
@@ -1968,7 +2579,7 @@
    "room": "R01",
    "owner": "G",
    "level": "ffl",
-   "ckt": 20
+   "ckt": 22
   },
   {
    "at": [
@@ -1978,7 +2589,7 @@
    "room": "R01",
    "owner": "G",
    "level": "ffl",
-   "ckt": 20
+   "ckt": 22
   },
   {
    "at": [
@@ -1988,7 +2599,7 @@
    "room": "R01",
    "owner": "G",
    "level": "ffl",
-   "ckt": 20
+   "ckt": 22
   },
   {
    "at": [
@@ -1998,7 +2609,7 @@
    "room": "R01",
    "owner": "G",
    "level": "ffl",
-   "ckt": 20
+   "ckt": 22
   },
   {
    "at": [
@@ -2008,7 +2619,7 @@
    "room": "R01",
    "owner": "G",
    "level": "ffl",
-   "ckt": 20
+   "ckt": 22
   },
   {
    "at": [
@@ -2018,7 +2629,7 @@
    "room": "R01",
    "owner": "G",
    "level": "ffl",
-   "ckt": 20
+   "ckt": 22
   },
   {
    "at": [
@@ -2028,7 +2639,7 @@
    "room": "R01",
    "owner": "G",
    "level": "ffl",
-   "ckt": 20
+   "ckt": 22
   },
   {
    "at": [
@@ -2038,7 +2649,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
-   "ckt": 26
+   "ckt": 28
   },
   {
    "at": [
@@ -2048,7 +2659,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
-   "ckt": 26
+   "ckt": 28
   },
   {
    "at": [
@@ -2058,7 +2669,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
-   "ckt": 26
+   "ckt": 28
   },
   {
    "at": [
@@ -2068,7 +2679,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
-   "ckt": 26
+   "ckt": 28
   },
   {
    "at": [
@@ -2078,7 +2689,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
-   "ckt": 26
+   "ckt": 28
   },
   {
    "at": [
@@ -2088,7 +2699,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
-   "ckt": 26
+   "ckt": 28
   },
   {
    "at": [
@@ -2098,7 +2709,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
-   "ckt": 26
+   "ckt": 28
   },
   {
    "at": [
@@ -2108,7 +2719,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
-   "ckt": 26
+   "ckt": 28
   },
   {
    "at": [
@@ -2118,7 +2729,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
-   "ckt": 27
+   "ckt": 29
   },
   {
    "at": [
@@ -2128,7 +2739,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
-   "ckt": 27
+   "ckt": 29
   },
   {
    "at": [
@@ -2138,7 +2749,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
-   "ckt": 27
+   "ckt": 29
   },
   {
    "at": [
@@ -2148,7 +2759,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
-   "ckt": 27
+   "ckt": 29
   },
   {
    "at": [
@@ -2158,7 +2769,7 @@
    "room": "R03",
    "owner": "L",
    "level": "ffl",
-   "ckt": 21
+   "ckt": 23
   },
   {
    "at": [
@@ -2168,7 +2779,7 @@
    "room": "R03",
    "owner": "L",
    "level": "ffl",
-   "ckt": 21
+   "ckt": 23
   },
   {
    "at": [
@@ -2178,7 +2789,7 @@
    "room": "R03",
    "owner": "L",
    "level": "ffl",
-   "ckt": 21
+   "ckt": 23
   },
   {
    "at": [
@@ -2188,7 +2799,7 @@
    "room": "R03",
    "owner": "L",
    "level": "ffl",
-   "ckt": 21
+   "ckt": 23
   },
   {
    "at": [
@@ -2198,7 +2809,7 @@
    "room": "R04",
    "owner": "L",
    "level": "ffl",
-   "ckt": 22
+   "ckt": 24
   },
   {
    "at": [
@@ -2208,7 +2819,7 @@
    "room": "R04",
    "owner": "L",
    "level": "ffl",
-   "ckt": 22
+   "ckt": 24
   },
   {
    "at": [
@@ -2218,7 +2829,7 @@
    "room": "R05",
    "owner": "L",
    "level": "ffl",
-   "ckt": 23
+   "ckt": 25
   },
   {
    "at": [
@@ -2228,7 +2839,7 @@
    "room": "R06",
    "owner": "L",
    "level": "ffl",
-   "ckt": 24
+   "ckt": 26
   },
   {
    "at": [
@@ -2238,7 +2849,7 @@
    "room": "R08",
    "owner": "L",
    "level": "ffl",
-   "ckt": 25
+   "ckt": 27
   },
   {
    "at": [
@@ -2248,7 +2859,7 @@
    "room": "R08",
    "owner": "L",
    "level": "ffl",
-   "ckt": 25
+   "ckt": 27
   },
   {
    "at": [
@@ -2258,7 +2869,7 @@
    "room": "R08",
    "owner": "L",
    "level": "ffl",
-   "ckt": 25
+   "ckt": 27
   },
   {
    "at": [
@@ -2268,7 +2879,7 @@
    "room": "R21",
    "owner": "L",
    "level": "mezz",
-   "ckt": 28
+   "ckt": 30
   },
   {
    "at": [
@@ -2278,7 +2889,7 @@
    "room": "R21",
    "owner": "L",
    "level": "mezz",
-   "ckt": 28
+   "ckt": 30
   },
   {
    "at": [
@@ -2288,7 +2899,7 @@
    "room": "R21",
    "owner": "L",
    "level": "mezz",
-   "ckt": 28
+   "ckt": 30
   },
   {
    "at": [
@@ -2298,7 +2909,7 @@
    "room": "R21",
    "owner": "L",
    "level": "mezz",
-   "ckt": 28
+   "ckt": 30
   },
   {
    "at": [
@@ -2308,7 +2919,7 @@
    "room": "R21",
    "owner": "L",
    "level": "mezz",
-   "ckt": 28
+   "ckt": 30
   },
   {
    "at": [
@@ -2318,7 +2929,7 @@
    "room": "R21",
    "owner": "L",
    "level": "mezz",
-   "ckt": 28
+   "ckt": 30
   }
  ],
  "circuits": [
@@ -2364,17 +2975,19 @@
      114.5
     ]
    ],
-   "rise": 3.0,
+   "rise": 2.24,
+   "room": "EXT",
    "ctrl": "PC",
    "I": 0.6,
    "brk": 16,
    "poles": 1,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "A",
    "cable": 2.5,
    "amp": 21,
-   "vd": 0.19,
-   "L": 45.0,
+   "vd": 0.18,
+   "L": 44.0,
    "ph": "S",
    "no": 1
   },
@@ -2400,27 +3013,59 @@
      69.7
     ]
    ],
-   "rise": 3.0,
+   "rise": 4.86,
+   "room": "R01",
    "ctrl": "SW",
    "I": 0.3,
    "brk": 16,
    "poles": 1,
+   "wet": false,
    "rcd": 0,
    "rcd_type": "",
    "cable": 2.5,
    "amp": 21,
    "vd": 0.08,
-   "L": 37.0,
-   "ph": "R",
+   "L": 39.0,
+   "ph": "T",
    "no": 1
   },
   {
    "db": "DB-G",
-   "desc": "แสงสว่าง R01 HB x7 (CT ตู้)",
-   "kw": 1.433,
+   "desc": "แสงสว่าง R01 FL x1 (CT ตู้)",
+   "kw": 0.15,
    "phase": 1,
    "owner": "G",
-   "n": 7,
+   "n": 1,
+   "kind": "L",
+   "pts": [
+    [
+     13.3,
+     67.9
+    ]
+   ],
+   "rise": 3.5,
+   "room": "R01",
+   "ctrl": "CT",
+   "I": 0.7,
+   "brk": 16,
+   "poles": 1,
+   "wet": false,
+   "rcd": 0,
+   "rcd_type": "",
+   "cable": 2.5,
+   "amp": 21,
+   "vd": 0.13,
+   "L": 26.0,
+   "ph": "R",
+   "no": 2
+  },
+  {
+   "db": "DB-G",
+   "desc": "แสงสว่าง R01 HB x5 (CT ตู้)",
+   "kw": 1.021,
+   "phase": 1,
+   "owner": "G",
+   "n": 5,
    "kind": "L",
    "pts": [
     [
@@ -2443,6 +3088,49 @@
      7.42,
      80.79
     ],
+    [
+     -1.85,
+     80.0
+    ],
+    [
+     -1.85,
+     87.5
+    ],
+    [
+     6.0,
+     76.0
+    ],
+    [
+     6.0,
+     80.0
+    ]
+   ],
+   "rise": 11.5,
+   "room": "R01",
+   "ctrl": "CT",
+   "em": 4,
+   "I": 4.9,
+   "brk": 16,
+   "poles": 1,
+   "wet": false,
+   "rcd": 0,
+   "rcd_type": "",
+   "cable": 2.5,
+   "amp": 21,
+   "vd": 1.3,
+   "L": 38.0,
+   "ph": "T",
+   "no": 3
+  },
+  {
+   "db": "DB-G",
+   "desc": "แสงสว่าง R01 HB x4 (CT ตู้)",
+   "kw": 0.812,
+   "phase": 1,
+   "owner": "G",
+   "n": 4,
+   "kind": "L",
+   "pts": [
     [
      7.42,
      85.86
@@ -2452,16 +3140,12 @@
      80.79
     ],
     [
-     -1.2,
-     80.0
+     13.3,
+     73.35
     ],
     [
-     -1.2,
-     87.5
-    ],
-    [
-     6.0,
-     76.0
+     13.3,
+     76.55
     ],
     [
      12.0,
@@ -2470,75 +3154,79 @@
     [
      16.2,
      79.0
-    ],
-    [
-     6.0,
-     80.0
     ]
    ],
-   "rise": 10.5,
+   "rise": 11.5,
+   "room": "R01",
    "ctrl": "CT",
-   "em": 6,
-   "I": 6.9,
+   "em": 2,
+   "I": 3.9,
    "brk": 16,
    "poles": 1,
+   "wet": false,
    "rcd": 0,
    "rcd_type": "",
    "cable": 2.5,
    "amp": 21,
-   "vd": 1.78,
-   "L": 37.0,
-   "ph": "T",
-   "no": 2
+   "vd": 0.76,
+   "L": 28.0,
+   "ph": "S",
+   "no": 4
   },
   {
    "db": "DB-G",
-   "desc": "แสงสว่าง R01 SF x5 (CT ตู้)",
-   "kw": 0.256,
+   "desc": "แสงสว่าง R01 SF x6 (CT ตู้)",
+   "kw": 0.426,
    "phase": 1,
    "owner": "G",
-   "n": 5,
+   "n": 6,
    "kind": "L",
    "pts": [
     [
-     -0.04,
+     -0.23,
      73.75
     ],
     [
-     2.68,
+     2.01,
      73.75
     ],
     [
-     5.4,
+     4.25,
      73.75
     ],
     [
-     8.12,
+     6.5,
      73.75
     ],
     [
-     10.84,
+     8.74,
      73.75
     ],
     [
-     -1.2,
+     10.98,
+     73.75
+    ],
+    [
+     -1.85,
      72.0
     ]
    ],
-   "rise": 5.0,
+   "rise": 4.86,
+   "room": "R01",
    "ctrl": "CT",
    "em": 1,
-   "I": 1.2,
+   "I": 2.1,
    "brk": 16,
    "poles": 1,
+   "wet": false,
    "rcd": 0,
    "rcd_type": "",
    "cable": 2.5,
    "amp": 21,
-   "vd": 0.32,
-   "L": 38.0,
-   "ph": "S",
-   "no": 3
+   "vd": 0.57,
+   "L": 39.0,
+   "ph": "R",
+   "no": 5
   },
   {
    "db": "DB-L",
@@ -2562,11 +3250,13 @@
      85.47
     ]
    ],
-   "rise": 3.0,
+   "rise": 3.2,
+   "room": "R02",
    "ctrl": "SW",
    "I": 0.3,
    "brk": 16,
    "poles": 1,
+   "wet": false,
    "rcd": 0,
    "rcd_type": "",
    "cable": 2.5,
@@ -2662,7 +3352,7 @@
      96.59
     ],
     [
-     -1.2,
+     -1.85,
      93.0
     ],
     [
@@ -2674,18 +3364,20 @@
      94.6
     ]
    ],
-   "rise": 3.0,
+   "rise": 2.6,
+   "room": "R03",
    "ctrl": "CT",
    "em": 3,
    "I": 1.7,
    "brk": 16,
    "poles": 1,
+   "wet": false,
    "rcd": 0,
    "rcd_type": "",
    "cable": 2.5,
    "amp": 21,
-   "vd": 0.27,
-   "L": 23.0,
+   "vd": 0.26,
+   "L": 22.0,
    "ph": "T",
    "no": 3
   },
@@ -2711,19 +3403,21 @@
      93.2
     ]
    ],
-   "rise": 3.0,
+   "rise": 2.0,
+   "room": "R03",
    "ctrl": "SW",
    "I": 0.3,
    "brk": 16,
    "poles": 1,
+   "wet": false,
    "rcd": 0,
    "rcd_type": "",
    "cable": 2.5,
    "amp": 21,
    "vd": 0.05,
-   "L": 23.0,
-   "ph": "R",
-   "no": 4
+   "L": 22.0,
+   "ph": "T",
+   "no": 6
   },
   {
    "db": "DB-L",
@@ -2759,18 +3453,20 @@
      93.5
     ]
    ],
-   "rise": 3.0,
+   "rise": 2.2,
+   "room": "R04",
    "ctrl": "CT",
    "em": 3,
    "I": 0.3,
    "brk": 16,
    "poles": 1,
+   "wet": false,
    "rcd": 0,
    "rcd_type": "",
    "cable": 2.5,
    "amp": 21,
    "vd": 0.03,
-   "L": 14.0,
+   "L": 13.0,
    "ph": "R",
    "no": 4
   },
@@ -2792,12 +3488,14 @@
      89.1
     ]
    ],
-   "rise": 3.0,
+   "rise": 2.6,
+   "room": "R05",
    "ctrl": "SW",
    "em": 1,
    "I": 0.1,
    "brk": 16,
    "poles": 1,
+   "wet": false,
    "rcd": 0,
    "rcd_type": "",
    "cable": 2.5,
@@ -2821,11 +3519,13 @@
      90.38
     ]
    ],
-   "rise": 3.0,
+   "rise": 2.22,
+   "room": "R06",
    "ctrl": "SW",
    "I": 0.1,
    "brk": 16,
    "poles": 1,
+   "wet": false,
    "rcd": 0,
    "rcd_type": "",
    "cable": 2.5,
@@ -2853,13 +3553,15 @@
      92.69
     ]
    ],
-   "rise": 3.0,
+   "rise": 2.22,
+   "room": "R07",
    "ctrl": "SW",
    "I": 0.2,
    "brk": 16,
    "poles": 1,
-   "rcd": 0,
-   "rcd_type": "",
+   "wet": true,
+   "rcd": 30,
+   "rcd_type": "A",
    "cable": 2.5,
    "amp": 21,
    "vd": 0.01,
@@ -2885,11 +3587,13 @@
      95.04
     ]
    ],
-   "rise": 3.0,
+   "rise": 2.4,
+   "room": "R08",
    "ctrl": "SW",
    "I": 0.2,
    "brk": 16,
    "poles": 1,
+   "wet": false,
    "rcd": 0,
    "rcd_type": "",
    "cable": 2.5,
@@ -2953,18 +3657,20 @@
      92.0
     ]
    ],
-   "rise": 3.0,
+   "rise": 2.22,
+   "room": "R09",
    "ctrl": "SW",
    "em": 1,
    "I": 0.9,
    "brk": 16,
    "poles": 1,
-   "rcd": 0,
-   "rcd_type": "",
+   "wet": true,
+   "rcd": 30,
+   "rcd_type": "A",
    "cable": 2.5,
    "amp": 21,
    "vd": 0.09,
-   "L": 15.0,
+   "L": 14.0,
    "ph": "T",
    "no": 9
   },
@@ -3026,18 +3732,20 @@
      98.5
     ]
    ],
-   "rise": 3.0,
+   "rise": 2.22,
+   "room": "R10",
    "ctrl": "SW",
    "em": 1,
    "I": 1.0,
    "brk": 16,
    "poles": 1,
-   "rcd": 0,
-   "rcd_type": "",
+   "wet": true,
+   "rcd": 30,
+   "rcd_type": "A",
    "cable": 2.5,
    "amp": 21,
-   "vd": 0.17,
-   "L": 24.0,
+   "vd": 0.16,
+   "L": 23.0,
    "ph": "S",
    "no": 10
   },
@@ -3087,18 +3795,20 @@
      103.5
     ]
    ],
-   "rise": 3.0,
+   "rise": 2.22,
+   "room": "R11",
    "ctrl": "SW",
    "em": 2,
    "I": 0.7,
    "brk": 16,
    "poles": 1,
-   "rcd": 0,
-   "rcd_type": "",
+   "wet": true,
+   "rcd": 30,
+   "rcd_type": "A",
    "cable": 2.5,
    "amp": 21,
-   "vd": 0.16,
-   "L": 32.0,
+   "vd": 0.15,
+   "L": 31.0,
    "ph": "T",
    "no": 11
   },
@@ -3140,15 +3850,15 @@
      113.83
     ],
     [
-     -1.2,
+     -1.85,
      100.5
     ],
     [
-     -1.2,
+     -1.85,
      108.0
     ],
     [
-     -1.2,
+     -1.85,
      115.5
     ],
     [
@@ -3172,18 +3882,20 @@
      112.0
     ]
    ],
-   "rise": 10.5,
+   "rise": 5.5,
+   "room": "R12",
    "ctrl": "CT",
    "em": 8,
    "I": 7.0,
    "brk": 16,
    "poles": 1,
+   "wet": false,
    "rcd": 0,
    "rcd_type": "",
    "cable": 2.5,
    "amp": 21,
-   "vd": 2.05,
-   "L": 42.0,
+   "vd": 1.81,
+   "L": 37.0,
    "ph": "R",
    "no": 1
   },
@@ -3205,17 +3917,19 @@
      111.47
     ]
    ],
-   "rise": 3.0,
+   "rise": 2.6,
+   "room": "R13",
    "ctrl": "SW",
    "I": 0.2,
    "brk": 16,
    "poles": 1,
+   "wet": false,
    "rcd": 0,
    "rcd_type": "",
    "cable": 2.5,
    "amp": 21,
    "vd": 0.05,
-   "L": 38.0,
+   "L": 37.0,
    "ph": "R",
    "no": 12
   },
@@ -3297,18 +4011,20 @@
      97.0
     ]
    ],
-   "rise": 8.2,
+   "rise": 5.6,
+   "room": "R21",
    "ctrl": "SW",
    "em": 6,
    "I": 3.3,
    "brk": 16,
    "poles": 1,
+   "wet": false,
    "rcd": 0,
    "rcd_type": "",
    "cable": 2.5,
    "amp": 21,
-   "vd": 0.67,
-   "L": 29.0,
+   "vd": 0.6,
+   "L": 26.0,
    "ph": "T",
    "no": 13
   },
@@ -3323,11 +4039,11 @@
    "pts": [
     [
      2.0,
-     71.07
+     73.35
     ],
     [
      8.8,
-     71.07
+     73.35
     ],
     [
      0.5,
@@ -3346,20 +4062,22 @@
      73.0
     ]
    ],
-   "rise": 15.8,
+   "rise": 11.5,
+   "room": "R31",
    "ctrl": "CT",
    "em": 4,
    "I": 2.0,
    "brk": 16,
    "poles": 1,
+   "wet": false,
    "rcd": 0,
    "rcd_type": "",
    "cable": 2.5,
    "amp": 21,
-   "vd": 0.66,
-   "L": 47.0,
+   "vd": 0.6,
+   "L": 43.0,
    "ph": "S",
-   "no": 5
+   "no": 7
   },
   {
    "db": "DB-G",
@@ -3404,9 +4122,11 @@
     ]
    ],
    "rise": 3.0,
+   "room": "R01",
    "I": 7.0,
    "brk": 20,
    "poles": 1,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "A",
    "cable": 4,
@@ -3414,7 +4134,7 @@
    "vd": 1.88,
    "L": 27.0,
    "ph": "T",
-   "no": 6
+   "no": 8
   },
   {
    "db": "DB-L",
@@ -3443,9 +4163,11 @@
     ]
    ],
    "rise": 3.0,
+   "room": "R03",
    "I": 3.5,
    "brk": 20,
    "poles": 1,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "A",
    "cable": 4,
@@ -3474,9 +4196,11 @@
     ]
    ],
    "rise": 3.0,
+   "room": "R04",
    "I": 1.7,
    "brk": 20,
    "poles": 1,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "A",
    "cable": 4,
@@ -3501,9 +4225,11 @@
     ]
    ],
    "rise": 3.0,
+   "room": "R05",
    "I": 0.9,
    "brk": 20,
    "poles": 1,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "A",
    "cable": 4,
@@ -3528,9 +4254,11 @@
     ]
    ],
    "rise": 3.0,
+   "room": "R06",
    "I": 0.9,
    "brk": 20,
    "poles": 1,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "A",
    "cable": 4,
@@ -3563,9 +4291,11 @@
     ]
    ],
    "rise": 3.0,
+   "room": "R08",
    "I": 2.6,
    "brk": 20,
    "poles": 1,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "A",
    "cable": 4,
@@ -3618,9 +4348,11 @@
     ]
    ],
    "rise": 3.0,
+   "room": "R12",
    "I": 7.0,
    "brk": 20,
    "poles": 1,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "A",
    "cable": 4,
@@ -3657,9 +4389,11 @@
     ]
    ],
    "rise": 3.0,
+   "room": "R12",
    "I": 3.5,
    "brk": 20,
    "poles": 1,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "A",
    "cable": 4,
@@ -3704,9 +4438,11 @@
     ]
    ],
    "rise": 6.2,
+   "room": "R21",
    "I": 5.2,
    "brk": 20,
    "poles": 1,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "A",
    "cable": 4,
@@ -3731,9 +4467,11 @@
     ]
    ],
    "rise": 4.0,
+   "room": null,
    "I": 7.2,
    "brk": 20,
    "poles": 1,
+   "wet": false,
    "rcd": 0,
    "rcd_type": "",
    "cable": 4,
@@ -3741,7 +4479,7 @@
    "vd": 0.75,
    "L": 24.0,
    "ph": "S",
-   "no": 7
+   "no": 9
   },
   {
    "db": "DB-E",
@@ -3758,9 +4496,11 @@
     ]
    ],
    "rise": 4.0,
+   "room": null,
    "I": 2.2,
    "brk": 20,
    "poles": 1,
+   "wet": false,
    "rcd": 0,
    "rcd_type": "",
    "cable": 4,
@@ -3785,11 +4525,13 @@
     ]
    ],
    "rise": 4.0,
+   "room": null,
    "I": 1.2,
    "brk": 20,
    "poles": 1,
-   "rcd": 0,
-   "rcd_type": "",
+   "wet": true,
+   "rcd": 30,
+   "rcd_type": "A",
    "cable": 4,
    "amp": 28,
    "vd": 0.08,
@@ -3812,9 +4554,11 @@
     ]
    ],
    "rise": 4.0,
+   "room": null,
    "I": 7.0,
    "brk": 20,
    "poles": 3,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "B",
    "cable": 4,
@@ -3839,9 +4583,11 @@
     ]
    ],
    "rise": 4.0,
+   "room": null,
    "I": 1.9,
    "brk": 20,
    "poles": 1,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "A",
    "cable": 4,
@@ -3866,9 +4612,11 @@
     ]
    ],
    "rise": 4.0,
+   "room": null,
    "I": 1.8,
    "brk": 20,
    "poles": 1,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "A",
    "cable": 4,
@@ -3893,9 +4641,11 @@
     ]
    ],
    "rise": 4.0,
+   "room": null,
    "I": 9.7,
    "brk": 20,
    "poles": 1,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "A",
    "cable": 4,
@@ -3903,7 +4653,7 @@
    "vd": 0.93,
    "L": 22.0,
    "ph": "R",
-   "no": 8
+   "no": 10
   },
   {
    "db": "DB-ACG",
@@ -3920,9 +4670,11 @@
     ]
    ],
    "rise": 4.0,
+   "room": null,
    "I": 9.0,
    "brk": 20,
    "poles": 3,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "B",
    "cable": 4,
@@ -3947,9 +4699,11 @@
     ]
    ],
    "rise": 4.0,
+   "room": null,
    "I": 9.0,
    "brk": 20,
    "poles": 3,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "B",
    "cable": 4,
@@ -3974,9 +4728,11 @@
     ]
    ],
    "rise": 4.0,
+   "room": null,
    "I": 9.0,
    "brk": 20,
    "poles": 3,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "B",
    "cable": 4,
@@ -4001,9 +4757,11 @@
     ]
    ],
    "rise": 4.0,
+   "room": null,
    "I": 9.0,
    "brk": 20,
    "poles": 3,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "B",
    "cable": 4,
@@ -4028,9 +4786,11 @@
     ]
    ],
    "rise": 4.0,
+   "room": null,
    "I": 9.0,
    "brk": 20,
    "poles": 3,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "B",
    "cable": 4,
@@ -4055,9 +4815,11 @@
     ]
    ],
    "rise": 4.0,
+   "room": null,
    "I": 9.0,
    "brk": 20,
    "poles": 3,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "B",
    "cable": 4,
@@ -4082,9 +4844,11 @@
     ]
    ],
    "rise": 4.0,
+   "room": null,
    "I": 9.0,
    "brk": 20,
    "poles": 3,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "B",
    "cable": 4,
@@ -4109,9 +4873,11 @@
     ]
    ],
    "rise": 4.0,
+   "room": null,
    "I": 9.0,
    "brk": 20,
    "poles": 3,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "B",
    "cable": 4,
@@ -4136,9 +4902,11 @@
     ]
    ],
    "rise": 4.0,
+   "room": null,
    "I": 9.0,
    "brk": 20,
    "poles": 3,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "B",
    "cable": 4,
@@ -4163,9 +4931,11 @@
     ]
    ],
    "rise": 4.0,
+   "room": null,
    "I": 9.0,
    "brk": 20,
    "poles": 3,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "B",
    "cable": 4,
@@ -4190,9 +4960,11 @@
     ]
    ],
    "rise": 4.0,
+   "room": null,
    "I": 9.0,
    "brk": 20,
    "poles": 3,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "B",
    "cable": 4,
@@ -4217,9 +4989,11 @@
     ]
    ],
    "rise": 4.0,
+   "room": null,
    "I": 9.0,
    "brk": 20,
    "poles": 3,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "B",
    "cable": 4,
@@ -4244,9 +5018,11 @@
     ]
    ],
    "rise": 4.0,
+   "room": null,
    "I": 9.0,
    "brk": 20,
    "poles": 3,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "B",
    "cable": 4,
@@ -4271,9 +5047,11 @@
     ]
    ],
    "rise": 4.0,
+   "room": null,
    "I": 9.0,
    "brk": 20,
    "poles": 3,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "B",
    "cable": 4,
@@ -4298,9 +5076,11 @@
     ]
    ],
    "rise": 4.0,
+   "room": null,
    "I": 9.0,
    "brk": 20,
    "poles": 3,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "B",
    "cable": 4,
@@ -4325,9 +5105,11 @@
     ]
    ],
    "rise": 4.0,
+   "room": null,
    "I": 9.0,
    "brk": 20,
    "poles": 3,
+   "wet": false,
    "rcd": 30,
    "rcd_type": "B",
    "cable": 4,
@@ -4375,21 +5157,21 @@
    "meter": "M-G",
    "L": 16.0,
    "desc": "โซนผา (บริษัทยิม)",
-   "connected_kw": 7.16,
-   "demand_kw": 6.44,
+   "connected_kw": 7.88,
+   "demand_kw": 7.16,
    "phase_kw": [
-    2.11,
-    2.18,
-    2.87
+    2.58,
+    2.73,
+    2.57
    ],
-   "I": 12.5,
+   "I": 12.0,
    "brk": 32,
    "cable": 10,
    "gnd": 10,
    "amp": 42,
    "vd": 0.44,
-   "ways": 12,
-   "n": 8
+   "ways": 18,
+   "n": 10
   },
   {
    "db": "DB-E",
@@ -4481,7 +5263,7 @@
     4.3,
     78.25
    ],
-   "ckt": 29
+   "ckt": 31
   },
   {
    "id": "CF",
@@ -4493,7 +5275,7 @@
     6.0,
     107.0
    ],
-   "ckt": 30
+   "ckt": 32
   },
   {
    "id": "EF",
@@ -4505,7 +5287,7 @@
     13.0,
     93.0
    ],
-   "ckt": 31
+   "ckt": 33
   },
   {
    "id": "PUMP",
@@ -4517,7 +5299,7 @@
     20.4,
     89.65
    ],
-   "ckt": 32
+   "ckt": 34
   },
   {
    "id": "EFP",
@@ -4529,7 +5311,7 @@
     21.4,
     99.45
    ],
-   "ckt": 33
+   "ckt": 35
   },
   {
    "id": "BLW",
@@ -4541,7 +5323,7 @@
     22.2,
     97.3
    ],
-   "ckt": 34
+   "ckt": 36
   },
   {
    "id": "GATE",
@@ -4553,13 +5335,13 @@
     3.8,
     92.0
    ],
-   "ckt": 35
+   "ckt": 37
   }
  ],
  "service": {
-  "demand_kw": 107.9,
-  "kva": 119.9,
-  "I": 173.0,
+  "demand_kw": 108.6,
+  "kva": 120.7,
+  "I": 174.2,
   "main_brk": 225,
   "cable": 185,
   "parallel": 1,
@@ -4568,7 +5350,7 @@
   "L": 33.0,
   "meter": "มิเตอร์ กฟภ. 3 เฟส 4 สาย แรงต่ำ CT 250/5 A",
   "kA": 25,
-  "transformer": "หม้อแปลงในระบบ กฟภ. (ขอใช้ไฟแรงต่ำ) ขนาดโหลด 120 kVA [ASSUMED: ถ้าหม้อแปลงในพื้นที่ไม่พอ กฟภ. จะกำหนดให้ติดหม้อแปลงลูกค้า 160 kVA]",
+  "transformer": "หม้อแปลงในระบบ กฟภ. (ขอใช้ไฟแรงต่ำ) ขนาดโหลด 121 kVA [ASSUMED: ถ้าหม้อแปลงในพื้นที่ไม่พอ กฟภ. จะกำหนดให้ติดหม้อแปลงลูกค้า 160 kVA]",
   "submeters": [
    {
     "id": "M-L",

@@ -194,17 +194,18 @@ electrical:
   pf: 0.9
   vd_limit_pct: {feeder: 2.0, branch: 3.0, total: 5.0}
   demand_factor: {lighting: 1.0, outlets: 0.5, ac: 1.0, fans: 1.0, pump: 1.0}
-  lux_target: {climb: 300, edge: 300, cowork: 300, lobby: 200, corridor: 100, toilet: 200, store: 150, office: 300, deck: 300, walkway: 50, void: 50}
+  lux_target: {climb: 300, edge: 300, cowork: 300, lobby: 200, corridor: 100, toilet: 200, store: 150, office: 300, deck: 300, walkway: 50, void: 50, climb_face: 200}   # climb_face: average vertical lux on the CW1 face [ASSUMED EN 12193 class II indoor]
   fixtures:     # type catalogue; W = input watts, lm = luminaire lumens
-    HB:  {name: 'โคม LED high bay 200W IP65', W: 200, lm: 30000, mount: แขวนจากโครงหลังคา +11.50, boq: '15.04'}
-    PD:  {name: 'โคมแขวน LED 60W', W: 60, lm: 7800, mount: แขวน +5.80 (co-working / Edge), boq: '15.05 / 15.11'}
-    SF:  {name: 'โคม LED ติดลอยแนบท้องพื้นลาน 50W IP65 IK10 (ไม่แขวน)', W: 50, lm: 6500, mount: 'แนบท้องพื้นลานระหว่างตง BD_J ตัวโคมไม่ต่ำกว่าท้องตง (+5.85) ยื่น ≤ 0.10 ม.', boq: '15.05'}
+    HB:  {name: 'โคม LED high bay 200W IP65', W: 200, lm: 30000, mount: 'แขวนจากแป/จันทัน: ใต้หลังคาสูง +12.50 / ใต้หลังคาต่ำ ≤ +6.50 (ตาราง E-001)', boq: '15.04'}
+    PD:  {name: 'โคมแขวน LED 60W', W: 60, lm: 7800, mount: 'แขวนจากแปหลังคาต่ำ ใต้โคม ≥ 2.40 ม. เหนือพื้นชั้นลอย (ตาราง E-001)', boq: '15.05 / 15.11'}
+    SF:  {name: 'โคม LED ติดลอยแนบท้องพื้นลาน 70W 9,100 lm IP65 IK10 (ไม่แขวน)', W: 70, lm: 9100, mount: 'แนบท้องพื้นลาน กึ่งกลางช่องระหว่างตง BD_J ตัวโคมไม่ต่ำกว่าท้องตง ยื่น ≤ 0.10 ม. (ตาราง E-001)', boq: '15.05'}
+    FL:  {name: 'โคมสาดผนัง LED 150W 19,500 lm IP65 IK10 มุมลำแสง 60° (ติดผนัง)', W: 150, lm: 19500, mount: 'ติดโครงคร่าวผนังหน้าจั่ว กริด 1 ส่องหน้าผนังปีน CW1 (ตาราง E-001)', boq: '15.04'}
     DL:  {name: 'ดาวน์ไลท์ LED 18W ติดลอย', W: 18, lm: 1800, mount: ติดลอยใต้พื้น / ฝ้า, boq: '15.06 / 15.08 / 15.32'}
     DLX: {name: 'ดาวน์ไลท์ LED 15W IP65 ภายนอก', W: 15, lm: 1400, mount: ใต้ริบบิ้นหน้า, boq: '15.71'}
     RP:  {name: 'โคมแขวนเคาน์เตอร์ LED 20W', W: 20, lm: 2000, mount: แขวนเหนือเคาน์เตอร์, boq: '15.09', owner: G}
     TR:  {name: 'track light LED 15W', W: 15, lm: 1200, mount: รางติดฝ้า, boq: '15.10', owner: G}
-    EM:  {name: 'ไฟฉุกเฉิน LED 2 x 3W แบตเตอรี่ 2 ชม.', W: 6, lm: 0, mount: ผนัง +2.50, boq: '15.16'}
-    EX:  {name: 'ป้ายทางออก LED มีแบตเตอรี่ 2 ชม. ตัวอักษร/สัญลักษณ์ สูง >= 10 ซม.', W: 3, lm: 0, mount: เหนือประตู +2.40, boq: '15.16'}
+    EM:  {name: 'ไฟฉุกเฉิน LED 2 x 3W แบตเตอรี่ 2 ชม.', W: 6, lm: 0, mount: 'ผนัง +2.50 จากพื้นที่ให้แสง (ตาราง E-001)', boq: '15.16'}
+    EX:  {name: 'ป้ายทางออก LED มีแบตเตอรี่ 2 ชม. ตัวอักษร/สัญลักษณ์ สูง >= 10 ซม.', W: 3, lm: 0, mount: 'เหนือวงกบประตูทางออก 0.15 ม. / ป้ายลูกศร +2.40 จากพื้น (ตาราง E-001)', boq: '15.16'}
   ac_points:    # tenant prep only (no AC design): isolator + breaker + cable to point
     - {id: AC-G1, zone: climb, owner: G, units: 10, btu_each: 60000, kw_each: 5.6, phase: 3, at: [18.0, 80.0], span: [69.6, 89.6], note: 'แอร์โซนผา + ส่วนกลาง 10 x 60,000 BTU (งานบริษัทยิม)'}
     - {id: AC-E1, zone: edge, owner: L, units: 6, btu_each: 60000, kw_each: 5.6, phase: 3, at: [18.0, 114.0], span: [103.0, 116.4], note: 'แอร์ Edge 6 x 60,000 BTU (เจ้าของอาคาร)'}

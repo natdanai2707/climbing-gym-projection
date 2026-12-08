@@ -85,11 +85,15 @@ def run():
     septic = dict(Q=round(Qww, 1), V_req=round(sept_req, 1), n=sept_n, each=8.0, inlet_inv=tank_in, ic=dict(id='IC-1', at=ic, size='0.60 x 0.60 ม. ค.ส.ล. ฝาเหล็กหล่อ', out_inv=ic_out, bottom=round(ic_out - 0.10, 2)), outlet_inv=round(tank_in - 0.10, 2), at=septic_at, type=S['septic']['type'],
                   effluent=f"BOD ออก ≤ {S['septic']['bod_out_limit']} มก./ล. (ประกาศ ทส. มาตรฐานน้ำทิ้งอาคาร)",
                   outlet='น้ำทิ้งหลังบำบัด ท้องท่อต่ำกว่ารางระบายน้ำ: ไหลลงบ่อสูบรวม ค.ส.ล. 0.60 x 0.60 ม. แยกนอกถัง (ก้น -2.20) ปั๊มน้ำทิ้ง 0.4 kW 1 ชุด + ลูกลอยเตือนระดับสูง (ไฟ+เสียง ที่ออฟฟิศ R08) ส่งท่อ PE Ø 50 + check valve + gate valve ขึ้นรางระบายน้ำหลังอาคาร → รางระบายน้ำสาธารณะ')
+    # effluent sump levels: tank 2 outlet -> sump inlet falls 0.05 (PVC 100 over ~0.5 m); alarm 0.08 below the inlet; pump start / stop give 0.30 m draw-down
+    oi = septic['outlet_inv']; zb_s = -2.20
+    septic['sump'] = dict(inlet=round(oi - 0.05, 2), alarm=round(oi - 0.13, 2), start=round(oi - 0.28, 2), stop=round(oi - 0.58, 2), bottom=zb_s)
+    sm_ = septic['sump']; assert sm_['inlet'] > sm_['alarm'] > sm_['start'] > sm_['stop'] > sm_['bottom'] + 0.20, sm_
     # ---- aeration: 100-150 L/min per 8 m3 aerobic tank (maker range) -> design 150 L/min per tank; head = diffuser depth + losses
     q_t = 150; Qa = q_t * sept_n; Ha = 2.0 + 0.5; eta = 0.40
     kw_a = Qa / 60000 * 9810 * Ha / eta / 1000
     septic['blower'] = dict(q_tank=q_t, q_total=Qa, head_m=Ha, eta=eta, kw_calc=round(kw_a, 3), kw=next(m for m in (0.15, 0.25, 0.37, 0.55, 0.75) if m >= kw_a * 1.1),
-                            alarm='ลูกลอยเตือนระดับสูงบ่อสูบ -1.45 → ไฟกะพริบ + เสียง ที่ออฟฟิศ R08 (แบตเตอรี่สำรอง) / blower มีสวิตช์แรงดันลมต่ำแจ้งเตือนที่เดียวกัน')
+                            alarm=f'ลูกลอยเตือนระดับสูงบ่อสูบ {septic["sump"]["alarm"]:+.2f} → ไฟกะพริบ + เสียง ที่ออฟฟิศ R08 (แบตเตอรี่สำรอง) / blower มีสวิตช์แรงดันลมต่ำแจ้งเตือนที่เดียวกัน')
     # ---- flotation (groundwater at grade, tanks EMPTY, buoyant unit weights, tank self weight ignored)
     gw = P['levels']['site']['z']; g_w, g_c, g_s = 9.81, 24.0, 18.0          # soil gamma_sat 18 kN/m3 [ASSUMED, sand backfill]
     TL, TW, TH, base = 2.40, 2.00, 2.30, -2.90                            # tank envelope [ASSUMED maker 8 m3 FRP, confirm with shop drawing]; top -0.60
@@ -105,7 +109,7 @@ def run():
     net = TL * TW * TH * g_w - (TL * TW - riser) * (gw - top) * (g_s - g_w)      # per tank, carried by the straps into the slab
     n_st = 4; swl = math.ceil(1.5 * net / n_st / 5) * 5
     # effluent sump: RC 0.60 x 0.60 inside, walls 0.15, base -2.20 on a 0.20 slab projecting 0.30
-    si, sw_, sb, stp = 0.60, 0.15, 0.20, 0.30; so = si + 2 * sw_; sbs = so + 2 * stp; zb = -2.20; ztop = gw + 0.10
+    si, sw_, sb, stp = 0.60, 0.15, 0.20, 0.30; so = si + 2 * sw_; sbs = so + 2 * stp; zb = septic['sump']['bottom']; ztop = gw + 0.10
     Us = si * si * (gw - zb) * g_w
     Rs = (so * so - si * si) * (ztop - zb) * (g_c - g_w) + sbs * sbs * sb * (g_c - g_w) + (sbs * sbs - so * so) * (gw - zb) * (g_s - g_w)
     septic['flotation'] = dict(gw=gw, tank=dict(L=TL, W=TW, H=TH, base=base, top=round(top, 2)), U_kN=round(U, 1), slab=dict(L=round(SL, 2), W=round(SW_, 2), t=ts, proj=proj_, bottom=round(base - ts, 2), excav=round(base - ts - 0.05, 2)),
@@ -155,11 +159,26 @@ def run():
     # 1:200 to the corner catch pits; sized on the worse side (downpipes are not split evenly)
     fr = [p for r in rain if r['side'] == 'A' for p in r['dps']]
     ymid = (P['grid']['envelope']['y0'] + P['grid']['envelope']['y1']) / 2
-    qsd = [sum(q_ for r in rain if r['side'] == 'A' for p, q_ in zip(r['dps'], r['qs']) if (p[1] < ymid) == lo) for lo in (True, False)]
+    # entrance court (roof void y 90.40-95.60, x -4.99..-1.97): the low roof falls towards line A, so the strip ridge -> x -1.97 drains into a
+    # 150 x 100 eave gutter on the court edge x -1.97, one DP Ø 100 at the y 90.40 corner down to catch pit CP-C in the court floor (+1.00);
+    # CP-C also takes the open court floor (x -5.59..-1.97) and the tree-pit sub-drain; PVC Ø 100 1:100 lateral to the front collector.
+    # (the line-A low gutter area above still counts the full face incl. this strip and the void: conservative)
+    cb = P['site']['court']['box']; rb = P['roof']['court']['box']
+    Ag = (rx - rb[2]) * (rb[3] - rb[1]); Af_ = (cb[2] - cb[0]) * (cb[3] - cb[1])
+    Qg = i / 1000 * Ag / 3600 * 1000; Qf_ = i / 1000 * Af_ / 3600 * 1000
+    bg, hg = 0.15, 0.075; Ag_ = bg * hg; Rg = Ag_ / (bg + 2 * hg); capg = Ag_ * Rg ** (2 / 3) * S['rain']['gutter_slope'] ** 0.5 / 0.012 * 1000
+    d100 = 0.094; A1 = math.pi * d100 ** 2 / 4; cap100 = A1 * (d100 / 4) ** (2 / 3) * (1 / 100) ** 0.5 / 0.010 * 1000
+    hO, dO = 0.075, 0.100; cap_o = min(1.6 * math.pi * dO * hO ** 1.5, 0.6 * math.pi * dO ** 2 / 4 * math.sqrt(2 * 9.81 * hO)) * 1000
+    court = dict(gutter='รางน้ำ COLORBOND 0.47 มม. 150 x 100 มม. ขอบคอร์ต x -1.97 ลาด 1:200 ไปมุม y 90.40', A_roof=round(Ag, 1), Q_roof=round(Qg, 2), cap_gutter=round(capg, 2),
+                 dp=[round(rb[2] - 0.18, 2), round(rb[1] + 0.15, 2)], dp_nom=100, cap_out=round(cap_o, 2), ur_dp=round(Qg / min(6.0, cap_o), 3), ur_gutter=round(Qg / capg, 3),
+                 pit=[-2.60, 90.90], pit_size=0.40, pit_il=-0.10, A_floor=round(Af_, 1), Q_floor=round(Qf_, 2), Q=round(Qg + Qf_, 2),
+                 lat=dict(nom=100, slope='1:100', L=round(-2.60 - (-7.10), 2), cap=round(cap100, 2), ur=round((Qg + Qf_) / cap100, 3)))
+    assert max(court['ur_dp'], court['ur_gutter'], court['lat']['ur']) <= 1.0
+    qsd = [sum(q_ for r in rain if r['side'] == 'A' for p, q_ in zip(r['dps'], r['qs']) if (p[1] < ymid) == lo) + (court['Q'] if (court['pit'][1] < ymid) == lo else 0) for lo in (True, False)]
     d200 = 0.192; Af = math.pi * d200 ** 2 / 4; capf = Af * (d200 / 4) ** (2 / 3) * (1 / 200) ** 0.5 / 0.010 * 1000
     front = dict(x=-7.10, nom=200, slope='1:200', Q_side=[round(q_, 2) for q_ in qsd], Q_half=round(max(qsd), 2), cap=round(capf, 1), ur=round(max(qsd) / capf, 3), il_start=-0.35, il_end=round(-0.35 - 25.5 / 200, 2), n_dp=len(fr),
                  desc='ท่อรวมน้ำฝนหน้าอาคาร PVC 8.5 Ø 200 มม. แนว x -7.10 นอกฐานราก F1 และนอกขอบทางลาด RP1 (x -6.59) ดินกลบ ≥ 0.30 ม. จุดสูงกลางอาคาร ลาด 1:200 ลงบ่อพักมุมอาคาร x -7.10 → ท่อ Ø 200 ลอดลานหน้า')
-    storm = dict(ud_x=ud_x, front=front, pipe='รางระบายน้ำ ค.ส.ล. รูปตัวยู กว้าง 0.30 ม. ลึก 0.25-0.45 ม. ฝาตะแกรงเหล็ก ลาด 1:300 (ช่วงข้ามฐานราก: พื้นรางหล่อชนหลังฐานราก -0.25 โดยตรง ไม่มีคอนกรีตหยาบ) รอบด้านข้างและด้านหลัง (ด้านหลัง แนว x 17.50 พ้นตอม่อกริด B) ต่อท่อ PVC Ø 200 มม. ลอดทางเดินหน้า 2 จุด',
+    storm = dict(ud_x=ud_x, front=front, court=court, pipe='รางระบายน้ำ ค.ส.ล. รูปตัวยู กว้าง 0.30 ม. ลึก 0.25-0.45 ม. ฝาตะแกรงเหล็ก ลาด 1:300 (ช่วงข้ามฐานราก: พื้นรางหล่อชนหลังฐานราก -0.25 โดยตรง ไม่มีคอนกรีตหยาบ) รอบด้านข้างและด้านหลัง (ด้านหลัง แนว x 17.50 พ้นตอม่อกริด B) ต่อท่อ PVC Ø 200 มม. ลอดทางเดินหน้า 2 จุด',
                  cap_ls=round(cap, 1), Q_total=round(Qt, 1), outfall=P['site']['utilities']['drain'], ur=round(Qt / cap, 3))
     # vent: 4 group vents dia 50 collected under the mezz / above the ceilings into one header dia 100 (= building drain size, conservative),
     # out through wall B at vy, up the wall to >= 0.30 m above the low-roof parapet, >= 3.0 m (plan) from every condenser
@@ -197,6 +216,8 @@ def md(o):
           f"ฝนออกแบบ {o.get('rain_i', '')} มม./ชม. ช่องรับน้ำ Ø 100 รับ {o['rain'][0]['cap_out']} ล./วินาที", '',
           '| หลังคา | พื้นที่ | Q (ล./วินาที) | ท่อลง 100 มม. | q สูงสุดต่อท่อ | UR |', '|---|---|---|---|---|---|']
     for r in o['rain']: L.append(f"| {r['face']} | {r['A']} | {r['Q']} | {r['dp']} | {r['q_dp']} | {r['ur']} |")
+    c = o['storm']['court']
+    L += ['', f"คอร์ตทางเข้า: หลังคาลาดเข้าคอร์ต {c['A_roof']} ตร.ม. Q {c['Q_roof']} ล./วินาที รางขอบคอร์ต UR {c['ur_gutter']} ท่อลง Ø 100 UR {c['ur_dp']} / พื้นคอร์ต {c['A_floor']} ตร.ม. Q {c['Q_floor']} → บ่อพัก CP-C รวม {c['Q']} ล./วินาที ท่อ Ø 100 1:100 UR {c['lat']['ur']}"]
     L += ['', f"ท่อระบายน้ำฝนรอบอาคาร {o['storm']['pipe']} UR {o['storm']['ur']} / ท่อรวมหน้า Ø 200 UR {o['storm']['front']['ur']}", '']
     open(os.path.join(proj.CD, 'calc', 'SN_calc.md'), 'w').write('\n'.join(L))
 

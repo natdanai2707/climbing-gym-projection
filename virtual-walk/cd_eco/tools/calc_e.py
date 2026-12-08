@@ -16,15 +16,40 @@ R70 = {2.5: 8.87, 4: 5.52, 6: 3.69, 10: 2.19, 16: 1.38, 25: 0.870, 35: 0.627, 50
 XL = 0.08
 BRK = [10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 225, 250, 300, 350, 400, 500, 630]
 GND = [(35, 10), (50, 16), (95, 25), (185, 35), (300, 50), (500, 70)]       # main conductor <= mm2 -> ground mm2 (วสท. ตาราง 4-1)
-UF = {'HB': 0.55, 'PD': 0.60, 'DL': 0.55, 'DLX': 0.60, 'SF': 0.45}     # SF: single row at the deck edge, asymmetric distribution -> conservative UF
+UF = {'HB': 0.55, 'PD': 0.60, 'DL': 0.55, 'DLX': 0.60, 'SF': 0.30}     # SF: 13.6 x 2.75 m strip at +5.86 open on one side (RI about 0.4) -> UF 0.30
 MF = 0.80
 ROOM_FIX = {'R01': 'HB', 'R12': 'HB', 'R31': 'HB', 'R21': 'PD'}
 LUX_KEY = {'R01': 'climb', 'R02': 'store', 'R03': 'lobby', 'R04': 'corridor', 'R05': 'store', 'R06': 'store', 'R07': 'toilet', 'R08': 'office',
            'R09': 'toilet', 'R10': 'toilet', 'R11': 'toilet', 'R12': 'edge', 'R13': 'store', 'R21': 'cowork', 'R31': 'deck'}
 LEVEL_Z = {'ffl': 1.0, 'mezz': 4.2, 'deck': 6.3}
-RISE = {'HB': 10.5, 'PD': 5.0, 'SF': 5.0, 'DL': 3.0, 'DLX': 3.0, 'RP': 3.0}
 FALL_ZONE = 2.0      # bouldering impact zone in front of CW2 (m) [ASSUMED EN 12572-2; tenant wall maker to confirm]
-CW_CLEAR = 3.0       # no suspended fitting within 3.0 m (plan) of a climbing face taller than its mounting height   # mounting height above floor (m) for route length
+CW_CLEAR = 3.0       # no luminaire within 3.0 m (plan) of a climbing face a climber can reach it from: fitting z between wall base - 0.5 and wall top + CW_REACH
+CW_REACH = 3.0       # climber body + rope swing above the top hold (m) [ASSUMED]
+# mounting heights (absolute z, m) [ASSUMED rules, checked against the steel in structure/out_eco/layout.json]
+HB_HI = 12.50        # high bay under the high roof (rafter underside about +14.6)
+HB_LO = 6.50         # high bay under the low roof (rafter BH550 underside at the eave about +6.5)
+PD_ABOVE = 2.40      # pendant underside above the floor it serves
+EM_ABOVE = 2.50      # emergency luminaire on wall, above the floor it serves
+EX_ABOVE_HEAD = 0.15 # exit sign centre above the exit door head
+EX_DIR = 2.40        # directional sign above the floor
+RP_ABOVE = 2.00      # counter pendants above the floor
+FL_Z = 4.50          # CW1 floodlight on the grid-1 gable girts (below the deck level, outside the deck)
+HVLS = dict(r=2.75, z=9.50, clear=1.0)   # HVLS 5.5 m: blade plane +9.50 [ASSUMED tenant fan]; no high bay within r + 1.0 m (strobe / blade strike)
+
+def roof_under(P, x, y, top=False):
+    """Underside z of the lowest main rafter of the roof zone at plan x (rafters given A -> ridge, B side mirrored; conservative min)."""
+    zs = []; hi = y < P['levels']['zone_split_y'] - 4.5
+    for m in P['layout']['members']:
+        g = m.get('grp', '')
+        if not (g.startswith('MF_') and g.endswith('RAF')): continue
+        if (m['p0'][2] > 11.0) != hi: continue
+        (x0, _, z0), (x1, _, z1) = m['p0'], m['p1']
+        if abs(x1 - x0) < 1e-6: continue
+        h = P['layout']['sections'][m['sec']]['h'] / 1000.0
+        xm = x if x <= x1 else 2 * x1 - x
+        if not (min(x0, x1) - 0.6 <= xm <= max(x0, x1) + 0.6): continue
+        zs.append(z0 + (z1 - z0) * (xm - x0) / (x1 - x0) + (h / 2 if top else -h / 2))
+    return round(min(zs), 2)
 
 def grid_points(poly, n, margin=0.6):
     pg = Polygon(poly); x0, y0, x1, y1 = pg.bounds
@@ -78,7 +103,24 @@ def run():
     lights = []; rows = []
     deck = Polygon(rooms['R31']['poly'])
     zones = []
-    CW = {c['id']: c for c in P['tenant']['climbing_walls']}; cw1, cw2 = CW['CW1'], CW['CW2']
+    CW = {c['id']: c for c in P['tenant']['climbing_walls']}; cw1, cw2, cw3 = CW['CW1'], CW['CW2'], CW['CW3']
+    BDJ = [m for m in P['layout']['members'] if m.get('grp') == 'BD_J']
+    joists = sorted(round(m['p0'][0], 3) for m in BDJ)
+    j_under = round(min(m['p0'][2] for m in BDJ) - P['layout']['sections'][BDJ[0]['sec']]['h'] / 2000.0, 2)
+    rib_under = round(min(m['p0'][2] for m in P['layout']['members'] if m.get('grp') == 'RIB_X') - 0.075, 2)
+    def mount_z(t, rid, lvl, p):
+        z0 = LEVEL_Z.get(lvl, 1.0)
+        if t == 'HB': return HB_HI if p[1] < P['levels']['zone_split_y'] - 4.5 else HB_LO
+        if t == 'PD': return round(z0 + PD_ABOVE, 2)
+        if t == 'SF': return j_under
+        if t == 'FL': return FL_Z
+        if t == 'RP': return round(z0 + RP_ABOVE, 2)
+        if t == 'DLX': return rib_under
+        if rid == 'R01': return j_under                       # behind CW2: under the deck
+        h = rooms[rid].get('h'); return round(z0 + h, 2) if isinstance(h, (int, float)) else None
+    def cw_ok(p, z):
+        """True if a fitting at plan p, height z keeps CW_CLEAR from every climbing face it could be reached from."""
+        return all(LineString([c['a'], c['b']]).distance(Point(p)) >= CW_CLEAR for c in CW.values() if c['z'][0] - 0.5 <= z <= c['z'][1] + CW_REACH)
     for rid, r in rooms.items():
         t = ROOM_FIX.get(rid, 'DL')
         if rid == 'R01':          # high bays only outside the deck footprint; under the deck: surface fittings flush to the deck soffit (no pendants: CW2 bouldering volume)
@@ -93,42 +135,107 @@ def run():
         A = proj.poly_area(poly); lm = FX[t]['lm']
         n = max(1, math.ceil(lux * A / (lm * UF[t] * MF)))
         holes = [(st['centre'], st['r'] + 0.3) for st in P['stairs'] if 'centre' in st and r['level'] in (st['from'], st['to'])]
-        cw_lines = [LineString([c['a'], c['b']]) for c in CW.values() if c['z'][0] < LEVEL_Z.get(r['level'], 1.0) + 1.0 and c['z'][1] > LEVEL_Z.get(r['level'], 1.0) + RISE.get(t, 3.0)]
-        free = lambda p: all(math.hypot(p[0] - c[0], p[1] - c[1]) > rr for c, rr in holes) and (t != 'HB' or all(ln.distance(Point(p)) > CW_CLEAR for ln in cw_lines))
-        if t == 'SF':             # one row flush to the soffit, just inside the deck edge, beyond the CW2 fall zone
+        free = lambda p: all(math.hypot(p[0] - c[0], p[1] - c[1]) > rr for c, rr in holes) and (t not in ('HB', 'PD') or cw_ok(p, mount_z(t, rid, r['level'], p)))
+        if t == 'SF':             # one row flush to the soffit at the joist-bay centres, just inside the deck edge, beyond the CW2 fall zone
             x0, y0, x1, y1 = Polygon(poly).bounds; yr_ = round(y1 - 0.30, 2); assert yr_ - cw2['a'][1] > FALL_ZONE, 'SF row inside the fall zone'
-            pts = [(x0 + (i + 0.5) * (x1 - x0) / n, yr_) for i in range(n)]; sf_row = dict(y=yr_, fall_zone=[cw2['a'][1], round(cw2['a'][1] + FALL_ZONE, 2)], clear=round(yr_ - cw2['a'][1] - FALL_ZONE, 2))
+            bays = [round((a + b) / 2, 2) for a, b in zip(joists[:-1], joists[1:]) if x0 <= (a + b) / 2 <= x1]
+            per = math.ceil(n / len(bays)); off = [0.0] if per == 1 else [-0.45, 0.45] if per == 2 else None; assert off is not None, n
+            pts = [(bx + o, yr_) for bx in bays for o in off]
+            assert all(min(abs(p[0] - j) for j in joists) >= 0.35 for p in pts), 'SF on a joist'
+            sf_row = dict(y=yr_, fall_zone=[cw2['a'][1], round(cw2['a'][1] + FALL_ZONE, 2)], clear=round(yr_ - cw2['a'][1] - FALL_ZONE, 2), joists=joists, bays=bays,
+                          z=j_under, uf=UF['SF'], strip=[round(x1 - x0, 2), round(y1 - y0, 2)], n_req=n)
+        elif rid == 'R31':        # deck high bays: one row spread along the deck, at the first y that clears CW3 (and CW1) by CW_CLEAR, SP1 well kept clear
+            x0, y0, x1, y1 = Polygon(poly).bounds; xs_ = [round(x0 + (i + 0.5) * (x1 - x0) / n, 2) for i in range(n)]; yr_ = y0 + 0.5
+            while not all(free((x_, yr_)) for x_ in xs_): yr_ = round(yr_ + 0.05, 2); assert yr_ <= y1 - 0.4, 'deck HB: no row clears CW3'
+            yr_ = round(min(yr_ + 0.15, y1 - 0.5), 2)               # + 0.15 m setting-out tolerance beyond the 3.0 m line
+            pts = [(x_, yr_) for x_ in xs_]; assert all(free(p) for p in pts)
         elif n > 1:
             for extra in range(0, 12):
                 pts = [p for p in grid_points(poly, n + extra, margin=0.5 if A > 20 else 0.3) if free(p)]
                 if len(pts) >= n: break
             pts = pts[:n]
         else: pts = [proj.centroid(poly)]
+        if rid == 'R01' and t == 'HB':     # CW1 face (lanes y 70.1-76.5): 2 more high bays 3.0 m off the face, first y that clears CW1 + CW3, second 3.2 m on
+            xc = round(cw1['a'][0] - CW_CLEAR - 0.08, 2); yc = cw1['a'][1]
+            while not cw_ok((xc, yc), HB_HI): yc = round(yc + 0.05, 2)
+            cw1_hb = [(xc, yc), (xc, round(min(yc + 3.2, cw1['b'][1] - 0.7), 2))]
+            assert all(free(p) for p in cw1_hb); pts = list(pts) + cw1_hb
         n = len(pts); Eav = n * lm * UF[t] * MF / A
         owner = r['owner'] if t in ('HB', 'PD', 'SF') or r['owner'] != 'L' else 'L'
         rows.append(dict(room=rid, name=r['name'] + sfx, area=round(A, 1), type=t, lux=lux, n=n, E=round(Eav), W=n * FX[t]['W'], owner=owner, level=r['level']))
-        for p in pts: lights.append(dict(type=t, at=[round(p[0], 2), round(p[1], 2)], room=rid, level=r['level'], owner=owner))
+        for p in pts: lights.append(dict(type=t, at=[round(p[0], 2), round(p[1], 2)], room=rid, level=r['level'], owner=owner, z=mount_z(t, rid, r['level'], p)))
+        if rid == 'R01' and t == 'HB':     # CW1 floodlight: wall-mounted on the gable girts at grid 1, below the deck level, aimed at the lower CW1 lanes
+            fp = (cw1_hb[0][0], round(P['gy']['1'] + 0.15, 2)); assert cw_ok(fp, FL_Z)
+            lights.append(dict(type='FL', at=list(fp), room='R01', level='ffl', owner=owner, z=FL_Z, aim=[cw1['a'][0], 71.0, 6.0]))
+            # vertical illuminance on the CW1 face (normal -x): HB cosine law I = lm/pi cos(g); FL uniform 60 deg cone (85 % of lm in the beam); MF 0.8
+            def ev(q):
+                e = 0.0
+                for l in lights:
+                    if l['room'] != 'R01' or l['type'] not in ('HB', 'FL'): continue
+                    d = np.array([q[0] - l['at'][0], q[1] - l['at'][1], q[2] - l['z']]); dist = np.linalg.norm(d)
+                    if d[0] <= 0: continue
+                    cw_ = d[0] / dist
+                    if l['type'] == 'HB': I = FX['HB']['lm'] / math.pi * (-d[2] / dist) if d[2] < 0 else 0.0
+                    else:
+                        a = np.array(l['aim']) - np.array(l['at'] + [l['z']]); ang = math.degrees(math.acos(max(-1.0, min(1.0, np.dot(a, d) / np.linalg.norm(a) / dist))))
+                        I = FX['FL']['lm'] * 0.85 / (2 * math.pi * (1 - math.cos(math.radians(30)))) if ang <= 30 else 0.0
+                    e += I * cw_ / dist ** 2 * MF
+                return e
+            lanes = [70.1, 71.7, 73.3, 74.9, 76.5]; zs_ = [2.0, 4.5, 7.0, 9.5, 12.0]
+            grid_ = [[round(ev((cw1['a'][0], y_, z_))) for z_ in zs_] for y_ in lanes]
+            cw1_ev = dict(lanes=lanes, z=zs_, Ev=grid_, avg=round(float(np.mean(grid_))), min=int(np.min(grid_)), target=E['lux_target']['climb_face'], hb=[list(p) for p in cw1_hb], fl=list(fp))
+            assert cw1_ev['avg'] >= cw1_ev['target'], cw1_ev
+            rows.append(dict(room=rid, name='หน้าผนัง CW1 (Ev แนวตั้ง)', area=0.0, type='FL', lux=cw1_ev['target'], n=1, E=cw1_ev['avg'], W=FX['FL']['W'], owner=owner, level='ffl'))
     # exterior walkway downlights under the ribbon: 50 lux on x -4.00..-1.97
     wk = P['site']['walkway']['box']; A = (wk[2] - wk[0]) * (wk[3] - wk[1]); t = 'DLX'
     n = math.ceil(E['lux_target']['walkway'] * A / (FX[t]['lm'] * UF[t] * MF)); xs = (wk[0] + wk[2]) / 2
     ys = [wk[1] + (i + 0.5) * (wk[3] - wk[1]) / n for i in range(n)]
-    for y in ys: lights.append(dict(type=t, at=[round(xs, 2), round(y, 2)], room='EXT', level='ffl', owner='L'))
+    for y in ys: lights.append(dict(type=t, at=[round(xs, 2), round(y, 2)], room='EXT', level='ffl', owner='L', z=rib_under))
     rows.append(dict(room='EXT', name='ทางเดินหน้าอาคาร (ใต้ริบบิ้น)', area=round(A, 1), type=t, lux=E['lux_target']['walkway'], n=n,
                      E=round(n * FX[t]['lm'] * UF[t] * MF / A), W=n * FX[t]['W'], owner='L', level='ffl'))
     # tenant reception pendants / track (G): counter is tenant work, show 3 RP points at the counter zone + 4 TR in lobby retail
-    for i in range(3): lights.append(dict(type='RP', at=[3.0, round(91.2 + i * 1.0, 2)], room='R03', level='ffl', owner='G'))
+    for i in range(3): lights.append(dict(type='RP', at=[3.0, round(91.2 + i * 1.0, 2)], room='R03', level='ffl', owner='G', z=mount_z('RP', 'R03', 'ffl', None)))
     # emergency lights (2 h battery, MR 39 ข้อ 7/17): egress path <= 12 m spacing + each toilet room + EE + stairs
-    em = [(-1.2, 72.0), (-1.2, 80.0), (-1.2, 87.5), (-1.2, 93.0), (-1.2, 100.5), (-1.2, 108.0), (-1.2, 115.5),
+    em = [(-1.85, 72.0), (-1.85, 80.0), (-1.85, 87.5), (-1.85, 93.0), (-1.85, 100.5), (-1.85, 108.0), (-1.85, 115.5),     # front wall: glass line x -1.97, unit on the mullion
           (6.0, 76.0), (12.0, 80.0), (16.2, 79.0), (9.6, 90.0), (9.6, 96.5), (7.4, 89.1), (11.2, 92.0), (11.2, 98.5), (13.8, 105.0),
           (6.0, 105.0), (6.0, 112.0), (12.0, 115.5), (3.8, 95.0)]
     em_m = [(7.0, 90.0), (14.0, 90.0), (12.0, 96.0), (14.0, 100.8), (4.0, 96.5)]
     em_d = [(0.5, 72.0), (6.0, 71.0), (11.0, 71.0)]
     EM = [dict(at=list(p), level='ffl') for p in em] + [dict(at=list(p), level='mezz') for p in em_m] + [dict(at=list(p), level='deck') for p in em_d]
+    for e in EM: e['z'] = round(LEVEL_Z[e['level']] + EM_ABOVE, 2)
     # exit signs: above the two exits + directional at the corridor / mezz / deck stair heads
     EX = [dict(at=[-1.85, 94.6], level='ffl', kind='ทางออก', dir='-'), dict(at=[-1.85, 111.75], level='ffl', kind='ทางออก', dir='-'),
           dict(at=[9.6, 93.5], level='ffl', kind='ลูกศร', dir='ไป D01', to=[9.6, 96.0]), dict(at=[6.0, 80.0], level='ffl', kind='ลูกศร', dir='ไป D01', to=[6.0, 94.6]),
           dict(at=[8.0, 112.0], level='ffl', kind='ลูกศร', dir='ไป D02', to=[-1.85, 112.0]), dict(at=[4.3, 97.0], level='mezz', kind='ลูกศร', dir='ลง SP2', to=[2.0, 96.8]),
           dict(at=[0.8, 73.0], level='deck', kind='ลูกศร', dir='ลง SP1', to=[0.0, 74.3]), dict(at=[13.8, 103.5], level='ffl', kind='ลูกศร', dir='ไป D11 → R10', to=[13.8, 100.0])]
+    OP = {o['tag']: o for o in P['openings']}
+    for e in EX:
+        dr = [o for o in ('D01', 'D02') if e['kind'] == 'ทางออก' and abs(OP[o]['at'][1] - e['at'][1]) < 0.3]
+        e['z'] = round(LEVEL_Z['ffl'] + OP[dr[0]]['h'] + EX_ABOVE_HEAD, 2) if dr else round(LEVEL_Z[e['level']] + EX_DIR, 2); e['door'] = dr[0] if dr else ''
+    # mounting-height table (E-001) + checks: high bays / pendants under the rafters, pendants >= 2.40 above the floor, HVLS strobe / strike clearance
+    mtab = {}
+    for l in lights:
+        if l['z'] is None: continue
+        k = (l['type'], l['room']); fz = LEVEL_Z.get(l['level'], 1.0)
+        if l['type'] in ('HB', 'PD'):
+            ru = roof_under(P, l['at'][0], l['at'][1])            # HB: body below the rafter flange; PD: hung between rafters from the purlins (rafter top) with >= 0.40 m drop
+            assert (l['z'] <= ru - 0.10) if l['type'] == 'HB' else (l['z'] <= roof_under(P, l['at'][0], l['at'][1], top=True) - 0.40), (l, ru); l['roof_under'] = ru
+        v = mtab.setdefault(k, dict(type=l['type'], room=l['room'], level=l['level'], z=l['z'], above=0.0, n=0, roof_under=[]))
+        v['n'] += 1; v['z'] = min(v['z'], l['z']); v['above'] = round(v['z'] - fz, 2)
+        if 'roof_under' in l: v['roof_under'].append(l['roof_under'])
+    for v in mtab.values(): v['roof_under'] = min(v['roof_under']) if v['roof_under'] else None
+    assert all(v['above'] >= PD_ABOVE for v in mtab.values() if v['type'] == 'PD')
+    assert all(v['z'] <= HB_LO for v in mtab.values() if v['type'] == 'HB' and v['room'] == 'R12')
+    hv = next(o for o in E['other_loads'] if o['id'] == 'HVLS')
+    hv_d = min(math.hypot(l['at'][0] - hv['at'][0], l['at'][1] - hv['at'][1]) for l in lights if l['type'] == 'HB' and l['level'] == 'ffl')
+    deck_r = Polygon(rooms['R31']['poly']).distance(Point(hv['at']))
+    hvls = dict(at=hv['at'], r=HVLS['r'], z=HVLS['z'], hb_min=round(hv_d, 2), hb_req=HVLS['r'] + HVLS['clear'], deck_gap=round(deck_r - HVLS['r'], 2), above_deck=round(HVLS['z'] - LEVEL_Z['deck'], 2), roof_under=roof_under(P, *hv['at']))
+    assert hvls['hb_min'] >= hvls['hb_req'] and hvls['above_deck'] >= 3.05 and HVLS['z'] < hvls['roof_under'] - 1.0, hvls
+    ORD = ['HB', 'PD', 'SF', 'FL', 'DL', 'DLX', 'RP']
+    mounts = sorted(mtab.values(), key=lambda v: (ORD.index(v['type']) if v['type'] in ORD else 9, v['room']))
+    mounts += [dict(type='EM', room=lv, level=lv, z=round(LEVEL_Z[lv] + EM_ABOVE, 2), above=EM_ABOVE, n=sum(1 for e in EM if e['level'] == lv), roof_under=None) for lv in ('ffl', 'mezz', 'deck')]
+    mounts += [dict(type='EX', room=e['door'], level='ffl', z=e['z'], above=round(e['z'] - 1.0, 2), n=1, roof_under=None) for e in EX if e['door']]
+    mounts += [dict(type='EX', room='ลูกศร', level='ffl', z=round(1.0 + EX_DIR, 2), above=EX_DIR, n=sum(1 for e in EX if not e['door']), roof_under=None)]
     # extinguishers: 4 kg dry chemical (ABC) <= 45 m apart, >= 1 per floor, top <= 1.50 m (MR 39 ข้อ 3); CO2 5 lb outside the electrical room
     FE = [dict(at=[-1.6, 92.2], level='ffl', kind='ABC 4 กก.'), dict(at=[-1.6, 110.5], level='ffl', kind='ABC 4 กก.'),
           dict(at=[-1.6, 70.0], level='ffl', kind='ABC 4 กก.'), dict(at=[16.5, 78.0], level='ffl', kind='ABC 4 กก.'),
@@ -157,20 +264,21 @@ def run():
     assert sum(k for _, k in common) == oc['common']['n']
     # ---- circuits
     circuits = []
-    def add(db, desc, kw, phase, owner, n=0, kind='L', pts=None, rise=3.0):
-        circuits.append(dict(db=db, desc=desc, kw=round(kw, 3), phase=phase, owner=owner, n=n, kind=kind, pts=[list(p) for p in (pts or [])], rise=rise))
+    def add(db, desc, kw, phase, owner, n=0, kind='L', pts=None, rise=3.0, room=None):
+        circuits.append(dict(db=db, desc=desc, kw=round(kw, 3), phase=phase, owner=owner, n=n, kind=kind, pts=[list(p) for p in (pts or [])], rise=rise, room=room))
     by = {}
     for l in lights: by.setdefault((l['room'], l['type']), []).append(l)
     DBMAP = {'G': 'DB-G', 'E': 'DB-E', 'L': 'DB-L'}
     CTRL = {'CT': 'CT ตู้', 'PC': 'PC ตู้', 'SW': 'สวิตช์ห้อง'}
     def ctrl_of(rid, t):   # CT = contactor + 24 h timer + auto/off/manual selector in the DB; PC = photocell + timer; SW = room switch at the door
-        return 'SW' if t == 'RP' else 'CT' if (t in ('HB', 'SF') or rid in ('R03', 'R04')) else 'PC' if t == 'DLX' else 'SW'
+        return 'SW' if t == 'RP' else 'CT' if (t in ('HB', 'SF', 'FL') or rid in ('R03', 'R04')) else 'PC' if t == 'DLX' else 'SW'
     for (rid, t), ls in sorted(by.items()):
         W = FX[t]['W']; per = max(1, int(1500 // W)); own = ls[0]['owner']
         db = DBMAP[own] if rid not in ('R21',) else 'DB-L'
+        nck = math.ceil(len(ls) / per); per = math.ceil(len(ls) / nck)        # balanced groups, each <= 1.5 kW
         for i in range(0, len(ls), per):
             grp = ls[i:i + per]
-            add(db, f"แสงสว่าง {rid} {t} x{len(grp)} ({CTRL[ctrl_of(rid, t)]})", len(grp) * W / 1000, 1, own, len(grp), 'L', [g['at'] for g in grp], RISE.get(t, 3.0) + LEVEL_Z.get(grp[0]['level'], 1.0) - 1.0)
+            add(db, f"แสงสว่าง {rid} {t} x{len(grp)} ({CTRL[ctrl_of(rid, t)]})", len(grp) * W / 1000, 1, own, len(grp), 'L', [g['at'] for g in grp], max((g['z'] or 4.0) for g in grp) - 1.0, room=rid)
             for g in grp: g['ckt'] = len(circuits)
             circuits[-1]['ctrl'] = ctrl_of(rid, t)
     # room switches (+1.20, latch side, 0.20 m from the door frame) for SW circuits; CT / PC groups have no room switch
@@ -210,7 +318,7 @@ def run():
     for (own, rid), os_ in sorted(ob.items()):
         for i in range(0, len(os_), 8):
             grp = os_[i:i + 8]
-            add(DBMAP[own] if rid != 'R12' else 'DB-E', f"เต้ารับ {rid} x{len(grp)}", len(grp) * 0.18, 1, own, len(grp), 'R', [g['at'] for g in grp], 3.0 + LEVEL_Z.get(grp[0]['level'], 1.0) - 1.0)
+            add(DBMAP[own] if rid != 'R12' else 'DB-E', f"เต้ารับ {rid} x{len(grp)}", len(grp) * 0.18, 1, own, len(grp), 'R', [g['at'] for g in grp], 3.0 + LEVEL_Z.get(grp[0]['level'], 1.0) - 1.0, room=rid)
             for g in grp: g['ckt'] = len(circuits)
     loads = []
     snp = os.path.join(proj.CD, 'calc', 'SN_calc.json')
@@ -237,7 +345,8 @@ def run():
         mn = 2.5 if c['kind'] in ('L', 'EM') else 4 if c['kind'] in ('R', 'M') else 4
         brk = 16 if c['kind'] in ('L', 'EM') else 20 if c['kind'] in ('R', 'M') else max(20, brk_for(I * 1.25, 630))
         c.update(I=round(I, 1), brk=brk, poles=3 if c['phase'] == 3 else 1)
-        c['rcd'] = 30 if (c['kind'] in ('R', 'AC') or 'ถังบำบัด' in c['desc'] or 'EXT' in c['desc'] or 'ปั๊ม' in c['desc'] or 'flap gate' in c['desc']) else 0   # outlets, outdoor loads: RCBO 30 mA
+        c['wet'] = (c['kind'] == 'L' and LUX_KEY.get(c.get('room')) == 'toilet') or (c['kind'] == 'M' and 'ห้องน้ำ' in c['desc'])      # lighting in toilet / shower rooms, toilet exhaust fans
+        c['rcd'] = 30 if (c['kind'] in ('R', 'AC') or c['wet'] or 'ถังบำบัด' in c['desc'] or 'EXT' in c['desc'] or 'ปั๊ม' in c['desc'] or 'flap gate' in c['desc']) else 0   # outlets, wet rooms, outdoor loads: RCBO 30 mA
         c['rcd_type'] = ('B' if (c['kind'] == 'AC' or 'แรงดันคงที่' in c['desc'] or 'ปั๊มน้ำดี' in c['desc']) else 'A') if c['rcd'] else ''   # inverter AC / VFD pump: Type B, others Type A
         if c['owner'] == 'E': c['owner'] = 'L'
     # assign phases (balance) and group per DB
@@ -312,7 +421,15 @@ def run():
                provided='ใช้ชิ้นส่วนธรรมชาติตาม วสท./IEC 62305-3: หลังคาเหล็ก + โครงเหล็กเป็นตัวนำลง ตัวนำลง = เสาโครงหลักแนว A B 16 ต้น + เสา wind post หน้าจั่ว 4 ต้น (ระยะห่างสูงสุด 10.4 ม. ≤ 15 ม. LPL III IEC 62305-3) / ตัวนำวงแหวนทองแดงเปลือย 50 ตร.มม. วางท้องคานคอดิน GB2 รอบอาคาร (ตัวนำต่อประสาน ต่อเหล็กเสริมทุกฐานด้วย exothermic) / หลักดิน 4 แท่งนอกแนวฐานราก ระหว่างกริด (ด้านหน้า x -6.20 ห่างท่อรวมน้ำฝน ≥ 0.8 ม. / ด้านหลัง x 19.50 ห่างแท่นคอยล์ร้อนแอร์ ≥ 1.0 ม.) สายต่อ 50 ตร.มม. ฝัง -0.40 ตั้งฉากเข้า GB2 / ความต้านทานรวม ≤ 10 Ω วัดก่อนกลบ ถ้าเกินเพิ่มหลักดิน / SPD Type 1+2 ที่ MDB (ราคาต่ำ ป้องกันความเสียหายจากฟ้าผ่าตรง)',
                cols=[[gx_, y_] for gx_ in (-4.84, 16.86) for y_ in (67.75, 74.65, 81.55, 88.45, 97.45, 104.05, 110.65, 117.25)] + [[x_, y_] for x_ in (5.60, 9.62) for y_ in (67.75, 117.25)],
                ring=[[-4.84, 67.75], [16.86, 67.75], [16.86, 117.25], [-4.84, 117.25]], rods=rods, rod_clear=rod_clear, pad=AC_PAD, R_target=10)
-    out = dict(lighting=rows, lights=lights, switches=switches, sf_row=sf_row, EM=EM, EX=EX, FE=FE, fe_max_dist=round(worst, 1), outlets=outlets, circuits=circuits, feeders=feeders, loads=loads,
+    # SPD Type 1+2 at the MDB: backup overcurrent device as the SPD maker's datasheet (typ. gG 125 A for Iimp 12.5 kA/pole) [ASSUMED]
+    spd = dict(type='T1+2', iimp=12.5, backup='ฟิวส์ gG 125 A 3P (ฐานฟิวส์ NH00)', backup_A=125, gnd=16, note='ขนาดฟิวส์สำรองตาม datasheet ผู้ผลิต SPD [ASSUMED]')
+    assert spd['backup_A'] < main_brk
+    # AC circuits to the isolators at x 18.0 cross the rear U-drain (x ud +-0.25): IMC sleeves under the drain base
+    ud_x = SNc['storm']['ud_x'] if SNc else 17.50; site = P['levels']['site']['z']
+    ud_base = round(site - 0.45 - 0.10, 2)                  # drain 0.25-0.45 deep + 0.10 base slab (SN calc)
+    acc = [c for c in circuits if c['kind'] == 'AC']
+    ud_sleeve = dict(x=[round(ud_x - 0.25, 2), round(ud_x + 0.25, 2)], base=ud_base, crown=round(ud_base - 0.15, 2), n=len(acc), cable=max(c['cable'] for c in acc), L=round(0.50 + 2 * 0.60, 2))
+    out = dict(lighting=rows, spd=spd, ud_sleeve=ud_sleeve, lights=lights, switches=switches, sf_row=sf_row, cw1_ev=cw1_ev, mounts=mounts, hvls=hvls, cw_rule=dict(clear=CW_CLEAR, reach=CW_REACH), EM=EM, EX=EX, FE=FE, fe_max_dist=round(worst, 1), outlets=outlets, circuits=circuits, feeders=feeders, loads=loads,
                service=svc, vd_total=round(vd_tot, 2), grounding=grounding, lps=lps, ac=E['ac_points'],
                mdb=dict(at=[6.6, 89.1], name='MDB', desc='ตู้ควบคุมไฟฟ้าหลัก + มิเตอร์ย่อย M-L / M-G / M-E'))
     os.makedirs(os.path.join(proj.CD, 'calc'), exist_ok=True)

@@ -26,7 +26,8 @@ def notes(s, x, y, lines, w=None, h=2.0):
 def a101(P):
     s = Sheet('A-101', 'ผังพื้นชั้นล่าง', 'A', '1:200')
     V = D.plan_view(s, 200, oy=250, x_top=-7.6)
-    D.plan_base(s, V, 'ffl', P, rooms=False)
+    Pt = dict(P); Pt['openings'] = [dict(o, tag_d=-0.95) if o['tag'] == 'D07' else o for o in P['openings']]   # D07 tag on the R09 side, clear of D05
+    D.plan_base(s, V, 'ffl', Pt, rooms=False)
     SMALL = ('R09', 'R10', 'R11')                       # wet rooms full of fixtures: code only at a clear spot, names in A-702
     Pr = dict(P); Pr['rooms'] = [r for r in P['rooms'] if r['id'] not in SMALL]; D.room_labels(s, V, 'ffl', Pr)
     for rid, p in (('R09', (12.05, 89.55)), ('R10', (11.25, 100.9)), ('R11', (14.72, 107.4))):
@@ -52,6 +53,8 @@ def a101(P):
     s.callout(V.P((7.6, 87.4)), 'A', 'A-401'); s.callout(V.P((3.6, 98.6)), '2', 'A-501'); s.callout(V.P((11.0, 106.0)), 'B', 'A-402')
     s.callout(V.P((-0.5, 78.4)), '1', 'A-501'); s.callout(V.P((-3.0, 108.0)), '1', 'A-502')
     tagc(s, V.P((-0.9, 97.6)), 'WG3', 'glazing')
+    for p0, p1, tg in (((-1.97, 106.5), (-0.6, 107.6), 'WG1'), ((12.2, 67.58), (12.2, 69.4), 'WG2'), ((2.0, 117.63), (2.0, 115.9), 'WG2')):   # glazing tags with leaders (A-701 / A-202)
+        q0, q1 = V.P(p0), V.P(p1); s.line(q0, q1, 'THIN'); tagc(s, q1, tg, 'glazing')
     q = V.P((9.7, 99.7)); s.text(q[0], q[1], 'ขอบ R21 เหนือ', 2.0, ha='c', va='m', mask=True, kind='note')
     D.elev_marks(s, V)
     D.x_chain(s, V, 118.2, [-4.99, -4.00, -1.97, 6.26, 8.56, 10.66, 16.81, 17.01], off=10.0, chain='xA101')
@@ -94,7 +97,7 @@ def a102(P):
         if abs(a[0] - 16.81) < 0.01 and abs(b[0] - 16.81) < 0.01: continue
         s.line(V.P(a), V.P(b), 'MED')
     guard_lines(s, V, P, 5.0, 5.6, add=GR_ADD)
-    q = V.P((6.4, 98.1)); s.text(q[0], q[1], 'GR1 เพิ่มขอบกริด 5 (S-401 GR1-5)', 2.0, ha='c', va='m', mask=True, kind='note')
+    q = V.P((4.6, 97.45)); leader(s, q, (q[0] + 7, q[1] + 4), 'GR1 เพิ่มขอบกริด 5 (S-401 GR1-5)', mask=True)
     q = V.P((1.3, 99.4)); s.text(q[0], q[1], 'SP2 ขึ้นถึง (ช่องเปิดราว)', 2.0, ha='c', va='m', mask=True, kind='note')
     q = V.P((7.0, 91.5)); s.text(q[0], q[1], 'ราวกันตก GR1 (A-501)', 2.0, ha='c', va='m', mask=True, kind='note')
     D.level_mark(s, V.P((14.5, 90.0)), 'FFL ' + lv(P['levels']['mezz']['z']))
@@ -115,12 +118,14 @@ def a102(P):
         if abs(a[1] - 68.10) < 0.01 and abs(b[1] - 68.10) < 0.01: continue
         s.line(V2.P(a), V2.P(b), 'MED')
     guard_lines(s, V2, P, 6.9, 7.4, add=GR_DECK)
-    q = V2.P((1.4, 70.6)); s.text(q[0], q[1], 'SP1 ขึ้นถึง: แผ่นเหล็กลายกันลื่น 6 มม. ปิดช่อง 0.15 ม.', 2.0, ha='c', va='m', mask=True, kind='note')
     D.level_mark(s, V2.P((9.0, 72.5)), 'ลาน ' + lv(P['levels']['deck']['z']))
     cw = P['tenant']['climbing_walls'][2]; V2.line(tuple(cw['a']), tuple(cw['b']), 'BYOWNER')
-    q = V2.P((3.0, 72.4)); s.text(q[0], q[1], 'ผนังปีนผา CW3 (งานบริษัทยิม)', 2.0, ha='c', va='m', mask=True, kind='note')
-    q = V2.P((6.0, 72.4)); s.text(q[0], q[1], 'เบาะรองตก (งานบริษัทยิม)', 2.0, ha='c', va='m', mask=True, kind='note')
+    pc = (2.6, cw['a'][1] + (cw['b'][1] - cw['a'][1]) * (2.6 - cw['a'][0]) / (cw['b'][0] - cw['a'][0])); q = V2.P(pc); qt = V2.P((2.6, 71.0))
+    s.line(q, qt, 'THIN'); s.circle(q, 0.5, 'THIN', fillc='#000'); s.mtext(qt[0] + 1.0, qt[1] + 2.2, ['ผนังปีนผา CW3', '(งานบริษัทยิม)'], 2.0, lh=2.4, kind='note', mask=True)
+    q = V2.P((8.0, 72.0)); s.text(q[0], q[1], 'เบาะรองตก (งานบริษัทยิม)', 2.0, ha='c', va='m', mask=True, kind='note')
     s.clip = None
+    q = V2.P((-0.3, 74.05)); qt = V2.P((5.2, 75.6)); s.line(q, qt, 'THIN'); s.circle(q, 0.5, 'THIN', fillc='#000')
+    s.mtext(qt[0] + 1.0, qt[1] + 1.0, ['SP1 ขึ้นถึง:', 'แผ่นเหล็กลายกันลื่น', '6 มม. ปิดช่อง 0.15 ม.'], 2.0, lh=2.4, kind='note', mask=True)
     for a_, b_ in zip([67.75, 68.10, 74.05], [68.10, 74.05, 74.65]): s.dim(V2.P((-2.0, a_)), V2.P((-2.0, b_)), 8.0, value=b_ - a_, chain='a102y2', h=2.0)
     s.dim(V2.P((-2.0, 67.75)), V2.P((-2.0, 74.65)), 14.0, value=74.65 - 67.75, chain='a102y2_total', h=2.0)
     s.dim(V2.P((-1.40, 66.6)), V2.P((12.20, 66.6)), -4.0, value=13.60, chain='a102x2', h=2.0)
@@ -165,7 +170,7 @@ def a103(P):
         V.line((b[0], b[1]), (b[2], b[3]), 'XTHIN'); V.line((b[0], b[3]), (b[2], b[1]), 'XTHIN')
     c = R['court']['box']; V.pline([(c[0], c[1]), (c[2], c[1]), (c[2], c[3]), (c[0], c[3])], 'MED', True)
     V.line((c[0], c[1]), (c[2], c[3]), 'THIN'); V.line((c[0], c[3]), (c[2], c[1]), 'THIN')
-    q = V.P((-3.4, 96.8)); s.text(q[0], q[1], 'คอร์ตเปิดโล่ง', 2.0, ha='c', va='m', mask=True, kind='note')
+    q = V.P((-3.2, 93.0)); s.text(q[0], q[1], 'คอร์ตเปิดโล่ง', 2.0, ha='c', va='m', mask=True, kind='note')
     for r in P['SN']['rain']:
         for p in r['dps']:
             q = V.P(tuple(p)); s.circle(q, 1.2, 'MED')
@@ -175,9 +180,21 @@ def a103(P):
             a = V.P((r['x'] - out * 0.15, yy - 0.4)); b = V.P((r['x'] + out * 0.45, yy + 0.4))
             s.rect(min(a[0], b[0]), min(a[1], b[1]), abs(b[0] - a[0]), abs(b[1] - a[1]), 'MED', fillc='#000')
             q = V.P((r['x'] + out * 1.35, yy)); s.text(q[0], q[1], 'OF', 2.0, ha='c', va='m', mask=True, kind='note')
+        for yy in r['rwh']:                               # rainwater head on the gutter side wall + overflow pipe to PL1
+            a = V.P((-4.99 + 0.05, yy - 0.4)); b = V.P((-4.99 + 0.55, yy + 0.4))
+            s.rect(min(a[0], b[0]), min(a[1], b[1]), abs(b[0] - a[0]), abs(b[1] - a[1]), 'MED')
+            q = V.P((RWH_X, yy)); s.circle(q, 0.7, 'THIN', fillc='#000')
+            q = V.P((r['x'] - 1.35, yy)); s.text(q[0], q[1], 'RWH', 2.0, ha='c', va='m', mask=True, kind='note')
+    ct = P['SN']['storm']['court']                       # court-edge gutter on x -1.97 (roof falls into the court) + DP-C at the y 90.40 corner
+    c = R['court']['box']; _guard_band(V, (c[2] + 0.08, c[1]), (c[2] + 0.08, c[3]))
+    q = V.P(tuple(ct['dp'])); s.circle(q, 1.2, 'MED')
+    for yw in (c[1], c[3]): _guard_band(V, (c[0], yw), (c[2], yw))   # WG4 court side glazing (A-701 note 6)
+    q = V.P((-3.4, c[3])); q2 = V.P((-3.4, c[3] + 2.2)); s.line(q, (q2[0], q2[1]), 'THIN'); tagc(s, q2, 'WG4', 'glazing')
+    q = V.P((-3.4, c[1])); q2 = V.P((-3.4, c[1] - 2.2)); s.line(q, (q2[0], q2[1]), 'THIN'); tagc(s, q2, 'WG4', 'glazing')
+    q = V.P((c[2] + 0.08, 93.0)); leader(s, q, (q[0] + 6, q[1] - 8.5), 'รางขอบคอร์ต 150 x 100 ลาดไป DP-C Ø 100 (A-601 D8, SN-103)', mask=True)
     s.view_title(26, 104, 'ผังหลังคา', '1:200', num='1'); s.north(330, 100, ang=-90); s.scale_bar(26, 92, 200)
     notes(s, 140, 104, ['หมายเหตุ', '1. ' + R['sheet'], '2. skylight 14 แถบ (กากบาท): ' + R['skylight']['spec'], '3. ' + R['gutter'] + ' ท่อลง (วงกลม) ดู SN-103',
-                        '4. ' + R['parapet_cap'] + ' / flashing รอบ skylight ดู A-601 D3 / ขอบหลังคาชนผนังต่างระดับแนวเสา 4 และ parapet หน้าจั่วแนว 1 / 8: side flashing + counter flashing ดู A-601 D6 / ครอบสัน ดู A-601 D7 / รางน้ำ บ่อรับน้ำ ฐานรองราง ดู A-601 D1 / ขอบช่องเปิดลานกลาง y 90.40-95.60: รางน้ำ COLORBOND กว้าง 150 ด้านที่หลังคาลาดเข้า ท่อลง Ø 100 ลงบ่อพักในลาน ด้านอื่นพับครอบ flashing', '5. ผนังช่วงต่างระดับแนวเสา 4 COLORBOND 0.47 มม. จากหลังคาต่ำถึง +16.40', '6. OF (สี่เหลี่ยมทึบ) = ช่องน้ำล้น 150 x 100 มม. ผ่าน parapet รวม ' + str(sum(len(v) for v in OF_LOC.values())) + ' ช่อง ท้องช่องสูงกว่าพื้นราง 50 มม. รับฝน ' + str(P['sanitary']['rain']['intensity_mm_h']) + ' มม./ชม. เต็มอัตรากรณีท่อลงตัน ดู A-601 D1 D5 และตาราง OF'], w=200)
+                        '4. ' + R['parapet_cap'] + ' / flashing รอบ skylight ดู A-601 D3 / ขอบหลังคาชนผนังต่างระดับแนวเสา 4 และ parapet หน้าจั่วแนว 1 / 8: side flashing + counter flashing ดู A-601 D6 / ครอบสัน ดู A-601 D7 / รางน้ำ บ่อรับน้ำ ฐานรองราง ดู A-601 D1 / ขอบช่องเปิดคอร์ต y 90.40-95.60: ด้าน x -1.97 (หลังคาลาดเข้า) รางน้ำ COLORBOND 150 x 100 ลาด 1:200 ไปมุม y 90.40 ท่อลง DP-C Ø 100 ลงบ่อพัก CP-C ในพื้นคอร์ต ต่อท่อรวมหน้า (A-601 D8 / SN-103) ด้าน y 90.40 / 95.60 (ขนานแนวลาด) และด้านหน้า x -4.99 พับครอบ flashing ขึ้นกรอบ WG4 / WG2', '5. ผนังช่วงต่างระดับแนวเสา 4 COLORBOND 0.47 มม. จากหลังคาต่ำถึง +16.40', '6. OF (สี่เหลี่ยมทึบ) = ช่องน้ำล้น 150 x 100 มม. ผ่าน parapet รวม ' + str(sum(len(v) for v in OF_LOC.values())) + ' ช่อง + RWH (สี่เหลี่ยมโปร่ง + จุดท่อลง) ' + str(sum(len(v) for v in OF_RWH.values())) + ' จุด ข้างทางลาด RP1 ท่อ Ø 100 ลงกระบะ PL1 ที่ x -4.60 / ท่อพ่นแนว A อยู่เหนือกระบะต้นไม้เท่านั้น / ท้องช่องสูงกว่าพื้นราง 50 มม. รับฝน ' + str(P['sanitary']['rain']['intensity_mm_h']) + ' มม./ชม. เต็มอัตรากรณีท่อลงตัน ดู A-601 D1 D5 และตาราง OF'], w=200)
     s.ref('SN-103'); s.ref('A-601')
     return s
 
@@ -306,7 +323,10 @@ def a201(P):
     q = V.P((-5.29, 110.65, 5.6)); leader(s, q, (q[0] - 8, q[1] + 4), 'DP Ø 100 (SN-103)', ha='r', mask=True)
     tagc(s, V.P((-4.99, 101.0, 2.3)), 'WG1', 'glazing'); tagc(s, V.P((-4.99, 93.0, 5.8)), 'WG2', 'glazing')
     pa, pb = V.P((-4.99, 95.50, 4.20)), V.P((-4.99, 95.50, 7.40)); s.dim(pa, pb, -3.0, value=3.20)
-    q = V.P((-4.99, 97.9, 7.0)); tagc(s, q, 'WG4', 'glazing'); s.line((q[0] + 3.0, q[1]), V.P((-4.99, 95.50, 7.0)), 'THIN')
+    for yw, dy in ((95.60, 1.7), (90.40, -1.1)):          # WG4: court side glazing y 90.40 / 95.60 seen edge-on, sill +4.20 head +8.40 (A-701 note 6)
+        V.line((-4.99, yw, 4.20), (-4.99, yw, 8.40), 'THICK')
+        q = V.P((-4.99, yw + dy, 4.85)); tagc(s, q, 'WG4', 'glazing'); s.line((q[0] + (3.0 if dy > 0 else -3.0), q[1]), V.P((-4.99, yw, 4.85)), 'THIN')
+    q = V.P((-4.99, 87.9, 9.2)); s.text(q[0], q[1], 'WG4 ข้างคอร์ต y 90.40 / 95.60 ธรณี +4.20 หัว +8.40', 2.0, ha='l', va='b', mask=True, kind='note')
     s.view_title(30, 166, 'รูปด้าน E1 ด้านหน้า (ถนนกาญจนวนิช)', '1:200', num='E1')
     V2 = View(s, 34, 72, 200, w0=(66.4, -0.6), axes=('y', 'z'))
     D.mesh_draw(s, V2, 0, 16.95, ARCH, LAYM_E)
@@ -336,7 +356,8 @@ def a202(P):
     for zz, xx in ((11.40, 12.53), (5.50, 9.73)):
         q = V.P((xx, 67.58, zz)); s.text(q[0] - 1.0, q[1] - 0.2, lv(zz), 2.0, ha='r', va='t', mask=True, kind='level')
     pa, pb, pc = V.P((9.73, 67.58, 1.0)), V.P((12.53, 67.58, 1.0)), V.P((14.61, 67.58, 1.0))
-    s.dim(pa, pb, -13.0, value=2.80, chain='wg2e3'); s.dim(pb, pc, -13.0, value=2.08, chain='wg2e3'); s.dim(pa, pc, -18.0, value=4.88, chain='wg2e3_total')
+    pA, pB = V.P((gx['A'], 67.58, 1.0)), V.P((gx['B'], 67.58, 1.0))          # WG2 set-out from grids A / B
+    s.dim(pA, pa, -13.0, value=round(9.73 - gx['A'], 2), chain='wg2e3'); s.dim(pa, pb, -13.0, value=2.80, chain='wg2e3'); s.dim(pb, pc, -13.0, value=2.08, chain='wg2e3'); s.dim(pc, pB, -13.0, value=round(gx['B'] - 14.61, 2), chain='wg2e3')
     s.dim(V.P((14.61, 67.58, 1.0)), V.P((14.61, 67.58, 5.50)), 15.0, value=4.50); s.dim(V.P((14.61, 67.58, 5.50)), V.P((14.61, 67.58, 11.40)), 15.0, value=5.90)
     q = V.P((2.0, 67.58, 3.40)); s.text(q[0], q[1] + 1.0, '+3.40 รอยต่อแผ่นผนังบน girt (S-201)', 2.0, ha='c', va='b', mask=True, kind='note')
     V.line((-4.0, 67.58, 2.10), (-1.97, 67.58, 2.10), 'MED'); V.line((-4.0, 67.58, 1.0), (-1.97, 67.58, 1.0), 'THICK')
@@ -355,7 +376,7 @@ def a202(P):
     elev_levels(s, V2, 182, ['ffl', 'eave_lo', 'parapet_lo', 'eave_hi', 'parapet_hi'], P=P)
     D.level_mark(s, V2.P((17.9, 117.63, 0.2)), 'ลาน +0.20', left=True)
     wg2_draw(s, V2, 'E4', lambda a, z: (a, 117.63, z))
-    s.dim(V2.P((6.01, 117.63, 3.40)), V2.P((-1.97, 117.63, 3.40)), 4.0, value=7.98); s.dim(V2.P((6.01, 117.63, 1.0)), V2.P((6.01, 117.63, 3.40)), -4.0, value=2.40)
+    s.dim(V2.P((gx['B'], 117.63, 0.2)), V2.P((6.01, 117.63, 0.2)), -5.0, value=round(gx['B'] - 6.01, 2), chain='wg2e4'); s.dim(V2.P((6.01, 117.63, 0.2)), V2.P((-1.97, 117.63, 0.2)), -5.0, value=7.98, chain='wg2e4'); s.dim(V2.P((-1.97, 117.63, 0.2)), V2.P((gx['A'], 117.63, 0.2)), -5.0, value=round(-1.97 - gx['A'], 2), chain='wg2e4'); s.dim(V2.P((6.01, 117.63, 1.0)), V2.P((6.01, 117.63, 3.40)), -4.0, value=2.40)
     q = V2.P((9.0, 117.63, 3.40)); s.text(q[0], q[1] + 1.0, '+3.40 รอยต่อแผ่นผนัง', 2.0, ha='c', va='b', mask=True, kind='note')
     V2.line((-4.0, 117.63, 2.10), (-1.97, 117.63, 2.10), 'MED'); V2.line((-4.0, 117.63, 1.0), (-1.97, 117.63, 1.0), 'THICK')
     for xx in (-4.0, -2.98, -1.97): V2.line((xx, 117.63, 1.0), (xx, 117.63, 2.10), 'THIN')
@@ -527,11 +548,24 @@ def a303(P):
     V.pline([(3.0, 68.1, 1.0), (3.0, 117.08, 1.0), (3.0, 117.08, 0.85), (3.0, 68.1, 0.85)], 'MED', True)
     grid_v(s, V, list(P['gy'].keys()), [(3.0, v) for v in P['gy'].values()])
     room_cut(s, V, P, 0, 3.0, label=False); guard_cut(s, V, P, 0, 3.0)
-    elev_levels(s, V, 286, ['ffl', 'mezz', 'deck', 'eave_lo', 'eave_hi', 'parapet_hi'], P=P)
+    elev_levels(s, V, 286, ['ffl'], P=P)
+    lz = lambda k: P['levels'][k]['z']; t5 = math.tan(math.radians(P['roof']['pitch_deg']))
+    zr = {k: lz(k) + (3.0 - P['grid']['envelope']['x0']) * t5 for k in ('eave_hi', 'eave_lo')}       # roof top at the cut line x 3.00
+    gy = P['gy']
+    for y_, z_, txt, lft in ((86.2, zr['eave_hi'], f"{lv(zr['eave_hi'])} หลังคาสูงที่แนวตัด", True),
+                             (67.58, lz('parapet_hi'), f"{lv(lz('parapet_hi'))} parapet ส่วนสูง (กริด 1)", False),
+                             (gy['4'], lz('parapet_hi'), f"{lv(lz('parapet_hi'))} ผนังต่างระดับกริด 4", False),
+                             (104.6, zr['eave_lo'], f"{lv(zr['eave_lo'])} หลังคาต่ำที่แนวตัด", False),
+                             (117.63, lz('parapet_lo'), f"{lv(lz('parapet_lo'))} parapet ส่วนต่ำ (กริด 8)", False),
+                             (72.0, lz('deck'), f"{lv(lz('deck'))} ชั้น 2 bouldering", False),
+                             (95.9, lz('mezz'), f"{lv(lz('mezz'))} ชั้นลอย co-working", True)):
+        q = V.P((3.0, y_, z_)); q = (q[0] + 3.0, q[1]) if y_ in (67.58, 117.63) else q
+        if y_ in (67.58, 117.63, gy['4']): s.line(V.P((3.0, y_, z_)), q, 'THIN')
+        D.level_mark(s, q, txt, left=lft)
     for txt, y, z in (('R01 โถงปีนผา', 80.0, 3.0), ('R03 โถงต้อนรับ', 92.5, 2.0), ('R12 โซน Edge', 108.0, 3.0), ('R31 bouldering', 71.0, 7.6), ('R21 co-working', 92.5, 5.4)):
         q = V.P((3.0, y, z)); s.text(q[0], q[1], txt, 2.0, ha='c', va='m', mask=True, kind='room')
     s.view_title(30, 130, 'รูปตัด 3-3 มองไปทางด้านหน้าอาคาร', '1:200', num='3')
-    notes(s, 150, 130, ['หมายเหตุ', '1. หลังคาส่วนสูงเหนือโซนผา (grid 1-4) ส่วนต่ำ grid 4-8 ผนังต่างระดับแนวเสา 4', '2. รายละเอียดชั้นลอย ลาน bouldering ดู A-102 / S-401 / S-402'], w=185)
+    notes(s, 150, 130, ['หมายเหตุ', '1. หลังคาส่วนสูงเหนือโซนผา (grid 1-4) ส่วนต่ำ grid 4-8 ผนังต่างระดับแนวเสา 4', '2. รายละเอียดชั้นลอย ลาน bouldering ดู A-102 / S-401 / S-402', f"3. ระดับหลังคาวัดที่แนวตัด x 3.00 (ลาด {P['roof']['pitch_deg']}° จากชายคาด้านหน้า: ส่วนสูง {lv(lz('eave_hi'))} ส่วนต่ำ {lv(lz('eave_lo'))} ที่ x -4.99 ดู A-301 / A-302) / parapet หน้าจั่วกริด 1 {lv(lz('parapet_hi'))} กริด 8 {lv(lz('parapet_lo'))} / ผนังต่างระดับกริด 4 ถึง {lv(lz('parapet_hi'))}"], w=185)
     s.ref('A-102'); s.ref('S-401'); s.ref('S-402'); s.scale_bar(30, 112, 200)
     return s
 
@@ -743,15 +777,19 @@ def leader(s, p, q, txt, ha='l', mask=False):
     s.line(p, q, 'THIN'); s.circle(p, 0.5, 'THIN', fillc='#000')
     return s.text(q[0] + (1.0 if ha == 'l' else -1.0), q[1], txt, 2.0, ha=ha, va='m', kind='note', mask=mask)
 
-OF_LOC = {('A', 'สูง'): [71.0, 77.5, 84.5], ('B', 'สูง'): [71.0, 77.5, 84.5], ('A', 'ต่ำ'): [89.5, 97.5, 105.5, 114.0], ('B', 'ต่ำ'): [95.0, 101.5, 108.0, 114.0]}
+# line A spouts only over the planter strips PL1 (y 67.58-82.40 / 86.60-90.40 / 95.60-99.40), never over ST1 / ST2 / RP1 / the court;
+# beside RP1 (planter x -5.09..-4.00 only) the overflow goes through a rainwater head RWH + Ø 100 overflow pipe down to the soffit, free outlet into PL1 at x -4.60
+OF_LOC = {('A', 'สูง'): [71.0, 79.0, 87.5], ('B', 'สูง'): [71.0, 77.5, 84.5], ('A', 'ต่ำ'): [89.5, 97.5], ('B', 'ต่ำ'): [95.0, 101.5, 108.0, 114.0]}
+OF_RWH = {('A', 'ต่ำ'): [108.5, 115.5]}
+RWH_X = -4.60                      # overflow pipe drop line (same strip as DP6 / DP7, inside PL1 beside RP1)
 OF_B, OF_H = 0.150, 0.075          # overflow scupper clear width; design head over the invert (invert 50 above the gutter sole, 25 freeboard to the 150 gutter rim)
 def of_cap(n): return n * 1.6 * OF_B * OF_H ** 1.5 * 1000          # broad-crested weir Q = 1.6 b H^1.5 (L/s)
 
 def of_rows(P):
     rows = []
     for r in P['SN']['rain']:
-        zone = 'สูง' if 'สูง' in r['face'] else 'ต่ำ'; locs = OF_LOC[(r['side'], zone)]; n = len(locs)
-        rows.append(dict(side=r['side'], zone=zone, Q=r['Q'], n=n, cap=of_cap(n), locs=locs, x=(-5.10 if r['side'] == 'A' else 17.12)))
+        zone = 'สูง' if 'สูง' in r['face'] else 'ต่ำ'; locs = OF_LOC[(r['side'], zone)]; rwh = OF_RWH.get((r['side'], zone), []); n = len(locs) + len(rwh)
+        rows.append(dict(side=r['side'], zone=zone, Q=r['Q'], n=n, cap=of_cap(n), locs=locs, rwh=rwh, x=(-5.10 if r['side'] == 'A' else 17.12)))   # RWH inlet = same 150 x 100 weir; Ø 100 pipe 5.72 L/s > weir
     return rows
 
 def labels(s, items, xt, ytop, ybot, w=52, h=2.0):
@@ -853,24 +891,46 @@ def a601(P):
            282, 146, 86, w=62)
     s.view_title(240, 80, 'D4 ธรณีกระจก G1 / ประตู D01 D02', 'ไม่ตามสเกล', num='D4')
     # ---------------- D5 overflow scupper elevation (outer face of the parapet)
-    ox, oy = 30, 30; k = 100.0            # 1:10
-    s.rect(ox, oy, 46, 34, 'MED')
-    for xx in (4, 40): s.line((ox + xx, oy), (ox + xx, oy + 34), 'XTHIN')
-    s.line((ox, oy + 9), (ox + 46, oy + 9), 'HIDDEN')
-    s.rect(ox + 15.5, oy + 9 + 0.05 * k, OF_B * k, 0.10 * k, 'THICK'); s.rect(ox + 14.5, oy + 9 + 0.05 * k - 1, OF_B * k + 2, 0.10 * k + 2, 'THIN')
-    s.dim((ox + 15.5, oy + 24), (ox + 30.5, oy + 24), 3.0, value=150, txt='150')
-    s.dim((ox + 15.5, oy + 14), (ox + 15.5, oy + 24), -6.0, value=100, txt='100')
-    s.dim((ox + 15.5, oy + 9), (ox + 15.5, oy + 14), -6.0, value=50, txt='50')
-    labels(s, [((ox + 23, oy + 19), 'ช่องน้ำล้น OF 150 x 100 มม. + ท่อพ่นสแตนเลส ยื่น 100 มม.'), ((ox + 44, oy + 9), 'แนวพื้นรางด้านใน (เส้นประ)'),
-               ((ox + 40, oy + 30), 'ผิว parapet ด้านนอก')],
-           84, 70, 26, w=40)
-    s.view_title(26, 20, 'D5 ช่องน้ำล้น (มองจากด้านนอก)', '1:10', num='D5')
+    ox, oy = 32, 34; k = 50.0             # 1:20
+    s.rect(ox, oy, 23, 20, 'MED')
+    s.line((ox, oy + 5), (ox + 23, oy + 5), 'HIDDEN')
+    s.rect(ox + 7.75, oy + 5 + 0.05 * k, OF_B * k, 0.10 * k, 'THICK'); s.rect(ox + 7.25, oy + 5 + 0.05 * k - 0.5, OF_B * k + 1, 0.10 * k + 1, 'THIN')
+    s.dim((ox + 7.75, oy + 20), (ox + 15.25, oy + 20), 2.5, value=150, txt='150')
+    s.dim((ox + 7.75, oy + 7.5), (ox + 7.75, oy + 12.5), -5.0, value=100, txt='100')
+    s.dim((ox + 7.75, oy + 5), (ox + 7.75, oy + 7.5), -5.0, value=50, txt='50')
+    labels(s, [((ox + 11.5, oy + 10), 'ช่องน้ำล้น OF 150 x 100 มม. + ท่อพ่นสแตนเลส ยื่น 100 มม.'), ((ox + 22, oy + 5), 'แนวพื้นรางด้านใน (เส้นประ)'),
+               ((ox + 23, oy + 14), 'ผิว parapet ด้านนอก')],
+           60, 72, 30, w=32)
+    s.view_title(26, 20, 'D5 ช่องน้ำล้น (มองจากด้านนอก)', '1:20', num='D5')
+    # ---------------- D8 entrance court drainage (section across the court, x direction, schematic)
+    ox, fy = 102, 36
+    s.line((ox, fy), (ox + 30, fy), 'THICK')                                                                  # court floor +1.00
+    s.line((ox + 30, fy), (ox + 30, fy + 15), 'MED'); s.rect(ox + 29.5, fy + 15, 1.0, 3.5, 'THIN')            # glass line G1 + WL5 / C3
+    s.line((ox + 30.5, fy + 33.5), (ox + 39, fy + 34.2), 'THICK')                                              # low roof falling into the court
+    s.pline([(ox + 30.8, fy + 33.8), (ox + 30.8, fy + 31), (ox + 26.5, fy + 31), (ox + 26.5, fy + 33)], 'MED')  # court-edge gutter
+    for xx in (27.6, 28.6): s.line((ox + xx, fy + 31), (ox + xx, fy + 1.5), 'MED')                            # DP-C
+    s.rect(ox + 24.5, fy - 7, 5.5, 7, 'MED'); s.line((ox + 24.5, fy - 0.6), (ox + 30, fy - 0.6), 'THIN')       # CP-C + grate
+    s.line((ox + 24.5, fy - 5.5), (ox + 1, fy - 5.5), 'HIDDEN'); s.pline([(ox + 3, fy - 4.6), (ox + 1, fy - 5.5), (ox + 3, fy - 6.4)], 'THIN')   # lateral to the collector
+    s.rect(ox + 6, fy - 5, 11, 5, 'THIN'); s.line((ox + 6, fy - 0.6), (ox + 17, fy - 0.6), 'THIN')              # tree pit + grate
+    s.line((ox + 9, fy - 3.8), (ox + 24.5, fy - 3.8), 'HIDDEN')                                                # perforated sub-drain
+    for xx in (11, 12.2): s.line((ox + xx, fy), (ox + xx, fy + 24), 'THIN')                                   # tree trunk
+    s.pline([(ox + 20, fy + 1.2), (ox + 24, fy + 0.8)], 'THIN'); s.pline([(ox + 23, fy + 1.3), (ox + 24, fy + 0.8), (ox + 23, fy + 0.4)], 'THIN')   # fall arrow
+    labels(s, [((ox + 28.6, fy + 31.5), 'รางขอบคอร์ต COLORBOND 150 x 100 ลาด 1:200 ไป DP-C'),
+               ((ox + 28.1, fy + 20), 'DP-C PVC Ø 100 ยึดมุมกรอบ WG4 @ 1.50 ม.'),
+               ((ox + 19, fy), 'พื้นคอร์ต +1.00 ลาด 1:100 ออกจาก D01 ลง CP-C'),
+               ((ox + 29.6, fy - 6.5), 'CP-C 0.40 x 0.40 ฝาตะแกรงเสมอพื้น ท่อออก -0.10'),
+               ((ox + 17, fy - 2.5), 'หลุมต้นไม้ ชั้นกรวด + ท่อซับน้ำ Ø 100 ต่อ CP-C'),
+               ((ox + 21, fy - 5.5), 'PVC Ø 100 ลาด 1:100 ลงท่อรวม Ø 200 (SN-103)')],
+           138, 72, 28, w=70)
+    s.view_title(100, 20, 'D8 ระบายน้ำคอร์ตทางเข้า', 'ไม่ตามสเกล', num='D8')
+    s.ref('SN-103')
     # ---------------- overflow sizing table + notes
     R = of_rows(P)
-    rows = [[f"{r['zone']} แนว {r['side']}", f"{r['Q']:.1f}", f"{r['n']}", f"{r['cap']:.1f}", f"{r['Q'] / r['cap']:.2f}", ' / '.join(f'{v:.1f}' for v in r['locs'])] for r in R]
-    s.text(176, 72, f"ตารางช่องน้ำล้น OF (ฝน {P['sanitary']['rain']['intensity_mm_h']} มม./ชม. กรณีท่อลงตันทั้งหมด)", 2.2, bold=True, kind='title')
-    yb = s.table(176, 69, [('รางน้ำ', 26, 'l'), ('Q ล./วิ.', 18, 'c'), ('ช่อง', 12, 'c'), ('รับได้ ล./วิ.', 22, 'c'), ('UR', 12, 'c'), ('ตำแหน่ง y (ม.)', 78, 'l')], rows, h=2.0)
-    s.para(176, yb - 3, f'Q ต่อช่อง = 1.6 x b x H^1.5 = 1.6 x {OF_B:.2f} x {OF_H:.3f}^1.5 = {of_cap(1):.1f} ล./วิ. (H = ระดับน้ำเหนือท้องช่อง {OF_H * 1000:.0f} มม. เหลือระยะถึงขอบราง 25 มม.) / แนว A ท่อพ่นลงกระบะต้นไม้ ไม่อยู่เหนือประตู บันได ทางลาด / แนว B ลงรางระบายน้ำหลัง x 17.50 / ช่องน้ำล้นต้องมองเห็นได้ = สัญญาณท่อลงตัน', 168, 2.0, kind='note')
+    rows = [[f"{r['zone']} แนว {r['side']}", f"{r['Q']:.1f}", f"{r['n']}", f"{r['cap']:.1f}", f"{r['Q'] / r['cap']:.2f}", ' / '.join([f'{v:.1f}' for v in r['locs']] + [f'RWH {v:.1f}' for v in r['rwh']])] for r in R]
+    assert all(r['Q'] / r['cap'] <= 1.0 for r in R)
+    s.text(214, 72, f"ตาราง OF (ฝน {P['sanitary']['rain']['intensity_mm_h']} มม./ชม. กรณีท่อลงตันทั้งหมด)", 2.2, bold=True, kind='title')
+    yb = s.table(214, 69, [('รางน้ำ', 20, 'l'), ('Q ล./วิ.', 15, 'c'), ('ช่อง', 10, 'c'), ('รับได้', 15, 'c'), ('UR', 11, 'c'), ('ตำแหน่ง y (ม.)', 61, 'l')], rows, h=2.0)
+    s.para(214, yb - 3, f'Q ต่อช่อง = 1.6 b H^1.5 = 1.6 x {OF_B:.2f} x {OF_H:.3f}^1.5 = {of_cap(1):.1f} ล./วิ. (H {OF_H * 1000:.0f} มม. เหลือถึงขอบราง 25 มม.) / แนว A ท่อพ่นอยู่เหนือกระบะ PL1 เท่านั้น ไม่อยู่เหนือ ST1 ST2 RP1 คอร์ต / RWH (ข้าง RP1) = กล่องรับน้ำล้นช่อง 150 x 100 ระดับเดียวกับ OF + ท่อ PVC Ø 100 ในผนัง ลงทะลุฝ้า C3 ที่ x -4.60 ข้องอ 45° ปล่อยลง PL1 ที่ +1.30 / แนว B ลงรางหลัง x 17.50 / ทางออกน้ำล้นต้องมองเห็นได้ = สัญญาณท่อลงตัน', 132, 2.0, kind='note')
     s.ref('A-103')
     return s
 
@@ -911,6 +971,9 @@ def a602(P):
     # ground, walkway, floor
     V.line((-5.6, y, site), (-4.0, y, site), 'MED'); box(-4.0, -1.97, ffl - 0.15, ffl, 'MED'); box(-1.97, -0.6, ffl - 0.15, ffl, 'MED')
     V.line((-4.0, y, site), (-4.0, y, ffl - 0.15), 'MED')
+    # planter PL1 in front of the walkway (y 67.58-82.40): outer kerb wall to +1.00, soil +0.90 -> no open drop at the walkway edge
+    box(-5.59, -5.49, site - 0.10, ffl, 'THICK'); V.line((-5.49, y, 0.90), (-4.0, y, 0.90), 'THIN')
+    for k in range(8): xh = -5.40 + k * 0.17; V.line((xh, y, 0.90), (xh + 0.08, y, 0.80), 'XTHIN')
     # main column (grid A) + girts + facade above soffit
     cA = P['gx']['A'] + 0.13; box(cA - 0.275, cA + 0.275, site - 0.4, 5.6, 'MED')
     for zg in (3.7, 5.2): box(-4.96, -4.76, zg - 0.04, zg + 0.04, 'MED')
@@ -939,6 +1002,7 @@ def a602(P):
     lab((xp, y, 2.9), 'เสา RIB_P SHS75x75x2.3 + PL12 175x175', 22, 0)
     lab((-1.97, y, 1.8), 'กระจก G1 เทมเปอร์ 8 มม. (A-701)', 30, 0)
     lab((-3.0, y, ffl), 'ทางเดินหน้า คสล. 150 มม. +1.00', 50, -14)
+    lab((-5.54, y, 0.55), 'กระบะต้นไม้ PL1 ขอบ +1.00 ดิน +0.90 กันตกขอบทางเดิน (A-502)', 16, -32)
     # dims
     s.dim(V.P((xo, y, z1s)), V.P((xi, y, z1s)), 7.0, value=round(xi - xo, 2), chain='r1x', h=2.0)
     s.dim(V.P((cA, y, site - 0.4)), V.P((xp, y, site - 0.4)), -8.0, value=round(xp - cA, 2), chain='r1x2', h=2.0)
@@ -953,7 +1017,7 @@ def a602(P):
             ['ปลายนอกอาคาร', 'ไฟเบอร์ซีเมนต์บอร์ด ยื่น 1.65 ม. (y 66.10) / 1.85 ม. (y 119.10)', '-'], ['ดวงโคม', 'ดาวน์ไลท์ DLX ใต้ริบบิ้น (E-201)', '-']]
     s.table(222, 176, [('ส่วน', 22, 'l'), ('ข้อกำหนด', 68, 'l'), ('UR', 22, 'c')], rows2, h=2.0, wrap=True)
     notes(s, 222, 112, ['หมายเหตุ', '1. ระดับคานริบบิ้นไล่ +3.31 ถึง +4.11 ตามโมเดล ดูตารางระดับด้านบน', '2. ช่วงที่ริบบิ้นตัดแนวกระจก G1 หัวกระจกอยู่ใต้ท้องริบบิ้น 20 มม. กรอบบนอลูมิเนียมลาดตามท้องริบบิ้น ซีลกันน้ำ (แก้จากดีไซน์ F7 ดู G-002 ข้อ 4)',
-                         '3. เหนือหัวกระจกถึงฝ้าชายคา +4.20 ปิดด้วยแผ่นอลูมิเนียมคอมโพสิต', '4. มิติเป็นเมตร ระดับอ้างอิงถนน ±0.00'], w=112)
+                         '3. เหนือหัวกระจกถึงฝ้าชายคา +4.20 ปิดด้วยแผ่นอลูมิเนียมคอมโพสิต WL5 / หัวกระจก G1 ระหว่างแถวในตารางไล่ระดับเส้นตรงตามท้องริบบิ้น (เช่น y 80.00 = +3.52 ใน A-301) ตารางนี้เป็นค่าควบคุมเดียวสำหรับ A-301 A-302 A-701 A-702 / ประตู D01 (y 94.60) หัว +3.60 = หัวกระจกช่วงนั้น', '4. มิติเป็นเมตร ระดับอ้างอิงถนน ±0.00'], w=112)
     s.ref('E-201'); s.ref('S-301'); s.ref('A-601'); s.ref('A-701')
     return s
 
@@ -981,7 +1045,7 @@ def a701(P):
     WT = P['wall_types']
     WH = {'WE': ('ถึงชายคา / parapet', 'ครอบหัวผนัง ZINCALUME (A-601 D1)'), 'W1': ('ถึงใต้พื้นชั้นลอย / ฝ้า + 0.10', 'ทับหลัง ค.ส.ล. + เหล็กฉากยึดโครง เว้น 20 มม. อุดโฟม PU'),
           'W2': ('ถึงใต้คาน / ฝ้า + 0.10', 'รางบน C75 ยึดโครงสร้าง แบบเลื่อนตัว 20 มม.'), 'W3': ('ถึง +3.60 บน girt', 'ปิดขอบบนด้วยเหล็กฉากทาสี'),
-          'G1': ('+1.00 ถึง +3.58 (สุทธิ 2.58)', 'หัวกรอบใต้แผ่นคอมโพสิต WL5 ถึงฝ้า C3 +4.20 (A-602)'), 'G2': ('+1.00 ถึงใต้คานชั้นลอย', 'U-channel อลูมิเนียมยึดคาน ซีลซิลิโคน')}
+          'G1': ('+1.00 ถึงหัวกระจกตามตาราง A-602 (+3.18 ถึง +3.60)', 'หัวกรอบใต้ท้องริบบิ้น / แผ่นคอมโพสิต WL5 ถึงฝ้า C3 +4.20 (A-602)'), 'G2': ('+1.00 ถึงใต้คานชั้นลอย', 'U-channel อลูมิเนียมยึดคาน ซีลซิลิโคน')}
     s.text(26, yy - 5, 'ตารางชนิดผนัง', 2.2, bold=True, kind='title')
     yy = s.table(26, yy - 8, [('ชนิด', 12, 'c'), ('ส่วนประกอบ', 98, 'l'), ('ความสูง', 34, 'l'), ('รายละเอียดหัวผนัง', 42, 'l')],
                  [[k, f"{v['name']}: {v['spec']}", WH.get(k, ('-', '-'))[0], WH.get(k, ('-', '-'))[1]] for k, v in WT.items()], h=2.0, wrap=True)
@@ -989,7 +1053,7 @@ def a701(P):
            '2. ธรณีกระจก G1 / WG2 ใช้ subsill ขอบตั้ง 30 มม. + weep @ 600 / หน้าประตู D01 D02 ทางเดินลด +0.98 ลาดออก 1:100 + slot drain กว้าง 100 มม. (A-601 D4) '
            '3. ห้องน้ำผู้พิการ R07: ปุ่ม / สายดึงขอความช่วยเหลือ สูง 0.45 ม. ข้างโถ + ไฟ / เสียงเตือนหน้าประตู D05 และที่เคาน์เตอร์ (ประสานงาน E) '
            '4. ป้ายสัญลักษณ์ผู้พิการ 3 ป้าย: ประตู D05 ทางเข้า D01 และเชิงทางลาด RP1 '
-           '5. ประตูห้องส้วม HPL 0.60 ม. อยู่ในชุดผนังกั้น (BOQ 13.08-13.09) / กระจกทุกบานเทมเปอร์ ติดแถบสติกเกอร์ที่ระดับสายตา', 190, 2.0, kind='note')
+           '5. ประตูห้องส้วม HPL 0.60 ม. อยู่ในชุดผนังกั้น (BOQ 13.08-13.09) / กระจกทุกบานเทมเปอร์ ติดแถบสติกเกอร์ที่ระดับสายตา ''6. WG4 กระจกข้างคอร์ต 2 แผง ที่แนว y 90.40 (กริด 4 +1.95) และ y 95.60 (กริด 5 -1.85) ช่วง x -4.99 (A -0.15) ถึง x -1.97 (A +2.87) กว้างสุทธิ 3.00 ธรณี +4.20 (ฝ้า C3) หัว +8.40 (ระดับ parapet ส่วนต่ำ) ดู A-103 และ A-201 E1 / WG1 = แนวผนังกระจก G1 (x -1.97) WG2 = กระจกหน้าจั่ว E3 E4 และเหนือทางเข้า E1 ระยะจากกริดดู A-202 / หัวกระจก G1 ตามตาราง A-602', 190, 2.0, kind='note')
     s.ref('E-401'); s.ref('A-601'); s.ref('A-602')
     return s
 
@@ -1008,7 +1072,7 @@ def a702(P):
            '[ASSUMED] ต้องยืนยันกับเจ้าพนักงานท้องถิ่นก่อนยื่นขออนุญาต หากไม่เข้าเกณฑ์ใต้ชั้นลอย ห้องร้านค้า / สำนักงานต้องสูง ≥ 3.00 ม. ให้ยกฝ้าหรือเปิดฝ้าโล่งถึงใต้พื้นชั้นลอย', 168, 2.0, kind='note')
     s.notes['schedule'] = {'room': [r['id'] for r in P['rooms']], 'ceiling': [k for k in FT if k.startswith('C')]}
     rows = [[k, v['name'], v['boq'], v.get('owner', 'L')] for k, v in FT.items()]
-    rows.append(['WL5', 'แผ่นอลูมิเนียมคอมโพสิต 4 มม. สีขาว บนโครงเหล็กกล่อง ปิดแถบหน้าอาคารเหนือหัวกระจก G1 +3.58 ถึงฝ้า C3 +4.20 ยาวตลอดแนว G1 (A-602)', '- (BOQ_DIFF)', 'L'])
+    rows.append(['WL5', 'แผ่นอลูมิเนียมคอมโพสิต 4 มม. สีขาว บนโครงเหล็กกล่อง ปิดแถบหน้าอาคารเหนือหัวกระจก G1 (ระดับหัวตามตาราง A-602 +3.18 ถึง +3.60) ถึงฝ้า C3 +4.20 ยาวตลอดแนว G1 (A-602)', '- (BOQ_DIFF)', 'L'])
     s.table(200, 272, [('รหัส', 12, 'c'), ('วัสดุ', 98, 'l'), ('BOQ', 24, 'c'), ('งบ', 10, 'c')], rows, h=2.0, wrap=True)
     s.ref('A-602')
     return s
