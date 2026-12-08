@@ -124,7 +124,8 @@ def s101(P):
     for a, b in gb2: beam2(V, a, b, 0.25, 'MED')
     for a, b in gb1: beam2(V, a, b, 0.25, 'THIN')
     FM = fdn_marks(P); s.notes['fm'] = len(FM)
-    done = set(); placed = []; boxes = []
+    done = set(); boxes = []
+    placed = [(it['bbox'][0] - 1.5, it['bbox'][1] - 1.5, it['bbox'][2] + 1.5, it['bbox'][3] + 1.5) for it in s.items if it['t'] == 'text' and it.get('kind') == 'grid']
     for f in FM:
         L, B = f['cap'][0], f['cap'][1]; a = V.P((f['x'] - L / 2, f['y'] - B / 2)); b = V.P((f['x'] + L / 2, f['y'] + B / 2))
         boxes.append((min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])))
@@ -276,7 +277,10 @@ def s104(P):
         q = V.P((b['at'][0], b['at'][1])); placed.append((q[0] - 0.8, q[1] - 0.8, q[0] + 0.8, q[1] + 0.8))
     for b in P['S']['bases']:
         q = V.P((b['at'][0], b['at'][1])); s.rect(q[0] - 0.6, q[1] - 0.6, 1.2, 1.2, 'MED')
-        place(s, q, code_of[b['id']], 2.0, placed, [(0, 3.0), (0, -3.0), (5, 0), (-5, 0), (5, 3), (-5, 3), (5, -3), (-5, -3), (0, 6), (0, -6), (6, 6), (-6, 6), (6, -6), (-6, -6), (0, 9), (0, -9), (10, 0), (-10, 0)], kind='tag')
+        tq = place(s, q, code_of[b['id']], 2.0, placed, [(0, 3.0), (0, -3.0), (5, 0), (-5, 0), (5, 3), (-5, 3), (5, -3), (-5, -3), (0, 6), (0, -6), (6, 6), (-6, 6), (6, -6), (-6, -6), (0, 9), (0, -9), (10, 0), (-10, 0)], kind='tag')
+        d = np.hypot(tq[0] - q[0], tq[1] - q[1])
+        if d > 4.0:  # far tag: short leader so the code reads against its own base
+            u = ((tq[0] - q[0]) / d, (tq[1] - q[1]) / d); s.line((q[0] + u[0] * 0.9, q[1] + u[1] * 0.9), (tq[0] - u[0] * 2.6, tq[1] - u[1] * 1.6), 'THIN')
         s.tag('base', code_of[b['id']])
     s.view_title(168, 20, 'ผังตำแหน่งแผ่นฐานเสา', '1:300', num='2'); s.north(150, 44, ang=-90)
     s.text(26, 274, 'ตารางแผ่นฐานเสา (รหัสฐานตาม connections.json: BPF = ยึดแน่น BPP = ยึดหมุน)', 2.6, bold=True, kind='title')
