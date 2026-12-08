@@ -231,6 +231,51 @@ def a202(P):
     s.ref('S-201'); s.ref('A-701'); s.ref('A-601'); s.scale_bar(230, 220, 200)
     return s
 
+def poly_cut(poly, axis, val):
+    """Segments of a polygon on the line (axis 1: y=val, returns x ranges; axis 0: x=val, returns y ranges)."""
+    u = 0 if axis == 1 else 1; w = 1 - u; xs = []
+    for i in range(len(poly)):
+        a, b = poly[i], poly[(i + 1) % len(poly)]
+        if (a[w] - val) * (b[w] - val) < 0 or (a[w] == val) != (b[w] == val) and min(a[w], b[w]) < val < max(a[w], b[w]) + 1e-9 and a[w] != b[w]:
+            xs.append(a[u] + (b[u] - a[u]) * (val - a[w]) / (b[w] - a[w]))
+    xs = sorted(set(round(v, 3) for v in xs))
+    return [(xs[i], xs[i + 1]) for i in range(0, len(xs) - 1, 2)]
+
+def room_cut(s, V, P, axis, val, label=True):
+    """Cut slabs (mezz / deck) and ceilings + partition walls of small rooms on a section line."""
+    pt = (lambda u, z: (u, val, z)) if axis == 1 else (lambda u, z: (val, u, z))
+    lvz = {k: v['z'] for k, v in P['levels'].items() if isinstance(v, dict)}
+    env = (-1.90, 16.75) if axis == 1 else (68.2, 117.0)
+    walls = {}
+    for r in P['rooms']:
+        for a, b in poly_cut(r['poly'], axis, val):
+            if r['level'] in ('mezz', 'deck'):
+                z = lvz[r['level']]
+                V.pline([pt(a, z), pt(b, z), pt(b, z - 0.25), pt(a, z - 0.25)], 'THICK', True)
+                for k in range(int((b - a) / 0.6)):
+                    u = a + 0.3 + k * 0.6; V.line(pt(u, z - 0.25), pt(u + 0.15, z), 'THIN')
+                if label and b - a > 2.0:
+                    q = V.P(pt((a + b) / 2, z + 0.45)); s.text(q[0], q[1], f"{r['id']} พื้น {r['fin'][0]} {D.fmt_lv(z)}", 2.0, ha='c', va='b', mask=True, kind='note')
+            elif isinstance(r.get('h'), (int, float)):
+                zc = lvz['ffl'] + r['h']
+                V.line(pt(a, zc), pt(b, zc), 'MED')
+                for e in (a, b):
+                    if env[0] < e < env[1]: walls[round(e, 2)] = max(walls.get(round(e, 2), 0), zc)
+    done = []
+    for e in sorted(walls):
+        if any(abs(e - d) < 0.15 for d in done): continue
+        near = [k for k in walls if abs(k - e) < 0.15]; lo, hi = min(near), max(near)
+        if hi - lo < 0.05: lo, hi = (e - 0.05, e + 0.05) if True else (lo, hi)
+        V.pline([pt(lo, lvz['ffl']), pt(hi, lvz['ffl']), pt(hi, max(walls[k] for k in near)), pt(lo, max(walls[k] for k in near))], 'THICK', True)
+        done += near
+
+def walkway_cut(s, V, P, axis, val):
+    if axis != 1: return
+    w = P['site']['walkway']['box']; z = w and P['site']['walkway']['z']
+    V.pline([(w[0], val, z), (w[2], val, z), (w[2], val, z - 0.15), (w[0], val, z - 0.15)], 'MED', True)
+    V.line((w[0], val, P['levels']['site']['z']), (w[0], val, z - 0.15), 'MED')
+    q = V.P((w[0] + 0.1, val, z + 0.35)); s.text(q[0], q[1], 'ทางเดินหน้า +1.00', 2.0, ha='l', va='b', mask=True, kind='note')
+
 def foundation_schematic(s, V, y, P):
     for f in P['footings']:
         if abs(f['y'] - y) > 0.3 or f['kind'] != 'main': continue
@@ -244,6 +289,7 @@ def section_sheet(P, no, title, y, num):
     V.pline([(-1.97, y, 1.0), (16.81, y, 1.0), (16.81, y, 0.85), (-1.97, y, 0.85)], 'MED', True)
     ground(s, V, (-6.2, y), (-4.0, y), 0.2); ground(s, V, (17.01, y), (18.2, y), 0.2)
     foundation_schematic(s, V, P['gy']['3'] if y < 88 else P['gy']['6'], P)
+    room_cut(s, V, P, 1, y); walkway_cut(s, V, P, 1, y)
     grid_v(s, V, ['A', 'B'], [(v, y) for v in P['gx'].values()], z0=-1.4)
     keys = ['site', 'ffl', 'deck', 'eave_hi', 'parapet_hi'] if y < 88.45 else ['site', 'ffl', 'mezz', 'eave_lo', 'parapet_lo']
     elev_levels(s, V, 300, keys, P=P)
@@ -263,6 +309,7 @@ def a303(P):
     D.mesh_draw(s, V, 0, 3.0, ARCH + ('climb',), LAYM_S)
     V.pline([(3.0, 68.1, 1.0), (3.0, 117.08, 1.0), (3.0, 117.08, 0.85), (3.0, 68.1, 0.85)], 'MED', True)
     grid_v(s, V, list(P['gy'].keys()), [(3.0, v) for v in P['gy'].values()])
+    room_cut(s, V, P, 0, 3.0, label=False)
     elev_levels(s, V, 286, ['ffl', 'mezz', 'deck', 'eave_lo', 'eave_hi', 'parapet_hi'], P=P)
     for txt, y, z in (('R01 โถงปีนผา', 80.0, 3.0), ('R03 โถงต้อนรับ', 92.5, 2.0), ('R12 โซน Edge', 108.0, 3.0), ('R31 bouldering', 71.0, 7.6), ('R21 co-working', 92.5, 5.4)):
         q = V.P((3.0, y, z)); s.text(q[0], q[1], txt, 2.0, ha='c', va='m', mask=True, kind='room')
@@ -452,19 +499,87 @@ def a601(P):
     leader(s, (ox - 10, oy), (ox + 40, oy - 8), 'พื้น +1.00 ลาดออก 1:100 ใต้ชายคา')
     return s
 
+def rib_segs(P):
+    return [(m['p0'], m['p1']) for m in P['members'] if m['sys'] == 'RIB' and m['sec'].startswith('RHS') and abs(m['p0'][1] - m['p1'][1]) > 0.2]
+
+def rib_xz(P, y):
+    """(x_outer, x_inner, z) of the two ribbon edge beams at y."""
+    hits = []
+    for a, b in rib_segs(P):
+        y0, y1 = sorted((a[1], b[1]))
+        if y0 - 1e-6 <= y <= y1 + 1e-6:
+            f = (y - a[1]) / (b[1] - a[1]); hits.append((a[0] + f * (b[0] - a[0]), a[2] + f * (b[2] - a[2])))
+    xs = sorted(hits); return xs[0][0], xs[-1][0], max(h[1] for h in hits)
+
+RIB_T = dict(beam_h=0.150, beam_b=0.075, skin=0.012, frame=0.025)   # skin + furring on the steel
+GL_FACE = -2.02                                                       # outer face of glass line G1 (x -1.97 inner, t 0.10)
+
+def glass_heads(P):
+    """WG1 head level along the front: 3.60 nominal, or 20 mm under the ribbon soffit where the ribbon crosses the glass line."""
+    rows = []
+    nom = P['levels']['ffl']['z'] + 2.60
+    for y in [67.75, 74.65, 76.0, 78.0, 80.9, 81.55, 88.45, 97.45, 100.0, 103.62, 105.12, 108.0, 110.65, 117.25]:
+        xo, xi, zi = rib_xz(P, y)
+        soff = zi - RIB_T['beam_h'] / 2 - RIB_T['frame'] - RIB_T['skin']
+        cross = xo - RIB_T['beam_b'] / 2 - RIB_T['frame'] < GL_FACE + 0.10 and xi + RIB_T['beam_b'] / 2 + RIB_T['frame'] > GL_FACE
+        head = round(min(nom, soff - 0.02), 2) if cross else nom
+        rows.append(dict(y=y, xi=round(xi, 2), xo=round(xo, 2), z=round(zi, 2), soffit=round(soff, 2), cross=cross, head=head))
+    return rows
+
 def a602(P):
-    s = Sheet('A-602', 'รายละเอียดริบบิ้นหน้าอาคาร', 'A', '1:25')
-    V = View(s, 50, 70, 25, w0=(-6.2, 0.0), axes=('x', 'z'))
-    clip = lambda p: -6.0 <= p[0] <= -0.5 and p[2] <= 6.5
-    D.mesh_draw(s, V, 1, 78.0, ('outside', 'structure', 'wall', 'upper'), {'outside': 'MED', 'structure': 'THICK', 'wall': 'MED', 'upper': 'THIN'}, clip=clip)
-    ground(s, V, (-6.0, 78.0), (-4.0, 78.0), 0.2); V.line((-4.0, 78.0, 1.0), (-0.5, 78.0, 1.0), 'THICK')
-    elev_levels(s, V, 200, ['site', 'ffl'], P=P)
-    s.view_title(30, 52, 'รูปตัดริบบิ้นหน้า ที่ y 78.0', '1:25', num='R1')
-    rows = [['คานขอบ', 'RHS150x75x3.2 ช่วง 6.9 ม. (ช่อง 9.0 ม. มีเสากลาง)', 'RIB_E 0.842'], ['แขนยื่น', 'RHS150x75x3.2 ยื่น 1.8 ม. จากเสา', 'RIB_X 0.846'],
-            ['เสา', 'SHS75x75x2.3 สูงสุด 4.3 ม. ฐาน PL12 175x175 4-M20', 'RIB_P 0.717'], ['ผิว', 'ยิปซัมทนชื้น 12 มม. ท้อง + ขอบลึก 0.60 ม. ทาสี (C4)', '-'],
-            ['ปลายนอกอาคาร', 'ไฟเบอร์ซีเมนต์บอร์ด 2 ข้าง ยื่น 1.65 + 1.85 ม.', '-'], ['ดวงโคม', 'ดาวน์ไลท์ DLX ใต้ริบบิ้น (E-201)', '-']]
-    s.table(210, 270, [('ส่วน', 25, 'l'), ('ข้อกำหนด', 86, 'l'), ('UR', 22, 'c')], rows, h=2.0, wrap=True)
-    s.ref('E-201')
+    s = Sheet('A-602', 'รายละเอียดริบบิ้นหน้าอาคาร', 'A', '1:40')
+    y = P['gy']['3']; ffl = P['levels']['ffl']['z']; site = P['levels']['site']['z']
+    V = View(s, 46, 80, 40, w0=(-5.6, 0.0), axes=('x', 'z'))
+    xo, xi, zr = rib_xz(P, y)
+    bh, bb, sk, fr = RIB_T['beam_h'], RIB_T['beam_b'], RIB_T['skin'], RIB_T['frame']
+    box = lambda x0, x1, z0, z1, lay='THICK': V.pline([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], lay, True)
+    # ground, walkway, floor
+    V.line((-5.6, y, site), (-4.0, y, site), 'MED'); box(-4.0, -1.97, ffl - 0.15, ffl, 'MED'); box(-1.97, -0.6, ffl - 0.15, ffl, 'MED')
+    V.line((-4.0, y, site), (-4.0, y, ffl - 0.15), 'MED')
+    # main column (grid A) + girts + facade above soffit
+    cA = P['gx']['A'] + 0.13; box(cA - 0.275, cA + 0.275, site - 0.4, 5.6, 'MED')
+    for zg in (3.7, 5.2): box(-4.96, -4.76, zg - 0.04, zg + 0.04, 'MED')
+    V.line((-5.0, y, 3.55), (-5.0, y, 5.6), 'THICK'); V.line((-5.0, y, 4.20), (-1.97, y, 4.20), 'THICK')
+    # bracket RIB_X, post RIB_P, edge beams RIB_E
+    box(cA + 0.275, -1.29, zr - bh / 2, zr + bh / 2)
+    xp = -1.85; box(xp - 0.0375, xp + 0.0375, ffl + 0.012, zr - bh / 2); box(xp - 0.0875, xp + 0.0875, ffl, ffl + 0.012)
+    for xe in (xo, xi): box(xe - bb / 2, xe + bb / 2, zr - bh / 2, zr + bh / 2)
+    # skin box C4
+    z0s = zr - bh / 2 - fr - sk; z1s = zr + bh / 2 + fr + sk
+    box(xo - bb / 2 - fr - sk, xi + bb / 2 + fr + sk, z0s, z1s, 'MED')
+    # glass line G1
+    hd = [r for r in glass_heads(P) if abs(r['y'] - y) < 0.01][0]['head']
+    box(-2.02, -1.92, ffl, hd, 'MED'); V.line((-1.97, y, ffl), (-1.97, y, hd), 'THIN')
+    box(-2.02, -1.92, hd + 0.02, 4.20, 'THIN')
+    # labels
+    pl = []
+    def lab(p, txt, dx, dz):
+        q = V.P(p); s.line(q, (q[0] + dx, q[1] + dz), 'THIN'); s.text(q[0] + dx + (1 if dx >= 0 else -1), q[1] + dz, txt, 2.0, ha='l' if dx >= 0 else 'r', va='m', mask=True, kind='note')
+    lab((cA, y, 1.6), 'เสาหลัก BH550x200 กริด A (S-301)', 66, 0)
+    lab((-4.86, y, 5.2), 'แป C200 + ผนังหน้า WE (A-601)', 40, 8)
+    lab((-2.6, y, 4.20), 'ฝ้าชายคาทางเดิน +4.20', 30, 18)
+    lab(((cA + 0.275 + xo) / 2, y, zr + bh / 2), 'แขนยื่น RIB_X RHS150x75x3.2', 32, 32)
+    lab((xi, y, zr - bh / 2), 'คานขอบ RIB_E RHS150x75x3.2 (2 แนว)', 36, 12)
+    lab((xi + bb / 2 + fr + sk, y, z0s), 'ผิว C4 ยิปซัมทนชื้น 12 มม. + โครงคร่าว', 16, -6)
+    lab((xp, y, 2.9), 'เสา RIB_P SHS75x75x2.3 + PL12 175x175', 22, 0)
+    lab((-1.97, y, 1.8), 'กระจก G1 เทมเปอร์ 8 มม. (A-701)', 30, 0)
+    lab((-3.0, y, ffl), 'ทางเดินหน้า คสล. 150 มม. +1.00', 50, -14)
+    # dims
+    s.dim(V.P((xo, y, z1s)), V.P((xi, y, z1s)), 7.0, value=round(xi - xo, 2), chain='r1x', h=2.0)
+    s.dim(V.P((cA, y, site - 0.4)), V.P((xp, y, site - 0.4)), -8.0, value=round(xp - cA, 2), chain='r1x2', h=2.0)
+    for z0, z1, c in ((ffl, hd, 'r1z'), (ffl, zr, 'r1z2')):
+        if z1 - z0 > 0.005: s.dim(V.P((-2.6, y, z0)), V.P((-2.6, y, z1)), -4.0 if c == 'r1z' else 4.0, value=round(z1 - z0, 2), chain=c, h=2.0)
+    elev_levels(s, V, 158, ['site', 'ffl'], P=P)
+    s.view_title(30, 36, f'R1 รูปตัดริบบิ้นที่กริด 3 (y {y:.2f})', '1:40', num='R1')
+    rows = [[f"{r['y']:.2f}", f"{r['xo']:.2f} / {r['xi']:.2f}", D.fmt_lv(r['z']), D.fmt_lv(r['soffit']), 'ตัด' if r['cross'] else '-', D.fmt_lv(r['head'])] for r in glass_heads(P)]
+    s.table(222, 276, [('y (ม.)', 16, 'c'), ('x ขอบนอก/ใน', 26, 'c'), ('ศก.คาน', 16, 'c'), ('ท้องริบบิ้น', 18, 'c'), ('แนวกระจก', 16, 'c'), ('หัวกระจก G1', 20, 'c')], rows, h=2.0)
+    rows2 = [['คานขอบ', 'RHS150x75x3.2 ช่วง 6.9 ม. (ช่อง 9.0 ม. มีเสากลาง)', 'RIB_E 0.842'], ['แขนยื่น', 'RHS150x75x3.2 จากเสาหลักกริด A', 'RIB_X 0.846'],
+            ['เสา', 'SHS75x75x2.3 สูงสุด 4.3 ม. ฐาน PL12 175x175', 'RIB_P 0.717'], ['ผิว', 'ยิปซัมทนชื้น 12 มม. บนโครงคร่าว ทาสี (C4)', '-'],
+            ['ปลายนอกอาคาร', 'ไฟเบอร์ซีเมนต์บอร์ด ยื่น 1.65 ม. (y 66.10) / 1.85 ม. (y 119.10)', '-'], ['ดวงโคม', 'ดาวน์ไลท์ DLX ใต้ริบบิ้น (E-201)', '-']]
+    s.table(222, 176, [('ส่วน', 22, 'l'), ('ข้อกำหนด', 68, 'l'), ('UR', 22, 'c')], rows2, h=2.0, wrap=True)
+    notes(s, 222, 112, ['หมายเหตุ', '1. ระดับคานริบบิ้นไล่ +3.31 ถึง +4.11 ตามโมเดล ดูตารางระดับด้านบน', '2. ช่วงที่ริบบิ้นตัดแนวกระจก G1 หัวกระจกอยู่ใต้ท้องริบบิ้น 20 มม. กรอบบนอลูมิเนียมลาดตามท้องริบบิ้น ซีลกันน้ำ (แก้จากดีไซน์ F7 ใน ASSUMPTIONS)',
+                         '3. เหนือหัวกระจกถึงฝ้าชายคา +4.20 ปิดด้วยแผ่นอลูมิเนียมคอมโพสิต', '4. มิติเป็นเมตร ระดับอ้างอิงถนน ±0.00'], w=112)
+    s.ref('E-201'); s.ref('S-301'); s.ref('A-601'); s.ref('A-701')
     return s
 
 # ------------------------------------------------------------------ schedules
