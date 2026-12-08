@@ -420,7 +420,7 @@ body.deck-mode .deck-nav { display: flex; }
       <span class="card-title">🔨 In-kind — งานที่ Founder สร้างและโอนเข้าบริษัท</span>
       <span class="card-total" id="t-inkind">—</span>
     </div>
-    <div style="padding:0 0 10px;font-size:12px;color:var(--text3);line-height:1.7;">เป็นส่วนหนึ่งของ fit-out และเป็นทรัพย์สินของบริษัท แต่ Founder เป็นผู้สร้างแล้วโอนเข้าบริษัทในราคาต้นทุน แลกหุ้น in-kind ในราคาหุ้นเดียวกับนักลงทุน · ห้องน้ำ/ห้องอาบน้ำ + ชั้นลอย co-working <strong>ไม่อยู่ในการระดมทุน</strong> — เจ้าของอาคารสร้างและเป็นเจ้าของ ยิมใช้โดยไม่มีค่าเช่าจนกว่านักลงทุนจะคืนทุน</div>
+    <div style="padding:0 0 10px;font-size:12px;color:var(--text3);line-height:1.7;">เป็นส่วนหนึ่งของ fit-out และเป็นทรัพย์สินของบริษัท แต่ Founder เป็นผู้สร้างแล้วโอนเข้าบริษัทในราคาต้นทุน แลกหุ้น in-kind ในราคาหุ้นเดียวกับนักลงทุน · เจ้าของที่ดินสร้างอาคารเปล่า ห้องน้ำ ห้องอาบน้ำ และห้องเปล่า (รวมชั้นลอย co-working) <strong>ไม่อยู่ในการระดมทุน</strong> — ยิมจ่ายค่าส่วนกลาง ค่าเช่าละเว้นจนกว่านักลงทุนจะคืนทุน</div>
     <table class="etbl"><colgroup><col class="c-nm"><col class="c-am"><col class="c-dl"></colgroup>
       <thead><tr><th>รายการ</th><th class="r">THB</th><th></th></tr></thead>
       <tbody id="tb-inkind"></tbody>
@@ -570,9 +570,33 @@ body.deck-mode .deck-nav { display: flex; }
           <span class="field-hint">สิทธิ์ใช้แบรนด์จ่ายเป็นหุ้นแทน royalty</span>
         </div>
         <div class="field">
-          <span class="field-label">ราคาหุ้น (THB / หุ้น)</span>
-          <input class="field-input" id="in-share-price" type="number" step="1000" value="140000" oninput="recalcAll()">
+          <span class="field-label">ราคาต่อหน่วย (THB) = หุ้น 1 หุ้น + เงินให้บริษัทกู้</span>
+          <input class="field-input" id="in-share-price" type="number" step="1000" value="160000" oninput="recalcAll()">
           <span class="field-hint" id="h-price">จำนวนหุ้นคำนวณให้ทุกฝ่ายเป็นหุ้นเต็ม</span>
+        </div>
+        <div class="field">
+          <span class="field-label">มูลค่าหุ้นต่อหน่วย (par, THB)</span>
+          <input class="field-input" id="in-par" type="number" step="1000" value="50000" oninput="recalcAll()">
+          <span class="field-hint" id="h-par">ส่วนที่เหลือของหน่วยเป็นเงินให้บริษัทกู้ ไม่มีดอกเบี้ย</span>
+        </div>
+        <div class="field">
+          <span class="field-label">เงินสำรองเปลี่ยนอุปกรณ์ (THB / เดือน)</span>
+          <input class="field-input" id="in-reserve-mo" type="number" step="500" value="15000" oninput="recalcAll()">
+          <span class="field-hint">เบาะ 5,500 · holds และ volumes 7,200 · ซ่อมใหญ่ 2,300</span>
+        </div>
+        <div class="field">
+          <span class="field-label">ค่าเสื่อม (THB / เดือน) — ใช้คิดภาษีเท่านั้น</span>
+          <input class="field-input" id="in-dep-mo" type="number" step="100" value="73700" oninput="recalcAll()">
+        </div>
+        <div class="field">
+          <span class="field-label">ปันผล (% ของกำไรสุทธิ)</span>
+          <input class="field-input" id="in-div-pct" type="number" step="1" value="95" oninput="recalcAll()">
+          <span class="field-hint">100% เมื่อทุนสำรองตามกฎหมายครบ 500,000</span>
+        </div>
+        <div class="field">
+          <span class="field-label">จ่ายเงินครั้งแรกเมื่อครบ (เดือน)</span>
+          <input class="field-input" id="in-first-pay" type="number" step="3" value="12" oninput="recalcAll()">
+          <span class="field-hint">รวมเงินของช่วงก่อนหน้า จากนั้นจ่ายทุกไตรมาส</span>
         </div>
         <div class="field">
           <span class="field-label">ค่าส่วนกลาง (CAM) — พื้นที่ยิม (sqm)</span>
@@ -698,14 +722,16 @@ const RAISE = {
       { name: 'ไฟส่องสว่างเพิ่มเติม (Extra lighting)',           amt: 300000 },
     ]},
     // Founder builds these and transfers them to the company at cost for the in-kind shares.
-    // (Toilet/shower block + co-working mezzanine are NOT in the raise — landlord-owned,
-    //  used by the gym rent-free until investor payback.)
+    // Landlord builds only the bare shell, toilets/showers and empty rooms (incl. the co-working
+    // mezzanine as an empty room). Reception sits in the gym's fit-out. Gym pays CAM from month 1.
+    // In-kind budget = 3,040,000 for 19 units at 160,000 (the buffer row covers overruns).
     { key: 'inkind', icon: '🔨', label: 'In-kind — งานที่ Founder สร้างและโอนเข้าบริษัท', items: [
       { name: 'ระบบแอร์ VRV + พัดลม',                          amt: 1600000 },
       { name: 'งานรีโนเวท (เพิ่มเติม)',                         amt: 300000 },
       { name: 'เครื่องกรองน้ำ + ตู้กดน้ำ',                       amt: 15000 },
       { name: 'ออกแบบยิม (Gym design)',                          amt: 200000 },
       { name: 'ระบบไฟฟ้า (Electrical)',                          amt: 540000 },
+      { name: 'สำรองงาน in-kind (เผื่อเกินงบ)',                   amt: 385000 },
     ]},
   ],
 
@@ -719,7 +745,6 @@ const RAISE = {
     { name: 'บัญชี (Accounting)',              amt: 2400 },
     { name: 'อินเทอร์เน็ต (Internet)',          amt: 2400 },
     { name: 'การตลาด (Marketing)',             amt: 7000 },
-    { name: 'Holds ใหม่ (New holds)',          amt: 2000 },
     { name: 'บำรุงรักษา Auto-belay',           amt: 2000 },
     { name: 'เบ็ดเตล็ด (Misc)',                amt: 4000 },
     { name: 'เปลี่ยนรองเท้าเช่า (Shoe replacement)', amt: 2500 },
@@ -858,35 +883,74 @@ function computeModel(){
   const opexPreRent = opexAnn + consultingAnn + camAnn;               // annual, before rent
   const opexY    = y => opexPreRent;                                  // rent is added per-scenario once it starts
 
+  // Unit = 1 share at par + an interest-free shareholder loan (the rest of the unit price).
+  const parV        = Math.min(sharePrice, Math.max(0, num('in-par')));
+  const loanPer     = sharePrice - parV;
+  const invLoan     = investorShares*loanPer, fdrLoan = inkindShares*loanPer, loan0 = invLoan + fdrLoan;
+  const invLoanShare= loan0>0 ? invLoan/loan0 : 0;
+  const paidUp      = totalShares*parV;
+  const reserveMo   = num('in-reserve-mo');
+  const depMo       = num('in-dep-mo');
+  const divPct      = Math.min(100, Math.max(0, num('in-div-pct')))/100;
+  const firstQ      = Math.max(1, Math.ceil(num('in-first-pay')/3));
+  // Thai SME corporate tax (paid-up ≤ 5M): 0% to 300k, 15% to 3M, 20% above. Annualised per quarter.
+  const smeTax = a => a<=0 ? 0 : (paidUp<=5e6 ? Math.max(0,Math.min(a,3e6)-3e5)*0.15 + Math.max(0,a-3e6)*0.20 : a*0.20);
+
   const scenarios = SCENARIOS.map(sc => {
-    const revenue = revMonth(sc.visitors)*12;                         // flat across years
+    const revMo   = revMonth(sc.visitors);
+    const revenue = revMo*12;                                         // flat across years
     const royalty = revenue * royaltyPct/100;
     const e0 = revenue - opexPreRent - royalty;                       // EBITDA before rent
-    const years = []; let cum = 0; let payback = null; let rentAge = null;
-    for (let y=1; y<=RAISE.horizonYears; y++){
-      let rentRate=0, rY=0, f=null, startMo=null;
-      if (rentAge===null){
-        const dI0 = e0*investorPct;
-        if (dI0>0 && cum + dI0 >= raise){                             // investors recoup inside this year
-          f = (raise-cum)/dI0; payback = (y-1)+f;
-          rentRate = rentBase; rY = rentRate*12*(1-f); startMo = Math.min(12, Math.floor(f*12)+1);
-          rentAge = 1-f;
+    const Q = RAISE.horizonYears*4;
+    let L = loan0, legal = 0, cum = 0, payback = null, rs = null;     // rs = rent start month (0-based)
+    let pInv = 0, pFdr = 0, pKvn = 0;                                 // accrued, not yet paid
+    const years = [];
+    for (let y=1; y<=RAISE.horizonYears; y++) years.push({ y, rentMo:0, startMo:null, rY:0, opex:0, royalty, revenue,
+      ebitda:0, tax:0, div:0, prin:0, inv:0, fdr:0, kvn:0, invAcc:0, fdrAcc:0, kvnAcc:0, cum:0, loanLeft:0 });
+    for (let k=0; k<Q; k++){
+      const Y = years[Math.floor(k/4)];
+      // pay out everything accrued before this quarter (first payout at firstQ, then every quarter)
+      if (k>=firstQ){
+        const paid = pInv;
+        if (payback===null && paid>0 && cum+paid >= raise){
+          payback = (k + (raise-cum)/paid)/4; rs = k*3 + 3;            // rent from the month after payback
         }
-      } else {
-        rentRate = rentBase*Math.pow(1+rentEsc/100, Math.floor(rentAge/RAISE.rent.everyYears));
-        rY = rentRate*12; rentAge += 1;
+        cum += paid; Y.inv += paid; Y.fdr += pFdr; Y.kvn += pKvn; pInv = pFdr = pKvn = 0;
       }
-      const ebitda = e0 - rY;
-      const inv = ebitda*investorPct, fdr = ebitda*founderPct, kvn = ebitda*kaeVinPct;
-      cum += inv;
-      years.push({ y, rentMo: rentRate, startMo, rY, opex: opexPreRent + rY, royalty, revenue, ebitda, inv, fdr, kvn, cum });
+      let rentQ = 0;
+      for (let j=0; j<3; j++){
+        const mo = k*3+j;
+        if (rs!==null && mo>=rs){
+          const r = rentBase*Math.pow(1+rentEsc/100, Math.floor((mo-rs)/(12*RAISE.rent.everyYears)));
+          rentQ += r; Y.rentMo = Math.max(Y.rentMo, r);
+          if (Y.startMo===null && mo===rs) Y.startMo = (mo%12)+1;
+        }
+      }
+      const ebq  = e0/4 - rentQ;
+      const tb   = ebq - depMo*3;
+      const tax  = smeTax(tb*4)/4;
+      const net  = tb - tax;
+      const pay  = legal < 500000 ? divPct : 1;
+      const div  = Math.max(0, net)*pay;
+      if (pay<1) legal += Math.max(0, net)*(1-pay);
+      const prin = Math.min(L, Math.max(0, ebq - tax - reserveMo*3 - div));
+      L -= prin;
+      const ia = div*investorPct + prin*invLoanShare, fa = div*founderPct + prin*(1-invLoanShare), ka = div*kaeVinPct;
+      pInv += ia; pFdr += fa; pKvn += ka;
+      Y.rY += rentQ; Y.ebitda += ebq; Y.tax += tax; Y.div += div; Y.prin += prin;
+      Y.invAcc += ia; Y.fdrAcc += fa; Y.kvnAcc += ka; Y.cum = cum; Y.loanLeft = L;
     }
+    years.forEach(Y => { Y.opex = opexPreRent + Y.rY; });
     const e1 = years[0].ebitda;
-    return { ...sc, revenue, royalty, years, ebitda1: e1, payback,
-             yield1: e1/postMoney, investor1: e1*investorPct, founder1: e1*founderPct, kaeVin1: e1*kaeVinPct };
+    const invRun = years[0].invAcc;                                   // investors' cash per year before rent starts
+    return { ...sc, revenue, revMo, royalty, years, ebitda1: e1, payback,
+             yield1: invRun/raise, investor1: invRun, perUnit1: invRun/Math.max(1,investorShares),
+             founder1: years[0].fdrAcc, kaeVin1: years[0].kvnAcc,
+             loanYear: (years.find(Y=>Y.loanLeft<1)||{}).y || null,
+             rentWaived: payback ? rentBase*12*payback : null };
   });
 
-  const breakEven = opexPreRent / (revPerVisitorMo*12*(1-royaltyPct/100));
+  const breakEven = (opexPreRent + reserveMo*12) / (revPerVisitorMo*12*(1-royaltyPct/100));
   const rentMoY = y => rentBase*Math.pow(1+rentEsc/100, Math.floor((y-1)/RAISE.rent.everyYears));   // schedule once started
   return { daypass, days, gear, rpv, anc, memFee, wiPct, visAmo, opexMo, opexAnn, opexY, opexPreRent, rentMoY, rentBase, rentEsc,
            royaltyPct, consultingMo, consultingAnn, camMo, camAnn,
@@ -894,7 +958,8 @@ function computeModel(){
            sharePrice, raise, founderPrice, capitalPool, contingency, founderTopUp, inkindExcess,
            investorShares, sweatShares, inkindShares, founderShares, kaeVinShares, prDiscShares, royShares, cashNeed,
            investorPct, founderPct, sweatPct, inkindPct, kaeVinPct, prDiscPct, royPct, controlPct,
-           totalShares, postMoney, scenarios, breakEven };
+           totalShares, postMoney, scenarios, breakEven,
+           parV, loanPer, invLoan, fdrLoan, loan0, invLoanShare, paidUp, reserveMo, depMo, divPct, firstQ };
 }
 
 const pbText = p => p===null ? '> 10 ปี (not viable)' : '≈ '+p.toFixed(1)+' ปี';
@@ -905,9 +970,9 @@ function renderProjection(m){
   const base = m.scenarios.find(s=>s.name==='Base') || m.scenarios[1];
   const pc = v => (v*100).toFixed(1)+'%';
   document.getElementById('kpi-head').innerHTML = `
-    <div class="kpi-card"><div class="kpi-label">ระดมทุนเงินสดจากนักลงทุน</div><div class="kpi-value accent">THB ${fmt(m.raise)}</div><div class="kpi-sub">${m.investorShares} หุ้น × ${fmt(m.sharePrice)} · ${pc(m.investorPct)}</div></div>
+    <div class="kpi-card"><div class="kpi-label">ระดมทุนเงินสดจากนักลงทุน</div><div class="kpi-value accent">THB ${fmt(m.raise)}</div><div class="kpi-sub">${m.investorShares} หน่วย × ${fmt(m.sharePrice)} (หุ้น ${fmt(m.parV)} + เงินกู้ ${fmt(m.loanPer)}) · ${pc(m.investorPct)}</div></div>
     <div class="kpi-card"><div class="kpi-label">Post-money Valuation</div><div class="kpi-value">THB ${fmt(m.postMoney)}</div><div class="kpi-sub">${m.totalShares} หุ้น · Founder ${pc(m.founderPct)} · Project Rock ${pc(m.kaeVinPct)}</div></div>
-    <div class="kpi-card"><div class="kpi-label">Base Case Payback (นักลงทุน)</div><div class="kpi-value green">${base.payback?base.payback.toFixed(1)+' ปี':'—'}</div><div class="kpi-sub">${base.visitors} คน/วัน · ${pc(m.investorPct)} ของ EBITDA · ค่าเช่าเริ่มหลังคืนทุน</div></div>
+    <div class="kpi-card"><div class="kpi-label">Base Case Payback (นักลงทุน)</div><div class="kpi-value green">${base.payback?base.payback.toFixed(1)+' ปี':'—'}</div><div class="kpi-sub">${base.visitors} คน/วัน · ปันผล + เงินต้นที่ได้รับจริง · ค่าเช่าเริ่มหลังคืนทุน</div></div>
     <div class="kpi-card"><div class="kpi-label">Break-even</div><div class="kpi-value blue">≈ ${Math.ceil(m.breakEven)} คน/วัน</div><div class="kpi-sub">rev/visit THB ${fmt(m.rpv)} · ${m.days} วัน/ปี · ก่อนค่าเช่า</div></div>`;
 
   const sums = { warehouse: m.shellTotal, wall: m.buckets[0].total,
@@ -923,12 +988,12 @@ function renderProjection(m){
   document.getElementById('tbl-buckets').innerHTML =
     `<thead><tr><th>Bucket</th><th></th><th>THB</th></tr></thead><tbody>` +
     m.buckets.map(b=>`<tr><td>${b.icon} ${b.label}</td><td></td><td>${fmt(b.total)}</td></tr>`).join('') +
-    `<tr><td style="color:var(--text3);font-weight:400;">สำรองค่าก่อสร้างส่วนเกิน (ถ้าเหลือใช้เป็น OPEX runway)</td><td></td><td class="neutral">${fmt(m.contingency)}</td></tr>
+    `<tr><td style="color:var(--text3);font-weight:400;">เงินสำรองก่อสร้าง (ถ้าเหลือหลังสร้างเสร็จ คืนเป็นเงินต้น)</td><td></td><td class="neutral">${fmt(m.contingency)}</td></tr>
      <tr class="total-row"><td>ทุนที่ต้องใส่ (capital pool ${pc(m.investorPct+m.inkindPct)})</td><td></td><td class="pos">${fmt(m.capitalPool)}</td></tr>
      <tr><td>· นักลงทุน — เงินสด (${m.investorShares} หุ้น)</td><td></td><td class="pos">${fmt(m.raise)}</td></tr>
      <tr><td>· Founder — งาน in-kind (${m.inkindShares} หุ้น)</td><td></td><td class="pos">${fmt(m.founderPrice)}</td></tr></tbody>`;
   document.getElementById('n-raise-round').innerHTML =
-    `หุ้นละ <strong>THB ${fmt(m.sharePrice)}</strong> · ${m.totalShares} หุ้น = post-money THB ${fmt(m.postMoney)} · นักลงทุนใส่เงินสด <strong>THB ${fmt(m.raise)}</strong> ได้ ${pc(m.investorPct)} · Founder ใส่งานที่สร้างเอง (แอร์ รีโนเวท เครื่องกรองน้ำ ออกแบบยิม ระบบไฟฟ้า) มูลค่า THB ${fmt(m.inkindValue)} ได้ ${pc(m.inkindPct)}` +
+    `หน่วยละ <strong>THB ${fmt(m.sharePrice)}</strong> = หุ้น ${fmt(m.parV)} + เงินให้บริษัทกู้ไม่มีดอกเบี้ย ${fmt(m.loanPer)} · ${m.totalShares} หน่วย มูลค่ารวม THB ${fmt(m.postMoney)} · ทุนจดทะเบียน THB ${fmt(m.paidUp)} · เงินกู้นักลงทุน ${fmt(m.invLoan)} · founder ${fmt(m.fdrLoan)} · นักลงทุนใส่เงินสด <strong>THB ${fmt(m.raise)}</strong> ได้ ${pc(m.investorPct)} · Founder ใส่งานที่สร้างเอง (แอร์ รีโนเวท เครื่องกรองน้ำ ออกแบบยิม ระบบไฟฟ้า) มูลค่า THB ${fmt(m.inkindValue)} ได้ ${pc(m.inkindPct)}` +
     (m.founderTopUp>0 ? ` + เงินสด ${fmt(m.founderTopUp)}` : m.inkindExcess>0 ? ` (เกินราคาหุ้น ${fmt(m.inkindExcess)})` : '') +
     ` · Founder รวม ${pc(m.founderPct)} (sweat ${pc(m.sweatPct)}) · Project Rock ${pc(m.kaeVinPct)} · <strong>Founder + Project Rock = ${pc(m.controlPct)}</strong>`;
 
@@ -950,6 +1015,7 @@ function renderProjection(m){
     <tr><td>ค่าที่ปรึกษา (ปี 1)</td><td>${fmt(m.consultingAnn)}</td></tr>
     <tr><td>ค่าส่วนกลาง (CAM) ปี 1</td><td>${fmt(m.camAnn)}</td></tr>
     <tr><td style="color:var(--text3);font-weight:400;">ค่าเช่า (ปี 1)</td><td class="neutral">0 — เริ่มหลังคืนทุน</td></tr>
+    <tr><td style="color:var(--text3);font-weight:400;">เงินสำรองเปลี่ยนอุปกรณ์ (แยกจาก OPEX)</td><td class="neutral">${fmt(m.reserveMo*12)}</td></tr>
     <tr class="total-row"><td>Total OPEX ปีที่ 1 (ก่อน royalty)</td><td class="warn">${fmt(m.opexPreRent)}</td></tr>
     <tr><td style="color:var(--text3);font-weight:400;">+ Royalty ${m.royaltyPct}% (Base ${base.visitors} คน/วัน)</td><td class="neutral">${fmt(base.royalty)}</td></tr>
     <tr class="total-row"><td>รวมทั้งหมด (Base)</td><td class="warn">${fmt(m.opexPreRent+base.royalty)}</td></tr></tbody>`;
@@ -973,14 +1039,14 @@ function renderProjection(m){
     <div class="kpi-card">
       <div class="kpi-label">${s.name} — ${s.visitors} คน/วัน</div>
       <div class="kpi-value ${pbCls(s.payback)==='neg'?'orange':'green'}" style="font-size:19px;">${pbText(s.payback)}</div>
-      <div class="kpi-sub">EBITDA ปี 1: THB ${fmt(s.ebitda1)} · yield/หุ้น ${fmtPct(s.yield1)}</div>
+      <div class="kpi-sub">EBITDA ปี 1: THB ${fmt(s.ebitda1)} · ได้รับ ${fmt(s.perUnit1)}/หน่วย/ปี</div>
     </div>`).join('');
 
   document.getElementById('t-breakeven').textContent = 'Break-even ≈ '+Math.ceil(m.breakEven)+' คน/วัน';
   document.getElementById('tbl-scenarios').innerHTML =
     `<thead><tr><th>Scenario</th><th>คน/วัน</th><th>รายได้ / ปี</th><th>Royalty ${m.royaltyPct}%</th><th>EBITDA ปี 1</th>
-      <th>นักลงทุน ${pc(m.investorPct)} / ปี</th><th>Founder ${pc(m.founderPct)} / ปี</th>
-      <th>Project Rock ${pc(m.kaeVinPct)} / ปี</th><th>Yield / หุ้น (ปี 1)</th><th>Investor Payback</th></tr></thead><tbody>` +
+      <th>นักลงทุนได้รับ / ปี</th><th>Founder / ปี</th>
+      <th>Project Rock / ปี</th><th>ต่อหน่วย / ปี</th><th>Investor Payback</th></tr></thead><tbody>` +
     m.scenarios.map((s,i)=>`<tr>
       <td>${s.name}</td>
       <td><input class="field-input" data-sc-idx="${i}" style="width:64px;padding:4px 8px;text-align:right;" type="number" value="${SCENARIOS[i].visitors}"
@@ -989,50 +1055,51 @@ function renderProjection(m){
       <td class="neutral">(${fmt(s.royalty)})</td>
       <td class="${s.ebitda1>=0?'pos':'neg'}">${fmt(s.ebitda1)}</td>
       <td>${fmt(s.investor1)}</td><td>${fmt(s.founder1)}</td><td>${fmt(s.kaeVin1)}</td>
-      <td>${fmtPct(s.yield1)}</td>
+      <td>${fmt(s.perUnit1)}</td>
       <td class="${pbCls(s.payback)}">${pbText(s.payback)}</td></tr>`).join('') + `</tbody>`;
   document.getElementById('n-scen').innerHTML =
-    `Annual revenue = walk-in ${(m.wiPct*100).toFixed(0)}% × rev/visit (THB ${fmt(m.rpv)}) + สมาชิก × ${fmt(m.memFee)}/เดือน (${m.visAmo} ครั้ง/เดือน) + ค่าเช่าอุปกรณ์ของสมาชิก · ${m.days} วัน/ปี · EBITDA ปี 1 = revenue − OPEX (รวมค่าที่ปรึกษาและค่าส่วนกลาง) − royalty ${m.royaltyPct}% — ยังไม่มีค่าเช่า · Yield/หุ้น = EBITDA ÷ ${m.totalShares} หุ้น ÷ THB ${fmt(m.sharePrice)} เท่ากันทุกหุ้นทุกฝ่าย · Break-even ≈ ${Math.ceil(m.breakEven)} คน/วัน`;
+    `Annual revenue = walk-in ${(m.wiPct*100).toFixed(0)}% × rev/visit (THB ${fmt(m.rpv)}) + สมาชิก × ${fmt(m.memFee)}/เดือน (${m.visAmo} ครั้ง/เดือน) + ค่าเช่าอุปกรณ์ของสมาชิก · ${m.days} วัน/ปี · EBITDA ปี 1 = revenue − OPEX (รวมค่าที่ปรึกษาและค่าส่วนกลาง) − royalty ${m.royaltyPct}% — ยังไม่มีค่าเช่า · เงินที่ได้รับ/ปี = ปันผล ${(m.divPct*100).toFixed(0)}% ของกำไรสุทธิตามสัดส่วนหุ้น + เงินต้นที่คืนตามสัดส่วนเงินกู้ (ปีเต็มก่อนเริ่มค่าเช่า) · Break-even ≈ ${Math.ceil(m.breakEven)} คน/วัน (รวมเงินสำรองเปลี่ยนอุปกรณ์)`;
 
   document.getElementById('cf-scenario-pills').innerHTML = m.scenarios.map((s,i)=>
     `<button class="sc-pill ${i===cfScenarioIdx?'active':''}" onclick="cfScenarioIdx=${i};recalcAll()">${s.name} ${s.visitors}</button>`).join('');
   const sc = m.scenarios[cfScenarioIdx] || m.scenarios[0];
   let crossed = false;
   document.getElementById('tbl-cashflow').innerHTML =
-    `<thead><tr><th>ปี</th><th>ค่าเช่า/เดือน</th><th>OPEX รวม</th><th>Royalty</th><th>รายได้</th><th>EBITDA</th>
-      <th>นักลงทุน ${pc(m.investorPct)}</th><th>สะสมนักลงทุน</th><th>% ของเงินลงทุน</th>
-      <th>Founder ${pc(m.founderPct)}</th><th>Project Rock ${pc(m.kaeVinPct)}</th></tr></thead><tbody>` +
+    `<thead><tr><th>ปี</th><th>ค่าเช่า/เดือน</th><th>EBITDA</th><th>ภาษี</th><th>ปันผลรวม</th><th>เงินต้นที่คืน</th>
+      <th>นักลงทุนได้รับ</th><th>สะสมนักลงทุน</th><th>% ของเงินลงทุน</th><th>เงินกู้คงเหลือ</th>
+      <th>Founder ได้รับ</th><th>Project Rock ได้รับ</th></tr></thead><tbody>` +
     sc.years.slice(0,10).map(r=>{
       const isCross = !crossed && r.cum >= m.raise && r.inv>0;
       if (isCross) crossed = true;
       return `<tr ${isCross?'style="background:#eef5f0;"':''}>
         <td>ปีที่ ${r.y}${isCross?' ✓ คืนทุน':''}</td>
-        <td>${r.rY>0?fmt(r.rentMo)+(r.startMo?' <span class="neutral">(จาก M'+r.startMo+')</span>':''):'<span class="neutral">— ยังไม่มี</span>'}</td>
-        <td>${fmt(r.opex)}</td>
-        <td class="neutral">(${fmt(r.royalty)})</td>
-        <td>${fmt(r.revenue)}</td>
+        <td>${r.rY>0?fmt(r.rentMo)+(r.startMo?' <span class="neutral">(จาก M'+r.startMo+')</span>':''):'<span class="neutral">— ละเว้น</span>'}</td>
         <td class="${r.ebitda>=0?'pos':'neg'}">${fmt(r.ebitda)}</td>
-        <td>${fmt(r.inv)}</td>
+        <td class="neutral">(${fmt(r.tax)})</td>
+        <td>${fmt(r.div)}</td>
+        <td>${fmt(r.prin)}</td>
+        <td>${r.inv>0?fmt(r.inv):'<span class="neutral">0 — สะสมไว้</span>'}</td>
         <td class="${r.cum>=m.raise?'pos':'neutral'}">${fmt(r.cum)}</td>
         <td class="${r.cum>=m.raise?'pos':'neutral'}">${Math.min(999,(r.cum/m.raise*100)).toFixed(0)}%</td>
+        <td class="neutral">${fmt(r.loanLeft)}</td>
         <td>${fmt(r.fdr)}</td><td>${fmt(r.kvn)}</td></tr>`;
     }).join('') +
-    `<tr class="be-row"><td colspan="11" style="text-align:left;font-family:var(--sans);font-weight:400;color:var(--text3);font-style:italic;">
-      ${sc.name} (${sc.visitors} คน/วัน) — Investor payback: <strong style="color:${sc.payback?'var(--green)':'var(--red)'};">${pbText(sc.payback)}</strong> · ค่าเช่าเริ่มหลังจุดนั้น (interpolated)</td></tr></tbody>`;
+    `<tr class="be-row"><td colspan="12" style="text-align:left;font-family:var(--sans);font-weight:400;color:var(--text3);font-style:italic;">
+      ${sc.name} (${sc.visitors} คน/วัน) — Investor payback: <strong style="color:${sc.payback?'var(--green)':'var(--red)'};">${pbText(sc.payback)}</strong> · เงินกู้คืนครบปีที่ ${sc.loanYear||'—'} · ค่าเช่าเริ่มเดือนถัดจากวันคืนทุน</td></tr></tbody>`;
 
   document.getElementById('tbl-captable').innerHTML =
     `<thead><tr><th>ผู้ถือหุ้น</th><th>หุ้น</th><th>%</th><th>มูลค่า (THB)</th><th style="text-align:left;">ที่มา</th></tr></thead><tbody>
-    <tr><td>นักลงทุน (Investors)</td><td>${m.investorShares}</td><td>${pc(m.investorPct)}</td><td>${fmt(m.investorShares*m.sharePrice)}</td><td style="text-align:left;font-family:var(--sans);color:var(--text3);">เงินสด THB ${fmt(m.raise)}</td></tr>
+    <tr><td>นักลงทุน (Investors)</td><td>${m.investorShares}</td><td>${pc(m.investorPct)}</td><td>${fmt(m.investorShares*m.sharePrice)}</td><td style="text-align:left;font-family:var(--sans);color:var(--text3);">เงินสด THB ${fmt(m.raise)} = หุ้น ${fmt(m.investorShares*m.parV)} + เงินกู้ ${fmt(m.invLoan)}</td></tr>
     <tr><td>Founder — sweat</td><td>${m.sweatShares}</td><td>${pc(m.sweatPct)}</td><td>${fmt(m.sweatShares*m.sharePrice)}</td><td style="text-align:left;font-family:var(--sans);color:var(--text3);">อาคาร sourcing บริหาร</td></tr>
     <tr><td>Founder — in-kind</td><td>${m.inkindShares}</td><td>${pc(m.inkindPct)}</td><td>${fmt(m.inkindShares*m.sharePrice)}</td><td style="text-align:left;font-family:var(--sans);color:var(--text3);">งานที่สร้างเอง THB ${fmt(m.inkindValue)} (แอร์ รีโนเวท เครื่องกรองน้ำ ออกแบบยิม ระบบไฟฟ้า)</td></tr>
     <tr><td>Project Rock — แทน royalty</td><td>${m.royShares}</td><td>${pc(m.royPct)}</td><td>${fmt(m.royShares*m.sharePrice)}</td><td style="text-align:left;font-family:var(--sans);color:var(--text3);">สิทธิ์ใช้แบรนด์ จ่ายเป็นหุ้นแทน royalty</td></tr>
     <tr class="total-row"><td>รวม (post-money)</td><td>${m.totalShares}</td><td>100%</td><td class="pos">${fmt(m.postMoney)}</td><td style="text-align:left;font-family:var(--sans);color:var(--text3);">หุ้นละ THB ${fmt(m.sharePrice)} · Founder + PR ${pc(m.controlPct)}</td></tr></tbody>`;
   document.getElementById('investor-share-note').innerHTML =
-    `<strong>นักลงทุน:</strong> หุ้นละ THB ${fmt(m.sharePrice)} = ${(100/m.totalShares).toFixed(2)}% ของบริษัท · ลงกี่หุ้นได้สัดส่วนตามนั้น · นักลงทุนถือรวม ${pc(m.investorPct)} · ผลตอบแทนต่อหุ้นเท่ากันทุกหุ้น · Founder จ่ายหุ้นที่ซื้อด้วยงานก่อสร้างในราคาหุ้นเดียวกัน`;
+    `<strong>นักลงทุน:</strong> หน่วยละ THB ${fmt(m.sharePrice)} = หุ้น 1 หุ้น (${fmt(m.parV)}) + เงินให้บริษัทกู้ ${fmt(m.loanPer)} = ${(100/m.totalShares).toFixed(2)}% ของบริษัท · นักลงทุนถือรวม ${pc(m.investorPct)} · ปันผลจ่ายทุกหุ้นตามสัดส่วน เงินต้นคืนตามสัดส่วนเงินกู้ (นักลงทุน ${pc(m.invLoanShare)} / founder in-kind ${pc(1-m.invLoanShare)}) · Founder จ่ายหน่วย in-kind ด้วยงานในราคาเดียวกัน`;
   document.getElementById('page-sub').textContent =
     `ระดมทุนเงินสดสำหรับ fit-out ยิม · อาคารไม่อยู่ในการระดมทุน — บริษัทเช่าเรตโกดังเปล่าหลังนักลงทุนคืนทุน · นักลงทุน ${pc(m.investorPct)} · Founder ${pc(m.founderPct)} · Project Rock ${pc(m.kaeVinPct)}`;
   document.getElementById('n-cf').innerHTML =
-    `Investor payback = จุดที่ <strong>เงินสดสะสมฝั่งนักลงทุน (${pc(m.investorPct)} ของ EBITDA)</strong> ครอบคลุมเงินสดที่นักลงทุนใส่ THB ${fmt(m.raise)} — ก่อนจุดนั้นบริษัทไม่จ่ายค่าเช่า (จ่ายเฉพาะค่าส่วนกลาง) หลังจากนั้นค่าเช่าเริ่มและปรับขึ้นทุก 3 ปี (interpolate ภายในปีที่ข้ามเส้น)`;
+    `ลำดับเงินทุกไตรมาส: ภาษีนิติบุคคล (SME) → เงินสำรองเปลี่ยนอุปกรณ์ ${fmt(m.reserveMo)}/เดือน → ปันผล ${(m.divPct*100).toFixed(0)}% ของกำไรสุทธิ (หักค่าเสื่อม ${fmt(m.depMo)}/เดือนเพื่อคิดภาษี) → เงินสดขั้นต่ำ 600,000 → เงินสดที่เหลือคืนเงินต้น · จ่ายครั้งแรกเมื่อครบ ${m.firstQ*3} เดือน (รวมเงินช่วงก่อนหน้า) จากนั้นทุกไตรมาส · <strong>Investor payback = ปันผล + เงินต้นที่นักลงทุนได้รับจริงสะสม ครบเท่าเงินสด THB ${fmt(m.raise)}</strong> · ค่าเช่าละเว้นจนถึงจุดนั้น เริ่มเดือนถัดไป และปรับขึ้นทุก 3 ปี`;
 }
 
 // ══ RENDER: PITCH DECK (same computed model — numbers can never drift) ══
@@ -1060,13 +1127,13 @@ function renderDeck(m){
   `<div class="slide-kicker">01 · The Offer</div>
    <div class="slide-title">ข้อเสนอการลงทุน</div>
    <div class="slide-body">
-     <p>ระดมทุนเงินสด <strong>THB ${fmt(m.raise)}</strong> (${m.investorShares} หุ้น × THB ${fmt(m.sharePrice)}) สำหรับ <strong>fit-out ยิม</strong> — ผนังปีน อุปกรณ์ และการตกแต่งภายใน นักลงทุนถือหุ้น <strong>${(m.investorPct*100).toFixed(1)}%</strong> ของบริษัท</p>
+     <p>ระดมทุนเงินสด <strong>THB ${fmt(m.raise)}</strong> (${m.investorShares} หน่วย × THB ${fmt(m.sharePrice)} = หุ้น ${fmt(m.parV)} + เงินกู้ ${fmt(m.loanPer)}) สำหรับ <strong>fit-out ยิม</strong> — ผนังปีน อุปกรณ์ และการตกแต่งภายใน นักลงทุนถือหุ้น <strong>${(m.investorPct*100).toFixed(1)}%</strong> ของบริษัท</p>
      <p>Founder ถือ ${(m.founderPct*100).toFixed(0)}% (sweat ${(m.sweatPct*100).toFixed(0)}% + ${(m.inkindPct*100).toFixed(0)}% ที่จ่ายด้วยงานก่อสร้างมูลค่า THB ${fmt(m.inkindValue)} ในราคาหุ้นเดียวกับนักลงทุน) · Project Rock ${(m.kaeVinPct*100).toFixed(0)}% = ${m.royShares} หุ้นแทน royalty แบรนด์ + ที่ปรึกษา ออกแบบผนัง และ hold selection · อาคารไม่อยู่ในการระดมทุน — บริษัทเช่าเรตโกดังเปล่า <strong>หลังนักลงทุนคืนทุน</strong></p>
      <div class="num-row">
        <div class="num-item"><div class="n accent">${base.payback?'≈ '+base.payback.toFixed(1)+' ปี':'—'}</div><div class="l">Investor payback (Base ${base.visitors} คน/วัน)</div></div>
-       <div class="num-item"><div class="n">${fmtPct(base.yield1)}</div><div class="l">Yield / หุ้น ปีแรก (Base)</div></div>
+       <div class="num-item"><div class="n">${fmt(base.perUnit1)}</div><div class="l">ได้รับต่อหน่วย / ปี (Base)</div></div>
        <div class="num-item"><div class="n">THB ${fmt(m.postMoney)}</div><div class="l">Post-money valuation</div></div>
-       <div class="num-item"><div class="n">${(100/m.totalShares).toFixed(2)}%</div><div class="l">ต่อหุ้น (หุ้นละ THB ${fmt(m.sharePrice)})</div></div>
+       <div class="num-item"><div class="n">${(100/m.totalShares).toFixed(2)}%</div><div class="l">ต่อหน่วย (หน่วยละ THB ${fmt(m.sharePrice)})</div></div>
        <div class="num-item"><div class="n">${(m.investorPct*100).toFixed(0)}%</div><div class="l">นักลงทุนถือรวม</div></div>
      </div>
    </div>`,
@@ -1126,23 +1193,23 @@ function renderDeck(m){
    <div class="slide-title">คืนทุนเร็วแค่ไหน — 4 สถานการณ์</div>
    <div class="slide-body">
      <table class="deck-tbl">
-       <thead><tr><th>Scenario</th><th>EBITDA ปี 1</th><th>นักลงทุน ${(m.investorPct*100).toFixed(0)}% / ปี</th><th>Investor payback</th></tr></thead>
+       <thead><tr><th>Scenario</th><th>EBITDA ปี 1</th><th>นักลงทุนได้รับ / ปี</th><th>Investor payback</th></tr></thead>
        <tbody>${m.scenarios.map(scRow).join('')}</tbody>
      </table>
-     <p>Payback คิดจาก<strong>เงินสดสะสมฝั่งนักลงทุน (${(m.investorPct*100).toFixed(1)}% ของ EBITDA)</strong> เทียบกับเงินสดที่นักลงทุนใส่ THB ${fmt(m.raise)} — <strong>ก่อนคืนทุนบริษัทไม่จ่ายค่าเช่า</strong> (จ่ายเฉพาะค่าส่วนกลาง THB ${fmt(m.camMo)}/เดือน) หลังคืนทุนค่าเช่า THB ${fmt(m.rentBase)}/เดือนจึงเริ่ม (+${m.rentEsc}% ทุก 3 ปี)</p>
+     <p>Payback คิดจาก<strong>ปันผล + เงินต้นที่นักลงทุนได้รับจริงสะสม</strong> เทียบกับเงินสดที่นักลงทุนใส่ THB ${fmt(m.raise)} · จ่ายครั้งแรกเมื่อครบปีแรก แล้วทุกไตรมาส — <strong>ก่อนคืนทุนบริษัทไม่จ่ายค่าเช่า</strong> (จ่ายเฉพาะค่าส่วนกลาง THB ${fmt(m.camMo)}/เดือน) หลังคืนทุนค่าเช่า THB ${fmt(m.rentBase)}/เดือนจึงเริ่ม (+${m.rentEsc}% ทุก 3 ปี)</p>
      <p>Base case ${base.visitors} คน/วัน ยังต่ำกว่าความหนาแน่นของยิมลักษณะเดียวกันในเมืองรองของภูมิภาคนี้</p>
    </div>`,
 
   // 7 — Per-share returns
-  `<div class="slide-kicker">06 · Per-share Returns</div>
-   <div class="slide-title">ผลตอบแทนต่อหุ้น — เท่ากันทุกหุ้น</div>
+  `<div class="slide-kicker">06 · Per-unit Returns</div>
+   <div class="slide-title">เงินที่ได้รับต่อหน่วย</div>
    <div class="slide-body">
-     <p>หุ้นทุกหุ้นมีสิทธิ์เท่ากัน — yield ต่อหุ้นของผู้ถือหุ้นทุกฝ่ายเท่ากันทั้งหมด (EBITDA ÷ ${m.totalShares} หุ้น ÷ THB ${fmt(m.sharePrice)})</p>
+     <p>1 หน่วย = หุ้น THB ${fmt(m.parV)} + เงินให้บริษัทกู้ไม่มีดอกเบี้ย THB ${fmt(m.loanPer)} · ปันผลจ่ายทุกหุ้นตามสัดส่วน · เงินต้นคืนจากเงินสดที่เหลือ ไม่เสียภาษี และได้คืนก่อนส่วนของผู้ถือหุ้นถ้าบริษัทต้องปิด</p>
      <table class="deck-tbl">
-       <thead><tr><th>Scenario</th><th>EBITDA ปี 1</th><th>EBITDA / หุ้น</th><th>Yield / หุ้น</th></tr></thead>
-       <tbody>${m.scenarios.map(s=>`<tr><td>${s.name} — ${s.visitors} คน/วัน</td><td>${fmt(s.ebitda1)}</td><td>${fmt(s.ebitda1/m.totalShares)}</td><td style="color:var(--green);font-weight:600;">${fmtPct(s.yield1)}</td></tr>`).join('')}</tbody>
+       <thead><tr><th>Scenario</th><th>EBITDA ปี 1</th><th>ได้รับต่อหน่วย / ปี</th><th>Investor payback</th></tr></thead>
+       <tbody>${m.scenarios.map(s=>`<tr><td>${s.name} — ${s.visitors} คน/วัน</td><td>${fmt(s.ebitda1)}</td><td style="color:var(--green);font-weight:600;">${fmt(s.perUnit1)}</td><td>${pbText(s.payback)}</td></tr>`).join('')}</tbody>
      </table>
-     <p style="color:var(--text3);font-size:12px;">Yield คำนวณจาก EBITDA ก่อนภาษีและค่าเสื่อม — เงินปันผลจริงจ่ายจาก free cash flow ตามมติผู้ถือหุ้น</p>
+     <p style="color:var(--text3);font-size:12px;">หลังภาษีนิติบุคคลอัตรา SME และเงินสำรองเปลี่ยนอุปกรณ์ · ก่อนหักภาษีปันผล ณ ที่จ่าย · ปีเต็มก่อนเริ่มค่าเช่า</p>
    </div>`,
 
   // 8 — Risk & downside floor
@@ -1192,7 +1259,7 @@ function renderDeck(m){
        <div class="num-item"><div class="n accent">THB ${fmt(m.raise)}</div><div class="l">นักลงทุน — เงินสด (${m.investorShares} หุ้น)</div></div>
        <div class="num-item"><div class="n">THB ${fmt(m.founderPrice)}</div><div class="l">Founder — งานก่อสร้าง in-kind (${m.inkindShares} หุ้น)</div></div>
      </div>
-     <p>ทุนทั้งหมดกลายเป็นทรัพย์สินของบริษัท — รวมแอร์ งานรีโนเวท และเครื่องกรองน้ำที่ Founder สร้างและโอนเข้าบริษัทในราคาต้นทุน (มีเอกสารตรวจสอบได้) · ห้องน้ำ/ห้องอาบน้ำ + ชั้นลอย co-working เป็นทรัพย์สินของเจ้าของอาคาร ยิมใช้โดยไม่มีค่าเช่าจนกว่านักลงทุนจะคืนทุน</p>
+     <p>ทุนทั้งหมดกลายเป็นทรัพย์สินของบริษัท — รวมระบบแอร์ ไฟฟ้า รีโนเวท และงานออกแบบที่ Founder ทำในงบ in-kind (มีเอกสารตรวจสอบได้) · เจ้าของที่ดินสร้างอาคารเปล่า ห้องน้ำ ห้องอาบน้ำ และห้องเปล่า (รวมชั้นลอย co-working) · ยิมจ่ายค่าส่วนกลางตั้งแต่เดือนแรก ค่าเช่าละเว้นจนกว่านักลงทุนจะคืนทุน · reception อยู่ในงบของยิม</p>
    </div>`,
 
   // 11 — Cap table
@@ -1221,7 +1288,7 @@ function renderDeck(m){
    <div class="slide-title">ผลตอบแทน & ทางออก (Exit / Liquidity)</div>
    <div class="slide-body">
      <ul class="deck-list">
-       <li><strong>เงินปันผลคือทางหลัก</strong> — เงินลงทุนส่วนใหญ่คืนผ่านปันผล (base case คืนทุน ≈ ${base.payback?base.payback.toFixed(1):'—'} ปี) หลังจากนั้นถือหุ้นรับ yield ต่อเนื่อง</li>
+       <li><strong>ปันผลและเงินต้นคือทางหลัก</strong> — เงินลงทุนคืนผ่านปันผลและเงินต้นของเงินกู้ (base case คืนทุน ≈ ${base.payback?base.payback.toFixed(1):'—'} ปี) หลังจากนั้นถือหุ้นรับปันผลต่อเนื่อง · โอนหุ้นต้องโอนเงินกู้ไปด้วย</li>
        <li><strong>การขายหุ้น</strong> — โอนหุ้นได้ โดยผู้ถือหุ้นเดิม/บริษัทมีสิทธิ์ซื้อก่อน (right of first refusal) ที่สูตรราคาตกลงล่วงหน้า เช่น EBITDA multiple หรือการประเมินมูลค่าโดยอิสระ</li>
        <li><strong>Lock-up 2–3 ปี</strong> — ช่วง ramp-up เพื่อความมั่นคงของบริษัท</li>
        <li><strong>Tag-along / Drag-along</strong> — หากมีผู้ซื้อทั้งกิจการ ทุกหุ้นได้เงื่อนไขเดียวกัน</li>
@@ -1237,10 +1304,10 @@ function renderDeck(m){
      <table class="deck-tbl">
        <tbody>
          <tr><td>โครงสร้าง</td><td style="text-align:left;font-family:var(--sans);">บริษัทจำกัด (SPV) ดำเนินธุรกิจยิม</td></tr>
-         <tr><td>ขนาดการระดมทุน</td><td style="text-align:left;font-family:var(--sans);">เงินสด THB ${fmt(m.raise)} — ${m.investorShares} หุ้น × THB ${fmt(m.sharePrice)} (post-money THB ${fmt(m.postMoney)})</td></tr>
+         <tr><td>ขนาดการระดมทุน</td><td style="text-align:left;font-family:var(--sans);">เงินสด THB ${fmt(m.raise)} — ${m.investorShares} หน่วย × THB ${fmt(m.sharePrice)} (หุ้น ${fmt(m.parV)} + เงินกู้ไม่มีดอกเบี้ย ${fmt(m.loanPer)}) · มูลค่ารวม THB ${fmt(m.postMoney)} · ทุนจดทะเบียน THB ${fmt(m.paidUp)}</td></tr>
          <tr><td>สัดส่วนหุ้น</td><td style="text-align:left;font-family:var(--sans);">นักลงทุน ${(m.investorPct*100).toFixed(1)}% · Founder ${(m.founderPct*100).toFixed(1)}% (sweat ${(m.sweatPct*100).toFixed(0)}% + in-kind ${(m.inkindPct*100).toFixed(0)}%) · Project Rock ${(m.kaeVinPct*100).toFixed(1)}% — Founder + PR ${(m.controlPct*100).toFixed(0)}%</td></tr>
-         <tr><td>In-kind</td><td style="text-align:left;font-family:var(--sans);">Founder สร้างแอร์ งานรีโนเวท เครื่องกรองน้ำ มูลค่า THB ${fmt(m.inkindValue)} โอนเข้าบริษัทในราคาต้นทุน แลกหุ้น ${m.inkindShares} หุ้น (ราคาหุ้นเดียวกับนักลงทุน)</td></tr>
-         <tr><td>พื้นที่ส่วนกลาง</td><td style="text-align:left;font-family:var(--sans);">ห้องน้ำ/ห้องอาบน้ำ + ห้องล้าง holds + ชั้นลอย co-working — เจ้าของอาคารสร้างและเป็นเจ้าของ (ไม่อยู่ในการระดมทุน) ยิมใช้โดยไม่มีค่าเช่าจนกว่านักลงทุนจะคืนทุน · ค่าเช่าที่เว้น ≈ THB ${fmt(m.rentBase*12*(m.scenarios.find(s=>s.name==='Base')?.payback||0))} (Base) ≈ ${m.scenarios.find(s=>s.name==='Base')?.payback?(m.rentBase*12*m.scenarios.find(s=>s.name==='Base').payback/m.postMoney*100).toFixed(1):'—'}% ของมูลค่าบริษัท — ที่มาของ sweat equity</td></tr>
+         <tr><td>In-kind</td><td style="text-align:left;font-family:var(--sans);">Founder ทำระบบแอร์ ไฟฟ้า รีโนเวท และงานออกแบบ งบ THB ${fmt(m.inkindValue)} แลก ${m.inkindShares} หน่วย (ราคาเดียวกับนักลงทุน) · ถ้างานจริงเกินงบ Founder ไม่รับส่วนเกิน</td></tr>
+         <tr><td>พื้นที่ส่วนกลาง</td><td style="text-align:left;font-family:var(--sans);">อาคารเปล่า ห้องน้ำ/ห้องอาบน้ำ และห้องเปล่า (รวมชั้นลอย co-working) — เจ้าของอาคารสร้าง (ไม่อยู่ในการระดมทุน) · ยิมจ่ายค่าส่วนกลาง ค่าเช่าละเว้นจนกว่านักลงทุนจะคืนทุน · ค่าเช่าที่เว้น ≈ THB ${fmt(m.rentBase*12*(m.scenarios.find(s=>s.name==='Base')?.payback||0))} (Base) ≈ ${m.scenarios.find(s=>s.name==='Base')?.payback?(m.rentBase*12*m.scenarios.find(s=>s.name==='Base').payback/m.postMoney*100).toFixed(1):'—'}% ของมูลค่าบริษัท — ที่มาของ sweat equity</td></tr>
          <tr><td>Project Rock</td><td style="text-align:left;font-family:var(--sans);">ค่าที่ปรึกษา ออกแบบผนัง และ hold selection รวมในแพ็กเกจ · ได้หุ้นแทน royalty ${(m.royPct*100).toFixed(0)}%</td></tr>
          <tr><td>สัญญาเช่า</td><td style="text-align:left;font-family:var(--sans);">THB ${fmt(m.rentBase)}/เดือน เรตโกดังเปล่า · <strong>เริ่มเมื่อนักลงทุนคืนทุน</strong> · +${m.rentEsc}% ทุก 3 ปี · ค่าส่วนกลาง THB ${fmt(m.camMo)}/เดือน จ่ายตั้งแต่เดือน 1</td></tr>
          <tr><td>Brand licence</td><td style="text-align:left;font-family:var(--sans);">ใช้ชื่อแบรนด์ Project Rock · จ่ายเป็นหุ้น ${m.royShares} หุ้น (${(m.royPct*100).toFixed(0)}%) แทน royalty · royalty เงินสด ${m.royaltyPct}% ของรายได้</td></tr>
@@ -1260,7 +1327,7 @@ function renderDeck(m){
        <li>Operating OPEX <strong>THB ${fmt(m.opexAnn)}/ปี</strong> + ค่าที่ปรึกษา ${fmt(m.consultingMo)}/เดือน + ค่าส่วนกลาง ${fmt(m.camMo)}/เดือน → OPEX ปีแรก <strong>THB ${fmt(m.opexPreRent)}</strong> · ค่าเช่า ${fmt(m.rentBase)}/เดือน เริ่มหลังนักลงทุนคืนทุน (+${m.rentEsc}% ทุก 3 ปี)</li>
        <li>Royalty ค่าแบรนด์ <strong>${m.royaltyPct}% ของรายได้รวม</strong> — แลกเป็นหุ้น ${m.royShares} หุ้นแทน · Cap table: นักลงทุน ${(m.investorPct*100).toFixed(1)}% · Founder ${(m.founderPct*100).toFixed(1)}% · Project Rock ${(m.kaeVinPct*100).toFixed(1)}%</li>
        <li>Scenarios: ${m.scenarios.map(s=>s.name+' '+s.visitors).join(' · ')} คน/วัน · Break-even ≈ ${Math.ceil(m.breakEven)} คน/วัน</li>
-       <li>Payback นักลงทุนคิดจาก ${(m.investorPct*100).toFixed(1)}% ของ EBITDA สะสม เทียบกับ THB ${fmt(m.raise)} (interpolate ในปีที่ข้ามเส้น)</li>
+       <li>Payback นักลงทุน = ปันผล ${(m.divPct*100).toFixed(0)}% ของกำไรสุทธิ + เงินต้นที่ได้รับจริงสะสม เทียบกับ THB ${fmt(m.raise)} · ภาษีอัตรา SME · เงินสำรองเปลี่ยนอุปกรณ์ ${fmt(m.reserveMo)}/เดือน · จ่ายครั้งแรกเมื่อครบปีแรก แล้วทุกไตรมาส</li>
        <li>รายได้คงที่ทุกปีในโมเดล (ไม่ assume การเติบโต) — upside จากสมาชิกรายเดือน กิจกรรม และการเติบโตของตลาดไม่ได้ถูกนับ</li>
      </ul>
      <p style="margin-top:20px;">ทุกตัวเลขในเด็คนี้คำนวณสดจากโมเดลเดียวกับหน้า Projection — ปรับสมมติฐานแล้วดูผลได้ทันที</p>
@@ -1351,6 +1418,7 @@ window.onload = () => { renderEditableTables(); recalcAll(); };
   const SRC='th';
   // [English, Thai] pairs for raise.html (Thai is the source language). Numbers → {#}.
 const I18N_PAIRS = [
+["Unit price (THB) = 1 share + loan to the company","ราคาต่อหน่วย (THB) = หุ้น 1 หุ้น + เงินให้บริษัทกู้"],["Share par value per unit (THB)","มูลค่าหุ้นต่อหน่วย (par, THB)"],["The rest of the unit is an interest-free loan to the company","ส่วนที่เหลือของหน่วยเป็นเงินให้บริษัทกู้ ไม่มีดอกเบี้ย"],["Equipment replacement reserve (THB / month)","เงินสำรองเปลี่ยนอุปกรณ์ (THB / เดือน)"],["Depreciation (THB / month) — tax only","ค่าเสื่อม (THB / เดือน) — ใช้คิดภาษีเท่านั้น"],["Dividend (% of net profit)","ปันผล (% ของกำไรสุทธิ)"],["100% once the legal reserve reaches 500,000","100% เมื่อทุนสำรองตามกฎหมายครบ 500,000"],["First payout after (months)","จ่ายเงินครั้งแรกเมื่อครบ (เดือน)"],["Includes everything accrued before it, then quarterly","รวมเงินของช่วงก่อนหน้า จากนั้นจ่ายทุกไตรมาส"],["Investors received / yr","นักลงทุนได้รับ / ปี"],["Per unit / yr","ต่อหน่วย / ปี"],["Tax","ภาษี"],["Dividends total","ปันผลรวม"],["Principal repaid","เงินต้นที่คืน"],["Investors received","นักลงทุนได้รับ"],["Investors cumulative","สะสมนักลงทุน"],["% of investment","% ของเงินลงทุน"],["Loan outstanding","เงินกู้คงเหลือ"],["Founder received","Founder ได้รับ"],["Project Rock received","Project Rock ได้รับ"],["0 — accrued","0 — สะสมไว้"],["— waived","— ละเว้น"],
 ["Royalty and consulting are deducted before EBITDA — borne by all shareholders pro rata · Project Rock holds {#}% = {#} shares in lieu of royalty · investors hold {#}%","Royalty และค่าที่ปรึกษาหักก่อน EBITDA — กระทบผู้ถือหุ้นทุกฝ่ายตามสัดส่วน · Project Rock ถือ {#}% = {#} หุ้นแทน royalty · นักลงทุนถือ {#}%"],
 ["· Project Rock {#}% = {#} shares in lieu of brand royalty + wall consultation, design and hold selection ·","· Project Rock {#}% = {#} หุ้นแทน royalty แบรนด์ + ที่ปรึกษา ออกแบบผนัง และ hold selection ·"],
 ["% of capital","% ของทุน"],["Total capital in","ทุนที่ใส่รวม"],
