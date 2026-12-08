@@ -19,7 +19,7 @@ def notes(s, x, y, lines, w=None, h=2.0):
     s.text(x, y, lines[0], 2.2, bold=True, kind='note'); yy = y - 4.6
     for ln in lines[1:]:
         if w: yy = s.para(x, yy + h, ln, w, h, kind='note') - 2.0 - h
-        else: s.text(x, yy, ln, h, kind='note'); yy -= 4.4
+        else: s.text(x, yy, ln, h, kind='note'); yy -= 4.8
     return yy
 
 # ------------------------------------------------------------------ plans
@@ -35,7 +35,7 @@ def a101(P):
     s.text(q[0], q[1] + 1.2, 'ผนังปีนผา CW1 (งานบริษัทยิม)', 2.0, ha='c', va='b', mask=True, kind='note')
     cw = P['tenant']['climbing_walls'][1]; q = V.P(((cw['a'][0] + cw['b'][0]) / 2 - 1.5, cw['a'][1] + 0.3))
     s.text(q[0], q[1], 'CW2 (งานบริษัทยิม)', 2.0, ha='c', va='m', mask=True, kind='note')
-    for p, z in (((-3.0, 70.0), 1.0), ((-5.2, 70.0), 0.2), ((3.0, 82.0), 1.0), ((5.0, 110.0), 1.0), ((14.3, 106.9), 0.98)):
+    for p, z in (((-3.0, 70.0), 1.0), ((-6.3, 70.0), 0.2), ((3.0, 82.0), 1.0), ((5.0, 110.0), 1.0), ((14.3, 106.9), 0.98)):
         D.level_mark(s, V.P(p), ('FFL ' if z >= 0.9 else 'ลาน ') + lv(z))
     s.section_mark(V.P((-7.3, 80.0)), V.P((18.0, 80.0)), '1', 'A-301')
     s.section_mark(V.P((-7.3, 100.0)), V.P((18.0, 100.0)), '2', 'A-302')
@@ -50,7 +50,8 @@ def a101(P):
     s.north(330, 100, ang=-90); s.scale_bar(26, 92, 200); legend_owner(s, 26, 80)
     notes(s, 150, 104, ['หมายเหตุ', '1. มิติเป็นเมตร ระดับอ้างอิงถนนหน้าโครงการ ±0.00 (ดู G-002)', '2. ผนัง ประตู ห้อง ดูตาราง A-701 / A-702',
                         '3. ห้องน้ำขยาย ดู A-401, A-402 บันได/ทางลาด ดู A-501, A-502', '4. เส้นประบาง = ขอบชั้นลอย/ลาน bouldering ด้านบน (A-102)',
-                        '5. R11 และย้ายห้องเก็บของ Edge = แก้จากดีไซน์ F2, ชานพักทางลาด RP1 = F6 (ดู G-002 ข้อ 4)'])
+                        '5. R11 และย้ายห้องเก็บของ Edge = แก้จากดีไซน์ F2, ชานพักทางลาด RP1 = F6 (ดู G-002 ข้อ 4)', '6. ห้องเปียก (พื้น F2: R06 R07 R09 R10 R11) FFL +0.98 ลาดเข้าท่อระบายพื้น ดู A-702'])
+    setout(s, P, 150, 64)
     for r in ('G-002', 'A-701', 'A-702', 'A-102'): s.ref(r)
     return s
 
@@ -64,7 +65,7 @@ def a102(P):
     for a, b in zip(r, r[1:] + r[:1]):
         if abs(a[0] - 16.81) < 0.01 and abs(b[0] - 16.81) < 0.01: continue
         s.line(V.P(a), V.P(b), 'THICK')
-    q = V.P((7.0, 91.5)); s.text(q[0], q[1], 'ราวกันตก G1 (A-501)', 2.0, ha='c', va='m', mask=True, kind='note')
+    q = V.P((7.0, 91.5)); s.text(q[0], q[1], 'ราวกันตก GR1 (A-501)', 2.0, ha='c', va='m', mask=True, kind='note')
     D.level_mark(s, V.P((14.5, 90.0)), 'FFL ' + lv(P['levels']['mezz']['z']))
     q = V.P((13.2, 99.7)); s.text(q[0], q[1], 'ส่วนขยาย F4 (S-401)', 2.0, ha='c', va='m', mask=True, kind='note')
     s.clip = None
@@ -88,10 +89,12 @@ def a102(P):
     s.clip = None
     for a_, b_ in zip([67.75, 68.10, 74.05], [68.10, 74.05, 74.65]): s.dim(V2.P((-2.0, a_)), V2.P((-2.0, b_)), 8.0, value=b_ - a_, chain='a102y2', h=2.0)
     s.dim(V2.P((-2.0, 67.75)), V2.P((-2.0, 74.65)), 14.0, value=74.65 - 67.75, chain='a102y2_total', h=2.0)
-    D.x_chain(s, V2, 66.6, [-1.40, 12.20], off=-4.0, chain='a102x2')
+    s.dim(V2.P((-1.40, 66.6)), V2.P((12.20, 66.6)), -4.0, value=13.60, chain='a102x2', h=2.0)
+    q = V2.P((-1.40, 66.6)); s.text(q[0] - 3.0, q[1] + 1.0, f"ขอบลาน x -1.40 = กริด A +{-1.40 - P['gx']['A']:.2f}", 2.0, ha='r', va='b', kind='note')
+    q = V2.P((12.20, 66.6)); s.text(q[0] - 3.0, q[1] - 1.0, f"ขอบลาน x 12.20 = กริด B -{P['gx']['B'] - 12.20:.2f}", 2.0, ha='r', va='t', kind='note')
     s.view_title(222, 108, 'ผังลาน bouldering ชั้น 2', '1:100', num='2')
     s.scale_bar(222, 96, 100); s.north(334, 110, ang=-90)
-    notes(s, 222, 82, ['หมายเหตุ', '1. เส้นหนาที่ขอบเปิด = ราวกันตก G1 สูง 1.10 ม. ช่องว่างไม่เกิน 100 มม.', '2. พื้นชั้นลอย คอนกรีต 100 มม. บน metal deck (F4) ดู A-702',
+    notes(s, 222, 82, ['หมายเหตุ', '1. เส้นหนาที่ขอบเปิด = ราวกันตก GR1 สูง 1.10 ม. ช่องว่างไม่เกิน 100 มม.', '2. พื้นชั้นลอย คอนกรีต 100 มม. บน metal deck (F4) ดู A-702',
                         '3. ลาน bouldering ซีเมนต์บอร์ด 20 มม. บนตงเหล็ก (F5) ดู S-402', '4. บันไดวน SP1, SP2 ดู A-501 / 5. มิติแนว x อ้างอิงกริด B: ขอบลาน bouldering ด้านหลังห่างกริด B 4.66 ม. (กริด A-B 21.70 ม. ดู A-101)'], w=118)
     s.ref('A-702'); s.ref('S-402')
     return s
@@ -200,6 +203,10 @@ def a201(P):
     ground(s, V, (-4.99, 118.6), (-4.99, 66.6), 0.0)
     grid_v(s, V, list(gy.keys()), [(-4.99, v) for v in gy.values()])
     elev_levels(s, V, 296, ['ffl', 'eave_lo', 'parapet_lo', 'eave_hi', 'parapet_hi'], P=P)
+    D.level_mark(s, V.P((-4.99, 66.0, 0.2)), 'ลาน +0.20'); D.level_mark(s, V.P((-4.99, 119.6, 0.0)), 'ถนน ±0.00')
+    for st in P['stairs']:
+        if 'box' in st:
+            yc = (st['box'][1] + st['box'][3]) / 2 if st['id'] != 'RP1' else 114.0; q = V.P((-5.6, yc, -0.75)); s.text(q[0], q[1], st['id'], 2.0, ha='c', va='m', bold=True, mask=True, kind='tag')
     for o in P['openings']:
         if o['wall'] == 'G1-01':
             q = V.P((-4.99, o['at'][1], 0.6)); s.group('dt'); s.top = True; s.rect(q[0] - 2.9, q[1] - 1.8, 5.8, 3.6, 'TAG'); s.text(q[0], q[1], o['tag'], 2.0, ha='c', va='m', mask=True, kind='tag'); s.group(); s.top = False; s.tag('door', o['tag'])
@@ -210,6 +217,7 @@ def a201(P):
     ground(s, V2, (17.01, 66.6), (17.01, 118.6), 0.2)
     grid_v(s, V2, list(gy.keys()), [(17.01, v) for v in gy.values()])
     elev_levels(s, V2, 296, ['site', 'eave_lo', 'parapet_lo', 'eave_hi', 'parapet_hi'], P=P)
+    q = V2.P((17.01, 92.95, -0.4)); s.text(q[0] + 1.5, q[1], 'ท่อลง DP ลงรางยู (SN-103)', 2.0, ha='l', va='m', mask=True, kind='note')
     s.view_title(30, 52, 'รูปด้าน E2 ด้านหลัง', '1:200', num='E2')
     notes(s, 150, 52, ['วัสดุ', '1. ผนัง COLORBOND ขาว 0.47 มม. + PU 25 มม. (G: โซนผา/Edge ตาม BOQ 07.73-07.74)', '2. parapet และหน้าจั่วเหนือหลังคา ZINCALUME 0.42 มม.',
                        '3. กระจก WG1-WG4 ประตู D01 D02 ดูตาราง A-701', '4. รายละเอียดขอบหลังคา รางน้ำ ฐานผนัง ดู A-601'])
@@ -360,19 +368,42 @@ def enlarged(P, no, title, y0, y1, x0, x1, num, scale=50, oy=270):
     s.clip = None
     return s, V
 
+def setout(s, P, x0, y0):
+    """Setting-out table for items not on grid lines (doors, stairs, ramp, counter)."""
+    gx, gy = P['gx'], P['gy']
+    def ref(v, G):
+        k, g = min(G.items(), key=lambda kv: abs(kv[1] - v)); d = v - g
+        return k if abs(d) < 0.005 else f"{k} {'+' if d > 0 else '-'}{abs(d):.2f}"
+    rows = []
+    for o in P['openings']:
+        if o['tag'] in ('D01', 'D02', 'D11'): rows.append([o['tag'], 'ศูนย์ประตู', ref(o['at'][0], gx), ref(o['at'][1], gy), f"กว้าง {o['w']:.2f}"])
+    for st in P['stairs']:
+        if 'centre' in st: rows.append([st['id'], 'ศูนย์แกนบันไดวน', ref(st['centre'][0], gx), ref(st['centre'][1], gy), f"R {st['r']:.2f}"])
+        else:
+            b = st['box']; rows.append([st['id'], 'มุมกล่อง x/y ต่ำสุด', ref(b[0], gx), ref(b[1], gy), f"{b[2] - b[0]:.2f} x {b[3] - b[1]:.2f}"])
+    cb = P['tenant']['counter']['box']
+    if cb: rows.append(['CTR', 'เคาน์เตอร์ มุม x/y ต่ำสุด', ref(cb[0], gx), ref(cb[1], gy), f"{cb[2] - cb[0]:.2f} x {cb[3] - cb[1]:.2f}"])
+    s.text(x0, y0 + 3.0, 'ตารางวางผังรายการนอกแนวกริด (ม. ระยะ + = ทิศ x หรือ y เพิ่ม)', 2.2, bold=True, kind='title')
+    s.table(x0, y0, [('รายการ', 14, 'c'), ('จุดอ้างอิง', 40, 'l'), ('จากกริด A/B', 26, 'c'), ('จากกริด 1-8', 26, 'c'), ('ขนาด', 26, 'c')], rows, h=2.0)
+
 def a401(P):
     s, V = enlarged(P, 'A-401', 'ห้องน้ำชาย ผู้พิการ ห้องบริการ (ขยาย)', 88.0, 95.2, 6.0, 17.2, 'A')
     D.x_chain(s, V, 95.3, [10.66, 12.23, 16.81], off=10.0, chain='men_x')
     ys = [88.45, 91.67, 94.85]
     for a, b in zip(ys[:-1], ys[1:]): s.dim(V.P((17.05, a)), V.P((17.05, b)), -8.0, value=b - a, chain='men_y')
     s.dim(V.P((17.05, ys[0])), V.P((17.05, ys[-1])), -14.0, value=ys[-1] - ys[0], chain='men_y_total')
-    for a, b in (((6.40, 92.2), (6.40, 93.1)), ((7.3, 93.17), (8.1, 93.17))): s.line(V.P(a), V.P(b), 'THICK')
-    tagc(s, V.P((6.75, 92.65)), 'GB1', 'fixture')
+    for a, b in (((6.40, 92.2), (6.40, 93.1)), ((6.45, 93.17), (7.25, 93.17))): s.line(V.P(a), V.P(b), 'THICK')     # fixed bars: side wall + behind WC2
+    s.line(V.P((7.20, 92.25)), V.P((7.20, 93.10)), 'HIDDEN')                                                         # fold-up bar, transfer side
+    tagc(s, V.P((6.75, 92.45)), 'GB1', 'fixture')
+    s.circle(V.P((7.76, 92.25)), 0.75 * V.k, 'HIDDEN')                                                               # 1.50 m turning circle
+    s.dim(V.P((6.31, 93.40)), V.P((7.19, 93.40)), 3.0, value=0.88, chain='r07_x'); s.dim(V.P((7.19, 93.40)), V.P((8.51, 93.40)), 3.0, value=1.32, chain='r07_x')
+    s.dim(V.P((8.30, 91.00)), V.P((8.30, 93.25)), 0.0, value=2.25, chain='r07_y')
     s.view_title(214, 270, 'ผังขยายห้องน้ำชาย / ผู้พิการ', '1:50', num='A')
     yy = notes(s, 214, 254, ['หมายเหตุ', '1. พื้นกระเบื้อง F2 ลาดเข้าท่อระบายพื้น 1:100 (กฎกระทรวงฉบับที่ 39 ข้อ 9)', '2. ผนังกั้นห้องส้วม HPL 25 มม. สูง 1.80 ม. ยกจากพื้น 0.15 ม. ประตู 0.60 ม.',
-                       '3. ห้องส้วมกว้างภายในไม่น้อยกว่า 0.90 ม. พื้นที่ไม่น้อยกว่า 0.90 ตร.ม.', '4. ห้องน้ำผู้พิการ: ประตูบานเลื่อน D05 ช่องสุทธิ 0.90 ม. ราวจับ GB1 สูง 0.65-0.70 ม.',
+                       '3. ห้องส้วมกว้างภายในไม่น้อยกว่า 0.90 ม. พื้นที่ไม่น้อยกว่า 0.90 ตร.ม.', '4. ห้องน้ำผู้พิการ R07: ประตูบานเลื่อน D05 ช่องสุทธิ 0.90 ม. / ที่ว่างข้างโถ 1.32 ม. (≥ 0.90) / วงเลี้ยว Ø 1.50 ม. (เส้นประ) / ราวจับ GB1 สูง 0.65-0.70 ม. ผนังข้าง + หลังโถ ราวพับได้ฝั่งว่าง (เส้นประ) / อ่าง LAV2 ใต้อ่างโล่ง สูง 0.75-0.80 ม. (กฎกระทรวงสิ่งอำนวยความสะดวก 2548)',
                        '5. โถปัสสาวะเพิ่ม 2 ชุด (F3) รวม 12 ชุด', '6. สุขภัณฑ์ดูตาราง SN-001 ท่อ ดู SN-101 / SN-102', '7. วงกลมขีดกลาง = ท่อระบายน้ำพื้น FD Ø 75 มม.'], w=128)
     s.ref('SN-001'); s.ref('SN-101'); s.ref('SN-102'); s.scale_bar(214, yy - 6, 50)
+    s.north(330, yy - 30, ang=-90)
     return s
 
 def a402(P):
@@ -386,6 +417,7 @@ def a402(P):
                        '2. รวมส้วมหญิง 19 ชุด อ่างล้างมือ 6 ชุด (ต้องการ 18 / 6 ตามกฎกระทรวงฉบับที่ 39)', '3. ห้องเก็บของ Edge ย้ายไป R13 (x 14.81-16.81, y 108.50-112.50)',
                        '4. ผนัง W1 อิฐมวลเบา 7.5 ซม. กรุกระเบื้องสูง 2.60 ม. ฝ้า C2 +3.60', '5. ชั้นลอยเหนือห้องนี้ = ส่วนขยาย F4 (S-401)'], w=290)
     s.ref('S-401'); s.scale_bar(30, yy - 6, 50)
+    s.north(140, yy - 22, ang=-90)
     return s
 
 # ------------------------------------------------------------------ stairs
@@ -406,13 +438,13 @@ def a501(P):
         s.table(cx - 45, cy - r - 11, [('รายการ', 40, 'l'), ('ค่า', 50, 'l')], rows, h=2.0)
     s.ref('S-501')
     x0, y0 = 40, 26; k = 50.0
-    s.view_title(x0, y0 + 64, 'ราวกันตก G1 (ขอบชั้นลอย ลาน bouldering บันได)', '1:20', num='G1')
+    s.view_title(x0, y0 + 64, 'ราวกันตก GR1 (ขอบชั้นลอย ลาน bouldering บันได)', '1:20', num='GR1')
     s.line((x0, y0), (x0 + 72, y0), 'THICK'); s.line((x0, y0 + 1.10 * k), (x0 + 72, y0 + 1.10 * k), 'MED')
     for xx in np.arange(x0 + 4, x0 + 62, 0.11 * k): s.line((xx, y0 + 0.1 * k), (xx, y0 + 1.05 * k), 'THIN')
     for xx in (x0 + 2, x0 + 2 + 1.2 * k): s.rect(xx - 1.25, y0, 2.5, 1.10 * k, 'MED')
     s.dim((x0 + 72, y0), (x0 + 72, y0 + 1.10 * k), 4.0, value=1.10)
     s.para(x0 + 90, y0 + 54, 'ราวบน CHS48.6x3.2 / เสา SHS50x50x3.2 @ ไม่เกิน 1.20 ม. เชื่อมปีกบนคาน / ซี่ RB16 @ 110 มม. (ช่องว่างไม่เกิน 100 มม.) / สูง 1.10 ม. จากผิวพื้น / ทาสีกันสนิม + สีทับหน้า (รายการคำนวณ MISC_HR MISC_HP MISC_HI)', 150, 2.0, kind='note')
-    s.tag('guard', 'G1')
+    s.tag('guard', 'GR1')
     return s
 
 def a502(P):
@@ -426,8 +458,10 @@ def a502(P):
         if b[1] > 95: V.pline([(b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])], 'THIN', True)
     V.line((-4.0, 98.6), (-4.0, 117.6), 'MED'); V.line((-1.97, 98.6), (-1.97, 117.6), 'THICK')
     rp = [x for x in P['stairs'] if x['id'] == 'RP1'][0]
-    D.x_chain(s, V, 117.4, [-6.59, -5.09, -4.00], off=8.0, chain='rpx')
-    ys = [rp['top_landing'][1], rp['top_landing'][3], rp['runs'][0][1], rp['runs'][1][0], rp['runs'][1][1]]
+    bl = rp['runs'][1][1] + 1.50
+    V.pline([(-6.59, rp['runs'][1][1]), (-5.09, rp['runs'][1][1]), (-5.09, bl), (-6.59, bl)], 'MED', True)       # bottom landing 1.50 x 1.50 at +0.20
+    ys = [rp['top_landing'][1], rp['top_landing'][3], rp['runs'][0][1], rp['runs'][1][0], rp['runs'][1][1], bl]
+    D.x_chain(s, V, bl + 0.4, [-6.59, -5.09, -4.00], off=6.0, chain='rpx')
     for a, b in zip(ys[:-1], ys[1:]): s.dim(V.P((-6.59, a)), V.P((-6.59, b)), 8.0, value=b - a, chain='rpy')
     s.dim(V.P((-6.59, ys[0])), V.P((-6.59, ys[-1])), 14.0, value=ys[-1] - ys[0], chain='rpy_total')
     D.level_mark(s, V.P((-5.4, 104.8)), '+1.00'); D.level_mark(s, V.P((-5.9, 111.0)), '+0.60'); D.level_mark(s, V.P((-5.9, 116.9)), '+0.20')
@@ -438,7 +472,7 @@ def a502(P):
     k = 20.0; X0, Z0 = 40.0, 150.0; ya = rp['top_landing'][1]
     px = lambda y: X0 + (y - ya) * k; pz = lambda z: Z0 + (z - 0.2) * k
     (r1a, r1b), (r2a, r2b) = rp['runs']
-    prof = [(ya, 1.0), (r1a, 1.0), (r1b, 0.6), (r2a, 0.6), (r2b, 0.2), (r2b + 1.0, 0.2)]
+    prof = [(ya, 1.0), (r1a, 1.0), (r1b, 0.6), (r2a, 0.6), (r2b, 0.2), (r2b + 1.5, 0.2)]
     s.pline([(px(y), pz(z)) for y, z in prof], 'THICK')
     s.pline([(px(y), pz(z - 0.15)) for y, z in prof[:-1]] + [(px(r2b), pz(0.05))], 'MED')
     s.line((px(ya), pz(1.0)), (px(ya), pz(0.85)), 'MED')
@@ -458,7 +492,7 @@ def a502(P):
     s.view_title(40, 128, 'รูปตัดตามยาวทางลาด RP1', '1:50', num='2')
     s.ref('A-101')
     rows = [['ST1 / ST2', '5 ลูกตั้ง x 160 มม. (+0.20 → +1.00) ลูกนอน 0.32 ม. กว้าง 4.20 ม. ผิวทรายล้าง กันลื่น', 'L'],
-            ['RP1', 'ลาด 1:12 สองช่วง 4.80 ม. ชานพักกลาง 1.50 ม. ชานพักบน 1.50 x 2.59 ม. กว้างสุทธิ 1.50 ม. (แก้จากดีไซน์ F6)', 'L'],
+            ['RP1', 'ลาด 1:12 สองช่วง 4.80 ม. ชานพักกลาง 1.50 ม. ชานพักบน 1.50 x 2.59 ม. ชานพักล่าง 1.50 x 1.50 ม. ที่ +0.20 พื้นเรียบไม่มีสิ่งกีดขวาง กว้างสุทธิ 1.50 ม. (แก้จากดีไซน์ F6)', 'L'],
             ['ราวจับ RP1', 'ท่อสแตนเลส Ø 40 มม. สองข้าง สูง 0.80 และ 0.90 ม. ยื่นเลยปลาย 0.30 ม.', 'L'],
             ['ขอบกันล้อ', 'ขอบ ค.ส.ล. สูง 0.10 ม. ด้านที่ไม่ติดผนัง', 'L']]
     yy = s.table(40, 108, [('รายการ', 26, 'l'), ('ข้อกำหนด', 230, 'l'), ('งบ', 12, 'c')], rows, h=2.0, wrap=True)
@@ -614,8 +648,9 @@ def a702(P):
         f, w, c = r['fin']
         h = f"{r['h']:.2f}" if isinstance(r['h'], (int, float)) else r['h']
         if c == 'C0': h = f"ไม่มีฝ้า (ผนัง {r['h']:.2f})" if isinstance(r['h'], (int, float)) else 'ไม่มีฝ้า (ใต้หลังคา)'
-        rows.append([r['id'], r['name'], f"{proj.poly_area(r['poly']):.1f}", f, w, c, h, r['owner']])
-    s.table(26, 272, [('ห้อง', 12, 'c'), ('ชื่อห้อง', 52, 'l'), ('ตร.ม.', 14, 'c'), ('พื้น', 12, 'c'), ('ผนัง', 12, 'c'), ('ฝ้า', 12, 'c'), ('สูงฝ้า (ม.)', 30, 'c'), ('งบ', 10, 'c')], rows, h=2.0)
+        zf = P['levels'][r['level']]['z'] - (0.02 if f == 'F2' else 0.0)
+        rows.append([r['id'], r['name'], f"{proj.poly_area(r['poly']):.1f}", lv(zf), f, w, c, h, r['owner']])
+    s.table(26, 272, [('ห้อง', 12, 'c'), ('ชื่อห้อง', 52, 'l'), ('ตร.ม.', 14, 'c'), ('ระดับพื้น', 16, 'c'), ('พื้น', 12, 'c'), ('ผนัง', 12, 'c'), ('ฝ้า', 12, 'c'), ('สูงฝ้า (ม.)', 30, 'c'), ('งบ', 10, 'c')], rows, h=2.0)
     s.notes['schedule'] = {'room': [r['id'] for r in P['rooms']], 'ceiling': [k for k in FT if k.startswith('C')]}
     rows = [[k, v['name'], v['boq'], v.get('owner', 'L')] for k, v in FT.items()]
     s.table(194, 272, [('รหัส', 12, 'c'), ('วัสดุ', 104, 'l'), ('BOQ', 24, 'c'), ('งบ', 10, 'c')], rows, h=2.0, wrap=True)
