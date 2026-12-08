@@ -213,7 +213,7 @@ electrical:
     - {id: EF, desc: 'พัดลมระบายอากาศห้องน้ำ 6 ตัว', kw: 0.24, phase: 1, owner: L, at: [13.0, 93.0]}
     - {id: PUMP, desc: 'ปั๊มน้ำอัตโนมัติ (ถังพัก)', kw: 1.1, phase: 1, owner: L, at: [19.0, 95.0]}
     - {id: EFP, desc: 'ปั๊มน้ำทิ้งถังบำบัด (บ่อสูบรวม)', kw: 0.4, phase: 1, owner: L, at: [21.4, 99.45]}
-    - {id: BLW, desc: 'เครื่องเติมอากาศถังบำบัด aerobic 24 ชม.', kw: 0.15, phase: 1, owner: L, at: [19.3, 101.1]}
+    - {id: BLW, desc: 'เครื่องเติมอากาศถังบำบัด aerobic 24 ชม.', kw: 0.15, phase: 1, owner: L, at: [22.2, 97.3]}
     - {id: GATE, desc: 'flap gate + reception + CCTV/network rack (จุดจ่ายไฟ)', kw: 2.0, phase: 1, owner: G, at: [3.8, 92.0]}
   outlets:      # counts from BOQ, placement rule in tools/e_design.py
     climb: {n: 8, owner: G}

@@ -167,7 +167,7 @@ def run():
     for o in E['other_loads']:
         if o['id'] == 'PUMP' and SNc:
             pu = SNc['pump']; o = dict(o, kw=round(pu['motor'] / 0.85, 2), phase=3 if pu['motor'] >= 2.2 else 1, at=pu['at'], desc=f"ปั๊มน้ำดี {pu['motor']} kW x 2 สลับทำงาน ผ่านตู้ควบคุมปั๊ม PC-1 (ประสิทธิภาพมอเตอร์ 0.85)")
-        if o['id'] == 'BLW' and SNc: o = dict(o, at=[SNc['septic']['at'][0], SNc['septic']['at'][1] + 1.6])
+        if o['id'] == 'BLW' and SNc: o = dict(o, at=[SNc['septic']['at'][0] + 2.3, SNc['septic']['at'][1] - 2.2])   # own pad beside the tanks (not on a tank lid)
         add({'G': 'DB-G', 'L': 'DB-L', 'E': 'DB-E'}[o['owner']] if o['id'] not in ('CF',) else 'DB-E', o['desc'], o['kw'], o['phase'], o['owner'], 1, 'M', [o['at']], 4.0)
         loads.append(dict(o, ckt=len(circuits)))
     for a in E['ac_points']:
@@ -175,7 +175,7 @@ def run():
         y0, y1 = a['span']
         for i in range(a['units']):
             q = [a['at'][0], round(y0 + (y1 - y0) * i / max(1, a['units'] - 1), 2)]
-            add(db, f"จุดไฟแอร์ {a['id']}-{i + 1:02d} {a['btu_each'] // 1000}k BTU (เตรียมจุด + isolator)", a['kw_each'], 3, a['owner'], 1, 'AC', [q], 4.0)
+            add(db, f"จุดไฟแอร์ {a['id']}-{i + 1:02d} {a['btu_each'] // 1000}k BTU + isolator", a['kw_each'], 3, a['owner'], 1, 'AC', [q], 4.0)
     # size branch circuits
     for c in circuits:
         S = c['kw'] / E['pf'] * 1000
@@ -184,6 +184,8 @@ def run():
         brk = 16 if c['kind'] in ('L', 'EM') else 20 if c['kind'] in ('R', 'M') else max(20, brk_for(I * 1.25, 630))
         c.update(I=round(I, 1), brk=brk, poles=3 if c['phase'] == 3 else 1)
         c['rcd'] = 30 if (c['kind'] in ('R', 'AC') or 'ถังบำบัด' in c['desc'] or 'EXT' in c['desc'] or 'ปั๊ม' in c['desc']) else 0   # outlets, outdoor loads: RCBO 30 mA
+        c['rcd_type'] = ('B' if (c['kind'] == 'AC' or 'แรงดันคงที่' in c['desc'] or 'ปั๊มน้ำดี' in c['desc']) else 'A') if c['rcd'] else ''   # inverter AC / VFD pump: Type B, others Type A
+        if c['owner'] == 'E': c['owner'] = 'L'
     # assign phases (balance) and group per DB
     dbs = {}
     for c in circuits: dbs.setdefault(c['db'], []).append(c)
@@ -247,9 +249,9 @@ def run():
     vd_tot = max((f['vd'] or 0) + (vd or 0) + max((c['vd'] or 0) for c in dbs[f['db']]) for f in feeders)
     grounding = dict(rod='แท่งหลักดินทองแดง 5/8 นิ้ว ยาว 3.0 ม.', n=2, R_max_ohm=5, main_gnd=gnd, note='ต่อประสานเหล็กโครงสร้าง ท่อน้ำโลหะ และแผงรางเคเบิล ที่ MDB (วสท. หมวด 4)')
     lps = dict(required=False, basis='กฎกระทรวงฉบับที่ 33 (อาคารสูง/ขนาดใหญ่พิเศษ) ไม่ใช้กับอาคารนี้ (สูงถึงขอบ parapet +16.40 ม. < 23 ม., พื้นที่ < 10,000 ตร.ม.) ไม่พบข้อบังคับระบบป้องกันฟ้าผ่าโดยตรง',
-               provided='ใช้ชิ้นส่วนธรรมชาติตาม วสท./IEC 62305-3: หลังคาเหล็ก + โครงเหล็กเป็นตัวนำลง ตัวนำลง = เสาโครงหลักแนว A B 16 ต้น + เสา wind post หน้าจั่ว 4 ต้น (ระยะห่างสูงสุด 10.4 ม. ≤ 15 ม. LPL III IEC 62305-3) / ตัวนำวงแหวนทองแดงเปลือย 50 ตร.มม. หล่อในคานคอดิน GB2 รอบอาคาร (foundation earth electrode) ต่อเหล็กเสริมทุกฐาน / หลักดิน 4 มุมนอกฐานราก / SPD Type 1+2 ที่ MDB (ราคาต่ำ ป้องกันความเสียหายจากฟ้าผ่าตรง)',
+               provided='ใช้ชิ้นส่วนธรรมชาติตาม วสท./IEC 62305-3: หลังคาเหล็ก + โครงเหล็กเป็นตัวนำลง ตัวนำลง = เสาโครงหลักแนว A B 16 ต้น + เสา wind post หน้าจั่ว 4 ต้น (ระยะห่างสูงสุด 10.4 ม. ≤ 15 ม. LPL III IEC 62305-3) / ตัวนำวงแหวนทองแดงเปลือย 50 ตร.มม. วางท้องคานคอดิน GB2 รอบอาคาร (ตัวนำต่อประสาน ต่อเหล็กเสริมทุกฐานด้วย exothermic) / หลักดิน 4 แท่งนอกแนวฐานราก ระหว่างกริด (ห่างท่อรวมน้ำฝน ≥ 0.8 ม.) สายต่อ 50 ตร.มม. ฝัง -0.40 ตั้งฉากเข้า GB2 / ความต้านทานรวม ≤ 10 Ω วัดก่อนกลบ ถ้าเกินเพิ่มหลักดิน / SPD Type 1+2 ที่ MDB (ราคาต่ำ ป้องกันความเสียหายจากฟ้าผ่าตรง)',
                cols=[[gx_, y_] for gx_ in (-4.84, 16.86) for y_ in (67.75, 74.65, 81.55, 88.45, 97.45, 104.05, 110.65, 117.25)] + [[x_, y_] for x_ in (5.60, 9.62) for y_ in (67.75, 117.25)],
-               ring=[[-4.84, 67.75], [16.86, 67.75], [16.86, 117.25], [-4.84, 117.25]], rods=[[-6.75, 67.75], [18.60, 67.75], [-6.75, 117.25], [18.60, 117.25]])
+               ring=[[-4.84, 67.75], [16.86, 67.75], [16.86, 117.25], [-4.84, 117.25]], rods=[[-6.20, 71.20], [18.30, 71.20], [-6.20, 100.75], [18.30, 114.00]], R_target=10)
     out = dict(lighting=rows, lights=lights, EM=EM, EX=EX, FE=FE, fe_max_dist=round(worst, 1), outlets=outlets, circuits=circuits, feeders=feeders, loads=loads,
                service=svc, vd_total=round(vd_tot, 2), grounding=grounding, lps=lps, ac=E['ac_points'],
                mdb=dict(at=[6.6, 89.1], name='MDB', desc='ตู้ควบคุมไฟฟ้าหลัก + มิเตอร์ย่อย M-L / M-G / M-E'))
