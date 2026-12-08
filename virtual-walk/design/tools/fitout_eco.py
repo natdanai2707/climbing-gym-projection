@@ -157,27 +157,46 @@ def apply(mats, C):
     #         above stood open to the Edge zone up to the roof. A gypsum head wall closes it (Surf 8 Dec 2026): C75 studs
     #         @600 + 12 mm gypsum both faces, on the glass line, glass head to the roof sheet underside, cut around the steel
     #         that passes through (bay 5-6 purlins, eave strut) and sealed there with foam / flashing.
-    rep['ac_head_wall_m2'] = _head_wall(mats, C, L, SEC)
+    rep['ac_head_wall_m2'] = round(_head_wall(mats, C, L, SEC), 2)
+    # ---- 7. the ribbon top is open inside the building (eco12), so the box is capped on the two gable wall lines: no air path
+    #         along the box to its outdoor ends. 12 mm gypsum, cut around the edge members, sealed.
+    rep['ribbon_caps_m2'] = _rib_caps(mats, C)
     return rep
 
-HW = dict(x=(-0.09, 16.91), y=(97.555, 97.655), z0=6.30, ridge=6.0, us_ridge=8.113, slope=np.tan(np.radians(5.0)))
+HW = dict(x=(-0.09, 16.91), y=(97.565, 97.665), z0=6.30, ridge=6.0, us_ridge=8.113, slope=np.tan(np.radians(5.0)))
 HW_KEY = 'interior#(0.85, 0.84, 0.8)|0.9|0|0|0'
+RIB_CAP_Y = (68.15, 117.0)                               # inside the south / north gable cladding
 
 def _head_wall(mats, C, L, SEC):
-    import shapely
-    from shapely.geometry import Polygon, MultiPoint, box
-    x0, x1 = HW['x']; y0, y1 = HW['y']; z0 = HW['z0']
+    from shapely.geometry import Polygon
+    x0, x1 = HW['x']; z0 = HW['z0']
     us = lambda x: HW['us_ridge'] - HW['slope'] * abs(x - HW['ridge'])      # roof sheet underside (model/eco roof faces)
-    wall = Polygon([(x0, z0), (x1, z0), (x1, us(x1)), (HW['ridge'], us(HW['ridge'])), (x0, us(x0))])
-    cut = []
-    for p0, u, w, f, Lm, hh, hb, mid in [b for b in _steel_boxes()]:
+    return _panel_y(mats, C, Polygon([(x0, z0), (x1, z0), (x1, us(x1)), (HW['ridge'], us(HW['ridge'])), (x0, us(x0))]), HW['y'],
+                    HW_KEY, 'GYP_head_wall_AC', [0.85, 0.84, 0.8])
+
+def _rib_caps(mats, C):
+    """gypsum caps across the ribbon box on the gable wall lines (inside face), cut around the ribbon frame"""
+    from shapely.geometry import box
+    G = [ch for ch in C if ch['inst'] is None and len(ch['f']) and 'GYP_board_painted_red' in ((mats.get(ch['k']) or {}).get('names') or [])]
+    P = np.concatenate([ch['v'][ch['f']] for ch in G]); a = 0.0
+    for yc in RIB_CAP_Y:
+        s = (P[:, :, 1].min(1) <= yc) & (P[:, :, 1].max(1) >= yc); Q = P[s].reshape(-1, 3)
+        a += _panel_y(mats, C, box(Q[:, 0].min(), Q[:, 2].min(), Q[:, 0].max(), Q[:, 2].max()), (yc - 0.006, yc + 0.006),
+                      'interior#(0.25, 0.025, 0.025)|0.9|0|0|0', 'GYP_board_painted_red', None)
+    return round(a, 2)
+
+def _panel_y(mats, C, wall, yb, key, name, color):
+    """a wall panel in a y band from an (x, z) outline, cut around every steel member passing through it"""
+    import shapely
+    from shapely.geometry import MultiPoint
+    y0, y1 = yb; bx = wall.bounds
+    for p0, u, w, f, Lm, hh, hb, mid in _steel_boxes():
         a, s, t = np.meshgrid(np.linspace(0, Lm, max(2, int(Lm / 0.02) + 1)), np.linspace(-hh, hh, 9), np.linspace(-hb, hb, 9), indexing='ij')
         P = p0 + a.reshape(-1, 1) * u + s.reshape(-1, 1) * w + t.reshape(-1, 1) * f
-        P = P[(P[:, 1] > y0 - 0.01) & (P[:, 1] < y1 + 0.01) & (P[:, 0] > x0 - 0.3) & (P[:, 0] < x1 + 0.3) & (P[:, 2] > z0 - 0.3)]
+        P = P[(P[:, 1] > y0 - 0.01) & (P[:, 1] < y1 + 0.01) & (P[:, 0] > bx[0] - 0.3) & (P[:, 0] < bx[2] + 0.3) & (P[:, 2] > bx[1] - 0.3) & (P[:, 2] < bx[3] + 0.3)]
         if len(P) < 3: continue
         hull = MultiPoint(P[:, [0, 2]].tolist()).convex_hull.buffer(0.01, join_style=2)
-        if hull.intersects(wall): cut.append(hull)
-    for g in cut: wall = wall.difference(g)
+        if hull.intersects(wall): wall = wall.difference(hull)
     V, F = [], []
     def quad(a, b, c, d):
         n = len(V); V.extend([a, b, c, d]); F.extend([[n, n + 1, n + 2], [n, n + 2, n + 3]])
@@ -188,7 +207,7 @@ def _head_wall(mats, C, L, SEC):
                 n = len(V); V.extend([[px, yy, pz] for px, pz in q]); F.append([n, n + 1, n + 2] if yy == y0 else [n, n + 2, n + 1])
         for ring in [poly.exterior, *poly.interiors]:                     # edges and notch faces
             cs = list(ring.coords)
-            for (ax, az), (bx, bz) in zip(cs[:-1], cs[1:]): quad([ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y1, az])
-    mats.setdefault(HW_KEY, dict(color=[0.85, 0.84, 0.8], rough=0.9, metal=0.0, glass=0.0, emit=0.0, names=['GYP_head_wall_AC']))
-    C.append(dict(k=HW_KEY, v=np.array(V, float), f=np.array(F, np.int64), inst=None))
-    return round(float(wall.area), 2)
+            for (ax, az), (bx_, bz) in zip(cs[:-1], cs[1:]): quad([ax, y0, az], [bx_, y0, bz], [bx_, y1, bz], [ax, y1, az])
+    if key not in mats: mats[key] = dict(color=color, rough=0.9, metal=0.0, glass=0.0, emit=0.0, names=[name])
+    C.append(dict(k=key, v=np.array(V, float), f=np.array(F, np.int64), inst=None))
+    return float(wall.area)

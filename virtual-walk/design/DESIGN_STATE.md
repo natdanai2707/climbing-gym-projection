@@ -188,3 +188,22 @@ members ended as cantilevers from the 92.95 cross beam and the lower ones as can
 apart with only the two trimmers. Added a vertical step riser RHS150x75 at each edge (outer / inner), welded rigid to the
 upper and lower edge members: one kinked edge beam 92.95 -> 97.45 (4.5 m, inside the 6.9 m RIB_E check). Gypsum box at the
 step was already closed. Cache tag eco11.
+(Superseded by eco12: the step was not real, see below.)
+
+## Co-working AC head wall, open ribbon top, ribbon frame level, eco12 (8 Dec 2026)
+- Surf: close the space above the grid 5 glass (co-working +4.2, AC) with gypsum, not glass. `fitout_eco.py` step 6: C75 @600
+  + 12 mm gypsum both faces on the glass line (y 97.565-97.665), glass head +6.30 to the roof sheet underside, x -0.09..16.91,
+  cut around the bay 5-6 purlins and the eave strut (sealed there). 23.76 m2. airtight.py: SEALED.
+- Surf: no top board on the front ribbon inside the building, frame exposed from above; underside + 0.6 m sides stay, the two
+  outdoor ends keep their top. `ribbon_eco.py`: gypsum 231.2 -> 191.9 m2. The box is capped on the gable wall lines
+  (`fitout_eco.py` step 7, y 68.15 / 117.0, 2.35 m2) so no air runs along the open box to the outdoor ends.
+- Ribbon frame now drawn in the model (`steel_eco.py` ADD 'RIB').
+- Bug found: north of y 95.5 `RIB_TOP` (layout_eco.py) had followed the box underside (flipped faces in design/base), so
+  the frame hung 150 mm under the ribbon there and a false 0.6 m step sat at y 95.5. The box runs level through y 95.5
+  (underside +3.6, top +4.2). RIB_TOP fixed to the box top, the eco11 step trimmers / risers removed (1187 members).
+- Edge-side glass line (x -1.96) ran up into the box where its underside drops; glass head now stops at the underside.
+- Grid 5 glass door (co-working -> WC roof terrace) is a walk opening (`mkwalk_m.py`, PLAN=eco). walk.json regenerated
+  (last was eco2): terrace reachable.
+- Cladding: some walls show ribs (original corrugated geometry: courtyard sides, corner strips), the converted
+  COLORBOND faces are flat. Same sheet; BOQ uses the measured flat area once.
+- Clash 25 (was 27), UR max 0.949, support audit unchanged. Cache tag eco12.

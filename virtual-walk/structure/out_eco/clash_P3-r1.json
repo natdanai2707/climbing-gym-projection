@@ -453,58 +453,6 @@
  },
  {
   "what": [
-   "Glass_Window_Neutral#3"
-  ],
-  "member": "B034",
-  "grp": "RIB_E",
-  "sec": "RHS150x75x3.2",
-  "role": "ribbon inner edge y110.65-111.12",
-  "hits": 2,
-  "category": "glass",
-  "at": [
-   -1.96,
-   110.83,
-   2.8
-  ],
-  "min": [
-   -1.96,
-   110.83,
-   2.8
-  ],
-  "max": [
-   -1.96,
-   110.83,
-   2.8
-  ]
- },
- {
-  "what": [
-   "Aluminum_Anodized_DarkGray"
-  ],
-  "member": "B036",
-  "grp": "RIB_E",
-  "sec": "RHS150x75x3.2",
-  "role": "ribbon inner edge y111.12-117.25",
-  "hits": 2,
-  "category": "interior",
-  "at": [
-   -1.99,
-   114.34,
-   2.78
-  ],
-  "min": [
-   -1.99,
-   114.34,
-   2.78
-  ],
-  "max": [
-   -1.99,
-   114.34,
-   2.78
-  ]
- },
- {
-  "what": [
    "CW_band_red"
   ],
   "member": "J002",
@@ -533,7 +481,7 @@
   "what": [
    "CarPaint_Matte_Black#2"
   ],
-  "member": "B061",
+  "member": "B055",
   "grp": "CM_K",
   "sec": "BH375x175x6x10",
   "role": "mezz beam y94.85 cantilever",
@@ -787,6 +735,32 @@
    16.81,
    81.73,
    12.67
+  ]
+ },
+ {
+  "what": [
+   "Glass_Window_Neutral#3"
+  ],
+  "member": "B032",
+  "grp": "RIB_E",
+  "sec": "RHS150x75x3.2",
+  "role": "ribbon inner edge y110.65-111.12",
+  "hits": 1,
+  "category": "glass",
+  "at": [
+   -1.96,
+   110.83,
+   3.33
+  ],
+  "min": [
+   -1.96,
+   110.83,
+   3.33
+  ],
+  "max": [
+   -1.96,
+   110.83,
+   3.33
   ]
  }
 ]

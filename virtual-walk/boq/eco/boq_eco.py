@@ -88,7 +88,7 @@ def extras(p):   # plates+bolts+welds/UT/grout, paint, crane, treads from cost.p
 
 # ------------------------------------------------------------------ eco take-off (model/eco, structure/out_eco, ECO_SPEC.md)
 RIB_GYP = 191.9                                   # ribbon bulkhead: underside + sides 0.6 m + top on the two outdoor ends only (ribbon_eco.py total_gyp_m2, eco12)
-AC_HEAD = 23.35                                   # gypsum head wall over the grid 5 glass, co-working AC (fitout_eco.py ac_head_wall_m2, eco12)
+AC_HEAD = 23.76                                   # gypsum head wall over the grid 5 glass, co-working AC (fitout_eco.py ac_head_wall_m2, eco12)
 RIB_OUT = (67.75 - 66.10 + 119.10 - 117.25) * 2.0 # the two ends outside the gable walls, width ~2.0 m [ASSUMED]
 PARAPET_OUT = 166 * 1.4                           # outer parapet faces above the roof line (06.12 length x 1.4 m)
 TOILET_AAC = 113.0                                # [ASSUMED] share of 09.01 (251.1 m2) that is toilets / wash rooms, rest -> C75 gypsum

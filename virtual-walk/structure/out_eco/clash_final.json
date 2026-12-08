@@ -314,36 +314,6 @@
 },
 {
 "kind": "member",
-"a": "B034",
-"b": [
-"Glass_Window_Neutral#3 [wall]"
-],
-"n": 2,
-"at": [
--1.963,
-110.83,
-2.8
-],
-"label": "B24 ribbon inner edge y110.65-111.12",
-"group": "arch"
-},
-{
-"kind": "member",
-"a": "B036",
-"b": [
-"Aluminum_Anodized_DarkGray [interior]"
-],
-"n": 2,
-"at": [
--1.992,
-114.342,
-2.775
-],
-"label": "B45 ribbon inner edge y111.12-117.25",
-"group": "arch"
-},
-{
-"kind": "member",
 "a": "J002",
 "b": [
 "CW_band_red [climb]"
@@ -359,7 +329,7 @@
 },
 {
 "kind": "member",
-"a": "B061",
+"a": "B055",
 "b": [
 "CarPaint_Matte_Black#2 [interior]"
 ],
@@ -369,7 +339,7 @@
 94.92,
 3.93
 ],
-"label": "B13 mezz beam y94.85 cantilever",
+"label": "B11 mezz beam y94.85 cantilever",
 "group": "arch"
 },
 {

@@ -32,6 +32,14 @@ def _below(T,p):
     if not m.any(): return False
     z=A[m,2]+u[m]*(B[m,2]-A[m,2])+w[m]*(Cc[m,2]-A[m,2]); dz=p[2]-z
     return bool(((dz>0.1)&(dz<0.8)).any())
+def _under(T,p):
+    """lowest face of T straight above or below point p (None if none)"""
+    A,B,Cc=T[:,0],T[:,1],T[:,2]; v0=B[:,:2]-A[:,:2]; v1=Cc[:,:2]-A[:,:2]; v2=p[:2]-A[:,:2]
+    d=v0[:,0]*v1[:,1]-v0[:,1]*v1[:,0]; ok=np.abs(d)>1e-12; dd=np.where(ok,d,1)
+    u=(v2[:,0]*v1[:,1]-v2[:,1]*v1[:,0])/dd; w=(v0[:,0]*v2[:,1]-v0[:,1]*v2[:,0])/dd
+    m=ok&(u>=-1e-6)&(w>=-1e-6)&(u+w<=1+1e-6)
+    if not m.any(): return None
+    return float((A[m,2]+u[m]*(B[m,2]-A[m,2])+w[m]*(Cc[m,2]-A[m,2])).min())
 def _area(T): return float(0.5*np.linalg.norm(np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]),axis=1).sum()) if len(T) else 0.0
 def apply(mats,C):
     """eco5 (Surf 5 Dec 2026, model check): the ribbon is a closed gypsum bulkhead hung under the facade soffit, the same
@@ -77,7 +85,19 @@ def apply(mats,C):
     zt=np.array([_below(keep,t.mean(0)) for t in keep],bool)
     c_=keep.mean(1); inside=zt&(c_[:,1]>YB[0])&(c_[:,1]<YB[1])
     top_off=_area(keep[inside]); keep=keep[~inside]
+    # eco12: the Edge-side glass line (x -1.96, +1.0 to +3.6) ran up into the box where its underside drops to +3.2 / +2.8;
+    # the glass head stops at the box underside (sealed), clear of the ribbon frame inside the box
+    nglass=0
+    for ch in C:
+        nm=((mats.get(ch['k']) or {}).get('names') or [''])[0]
+        if ch['inst'] is not None or 'Glass' not in nm or not len(ch['v']): continue
+        V=ch["v"]; cand=np.where((np.abs(V[:,0]+1.963)<0.03)&(V[:,1]>RIB[2])&(V[:,1]<RIB[3])&(V[:,2]>2.0)&(V[:,2]<4.5))[0]
+        for i in cand:
+            zb=_under(parts,V[i])
+            if zb is not None and V[i,2]>zb+0.005:
+                if nglass==0 or ch['v'] is V: ch['v']=V=V.copy()
+                V[i,2]=zb; nglass+=1
     G=np.concatenate([keep,ver]); C.append(dict(k=GYP,v=G.reshape(-1,3),f=np.arange(len(G)*3).reshape(-1,3),inst=None))
     zc=keep.mean(1)[:,2]
-    return dict(top_inside_removed_m2=round(top_off,1),faces_on_soffit_removed=int(drop.sum()),m2_removed=round(_area(parts[drop]),1),
+    return dict(glass_heads_to_underside=nglass,top_inside_removed_m2=round(top_off,1),faces_on_soffit_removed=int(drop.sum()),m2_removed=round(_area(parts[drop]),1),
                 board_m2=round(_area(keep),1),side_m2=round(_area(ver),1),total_gyp_m2=round(_area(keep)+_area(ver),1))

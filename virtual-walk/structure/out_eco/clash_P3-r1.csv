@@ -16,10 +16,8 @@ C010,MF_LO_MEZZ_COL,BH600x200x6x10,"portal column B/5",interior,Concrete_Raw,3,1
 C016,MF_LO_END_COL,BH500x150x6x10,"portal column B/8",interior,Concrete_Raw,3,16.81,117.27,0.11,16.71,117.27,0.0,16.91,117.27,0.2
 WP011,WP_B,BH200x100x4.5x6,"wind post B lobby bay",wall/cladding,COLORBOND_white_0.47,3,16.91,92.95,3.01,16.91,92.95,1.0,16.91,92.95,4.01
 P049,PUR9,C200x75x25x4.5,"strip purlin bay 4-5 (rafter -> courtyard frame)",wall/cladding,COLORBOND_white_0.47/ZINCALUME_0.42_parapet,2,-4.38,90.2,7.07,-4.38,90.2,7.07,-4.38,90.2,7.07
-B034,RIB_E,RHS150x75x3.2,"ribbon inner edge y110.65-111.12",glass,Glass_Window_Neutral#3,2,-1.96,110.83,2.8,-1.96,110.83,2.8,-1.96,110.83,2.8
-B036,RIB_E,RHS150x75x3.2,"ribbon inner edge y111.12-117.25",interior,Aluminum_Anodized_DarkGray,2,-1.99,114.34,2.78,-1.99,114.34,2.78,-1.99,114.34,2.78
 J002,BD_J,BH300x125x6x12,"bouldering deck joist x0.89",climbing wall,CW_band_red,2,0.83,68.25,6.01,0.83,68.25,6.01,0.83,68.25,6.01
-B061,CM_K,BH375x175x6x10,"mezz beam y94.85 cantilever",interior,CarPaint_Matte_Black#2,2,6.7,94.92,3.93,6.69,94.92,3.84,6.7,94.92,4.02
+B055,CM_K,BH375x175x6x10,"mezz beam y94.85 cantilever",interior,CarPaint_Matte_Black#2,2,6.7,94.92,3.93,6.69,94.92,3.84,6.7,94.92,4.02
 C002,MF_HI_END_COL,BH600x150x6x10,"portal column B/1",wall/cladding,COLORBOND_white_0.47,1,16.41,67.69,9.11,16.41,67.69,9.11,16.41,67.69,9.11
 C003,MF_HI_COL,BH550x200x6x16,"portal column A/2",wall/cladding,Material3#1,1,-4.67,74.59,14.98,-4.67,74.59,14.98,-4.67,74.59,14.98
 C004,MF_HI_COL,BH550x200x6x16,"portal column B/2",wall/cladding,Material3#1,1,16.84,74.59,14.98,16.84,74.59,14.98,16.84,74.59,14.98
@@ -29,3 +27,4 @@ WP007,WP_G1,BH225x150x4.5x8,"gable wind post 1",wall/cladding,Material3#1,1,9.67
 VB001,ROD_WALL_HI,CHS114.3x4.5,"wall X-brace B3-4 half",interior,Concrete_Raw,1,16.71,81.74,0.07,16.71,81.74,0.07,16.71,81.74,0.07
 VB008,ROD_WALL_HI,CHS114.3x4.5,"wall X-brace B3-4 half",wall/cladding,Material3#1,1,16.68,81.59,14.98,16.68,81.59,14.98,16.68,81.59,14.98
 G056,GIRT,C200x75x20x3.2,"girt B 3-4",wall/cladding,COLORBOND_white_0.47,1,16.81,81.73,12.67,16.81,81.73,12.67,16.81,81.73,12.67
+B032,RIB_E,RHS150x75x3.2,"ribbon inner edge y110.65-111.12",glass,Glass_Window_Neutral#3,1,-1.96,110.83,3.33,-1.96,110.83,3.33,-1.96,110.83,3.33

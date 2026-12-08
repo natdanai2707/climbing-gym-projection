@@ -11,7 +11,7 @@ import json, os, math, numpy as np
 LAYOUT = os.environ.get('LAYOUT', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'structure', 'out_eco', 'layout.json'))
 STL = 'structure#(0.1, 0.025, 0.025)|0.75|0|0|0'
 GAL = 'structure#(0.7, 0.72, 0.74)|0.45|1|0|0'          # galvanised cold-formed purlins / girts
-ADD = ('MAIN', 'ROOF', 'WALL', 'BRACE', 'BD', 'CM', 'BR', 'CY')      # CY: courtyard frame inside the side walls
+ADD = ('MAIN', 'ROOF', 'WALL', 'BRACE', 'BD', 'CM', 'BR', 'CY', 'RIB')   # CY: courtyard frame inside the side walls; RIB: ribbon frame, open top (eco12)
 CUT = ('MAIN', 'BD', 'CM', 'BR')
 CUT_R = 0.30
 KEEP = [(-5.1, 0.0, 66.0, 119.5, 2.35, 4.3),             # front ribbon box (ribbon_eco frame)
