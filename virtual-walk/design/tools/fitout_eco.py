@@ -153,4 +153,42 @@ def apply(mats, C):
                 for g0, g1 in GB_:      # wall end at the rear wall: notched under the girt (7 Dec 2026: shallower mezz beam)
                     e_ = sel & (V[:, 0] > XR - 0.005) & (ch['v'][:, 2] > g0); ch['v'][e_, 2] = g0
     rep['wall_tops_to_mezz_beams'] = nw
+    # ---- 6. co-working (+4.2, grid 4-5) is air-conditioned: the grid 5 glass screen stops at its head (+6.30) and the space
+    #         above stood open to the Edge zone up to the roof. A gypsum head wall closes it (Surf 8 Dec 2026): C75 studs
+    #         @600 + 12 mm gypsum both faces, on the glass line, glass head to the roof sheet underside, cut around the steel
+    #         that passes through (bay 5-6 purlins, eave strut) and sealed there with foam / flashing.
+    rep['ac_head_wall_m2'] = _head_wall(mats, C, L, SEC)
     return rep
+
+HW = dict(x=(-0.09, 16.91), y=(97.555, 97.655), z0=6.30, ridge=6.0, us_ridge=8.113, slope=np.tan(np.radians(5.0)))
+HW_KEY = 'interior#(0.85, 0.84, 0.8)|0.9|0|0|0'
+
+def _head_wall(mats, C, L, SEC):
+    import shapely
+    from shapely.geometry import Polygon, MultiPoint, box
+    x0, x1 = HW['x']; y0, y1 = HW['y']; z0 = HW['z0']
+    us = lambda x: HW['us_ridge'] - HW['slope'] * abs(x - HW['ridge'])      # roof sheet underside (model/eco roof faces)
+    wall = Polygon([(x0, z0), (x1, z0), (x1, us(x1)), (HW['ridge'], us(HW['ridge'])), (x0, us(x0))])
+    cut = []
+    for p0, u, w, f, Lm, hh, hb, mid in [b for b in _steel_boxes()]:
+        a, s, t = np.meshgrid(np.linspace(0, Lm, max(2, int(Lm / 0.02) + 1)), np.linspace(-hh, hh, 9), np.linspace(-hb, hb, 9), indexing='ij')
+        P = p0 + a.reshape(-1, 1) * u + s.reshape(-1, 1) * w + t.reshape(-1, 1) * f
+        P = P[(P[:, 1] > y0 - 0.01) & (P[:, 1] < y1 + 0.01) & (P[:, 0] > x0 - 0.3) & (P[:, 0] < x1 + 0.3) & (P[:, 2] > z0 - 0.3)]
+        if len(P) < 3: continue
+        hull = MultiPoint(P[:, [0, 2]].tolist()).convex_hull.buffer(0.01, join_style=2)
+        if hull.intersects(wall): cut.append(hull)
+    for g in cut: wall = wall.difference(g)
+    V, F = [], []
+    def quad(a, b, c, d):
+        n = len(V); V.extend([a, b, c, d]); F.extend([[n, n + 1, n + 2], [n, n + 2, n + 3]])
+    for poly in getattr(wall, 'geoms', [wall]):
+        for tri in shapely.constrained_delaunay_triangles(poly).geoms:
+            q = list(tri.exterior.coords)[:3]
+            for yy in (y0, y1):
+                n = len(V); V.extend([[px, yy, pz] for px, pz in q]); F.append([n, n + 1, n + 2] if yy == y0 else [n, n + 2, n + 1])
+        for ring in [poly.exterior, *poly.interiors]:                     # edges and notch faces
+            cs = list(ring.coords)
+            for (ax, az), (bx, bz) in zip(cs[:-1], cs[1:]): quad([ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y1, az])
+    mats.setdefault(HW_KEY, dict(color=[0.85, 0.84, 0.8], rough=0.9, metal=0.0, glass=0.0, emit=0.0, names=['GYP_head_wall_AC']))
+    C.append(dict(k=HW_KEY, v=np.array(V, float), f=np.array(F, np.int64), inst=None))
+    return round(float(wall.area), 2)

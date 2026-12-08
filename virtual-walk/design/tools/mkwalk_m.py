@@ -43,6 +43,7 @@ for x,y in [(6.25,94.63),(8.55,88.85),(8.55,90.15),(8.55,91.15),(10.66,92.45),(1
 DOORS.append((15.48-0.55,15.48+0.55,84.45-0.35,84.45+0.35,1.05,3.0))
 for yl in (88.45,97.5):
     for xa,xb in ((8.84,9.48),(9.74,10.38)): DOORS.append((xa,xb,yl-0.2,yl+0.2,-0.5,2.05))
+if os.environ.get("PLAN")=="eco": DOORS.append((11.11,12.51,97.35,97.85,4.15,6.35))   # eco: co-working +4.2 -> WC roof terrace, grid 5 glass door (8 Dec 2026)
 def door_clip(r):
     x0,x1,z0,z1,a,b=r; y0,y1=-z1,-z0
     for dx0,dx1,dy0,dy1,za,zb in DOORS:

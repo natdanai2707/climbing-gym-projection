@@ -1,7 +1,7 @@
 """Economy plan: the front ribbon (red sloped slab along the front walkway, 0.4 m thick solid in the design) becomes the
 cheapest build-up (Surf, 5 Dec 2026): painted gypsum bulkhead on a light steel frame (see apply).
   * closed bulkhead, the design outline (0.6 m deep band): 12 mm gypsum underside + both sides, painted red;
-    top board only where no facade soffit lies on it (inside the glass line, and the two outdoor ends)
+    top board only on the two outdoor ends (eco12: open top inside the building, the frame shows from above)
   * the glass head meets the underside, as in the design (AC seal); light steel frame inside, not drawn
 apply(mats, C) changes mats and C in place and returns a small report."""
 import numpy as np
@@ -22,6 +22,16 @@ def _clipx(T,x0,keep_lt):
             if da*db<0: P.append(a+da/(da-db)*(b-a))
         for k in range(1,len(P)-1): out.append([P[0],P[k],P[k+1]])
     return np.array(out).reshape(-1,3,3)
+YB=(67.6,117.6)                             # inside the gable walls (the two outdoor ends keep their top board)
+def _below(T,p):
+    """another face of T lies 0.1-0.8 m straight below point p"""
+    A,B,Cc=T[:,0],T[:,1],T[:,2]; v0=B[:,:2]-A[:,:2]; v1=Cc[:,:2]-A[:,:2]; v2=p[:2]-A[:,:2]
+    d=v0[:,0]*v1[:,1]-v0[:,1]*v1[:,0]; ok=np.abs(d)>1e-12; dd=np.where(ok,d,1)
+    u=(v2[:,0]*v1[:,1]-v2[:,1]*v1[:,0])/dd; w=(v0[:,0]*v2[:,1]-v0[:,1]*v2[:,0])/dd
+    m=ok&(u>=-1e-6)&(w>=-1e-6)&(u+w<=1+1e-6)
+    if not m.any(): return False
+    z=A[m,2]+u[m]*(B[m,2]-A[m,2])+w[m]*(Cc[m,2]-A[m,2]); dz=p[2]-z
+    return bool(((dz>0.1)&(dz<0.8)).any())
 def _area(T): return float(0.5*np.linalg.norm(np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]),axis=1).sum()) if len(T) else 0.0
 def apply(mats,C):
     """eco5 (Surf 5 Dec 2026, model check): the ribbon is a closed gypsum bulkhead hung under the facade soffit, the same
@@ -62,7 +72,12 @@ def apply(mats,C):
     parts=np.concatenate([_clipx(hor,XE,True),_clipx(hor,XE,False)])
     drop=np.array([covered(t.mean(0)) for t in parts],bool)
     keep=parts[~drop]
+    # eco12 (Surf 8 Dec 2026): no top board inside the building, the frame stays open from above; only the underside (and the
+    # 0.6 m sides) are boarded. A horizontal face with another ribbon face 0.1-0.8 m straight below it is a top face.
+    zt=np.array([_below(keep,t.mean(0)) for t in keep],bool)
+    c_=keep.mean(1); inside=zt&(c_[:,1]>YB[0])&(c_[:,1]<YB[1])
+    top_off=_area(keep[inside]); keep=keep[~inside]
     G=np.concatenate([keep,ver]); C.append(dict(k=GYP,v=G.reshape(-1,3),f=np.arange(len(G)*3).reshape(-1,3),inst=None))
     zc=keep.mean(1)[:,2]
-    return dict(faces_on_soffit_removed=int(drop.sum()),m2_removed=round(_area(parts[drop]),1),
+    return dict(top_inside_removed_m2=round(top_off,1),faces_on_soffit_removed=int(drop.sum()),m2_removed=round(_area(parts[drop]),1),
                 board_m2=round(_area(keep),1),side_m2=round(_area(ver),1),total_gyp_m2=round(_area(keep)+_area(ver),1))

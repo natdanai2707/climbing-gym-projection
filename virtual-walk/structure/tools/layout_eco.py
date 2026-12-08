@@ -5,8 +5,11 @@
 # Ribbon (model/eco, design/tools/ribbon_eco.py): zig-zag plan = PLAN (x_west, x_east), top of board by y = RIB_TOP,
 # board 12 mm, frame depth 150, joists 50x100 @ 1.2. Not a floor: dead load + maintenance only (no access, see basis).
 # Supports (eco, lean): one post per grid on the glass line side + a bracket from the main column A on the grid.
-RIB_TOP = [(66.10, 3.4), (74.88, 3.4), (80.88, 3.8), (82.38, 3.8), (88.38, 4.2), (95.50, 4.2), (95.501, 3.6), (97.60, 3.6),
-           (103.60, 3.2), (105.10, 3.2), (111.10, 2.8), (119.10, 2.8)]
+RIB_TOP = [(66.10, 3.4), (74.88, 3.4), (80.88, 3.8), (82.38, 3.8), (88.38, 4.2), (97.60, 4.2),
+           (103.60, 3.8), (105.10, 3.8), (111.10, 3.4), (119.10, 3.4)]
+# eco12 (8 Dec 2026): north of y 95.5 the list had followed the box UNDERSIDE (flipped faces in design/base read as tops),
+# so the frame hung 150 mm under the ribbon there and a false 0.6 m "step" sat at y 95.5. The box is 0.6 m deep and runs
+# through y 95.5 level (underside +3.6 / top +4.2, design/base); the tops above are the real box tops.
 RIB_Y0, RIB_Y1 = 66.10, 119.10
 RIB_BOARD, RIB_D = 0.012, 0.150
 xw = lambda y: float(np.interp(y, [p[0] for p in PLAN], [p[1] for p in PLAN]))
@@ -18,25 +21,14 @@ S_RIB_P = G('RIB_P', SHS(100, 3.2))          # post on the glass line
 RIB_BASE = {92.95: 1.0, 67.75: 0.2, 74.65: 0.2, 81.55: 1.0, 88.45: 1.1, 97.45: 1.0, 104.05: 1.0, 110.65: 0.0, 117.25: 0.0}
 dE_ = SEC[S_RIB_E]['h'] / 1000; dJ_ = SEC[S_RIB_J]['h'] / 1000; dX_ = SEC[S_RIB_X]['h'] / 1000
 zc = lambda y, d: rtop(y) - RIB_BOARD - d / 2          # member centreline under the board
-# edge members (outer + inner), split at the zig-zag vertices, the 95.5 step and the grids
-cuts = sorted(set([round(p[0], 3) for p in PLAN] + [95.50, 92.95] + [round(g, 3) for g in GY]))
+# edge members (outer + inner), split at the zig-zag vertices and the grids
+cuts = sorted(set([round(p[0], 3) for p in PLAN] + [92.95] + [round(g, 3) for g in GY]))
 cuts = [c for c in cuts if RIB_Y0 <= c <= RIB_Y1]
 for ya, yb in zip(cuts[:-1], cuts[1:]):
-    yb_ = yb - (0.002 if abs(yb - 95.50) < 1e-6 else 0)                 # step: lower level starts at 95.501
+    yb_ = yb
     for fx, side in ((xw, 'outer'), (xe, 'inner')):
         mem('B', 'RIB', f'RIB-{side[0].upper()}', 3, [fx(ya) + (0.025 if side == 'outer' else -0.025), ya, zc(ya + 1e-3, dE_)],
             [fx(yb_) + (0.025 if side == 'outer' else -0.025), yb_, zc(yb_ - 1e-3, dE_)], S_RIB_E, f'ribbon {side} edge y{ya:.2f}-{yb:.2f}', web=[0, 0, 1])
-# step trimmer at y 95.5 (top 4.2 -> 3.6)
-for z_ in (4.2, 3.6):
-    mem('B', 'RIB', 'RIB-S', 3, [xw(95.5) + 0.05, 95.5, z_ - RIB_BOARD - dE_ / 2], [xe(95.5) - 0.05, 95.5, z_ - RIB_BOARD - dE_ / 2], S_RIB_E,
-        f'ribbon step trimmer +{z_}')
-# step risers (7 Dec 2026, Surf: the edge (+3.6) and central (+4.2) parts did not connect): at y 95.5 each edge member of the
-# upper part is welded to the one of the lower part by a vertical RHS (same section, rigid corners) -> one continuous kinked
-# edge beam grid bracket 92.95 -> grid 5 (4.5 m < the 6.9 m span checked for RIB_E); the trimmers close the riser box
-for fx, side in ((xw, 'outer'), (xe, 'inner')):
-    x_ = fx(95.5) + (0.025 if side == 'outer' else -0.025)
-    mem('B', 'RIB', 'RIB-S', 3, [x_, 95.5, 3.6 - RIB_BOARD - dE_ / 2], [x_, 95.5, 4.2 - RIB_BOARD - dE_ / 2], S_RIB_E,
-        f'ribbon step riser {side} y95.50', note='full-penetration welded to the upper and lower edge members (rigid corners)', web=[0, 1, 0])
 # no steel joists: the ribbon box (top, sides, underside) is gypsum on a light-gauge ceiling frame between the edge beams
 # (Surf 5 Dec 2026: "ทำเป็นงานยิปซัมให้หมด คิดแค่น้ำหนักตัวเองเหมือนงานฝ้า") -> priced in the BOQ as ceiling work, not steel
 # grid supports: post (glass-line side, inside the ribbon) + bracket from column A face over the post to the inner edge

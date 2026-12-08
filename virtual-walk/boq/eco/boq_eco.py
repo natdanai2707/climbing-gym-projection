@@ -87,7 +87,8 @@ def extras(p):   # plates+bolts+welds/UT/grout, paint, crane, treads from cost.p
     return dict(conn=g('4 ') + g('5 ') + g('7 '), paint=g('6 '), crane=g('9 '), tread=g('10 '), paint_m2=CS[p]['paint_m2'])
 
 # ------------------------------------------------------------------ eco take-off (model/eco, structure/out_eco, ECO_SPEC.md)
-RIB_GYP = 231.2                                   # ribbon bulkhead: underside + sides 0.6 m + top inside the glass line (ribbon_eco.py total_gyp_m2, eco5)
+RIB_GYP = 191.9                                   # ribbon bulkhead: underside + sides 0.6 m + top on the two outdoor ends only (ribbon_eco.py total_gyp_m2, eco12)
+AC_HEAD = 23.35                                   # gypsum head wall over the grid 5 glass, co-working AC (fitout_eco.py ac_head_wall_m2, eco12)
 RIB_OUT = (67.75 - 66.10 + 119.10 - 117.25) * 2.0 # the two ends outside the gable walls, width ~2.0 m [ASSUMED]
 PARAPET_OUT = 166 * 1.4                           # outer parapet faces above the roof line (06.12 length x 1.4 m)
 TOILET_AAC = 113.0                                # [ASSUMED] share of 09.01 (251.1 m2) that is toilets / wash rooms, rest -> C75 gypsum
@@ -190,11 +191,14 @@ def build(plan):
     edit('09.05', 'ECO_SPEC: ผนังบุ Edge ด้านติดผนังนอก หน้าเดียว', item='ผนังบุภายใน Edge C75 @600 ยิปซัม 12 มม. หน้าเดียว ทาสี', price=('MKT', 'N04'), status=OK)
     edit('09.06', 'ECO_SPEC: ผนังบุ Edge หน้าเดียว ทาสีเข้ม', item='ผนังบุภายใน Edge ปลายทิศเหนือ C75 ยิปซัม 12 มม. หน้าเดียว ทาสีเข้ม', price=('MKT', 'N04'), status=OK)
     by['12.03']['qty'] = round(by['12.03']['qty'] - (251.08 - TOILET_AAC) * 2 + (251.08 - TOILET_AAC) * 2 + 146.1 + 93.1, 2); by['12.03']['chg'] = 'แก้'
-    by['12.03']['note'] = 'เพิ่มผนังบุ Edge ยิปซัมที่ต้องทาสี'
+    by['12.03']['note'] = 'เพิ่มผนังบุ Edge ยิปซัมที่ต้องทาสี + ผนังเหนือกระจกแนวเสา 5 สองหน้า'
+    add('09', 'ผนังเบาเหนือกระจกกั้น co-working แนวเสา 5 (กันแอร์) C75 @600 ยิปซัม 12 มม. สองหน้า', 'หัวกระจก +6.30 ถึงใต้แผ่นหลังคา ยาว 17.0 ม. ตัดรอบแป อุดโฟม/flashing', AC_HEAD, 'ตร.ม.', 'L', 'ส่วนกลาง', 11,
+        'fitout_eco.py ac_head_wall_m2', price=('MKT', 'N03'), note='Surf 8 ธ.ค.: ปิดเหนือกระจกด้วยยิปซัม กันแอร์ห้อง co-working')
+    by['12.03']['qty'] = round(by['12.03']['qty'] + 2 * AC_HEAD, 2)
     # front ribbon: closed gypsum bulkhead under the facade soffit, light-gauge frame (steel edge beams / brackets / posts in 05.64)
     gyp = RIB_GYP - 2 * RIB_OUT
-    add('11', 'ริบบิ้นหน้า: ฝ้าหลืบยิปซัม 12 มม. บนโครงคร่าวฝ้า (ท้อง ขอบลึก 0.6 ม. หลังเฉพาะช่วงในอาคาร) ฉาบเรียบ', f'รวม {RIB_GYP} ตร.ม. จากโมเดล หักปลายนอกอาคาร; ช่วงใต้ฝ้าชายคาไม่มีแผ่นหลัง (ใช้ฝ้าชายคาเดิม)', gyp, 'ตร.ม.', 'L', 'ภายนอก', 13,
-        'ribbon_eco.py total_gyp_m2', price=('MKT', 'N05'), note='Surf 5 ธ.ค.: ทำเป็นงานยิปซัมทั้งหมด คิดน้ำหนักตัวเองเหมือนฝ้า')
+    add('11', 'ริบบิ้นหน้า: ฝ้าหลืบยิปซัม 12 มม. บนโครงคร่าวฝ้า (ท้อง + ขอบลึก 0.6 ม. ด้านบนเปิดโชว์โครง) ฉาบเรียบ', f'รวม {RIB_GYP} ตร.ม. จากโมเดล หักปลายนอกอาคาร; ช่วงใต้ฝ้าชายคาไม่มีแผ่นหลัง (ใช้ฝ้าชายคาเดิม)', gyp, 'ตร.ม.', 'L', 'ภายนอก', 13,
+        'ribbon_eco.py total_gyp_m2', price=('MKT', 'N05'), note='Surf 5 ธ.ค.: ทำเป็นงานยิปซัมทั้งหมด คิดน้ำหนักตัวเองเหมือนฝ้า; Surf 8 ธ.ค.: ไม่ปิดด้านบน โชว์โครง')
     add('11', 'ริบบิ้นหน้า ปลาย 2 ข้างนอกอาคาร: ไฟเบอร์ซีเมนต์บอร์ด / ยิปซัมทนชื้น', f'ยื่นนอกผนังหน้าจั่ว 1.65 + 1.85 ม. กว้าง ~2.0 ม. หลัง + ท้อง', 2 * RIB_OUT, 'ตร.ม.', 'L', 'ภายนอก', 13,
         'ECO_SPEC', price=('MKT', 'N06'))
     add('12', 'สีริบบิ้นหน้า (ยิปซัม + ไฟเบอร์ซีเมนต์) รองพื้น + 2 เที่ยว', '', gyp + 2 * RIB_OUT, 'ตร.ม.', 'L', 'ภายนอก', 13, 'ribbon', price=(*rate('HQ-4.30'), f'{S2K} HQ-4.30'))
