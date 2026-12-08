@@ -344,7 +344,7 @@ def s202(P):
         s.view_title(30, oy - 12, f'โครงผนังแนว {side} ' + ('(มองจากด้านหน้าอาคาร)' if side == 'A' else '(มองจากด้านหลัง)'), '1:200', num=str(i + 1))
     sec = SEC(P)
     notes(s, 150, 44, ['หมายเหตุ', f"1. girt {sec['GIRT']['sec']} @ ไม่เกิน 1.50 ม. / ค้ำยันผนัง ROD_WALL_HI {sec['ROD_WALL_HI']['sec']} (ช่วง 3-4) ROD_WALL_LO {sec['ROD_WALL_LO']['sec']} (ช่วง 7-8)",
-                       '2. รายละเอียดจุดต่อค้ำยัน gusset / crossing plate ดู S-601', '3. ปลายล่างค้ำยัน (GU) ยกขึ้นต่อที่เสา +1.15 เหนือพื้น ไม่ฝังในตอม่อ / พื้น (แก้จากโมเดล F8 มุมค้ำเปลี่ยน < 3° แรงเปลี่ยน < 3 %)'], w=190)
+                       '2. รายละเอียดจุดต่อค้ำยัน gusset / crossing plate ดู S-601', '3. ปลายล่างค้ำยัน (GU) ยกขึ้นต่อที่เสา +1.15 เหนือพื้น ไม่ฝังในตอม่อ / พื้น (แก้จากโมเดล F8 มุมค้ำเปลี่ยน < 3° แรงเปลี่ยน < 3 %)', '4. ระดับชายคา +7.00 / +15.00 = ระดับสถาปัตย์ (ขอบบนผนัง/รางน้ำ) / หัวเสาใน S-301 ถึง S-303 (+7.14 / +15.14) = แนวศูนย์กลางจันทันที่หน้าเสา / strut ชายคา EAVE_HI ศก. +14.75'], w=190)
     s.ref('S-601')
     return s
 
@@ -371,6 +371,11 @@ def frame_view(s, P, fid, grids, ox, oy):
         s.pline([(q[0] + 1.0, q[1]), (q[0] + 3.0, q[1] + dy), (q[0] + 4.0, q[1] + dy)], 'THIN'); D.level_mark(s, (q[0] + 4.5, q[1] + dy), f'{t} {lv(z)}')
     conn_tags(s, V, P, lambda c: abs(c['at'][1] - y) < 0.15 and c['type'] in ('KN', 'AP', 'BPF', 'BPP', 'SP', 'EP', 'SE', 'WT', 'SB', 'GP'), placed=pl + [tuple(it['bbox']) for it in s.items if it['t'] == 'text' and it.get('kind') == 'level'])
     s.dim(V.P((P['gx']['A'], y, -0.6)), V.P((P['gx']['B'], y, -0.6)), -9.0, value=P['gx']['B'] - P['gx']['A'], chain=f'fr{fid}')
+    if fid == 'LO_MEZZ':                                                  # F4 addition, not in the model: CM_N4 along grid 5
+        n4 = [i for i in P['S']['f4']['items'] if i['id'] == 'CM_N4'][0]
+        zc = P['levels']['mezz']['z'] - 0.10 - 0.175
+        a, b = V.P((10.66, y, zc)), V.P((P['gx']['B'] - 0.27, y, zc)); s.line(a, b, 'THICK')
+        place(s, ((a[0] + b[0]) / 2, a[1]), f"CM_N4 {n4['sec']} (F4)", 2.0, pl, [(0, -3.5), (0, 3.5), (0, -7), (0, 7)], kind='member'); s.tag('member', 'CM_N4')
     s.view_title(ox - 4, oy - 22, f"โครงข้อแข็ง {fid} แนว grid {', '.join(grids)}", '1:200', num=grids[0])
     return G
 
@@ -407,10 +412,11 @@ def s401(P):
     s.clip = None
     pl = label_groups(s, V, P, G, skip=('CM_N',))
     conn_tags(s, V, P, lambda c: 3.5 < c['at'][2] < 4.6 and c['type'] in ('FP', 'EP', 'CP', 'SB'), placed=pl)
-    D.x_chain(s, V, 104.4, [6.27, 10.66, 12.57, 14.49, 16.81], off=8.0, chain='s401x')
+    D.x_chain(s, V, 104.4, [6.27, 10.66, 12.57, 14.49, 16.86], off=8.0, chain='s401x')
+    s.dim(V.P((16.30, 102.3)), V.P((16.86, 102.3)), 3.0, value=0.56, chain='s401c4', h=2.0)
     for a_, b_ in ((88.45, 95.55), (95.55, 97.45), (97.45, 101.95)): s.dim(V.P((1.9, a_)), V.P((1.9, b_)), 6.0, value=round(b_ - a_, 2), chain='s401y', h=2.0)
     s.north(176, 82, ang=-90)
-    q = V.P((16.30, 102.6)); s.text(q[0], q[1], f"CM_C4 {[i for i in P['S']['f4']['items'] if i['id'] == 'CM_C4'][0]['sec']}", 2.0, ha='c', va='m', mask=True, kind='member'); s.tag('member', 'CM_C4')
+    q = V.P((16.30, 103.3)); s.text(q[0], q[1], f"CM_C4 {[i for i in P['S']['f4']['items'] if i['id'] == 'CM_C4'][0]['sec']}", 2.0, ha='c', va='m', mask=True, kind='member'); s.tag('member', 'CM_C4')
     for txt, p in ((f"CM_J4 {F4['CM_J4']['sec']}", (13.5, 99.7)), (f"CM_E4 {F4['CM_E4']['sec']} (ขอบ y 101.95)", (15.4, 99.9)), (f"CM_N4 {F4['CM_N4']['sec']}", (15.6, 95.4))):
         q = V.P(p); s.text(q[0], q[1], txt, 2.0, ha='c', va='m', mask=True, kind='member'); s.tag('member', txt.split()[0])
     s.clip = None
@@ -436,8 +442,8 @@ def s402(P):
             place(s, V.P((m['p0'][0], m['p0'][1])), m['grp'], 2.0, pl, [(0, -5), (6, -5), (-6, -5), (0, 5), (7, 0)], kind='member'); s.tag('member', m['grp'])
     conn_tags(s, V, P, lambda c: 5.4 < c['at'][2] < 6.5 and c['type'] in ('FP', 'CP', 'SB'), placed=pl)
     xs = sorted({round(m['p0'][0], 2) for m in P['members'] if m['grp'] == 'BD_J'})
-    D.x_chain(s, V, 75.4, xs, off=16.0, chain='s402x')
-    s.dim(V.P((-1.9, 68.0)), V.P((-1.9, 74.05)), 6.0, value=6.05, chain='s402y', h=2.0)
+    D.x_chain(s, V, 75.4, xs + [P['gx']['B']], off=16.0, chain='s402x')
+    for a_, b_ in ((P['gy']['1'], 68.0), (68.0, 74.05), (74.05, P['gy']['2'])): s.dim(V.P((-1.9, a_)), V.P((-1.9, b_)), 10.0, value=round(b_ - a_, 2), chain='s402y', h=2.0)
     s.north(150, 120, ang=-90)
     sec = SEC(P); yk = 98
     for g in ('BD_C', 'BD_P', 'BD_BR'):
@@ -479,7 +485,7 @@ def s501(P):
     leader(s, (x0, y0 + (z1 - z0) * k), (x0 + 50, y0 + (z1 - z0) * k + 6), f"หัวเสา SP1 ค้ำ SP_TIE {sec['SP_TIE']['sec']} ไปยังโครงลาน")
     s.dim((x0 - 12, y0), (x0 - 12, y0 + (z1 - z0) * k), 0.0, value=z1 - z0, chain='sph')
     s.ref('S-102'); s.ref('A-501')
-    s.para(200, yy - 14, 'หมายเหตุ: ลูกนอนแผ่นเหล็กลาย 4.5 มม. เชื่อมบนแขน RHS / ลูกกรงตั้งบนปลายแขนทุกขั้น (MISC_HB) ราวบน CHS48.6 ดัดตามเกลียว / รูปแบบ geometry ดู A-501', 140, 2.0, kind='note')
+    s.para(200, yy - 14, 'หมายเหตุ: ลูกนอนแผ่นเหล็กลาย 4.5 มม. เชื่อมบนแขน RHS / ลูกกรงตั้งบนปลายแขนทุกขั้น (MISC_HB) ราวบน CHS48.6 ดัดตามเกลียว / รูปแบบ geometry ดู A-501 / SP2 (ชั้นล่าง → ชั้นลอย +4.20) ใช้รายละเอียดเดียวกัน รัศมี 1.90 ม. 16 ลูกตั้ง กวาด 180° แขนยาว 1.80 ม. = กรณีวิกฤตของ SP_ARM หัวเสา SP2 (+3.96) เป็น cap plate รับคานสะพานชั้นลอยด้านใต้ ไม่มี SP_TIE', 140, 2.0, kind='note')
     return s
 
 # ------------------------------------------------------------------ connections

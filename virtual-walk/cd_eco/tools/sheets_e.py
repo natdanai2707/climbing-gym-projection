@@ -207,11 +207,13 @@ def e301(P):
     placed = base(s, V, P, occupy=[o['at'] for o in O] + [o['at'] for o in E['loads']] + [f['at'] for f in E['feeders']] + [E['mdb']['at']])
     for o in O: q = V.P(tuple(o['at'])); sym(s, q, 'OUT'); placed.append((q[0] - 1.5, q[1] - 1.5, q[0] + 1.5, q[1] + 1.5))
     ckt_labels(s, V, P, O, placed)
+    for o in E['loads']:
+        q = V.P(tuple(o['at'])); s.circle(q, 1.0, 'MED', fillc='#000'); placed.append((q[0] - 1.6, q[1] - 1.6, q[0] + 1.6, q[1] + 1.6))
     for a in E['ac']:
         cs = [c for c in E['circuits'] if a['id'] in c['desc']]
         for c in cs:
             q = V.P(tuple(c['pts'][0])); sym(s, q, 'AC'); placed.append((q[0] - 1.9, q[1] - 1.9, q[0] + 1.9, q[1] + 1.9)); s.tag('circuit', code(c))
-            place(s, q, code(c), 2.0, placed, [(0, -4.2), (0, -7.4)], kind='tag')
+            place(s, q, code(c), 2.0, placed, [(0, -4.2), (0, -7.4), (5.0, -4.2), (-5.0, -4.2), (0, -11.0)], kind='tag')
         ys = [c['pts'][0][1] for c in cs]
         q = V.P((cs[0]['pts'][0][0], (ys[0] + ys[-1]) / 2))
         place(s, q, f"{a['id']} {a['units']} x {a['btu_each'] // 1000}k BTU (งบ {a['owner']}) @{(ys[-1] - ys[0]) / max(1, len(ys) - 1):.2f} ม.", 2.0, placed, [(0, -8.4), (-26, -8.4), (26, -8.4), (0, -11.6)], kind='tag')
@@ -219,7 +221,7 @@ def e301(P):
         q = V.P(tuple(f['at'])); sym(s, q, 'DB'); place(s, q, f['db'], 2.0, placed, [(0, 3.6), (0, -3.6), (8, 0), (-8, 0), (6, 5), (-6, 5), (0, 7), (0, -7), (9, -5), (-9, -5)], bold=True, kind='tag'); s.tag('db', f['db'])
     m = E['mdb']; q = V.P(tuple(m['at'])); sym(s, q, 'DB'); place(s, q, 'MDB', 2.0, placed, [(0, -3.6), (0, 3.6), (-7, 0), (7, 0)], bold=True, kind='tag')
     for o in E['loads']:
-        q = V.P(tuple(o['at'])); s.circle(q, 1.0, 'MED', fillc='#000')
+        q = V.P(tuple(o['at']))
         cc = [E['circuits'][o['ckt'] - 1]]
         cd = (' ' + code(cc[0])) if cc else ''
         if cc: s.tag('circuit', code(cc[0]))

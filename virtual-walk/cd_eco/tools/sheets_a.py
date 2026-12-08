@@ -42,7 +42,7 @@ def a101(P):
     s.section_mark(V.P((3.0, 66.3)), V.P((3.0, 118.9)), '3', 'A-303')
     s.callout(V.P((7.6, 87.4)), 'A', 'A-401'); s.callout(V.P((11.0, 106.0)), 'B', 'A-402')
     s.callout(V.P((-0.5, 78.4)), '1', 'A-501'); s.callout(V.P((-3.0, 108.0)), '1', 'A-502')
-    tagc(s, V.P((0.15, 96.7)), 'WG3', 'glazing')
+    tagc(s, V.P((-0.9, 97.6)), 'WG3', 'glazing')
     q = V.P((9.7, 99.7)); s.text(q[0], q[1], 'ขอบ R21 เหนือ', 2.0, ha='c', va='m', mask=True, kind='note')
     D.elev_marks(s, V)
     D.x_chain(s, V, 118.2, [-4.99, -4.00, -1.97, 6.26, 8.56, 10.66, 16.81, 17.01], off=10.0, chain='xA101')
@@ -111,6 +111,10 @@ def a103(P):
         for xg in (e['x0'] + 0.5, e['x1'] - 0.5): V.line((xg, y0 + ins), (xg, y1 - ins), 'HIDDEN')
         V.line((R['ridge_x'], y0 + ins), (R['ridge_x'], y1 - ins), 'MED')
         ym = (y0 + y1) / 2 + (3.0 if z['id'] == 'RL' else 0) - 0.6
+        for dy in np.arange(0.0, 6.0, 0.25):                       # slope arrow + label clear of skylight bands
+            c = [ym + sg * dy for sg in (1, -1)]
+            c = [v for v in c if y0 + 1.5 < v < y1 - 1.5 and not any(b[1] - 1.6 < v < b[3] + 0.4 for b in R['skylights'])]
+            if c: ym = c[0]; break
         for x0_, x1_ in ((R['ridge_x'] - 1.0, e['x0'] + 2.5), (R['ridge_x'] + 1.0, e['x1'] - 2.5)):
             V.line((x0_, ym), (x1_, ym), 'THIN')
             d = 1 if x1_ > x0_ else -1; V.line((x1_, ym), (x1_ - d * 0.6, ym - 0.3), 'THIN'); V.line((x1_, ym), (x1_ - d * 0.6, ym + 0.3), 'THIN')
@@ -277,6 +281,9 @@ def room_cut(s, V, P, axis, val, label=True):
             elif isinstance(r.get('h'), (int, float)):
                 zc = lvz['ffl'] + r['h']
                 V.line(pt(a, zc), pt(b, zc), 'MED')
+                if label and b - a > 2.0 and axis == 1:
+                    q = V.P(pt((a + b) / 2, lvz['ffl'] + 1.3)); s.text(q[0], q[1], r['id'], 2.0, ha='c', va='m', bold=True, mask=True, kind='room')
+                    q = V.P(pt((a + b) / 2, zc)); s.text(q[0], q[1] - 1.0, f"ฝ้า {r['fin'][2]} {D.fmt_lv(zc)}", 2.0, ha='c', va='t', mask=True, kind='note')
                 for e in (a, b):
                     if env[0] < e < env[1]: walls[round(e, 2)] = max(walls.get(round(e, 2), 0), zc)
     done = []
@@ -531,12 +538,12 @@ def a601(P):
     leader(s, (ox + 12, oy - 25), (ox + 40, oy - 30), 'คานคอดินขอบ GB2 (S-103)')
     s.ref('S-103')
     ox, oy = 50, 50
-    s.view_title(30, 82, 'D3 แผ่นโปร่งแสงต่อทับแผ่นหลังคา', 'ไม่ตามสเกล', num='D3')
+    s.view_title(30, 38, 'D3 แผ่นโปร่งแสงต่อทับแผ่นหลังคา', 'ไม่ตามสเกล', num='D3')
     s.line((ox, oy), (ox + 120, oy + 10.5), 'THICK'); s.line((ox + 40, oy + 5.5), (ox + 80, oy + 9.0), 'MED')
     leader(s, (ox + 60, oy + 7.6), (ox + 125, oy + 25), 'skylight PC opal IR ทับ 1 ลอน + ซีลบิวทิล')
     leader(s, (ox + 20, oy + 1.8), (ox + 125, oy - 5), 'สกรูยึดยางรองทุกลอน ที่แป C150')
     ox, oy = 250, 60
-    s.view_title(240, 120, 'D4 ฐานผนังกระจกหน้า G1', 'ไม่ตามสเกล', num='D4')
+    s.view_title(240, 38, 'D4 ฐานผนังกระจกหน้า G1', 'ไม่ตามสเกล', num='D4')
     s.line((ox - 20, oy), (ox + 40, oy), 'THICK'); s.rect(ox + 10, oy, 10, 6, 'MED'); s.line((ox + 15, oy + 6), (ox + 15, oy + 40), 'MED')
     leader(s, (ox + 15, oy + 25), (ox + 40, oy + 32), 'กระจกเทมเปอร์ 8 มม.')
     leader(s, (ox + 20, oy + 3), (ox + 40, oy + 14), 'กรอบอลูมิเนียม 4 นิ้ว + ซิลิโคน')

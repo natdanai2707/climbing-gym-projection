@@ -138,7 +138,7 @@ def doors(s, V, P=None, tags=True, tag_h=2.0, tag_r=2.9):
             hp = c + u * (hw if o['hinge'] == 'right' else -hw); tip = hp + n * sg * o['w']
             V.line(hp, tip, 'MED'); _swing(s, V, hp, c + u * (-hw if o['hinge'] == 'right' else hw), tip)
         if tags:
-            tp = c + n * (-sg) * (0.9 if o['w'] < 1.2 else 1.2)
+            tp = c + n * (-sg) * o.get('tag_d', 0.9 if o['w'] < 1.2 else 1.2)
             q = V.P(tuple(tp))
             s.group('dt'); s.rect(q[0] - tag_r, q[1] - tag_r * 0.62, 2 * tag_r, 2 * tag_r * 0.62, 'TAG')
             s.text(q[0], q[1], o['tag'], 2.0, ha='c', va='m', kind='tag', mask=True); s.group()

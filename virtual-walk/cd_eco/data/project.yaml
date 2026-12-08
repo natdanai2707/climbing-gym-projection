@@ -84,7 +84,7 @@ openings:   # doors: centre on wall line; w = clear opening; swing in/out side r
   - {tag: D01, type: DG2, wall: G1-01, at: [-1.97, 93.00], w: 1.50, h: 2.60, hinge: pair, swing: '+', room: โถงทางเข้าหลัก, owner: L}
   - {tag: D02, type: DG2, wall: G1-01, at: [-1.97, 111.33], w: 1.50, h: 2.10, hinge: pair, swing: '+', room: ทางเข้า Edge, owner: L}
   - {tag: D03, type: DS1, wall: W1-05, at: [8.56, 89.15], w: 0.80, h: 2.10, hinge: left, swing: '+', room: ห้องไฟฟ้า, owner: L}
-  - {tag: D04, type: DS1, wall: W1-05, at: [8.56, 90.45], w: 0.80, h: 2.10, hinge: left, swing: '+', room: ห้องแม่บ้าน, owner: L}
+  - {tag: D04, tag_d: 1.6, type: DS1, wall: W1-05, at: [8.56, 90.45], w: 0.80, h: 2.10, hinge: left, swing: '+', room: ห้องแม่บ้าน, owner: L}
   - {tag: D05, type: DSL, wall: W1-05, at: [8.56, 91.55], w: 1.00, h: 2.10, hinge: slide, swing: '+', room: ห้องน้ำผู้พิการ, owner: L}
   - {tag: D06, type: DS1, wall: W1-04, at: [6.26, 94.35], w: 0.80, h: 2.10, hinge: left, swing: '-', room: ออฟฟิศ, owner: L}
   - {tag: D07, type: DS1, wall: W1-01, at: [10.66, 92.15], w: 0.80, h: 2.10, hinge: right, swing: '+', room: ห้องน้ำชาย, owner: L}

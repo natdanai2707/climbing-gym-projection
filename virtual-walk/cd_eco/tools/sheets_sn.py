@@ -81,7 +81,7 @@ def sn101(P):
         pipe(s, V, pts, 'MED', f"Ø {B[k]['nom']}", pl, at=0.5)
         a0, a1 = np.array(pts[0], float), np.array(pts[1], float); u = (a1 - a0) / np.linalg.norm(a1 - a0)
         gv(s, V, tuple(a0 + u * 0.6), u)
-    hb = list(B)[3]; pipe(s, V, [(18.0, pump[1]), (18.0, 84.0)], 'MED', f"Ø {B[hb]['nom']} ก๊อกสนาม 2 จุด", pl, at=1.0)
+    hb = list(B)[3]; pipe(s, V, [(18.0, pump[1]), (18.0, 84.0)], 'MED', f"Ø {B[hb]['nom']} ก๊อกสนาม 2 จุด", pl, at=0.55)
     gv(s, V, (18.0, pump[1] - 0.8), np.array([0.0, -1.0])); V.circle((18.0, 84.0), 0.3, 'MED')
     for f in P['sanitary_fixtures'].values():
         for k, pts in f.items():
