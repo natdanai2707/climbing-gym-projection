@@ -24,7 +24,7 @@ def load():
     P['members_ur'] = list(csv.DictReader(open(os.path.join(SOUT, 'members_ur.csv'))))
     P['reactions'] = list(csv.DictReader(open(os.path.join(SOUT, 'reactions.csv'))))
     P['fdn_q'] = fdn.quantities(SOUT)
-    P['fdn_caps'] = fdn.CAPS; P['fdn_pad'] = fdn.PAD; P['fdn_ped'] = fdn.PED
+    P['fdn_caps'] = dict(fdn.CAPS); P['fdn_caps'][2] = (1.40, 0.6, 0.6, 0.45); P['fdn_pad'] = fdn.PAD; P['fdn_ped'] = fdn.PED   # F3 1.30 -> 1.40: pile spacing 0.70 = 3.2D (R5-S11)
     P['gy'] = {k: float(v) for k, v in P['grid']['y'].items()}
     P['gx'] = {k: float(v) for k, v in P['grid']['x'].items()}
     _annex(P)

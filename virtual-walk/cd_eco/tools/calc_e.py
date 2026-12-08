@@ -183,7 +183,7 @@ def run():
         mn = 2.5 if c['kind'] in ('L', 'EM') else 4 if c['kind'] in ('R', 'M') else 4
         brk = 16 if c['kind'] in ('L', 'EM') else 20 if c['kind'] in ('R', 'M') else max(20, brk_for(I * 1.25, 630))
         c.update(I=round(I, 1), brk=brk, poles=3 if c['phase'] == 3 else 1)
-        c['rcd'] = 30 if (c['kind'] == 'R' or 'ถังบำบัด' in c['desc'] or 'EXT' in c['desc']) else 0   # outlets, outdoor loads: RCBO 30 mA
+        c['rcd'] = 30 if (c['kind'] in ('R', 'AC') or 'ถังบำบัด' in c['desc'] or 'EXT' in c['desc'] or 'ปั๊ม' in c['desc']) else 0   # outlets, outdoor loads: RCBO 30 mA
     # assign phases (balance) and group per DB
     dbs = {}
     for c in circuits: dbs.setdefault(c['db'], []).append(c)
@@ -247,8 +247,9 @@ def run():
     vd_tot = max((f['vd'] or 0) + (vd or 0) + max((c['vd'] or 0) for c in dbs[f['db']]) for f in feeders)
     grounding = dict(rod='แท่งหลักดินทองแดง 5/8 นิ้ว ยาว 3.0 ม.', n=2, R_max_ohm=5, main_gnd=gnd, note='ต่อประสานเหล็กโครงสร้าง ท่อน้ำโลหะ และแผงรางเคเบิล ที่ MDB (วสท. หมวด 4)')
     lps = dict(required=False, basis='กฎกระทรวงฉบับที่ 33 (อาคารสูง/ขนาดใหญ่พิเศษ) ไม่ใช้กับอาคารนี้ (สูงถึงขอบ parapet +16.40 ม. < 23 ม., พื้นที่ < 10,000 ตร.ม.) ไม่พบข้อบังคับระบบป้องกันฟ้าผ่าโดยตรง',
-               provided='ใช้ชิ้นส่วนธรรมชาติตาม วสท./IEC 62305-3: หลังคาเหล็ก + โครงเหล็กเป็นตัวนำลง ต่อประสานเสาโครงหลักแนว A และ B ทุกต้น 16 ต้น (ระยะตัวนำลง ≤ 9.9 ม. ตาม IEC 62305-3 LPL III ≤ 15 ม.) ลงสายดินวงแหวน + หลักดิน 4 มุม (ราคาต่ำ ป้องกันความเสียหายจากฟ้าผ่าตรง)',
-               cols=[[gx_, y_] for gx_ in (-4.84, 16.86) for y_ in (67.75, 74.65, 81.55, 88.45, 97.45, 104.05, 110.65, 117.25)], rods=[[-5.79, 66.78], [17.81, 66.78], [-5.79, 118.43], [17.81, 118.43]])
+               provided='ใช้ชิ้นส่วนธรรมชาติตาม วสท./IEC 62305-3: หลังคาเหล็ก + โครงเหล็กเป็นตัวนำลง ตัวนำลง = เสาโครงหลักแนว A B 16 ต้น + เสา wind post หน้าจั่ว 4 ต้น (ระยะห่างสูงสุด 10.4 ม. ≤ 15 ม. LPL III IEC 62305-3) / ตัวนำวงแหวนทองแดงเปลือย 50 ตร.มม. หล่อในคานคอดิน GB2 รอบอาคาร (foundation earth electrode) ต่อเหล็กเสริมทุกฐาน / หลักดิน 4 มุมนอกฐานราก / SPD Type 1+2 ที่ MDB (ราคาต่ำ ป้องกันความเสียหายจากฟ้าผ่าตรง)',
+               cols=[[gx_, y_] for gx_ in (-4.84, 16.86) for y_ in (67.75, 74.65, 81.55, 88.45, 97.45, 104.05, 110.65, 117.25)] + [[x_, y_] for x_ in (5.60, 9.62) for y_ in (67.75, 117.25)],
+               ring=[[-4.84, 67.75], [16.86, 67.75], [16.86, 117.25], [-4.84, 117.25]], rods=[[-6.75, 67.75], [18.60, 67.75], [-6.75, 117.25], [18.60, 117.25]])
     out = dict(lighting=rows, lights=lights, EM=EM, EX=EX, FE=FE, fe_max_dist=round(worst, 1), outlets=outlets, circuits=circuits, feeders=feeders, loads=loads,
                service=svc, vd_total=round(vd_tot, 2), grounding=grounding, lps=lps, ac=E['ac_points'],
                mdb=dict(at=[6.6, 89.1], name='MDB', desc='ตู้ควบคุมไฟฟ้าหลัก + มิเตอร์ย่อย M-L / M-G / M-E'))

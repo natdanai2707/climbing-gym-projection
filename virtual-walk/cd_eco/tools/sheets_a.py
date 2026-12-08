@@ -55,7 +55,8 @@ def a101(P):
     for r in ('G-002', 'A-701', 'A-702', 'A-102'): s.ref(r)
     return s
 
-GR_ADD = [((2.10, 97.45), (10.70, 97.45))]      # GR1 added on the open mezz edge along grid 5 (not in the model, calc GR1-5 on S-401)
+GR_ADD = [((2.10, 97.45), (10.70, 97.45)), ((10.70, 97.45), (10.70, 97.70)), ((14.81, 101.95), (16.76, 101.95))]
+GR_DECK = [((-1.35, 68.10), (-1.35, 69.70))]      # GR1-D: deck front guard extended to the rear edge in front of CW3 (model HR001 starts at y 69.70)      # GR1-5 (grid 5) + GR1-F4 (F4 edge): not in the model, calc on S-401
 
 def _guard_band(V, a, b):
     a, b = np.array(a, float), np.array(b, float); d = b - a; L = np.hypot(*d)
@@ -103,8 +104,8 @@ def a102(P):
     for a, b in zip(r, r[1:] + r[:1]):
         if abs(a[1] - 68.10) < 0.01 and abs(b[1] - 68.10) < 0.01: continue
         s.line(V2.P(a), V2.P(b), 'MED')
-    guard_lines(s, V2, P, 6.9, 7.4)
-    q = V2.P((-0.02, 73.4)); s.text(q[0], q[1], 'SP1 ขึ้นถึง: แผ่นเหล็กลายกันลื่น 6 มม. ปิดช่อง 0.15 ม.', 2.0, ha='c', va='m', mask=True, kind='note')
+    guard_lines(s, V2, P, 6.9, 7.4, add=GR_DECK)
+    q = V2.P((1.4, 70.6)); s.text(q[0], q[1], 'SP1 ขึ้นถึง: แผ่นเหล็กลายกันลื่น 6 มม. ปิดช่อง 0.15 ม.', 2.0, ha='c', va='m', mask=True, kind='note')
     D.level_mark(s, V2.P((9.0, 72.5)), 'ลาน ' + lv(P['levels']['deck']['z']))
     cw = P['tenant']['climbing_walls'][2]; V2.line(tuple(cw['a']), tuple(cw['b']), 'BYOWNER')
     q = V2.P((3.0, 72.4)); s.text(q[0], q[1], 'ผนังปีนผา CW3 (งานบริษัทยิม)', 2.0, ha='c', va='m', mask=True, kind='note')
@@ -176,7 +177,7 @@ def a104(P):
             xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
             for k in np.arange(min(xs) + 2.5, max(xs), 2.5):
                 if abs(k - q[0]) > 6: s.line((k, min(ys) + 0.4), (k, max(ys) - 0.4), 'XTHIN')
-        z = P['levels']['ffl']['z'] + (r['h'] if isinstance(r['h'], (int, float)) else 0)
+        z = P['levels']['ffl']['z'] - (0.02 if r['fin'][0] == 'F2' else 0.0) + (r['h'] if isinstance(r['h'], (int, float)) else 0)
         txt = f"{cc} {lv(z)}" if cc != 'C0' and proj.poly_area(poly) > 8 else cc
         s.text(q[0], q[1], txt, 2.0, ha='c', va='m', bold=True, mask=True, kind='ceiling'); s.tag('ceiling', cc)
     for st in P['stairs']:
@@ -304,16 +305,26 @@ def room_cut(s, V, P, axis, val, label=True):
                 if label and b - a > 2.0:
                     q = V.P(pt((a + b) / 2, z + 0.45)); s.text(q[0], q[1], f"{r['id']} พื้น {r['fin'][0]} {D.fmt_lv(z)}", 2.0, ha='c', va='b', mask=True, kind='note')
             elif isinstance(r.get('h'), (int, float)):
-                zc = lvz['ffl'] + r['h']
+                zc = lvz['ffl'] - (0.02 if r['fin'][0] == 'F2' else 0.0) + r['h']
                 V.line(pt(a, zc), pt(b, zc), 'MED')
                 if label and b - a > 2.0 and axis == 1:
                     q = V.P(pt((a + b) / 2, lvz['ffl'] + 1.3)); s.text(q[0], q[1], r['id'], 2.0, ha='c', va='m', bold=True, mask=True, kind='room')
                     q = V.P(pt((a + b) / 2, zc)); s.text(q[0], q[1] - 1.0, f"ฝ้า {r['fin'][2]} {D.fmt_lv(zc)}", 2.0, ha='c', va='t', mask=True, kind='note')
                 for e in (a, b):
                     if env[0] < e < env[1]: walls[round(e, 2)] = max(walls.get(round(e, 2), 0), zc)
+    def real_wall(e):          # a room edge is drawn as a wall only where a modelled wall crosses the section line there
+        u = 0 if axis == 1 else 1; w_ = 1 - u
+        for wl in P['walls']:
+            a_, b_ = wl['a'], wl['b']
+            if min(a_[w_], b_[w_]) - 1e-6 <= val <= max(a_[w_], b_[w_]) + 1e-6:
+                if abs(b_[w_] - a_[w_]) < 1e-9: continue
+                cu = a_[u] + (b_[u] - a_[u]) * (val - a_[w_]) / (b_[w_] - a_[w_])
+                if abs(cu - e) < 0.15: return True
+        return False
     done = []
     for e in sorted(walls):
         if any(abs(e - d) < 0.15 for d in done): continue
+        if not real_wall(e): done.append(e); continue
         near = [k for k in walls if abs(k - e) < 0.15]; lo, hi = min(near), max(near)
         if hi - lo < 0.05: lo, hi = (e - 0.05, e + 0.05) if True else (lo, hi)
         V.pline([pt(lo, lvz['ffl']), pt(hi, lvz['ffl']), pt(hi, max(walls[k] for k in near)), pt(lo, max(walls[k] for k in near))], 'THICK', True)
@@ -416,7 +427,7 @@ def setout(s, P, x0, y0):
             b = st['box']
             if 'top_landing' in st:
                 tl = st['top_landing']; y1 = st['runs'][-1][1] + 1.50
-                rows.append([st['id'], 'ชานพักบน มุมต่ำสุด', ref(tl[0], gx), ref(tl[1], gy), f"{b[2] - b[0]:.2f} x {y1 - tl[1]:.2f}"])
+                rows.append([st['id'], 'ทางลาดรวมชานพัก มุมต่ำสุด', ref(tl[0], gx), ref(tl[1], gy), f"{b[2] - b[0]:.2f} x {y1 - tl[1]:.2f}"])
             else: rows.append([st['id'], 'มุมกล่อง x/y ต่ำสุด', ref(b[0], gx), ref(b[1], gy), f"{b[2] - b[0]:.2f} x {b[3] - b[1]:.2f}"])
     cb = P['tenant']['counter']['box']
     if cb: rows.append(['CTR', 'เคาน์เตอร์ มุม x/y ต่ำสุด', ref(cb[0], gx), ref(cb[1], gy), f"{cb[2] - cb[0]:.2f} x {cb[3] - cb[1]:.2f}"])
@@ -437,7 +448,7 @@ def a401(P):
     s.dim(V.P((8.30, 91.00)), V.P((8.30, 93.25)), 0.0, value=2.25, chain='r07_y')
     s.view_title(214, 270, 'ผังขยายห้องน้ำชาย / ผู้พิการ', '1:50', num='A')
     yy = notes(s, 214, 254, ['หมายเหตุ', '1. พื้นกระเบื้อง F2 ลาดเข้าท่อระบายพื้น 1:100 (กฎกระทรวงฉบับที่ 39 ข้อ 9)', '2. ผนังกั้นห้องส้วม compact HPL 12 มม. สูง 1.80 ม. ยกจากพื้น 0.15 ม. ประตู 0.60 ม.',
-                       '3. ห้องส้วมกว้างภายในไม่น้อยกว่า 0.90 ม. พื้นที่ไม่น้อยกว่า 0.90 ตร.ม.', '4. ห้องน้ำผู้พิการ R07: ประตูบานเลื่อน D05 ช่องสุทธิ 0.90 ม. ธรณีลาดเอียง 1:2 สูง 20 มม. (+1.00 → +0.98) / ที่ว่างข้างโถ 1.32 ม. (≥ 0.90) / วงเลี้ยว Ø 1.50 ม. (เส้นประ) / ราวจับ GB1 สูง 0.65-0.70 ม. ผนังข้าง + หลังโถ ราวพับได้ฝั่งว่าง (เส้นประ) / อ่าง LAV2 ใต้อ่างโล่ง สูง 0.75-0.80 ม. (กฎกระทรวงสิ่งอำนวยความสะดวก 2548)',
+                       '3. ห้องส้วมกว้างภายในไม่น้อยกว่า 0.90 ม. พื้นที่ไม่น้อยกว่า 0.90 ตร.ม.', '4. ห้องน้ำผู้พิการ R07: ประตูบานเลื่อน D05 ช่องสุทธิ 0.90 ม. ไม่มีธรณียก: พื้นต่าง 20 มม. ทำลาดเอียง 1:2 ในพื้น (+1.00 → +0.98) / ที่ว่างข้างโถ 1.32 ม. (≥ 0.90) / วงเลี้ยว Ø 1.50 ม. (เส้นประ) / ราวจับ GB1 สูง 0.65-0.70 ม. ผนังข้าง + หลังโถ ราวพับได้ฝั่งว่าง (เส้นประ) / อ่าง LAV2 ใต้อ่างโล่ง สูง 0.75-0.80 ม. (กฎกระทรวงสิ่งอำนวยความสะดวก 2548)',
                        f"5. โถปัสสาวะเพิ่ม 2 ชุด (F3) รวม 12 ชุด / ส้วมชาย {P['SN']['fixture_count']['WC_men']} + ห้องผู้พิการ R07 (ใช้ร่วมชาย-หญิง นับฝั่งชาย) 1 = {P['SN']['fixture_count']['WC_men'] + 1} ชุด อ่างล้างมือ {P['SN']['fixture_count']['LAV_men']} + 1 (กฎกระทรวงฉบับที่ 39)", '6. สุขภัณฑ์ดูตาราง SN-001 ท่อ ดู SN-101 / SN-102', '7. วงกลมขีดกลาง = ท่อระบายน้ำพื้น FD Ø 75 มม.'], w=128)
     s.ref('SN-001'); s.ref('SN-101'); s.ref('SN-102'); s.scale_bar(214, yy - 6, 50)
     s.north(330, yy - 30, ang=-90)
@@ -500,7 +511,8 @@ def a502(P):
     V.fill([(-4.98, 103.95), (-4.43, 103.95), (-4.43, 104.15), (-4.98, 104.15)], 0.2); V.pline([(-5.08, 103.85), (-4.33, 103.85), (-4.33, 104.25), (-5.08, 104.25)], 'MED', True)
     leader(s, V.P((-4.70, 104.05)), (V.P((-4.70, 104.05))[0] + 8, V.P((-4.70, 104.05))[1] - 21), 'เสาโครงหลัก A/6 หุ้ม ค.ส.ล. ถึง +0.85 (S-102)')
     _guard_band(V, (-6.59, 103.60), (-5.59, 103.60))
-    leader(s, V.P((-6.1, 103.60)), (V.P((-6.1, 103.60))[0] - 6, V.P((-6.1, 103.60))[1] + 5), 'GR1 สูง 0.90 + ขอบกันล้อ (ต่างระดับ 0.80)', ha='r')
+    leader(s, V.P((-6.1, 103.60)), (V.P((-6.1, 103.60))[0] - 6, V.P((-6.1, 103.60))[1] + 5), 'ราวเหล็กสูง 0.90 + ขอบกันล้อ (ต่างระดับ 0.80)', ha='r')
+    for y_a in (104.90, 116.90): V.fill([(-6.59, y_a), (-5.09, y_a), (-5.09, y_a + 0.30), (-6.59, y_a + 0.30)], 0.55)
     q = V.P((-4.55, 109.0)); s.text(q[0], q[1], 'กระบะต้นไม้ ขอบ +1.00', 2.0, ha='c', va='m', mask=True, kind='note')
     ys = [rp['top_landing'][1], rp['top_landing'][3], rp['runs'][0][1], rp['runs'][1][0], rp['runs'][1][1], bl]
     D.x_chain(s, V, bl + 0.4, [-6.59, -5.09, -4.00], off=6.0, chain='rpx')
@@ -536,6 +548,7 @@ def a502(P):
     rows = [['ST1 / ST2', '5 ลูกตั้ง x 160 มม. (+0.20 → +1.00) ลูกนอน 0.32 ม. กว้าง 4.20 ม. ผิวทรายล้าง กันลื่น', 'L'],
             ['RP1', 'ลาด 1:12 สองช่วง 4.80 ม. ชานพักกลาง 1.50 ม. ชานพักบน 1.90 x 2.59 ม. ชานพักล่าง 1.50 x 1.50 ม. ที่ +0.20 พื้นเรียบไม่มีสิ่งกีดขวาง กว้าง 1.50 ม. สุทธิระหว่างราวจับ ≈ 1.30 ม. (≥ 0.90 ตามกฎกระทรวง 2548) (แก้จากดีไซน์ F6)', 'L'],
             ['ราวจับ RP1', 'ท่อสแตนเลส Ø 40 มม. สองข้าง สูง 0.80 และ 0.90 ม. ยื่นเลยปลาย 0.30 ม.', 'L'],
+            ['พื้นผิวต่างสัมผัส RP1', 'แผ่นปุ่มเตือน กว้าง 0.30 ม. เต็มความกว้าง ห่างต้น/ปลายทางลาด 0.30 ม. บนชานพักบนและล่าง (กฎกระทรวงสิ่งอำนวยความสะดวก 2548)', 'L'],
             ['ขอบกันล้อ', 'ขอบ ค.ส.ล. สูง 0.10 ม. ด้านที่ไม่ติดผนัง', 'L']]
     yy = s.table(40, 108, [('รายการ', 26, 'l'), ('ข้อกำหนด', 230, 'l'), ('งบ', 12, 'c')], rows, h=2.0, wrap=True)
     s.para(40, yy - 4, 'อ้างอิง: กฎกระทรวงกำหนดสิ่งอำนวยความสะดวกในอาคารสำหรับผู้พิการ (2548) ทางลาดยาวเกิน 6.0 ม. ต้องมีชานพัก ราวจับสองข้าง', 290, 2.0, kind='note')

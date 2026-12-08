@@ -52,7 +52,7 @@ def run():
     H = (3.30 - 0.30) + hf + 15.0
     kw = 9.81 * q / 1000 * H / 0.55
     pump = dict(q_ls=round(q, 2), q_lpm=round(q * 60), H=round(H, 1), kw=round(kw, 2), motor=next(m for m in (0.37, 0.55, 0.75, 1.1, 1.5, 2.2, 3.0, 3.7, 4.0, 5.5) if m >= kw * 1.15),
-                type='ปั๊มน้ำอัตโนมัติแบบแรงดันคงที่ + ถังแรงดัน (1 ชุด) + ปั๊มสำรอง 1 ชุด สลับทำงาน', at=[20.4, 90.3])
+                type='ปั๊มน้ำอัตโนมัติแบบแรงดันคงที่ + ถังแรงดัน (1 ชุด) + ปั๊มสำรอง 1 ชุด สลับทำงาน', at=[20.4, 89.65])
     supply = dict(meter='มาตรวัดน้ำ กปภ. 1 นิ้ว (25 มม.) ที่แนวเขตด้านหน้า', meter_pipe=25, feed=f'ท่อ PE 100 PN10 Ø 32 มม. มาตรวัด → ถังเก็บน้ำ ฝังดินลึก 0.50 ม.',
                   main=f'ท่อ PVC ชั้น 13.5 Ø {main_nom} มม. จากปั๊มเข้าห้องน้ำ (ขนาดคำนวณจากรูใน PVC 13.5 ห้ามเปลี่ยนชนิดท่อโดยไม่คำนวณใหม่)', v=main_v, main_nom=main_nom)
     # branches: each toilet group gets its own branch sized by its own WSFU
@@ -101,7 +101,7 @@ def run():
         side = 'A' if 'แนว A' in name else 'B'; ys = [v for k, v in gy.items() if (float(v) <= gy['4'] + 0.01) == ('สูง' in name)]
         if 'ต่ำ' in name: ys = [v for k, v in gy.items() if float(v) >= gy['4'] + 0.01]
         pick = [ys[round(i * (len(ys) - 1) / max(ndp - 1, 1))] for i in range(ndp)]
-        dps = [[gx[side] + (-0.45 if side == 'A' else 0.45), y] for y in pick]
+        dps = [[gx[side] + (-0.45 if side == 'A' else 0.64), y] for y in pick]      # B side: over the U-drain channel centre x 17.50
         dps = [[(-4.60 if (side == 'A' and 103.5 <= p[1] <= 118.2) else p[0]), p[1]] for p in dps]   # beside RP1: downpipe in the planter strip, not on the ramp
         rain.append(dict(dps=dps, side=side, face=name, A=round(A, 1), Q=round(Q, 2), dp=ndp, dp_nom=100, q_dp=round(qseg, 2), gutter='รางเหล็กอาบสังกะสี 0.8 มม. 300 x 150 มม. ลาด 1:200',
                          cap=round(cap, 2), ur=round(max(qseg / 6.0, qseg / 2 / cap * 2), 3)))
@@ -116,7 +116,7 @@ def run():
     d200 = 0.192; Af = math.pi * d200 ** 2 / 4; capf = Af * (d200 / 4) ** (2 / 3) * (1 / 200) ** 0.5 / 0.010 * 1000
     front = dict(x=-7.10, nom=200, slope='1:200', Q_side=[round(q_, 2) for q_ in qsd], Q_half=round(max(qsd), 2), cap=round(capf, 1), ur=round(max(qsd) / capf, 3), il_start=-0.35, il_end=round(-0.35 - 25.5 / 200, 2), n_dp=len(fr),
                  desc='ท่อรวมน้ำฝนหน้าอาคาร PVC 8.5 Ø 200 มม. แนว x -7.10 นอกฐานราก F1 และนอกขอบทางลาด RP1 (x -6.59) ดินกลบ ≥ 0.30 ม. จุดสูงกลางอาคาร ลาด 1:200 ลงบ่อพักมุมอาคาร x -7.10 → ท่อ Ø 200 ลอดลานหน้า')
-    storm = dict(ud_x=ud_x, front=front, pipe='รางระบายน้ำ ค.ส.ล. รูปตัวยู กว้าง 0.30 ม. ลึก 0.25-0.34 ม. ฝาตะแกรงเหล็ก ลาด 1:300 (ช่วงข้ามฐานราก: พื้นรางหล่อชนหลังฐานราก -0.25 โดยตรง ไม่มีคอนกรีตหยาบ) รอบด้านข้างและด้านหลัง (ด้านหลัง แนว x 17.50 พ้นตอม่อกริด B) ต่อท่อ PVC Ø 200 มม. ลอดทางเดินหน้า 2 จุด',
+    storm = dict(ud_x=ud_x, front=front, pipe='รางระบายน้ำ ค.ส.ล. รูปตัวยู กว้าง 0.30 ม. ลึก 0.25-0.45 ม. ฝาตะแกรงเหล็ก ลาด 1:300 (ช่วงข้ามฐานราก: พื้นรางหล่อชนหลังฐานราก -0.25 โดยตรง ไม่มีคอนกรีตหยาบ) รอบด้านข้างและด้านหลัง (ด้านหลัง แนว x 17.50 พ้นตอม่อกริด B) ต่อท่อ PVC Ø 200 มม. ลอดทางเดินหน้า 2 จุด',
                  cap_ls=round(cap, 1), Q_total=round(Qt, 1), outfall=P['site']['utilities']['drain'], ur=round(Qt / cap, 3))
     out = dict(units=units, area=round(area, 1), fixture_count=cnt, fixture_check=fixture_check, demand_m3d=Qd, tank=tank, wsfu=W, peak=round(q, 2),
                pump=pump, supply=supply, branches=branches, dfu=dict(soil=dfu_soil, waste=dfu_waste, building_drain_nom=100 if dfu_soil <= 216 else 150),

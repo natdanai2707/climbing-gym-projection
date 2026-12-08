@@ -53,6 +53,10 @@ def base(s, V, P, level='ffl', occupy=()):
     for r in P['rooms']:
         if r['level'] != level: continue
         c = tuple(r['lab']) if 'lab' in r else proj.centroid(r['poly'])
+        if proj.poly_area(r['poly']) < 4.0 and level == 'ffl':          # small service rooms at 1:200: label outside the building with a leader
+            yb = {'R05': 86.6, 'R06': 85.0, 'R07': 83.4}.get(r['id'], 86.0); qa = V.P(c); qt = V.P((-7.6, yb))
+            s.text(qt[0], qt[1], r['id'], 2.0, ha='c', va='m', bold=True, mask=True, kind='room'); s.line((qt[0], qt[1] + 1.2), qa, 'XTHIN'); s.tag('room', r['id'])
+            placed.append((qt[0] - 3, qt[1] - 1.5, qt[0] + 3, qt[1] + 1.5)); continue
         place(s, V.P(c), r['id'], 2.0, placed, [(0, 0), (0, 4), (0, -4), (6, 0), (-6, 0)], bold=True, kind='room'); s.tag('room', r['id'])
     return placed
 
@@ -145,7 +149,7 @@ def db_table(s, x, y, P, db):
 def e102(P):
     s = Sheet('E-102', 'ตารางตู้ไฟ DB-L', 'E', '-')
     yy = db_table(s, 26, 270, P, 'DB-L')
-    s.para(26, yy - 6, 'หมายเหตุ: เบรกเกอร์ย่อย MCB 10 kA (IEC 60898) / RCBO = กันไฟรั่ว 30 mA (เต้ารับทุกวงจร + โหลดภายนอก) / ปั๊มน้ำดีผ่านตู้ควบคุม PC-1 (สลับทำงาน ลูกลอยกันน้ำแห้ง overload) ติดผนังหลังอาคารข้างปั๊ม กันน้ำ IP55 / กระแสลัดวงจรที่ MDB ≤ 9 kA เมื่อหม้อแปลง ≤ 250 kVA Uk 4 % (ขอค่าจริงจาก กฟภ. ถ้าเกิน 10 kA ใช้ MCB 15 kA) / ช่องว่างสำรองไม่น้อยกว่า 20 % ของจำนวนช่อง / สายวงจรรวมสายดินขนาดเท่าสายเฟสถึง 6 ตร.มม.', 300, 2.0, kind='note')
+    s.para(26, yy - 6, 'หมายเหตุ: เบรกเกอร์ย่อย MCB 10 kA (IEC 60898) / RCBO = กันไฟรั่ว 30 mA (เต้ารับทุกวงจร + โหลดภายนอก) / ปั๊มน้ำดีผ่านตู้ควบคุม PC-1 (สลับทำงาน ลูกลอยกันน้ำแห้ง overload) ติดผนังหลังอาคารข้างปั๊ม กันน้ำ IP55 / กระแสลัดวงจรที่ MDB ≤ 9 kA เมื่อหม้อแปลง ≤ 250 kVA Uk 4 % (ขอค่าจริงจาก กฟภ. ถ้าเกิน 10 kA ใช้ MCB 15 kA) / ช่องว่างสำรองไม่น้อยกว่า 25 % ของจำนวนช่อง / MDB ติดตั้ง SPD Type 1+2 (Iimp 12.5 kA ต่อเฟส) ป้องกันฟ้าผ่าและแรงดันกระชาก / สายวงจรรวมสายดินขนาดเท่าสายเฟสถึง 6 ตร.มม.', 300, 2.0, kind='note')
     s.notes['schedule'] = {'circuit': [code(c) for c in P['E']['circuits']]}
     return s
 
@@ -210,6 +214,7 @@ def e301(P):
     E = P['E']
     O = [o for o in E['outlets'] if o['level'] == 'ffl']
     placed = base(s, V, P, occupy=[o['at'] for o in O] + [o['at'] for o in E['loads']] + [f['at'] for f in E['feeders']] + [E['mdb']['at']])
+    placed.append((224, 0, 420, 108))      # notes block
     for o in O: q = V.P(tuple(o['at'])); sym(s, q, 'OUT'); placed.append((q[0] - 1.5, q[1] - 1.5, q[0] + 1.5, q[1] + 1.5))
     ckt_labels(s, V, P, O, placed)
     for o in E['loads']:
@@ -284,20 +289,20 @@ def e501(P):
     E = P['E']; g = E['grounding']; lp = E['lps']
     rods = lp['rods']
     for a, b in zip(rods, [rods[1], rods[3], rods[0], rods[2]]): pass
-    ring = [rods[0], rods[1], rods[3], rods[2], rods[0]]
+    ring = lp['ring'] + [lp['ring'][0]]
     for a, b in zip(ring[:-1], ring[1:]): V.line(tuple(a), tuple(b), 'HIDDEN')
+    for r_ in rods: V.line(tuple(r_), (min(max(r_[0], -4.84), 16.86), r_[1]), 'MED')
     for r in rods: q = V.P(tuple(r)); sym(s, q, 'GR')
-    for c in lp['cols']:
-        xr = rods[0][0] if c[0] < 6 else rods[1][0]; yr = min(max(c[1], rods[0][1]), rods[2][1]); V.line(tuple(c), (xr, yr), 'MED')
+    for c in lp['cols']: q = V.P(tuple(c)); s.circle(q, 0.9, 'MED', fillc='#000')
     sv = P['site']['utilities']['power']['at']; md_ = E['mdb']['at']
-    pts = [tuple(sv), (sv[0], 90.0), (md_[0], 90.0), tuple(md_)]; V.pline(pts, 'HIDDEN'); q = V.P(tuple(sv)); s.circle(q, 1.4, 'MED'); s.text(q[0], q[1] - 2.5, 'เสา กฟภ. + มิเตอร์ CT', 2.0, ha='c', va='t', mask=True, kind='note')
-    q = V.P((-9.0, 90.0)); s.text(q[0], q[1] + 1.0, 'สายเมน ท่อ IMC ฝังดิน 0.60 ม. ลอดคานคอดินด้วยปลอกเหล็ก (ดู E-101)', 2.0, ha='l', va='b', mask=True, kind='note')
+    pts = [tuple(sv), (sv[0], 89.6), (md_[0], 89.6), tuple(md_)]; V.pline(pts, 'HIDDEN'); q = V.P(tuple(sv)); s.circle(q, 1.4, 'MED'); s.text(q[0], q[1] - 2.5, 'เสา กฟภ. + มิเตอร์ CT', 2.0, ha='c', va='t', mask=True, kind='note')
+    q = V.P((-9.0, 89.6)); s.text(q[0], q[1] + 1.0, 'สายเมน ท่อ IMC ฝังดินหลังท่อ -0.75 (ลอดใต้ท่อรวมน้ำฝน) ลอดคานคอดินด้วยปลอกเหล็ก', 2.0, ha='l', va='b', mask=True, kind='note')
     m = E['mdb']; q = V.P(tuple(m['at'])); sym(s, q, 'DB'); s.text(q[0] + 3.5, q[1] + 1.0, 'MDB', 2.0, va='b', bold=True, mask=True, kind='tag')
     for i in range(g['n']):
         r = (7.4, 89.1 - i * 3.0); qq = V.P(r); sym(s, qq, 'GR'); s.line(q, qq, 'MED'); s.rect(qq[0] - 2.2, qq[1] - 2.2, 4.4, 4.4, 'THIN')
     s.view_title(26, 104, 'ผังระบบสายดินและป้องกันฟ้าผ่า', '1:200', num='1'); s.north(120, 72, ang=-90); s.scale_bar(26, 92, 200)
     yy = notes(s, 140, 104, ['ระบบสายดิน', f"1. {g['rod']} {g['n']} แท่ง ห่างกัน ≥ 3 ม. ที่ MDB (ห้อง EE + พื้นโถงผาข้างผนัง ห่าง 3.0 ม.) ในบ่อตรวจ 0.30 x 0.30 ม. ฝาเหล็กหล่อเรียบพื้น (กรอบสี่เหลี่ยม) ตอกและวัดก่อนเทพื้น วัดซ้ำได้ทางบ่อตรวจ ค่าความต้านทาน ≤ {g['R_max_ohm']} Ω ถ้าเกินเพิ่มแท่ง / ต่อประสานกับวงแหวนสายดินรอบอาคาร",
-        f"2. สายต่อหลักดิน {g['main_gnd']} ตร.มม. เชื่อมด้วย exothermic / {g['note']}", 'ระบบป้องกันฟ้าผ่า', f"3. {lp['basis']}", f"4. {lp['provided']} (เส้นประ = สายดินทองแดงเปลือย 50 ตร.มม. ฝังดิน 0.5 ม. รอบอาคาร ห่างแนวอาคาร 0.8 ม. / เส้นทึบ = สายต่อประสานเสามุมลงหลักดิน)"], w=200)
+        f"2. สายต่อหลักดิน {g['main_gnd']} ตร.มม. เชื่อมด้วย exothermic / {g['note']}", 'ระบบป้องกันฟ้าผ่า', f"3. {lp['basis']}", f"4. {lp['provided']} (เส้นประ = ตัวนำวงแหวนในคาน GB2 แนวกริด A B 1 8 / จุดดำ = ตัวนำลง (เสา) / เส้นทึบ = สายต่อหลักดินมุมอาคาร ฝัง 0.6 ม. ลอดใต้รางระบายน้ำ)"], w=200)
     rows = [[m_['id'], ', '.join(m_['dbs']), m_['owner'], m_['meter']] for m_ in E['service']['submeters']]
     s.table(140, yy - 6, [('มิเตอร์', 16, 'c'), ('ตู้', 36, 'l'), ('งบ', 10, 'c'), ('ชนิด', 130, 'l')], rows, h=2.0, wrap=True)
     return s
