@@ -17,6 +17,8 @@ def sym(s, q, t, r=1.4, d=None):
     if t == 'HB': s.circle(q, r + 0.4, 'MED'); s.line((x - r, y - r), (x + r, y + r), 'THIN'); s.line((x - r, y + r), (x + r, y - r), 'THIN')
     elif t == 'PD': s.circle(q, r + 0.2, 'MED'); s.circle(q, 0.5, 'THIN', fillc='#000')
     elif t == 'DL': s.circle(q, r * 0.75, 'MED')
+    elif t == 'SF': s.rect(x - r * 1.1, y - r * 0.55, 2.2 * r, 1.1 * r, 'MED'); s.line((x - r * 1.1, y), (x + r * 1.1, y), 'THIN')
+    elif t == 'SW': s.circle(q, 0.6, 'MED', fillc='#000'); s.line((x, y), (x + 1.2, y + 1.2), 'MED')
     elif t == 'DLX': s.rect(x - r * 0.85, y - r * 0.85, 1.7 * r, 1.7 * r, 'MED'); s.circle(q, r * 0.6, 'THIN')
     elif t in ('RP', 'TR'): s.rect(x - r, y - 0.6, 2 * r, 1.2, 'MED')
     elif t == 'EM': s.rect(x - 1.6, y - 0.8, 3.2, 1.6, 'MED'); s.fill([(x - 1.6, y - 0.8), (x, y - 0.8), (x, y + 0.8), (x - 1.6, y + 0.8)], 0.0)
@@ -31,7 +33,7 @@ def sym(s, q, t, r=1.4, d=None):
     elif t == 'DB': s.rect(x - 2.4, y - 1.2, 4.8, 2.4, 'MED'); s.fill([(x - 2.4, y - 1.2), (x + 2.4, y - 1.2), (x + 2.4, y + 1.2)], 0.0)
     elif t == 'GR': s.circle(q, 1.4, 'MED'); s.line((x, y - 1.4), (x, y - 3.0), 'MED'); [s.line((x - w, y - 3.0 - i * 0.6), (x + w, y - 3.0 - i * 0.6), 'MED') for i, w in enumerate((1.4, 0.9, 0.4))]
 
-LEG = [('HB', 'โคม high bay LED 200W'), ('PD', 'โคมแขวน LED 60W'), ('DL', 'ดาวน์ไลท์ LED 18W'), ('DLX', 'ดาวน์ไลท์ LED 15W IP65 ภายนอก (กรอบเหลี่ยม)'), ('RP', 'โคมแขวนเคาน์เตอร์ (งานบริษัทยิม)'),
+LEG = [('HB', 'โคม high bay LED 200W'), ('PD', 'โคมแขวน LED 60W'), ('SF', 'โคมติดลอยแนบท้องพื้นลาน 50W IK10 (ไม่แขวน)'), ('SW', 'สวิตช์ไฟ +1.20 ข้างประตู (ด้านมือจับ)'), ('DL', 'ดาวน์ไลท์ LED 18W'), ('DLX', 'ดาวน์ไลท์ LED 15W IP65 ภายนอก (กรอบเหลี่ยม)'), ('RP', 'โคมแขวนเคาน์เตอร์ (งานบริษัทยิม)'),
        ('EM', 'ไฟฉุกเฉิน 2 x 3W แบตเตอรี่ 2 ชม.'), ('EX', 'ป้ายทางออก LED แบตเตอรี่ 2 ชม.'), ('FE', 'ถังดับเพลิง ABC 4 กก.'), ('OUT', 'เต้ารับคู่ มีสายดิน 16A +0.30 (ห้องน้ำ +1.20)'),
        ('AC', 'จุดต่อแอร์ + isolator (งานเครื่อง: ผู้เช่า)'), ('DB', 'ตู้ไฟย่อย DB'), ('GR', 'หลักดิน')]
 
@@ -67,7 +69,7 @@ def ckt_labels(s, V, P, items, placed):
         k = (it['ckt'], it.get('room'))
         if k in seen: continue
         seen.add(k); c = ckt_of(P, it['ckt']); q = V.P(tuple(it['at']))
-        place(s, q, code(c), 2.0, placed, [(0, 3.6), (0, -3.6), (4.5, 0), (-4.5, 0), (4, 4), (-4, 4), (4, -4), (-4, -4), (0, 7), (0, -7), (8, 0), (-8, 0), (7, 6), (-7, 6), (7, -6), (-7, -6), (0, 10), (0, -10)], kind='tag')
+        place(s, q, code(c), 2.0, placed, [(0, 3.6), (0, -3.6), (4.5, 0), (-4.5, 0), (4, 4), (-4, 4), (4, -4), (-4, -4), (0, 7), (0, -7), (8, 0), (-8, 0), (7, 6), (-7, 6), (7, -6), (-7, -6), (0, 10), (0, -10), (10, 4), (-10, 4), (10, -4), (-10, -4), (12, 0), (-12, 0), (-12, 4), (-12, -4), (0, 13), (0, -13), (14, 0), (-14, 0)], kind='tag')
         s.tag('circuit', code(c))
 
 def plan_sheet(no, title, scale='1:200'):
@@ -84,7 +86,10 @@ def e001(P):
         f"{sv['transformer']}", f"แรงดันตกรวมสูงสุด {E['vd_total']} % (เกณฑ์ ป้อน {el['vd_limit_pct']['feeder']} % ย่อย {el['vd_limit_pct']['branch']} % รวม {el['vd_limit_pct']['total']} %)"], w=150)
     yy = notes(s, 26, yy - 4, ['3. สายไฟและท่อ', 'สายป้อน NYY / สายวงจรย่อย THW-A ไม่ได้ใช้: ใช้ IEC 01 (THW) ในท่อ EMT ภายในอาคาร ท่อ IMC ฝังดิน / สายดินเขียวแถบเหลือง ทุกวงจร',
         'วงจรแสงสว่าง 2.5 ตร.มม. เต้ารับ 4 ตร.มม. ขั้นต่ำ เว้นระบุ / ท่อเดินลอยยึดโครงเหล็กด้วย beam clamp ห้ามเชื่อมหรือเจาะชิ้นส่วนหลัก',
-        'เต้ารับในห้องน้ำ / ภายนอก และวงจรเต้ารับทั้งหมด ใช้ RCBO 30 mA'], w=150)
+        'เต้ารับในห้องน้ำ / ภายนอก วงจรเต้ารับทั้งหมด และจุดจ่ายไฟอุปกรณ์ผู้เช่า (flap gate / CCTV) ใช้ RCBO 30 mA Type A (แอร์ inverter / ปั๊มแรงดันคงที่ Type B)',
+        'สายป้อน MDB → DB ทุกเส้น: ท่อ EMT เดินลอยยึดโครงเหล็กใต้ชั้นลอย / ใต้จันทัน ขนาดท่อตาม E-101 (ไม่ใช้รางเคเบิล) / ภายนอกและฝังดิน IMC / อุปกรณ์ภายนอกทั้งหมด (isolator แอร์ ตู้ PC-1 กล่องควบคุมปั๊ม) IP65'], w=150)
+    yy = notes(s, 26, yy - 4, ['3a. การควบคุมแสงสว่าง', 'CT = high bay / โคมใต้ลาน / โถง R03 ทางเดิน R04: คอนแทคเตอร์ 25 A AC-1 + time switch 24 ชม. + สวิตช์เลือก auto-off-manual ในตู้ DB (ไม่มีสวิตช์ในห้อง) / PC = โคมภายนอก: photocell + time switch ในตู้ / ห้องอื่น: สวิตช์ทางเดียว 10 A +1.20 ข้างประตูด้านมือจับ ห่างวงกบ 0.20 ม. (E-201 E-202)',
+        'ไฟฉุกเฉินและป้ายทางออก ต่อไฟถาวรของวงจรแสงสว่างในพื้นที่ ก่อนสวิตช์ / คอนแทคเตอร์: ปิดสวิตช์ไฟฉุกเฉินไม่ติด / เบรกเกอร์วงจรตัดหรือไฟดับ ไฟฉุกเฉินติด'], w=150)
     yy = notes(s, 26, yy - 4, ['4. ขอบเขตงาน', 'L = เจ้าของอาคาร (งานนี้) / G = บริษัทยิม E = Edge: งานนี้เดินสายถึงจุดต่อ + เบรกเกอร์ในตู้ เท่านั้น ตัวเครื่องแอร์ โคมตกแต่ง อุปกรณ์ผู้เช่า ไม่อยู่ในงานนี้ (เส้นประ)',
         'แอร์: ทำเฉพาะจุดจ่ายไฟ isolator 3 เฟส + เบรกเกอร์ ที่ตำแหน่ง AC (E-301) ไม่ออกแบบระบบปรับอากาศ'], w=150)
     legend(s, 200, 272)
@@ -111,9 +116,15 @@ def e101(P):
         if f['meter'] not in order: order.append(f['meter'])
     F = sorted(F, key=lambda f: order.index(f['meter']))
     xs = [x0 + 10 + i * 56 for i in range(len(F))]
-    s.line((x0 - 6, bus), (xs[-1] + 6, bus), 'THICK'); s.text(xs[-1] + 8, bus, 'BUS MDB', 2.0, ha='l', va='m', bold=True, kind='note')
+    s.line((x0 - 13, bus), (xs[-1] + 6, bus), 'THICK'); s.text(xs[-1] + 8, bus, 'BUS MDB', 2.0, ha='l', va='m', bold=True, kind='note')
     gx, gy = x0 - 20, bus - 30
-    s.line((x0 - 6, bus), (gx, bus), 'MED'); s.line((gx, bus), (gx, gy + 1.4), 'MED'); sym(s, (gx, gy), 'GR')
+    yn, ym = bus - 9, bus - 17                                       # neutral bar / main earthing terminal (MET) in the MDB, one N-E link
+    s.line((gx - 8, yn), (x0 - 4, yn), 'THICK'); s.text(gx - 9, yn, 'N', 2.0, ha='r', va='m', bold=True, kind='note')
+    s.line((gx - 8, ym), (x0 - 4, ym), 'THICK'); s.text(gx - 9, ym, 'MET', 2.0, ha='r', va='m', bold=True, kind='note')
+    s.line((x0 - 7, yn), (x0 - 7, ym), 'MED'); s.rect(x0 - 8, (yn + ym) / 2 - 1.2, 2, 2.4, 'MED')
+    s.text(x0 - 9.5, (yn + ym) / 2 - 1.4, 'N-E link', 2.0, ha='r', va='m', kind='note')
+    s.line((x0, bus + 4), (x0 - 4, bus + 4), 'HIDDEN'); s.line((x0 - 4, bus + 4), (x0 - 4, yn), 'HIDDEN')
+    s.line((gx, ym), (gx, gy + 1.4), 'MED'); sym(s, (gx, gy), 'GR')
     s.text(gx + 3, gy - 2, f"หลักดิน {E['grounding']['n']} แท่ง R ≤ {E['grounding']['R_max_ohm']} Ω", 2.0, va='m', kind='note')
     s.text(gx + 3, gy - 6.5, f"สายดินหลัก {E['grounding']['main_gnd']} ตร.มม.", 2.0, va='m', kind='note')
     sx_ = x0 - 11; s.line((sx_, bus), (sx_, bus + 9), 'MED'); s.rect(sx_ - 2.5, bus + 9, 5, 4, 'MED'); s.text(sx_, bus + 11, 'SPD', 1.6 + 0.4, ha='c', va='m', kind='sym')
@@ -156,7 +167,7 @@ def db_table(s, x, y, P, db):
 def e102(P):
     s = Sheet('E-102', 'ตารางตู้ไฟ DB-L', 'E', '-')
     yy = db_table(s, 26, 270, P, 'DB-L')
-    s.para(26, yy - 6, 'หมายเหตุ: เบรกเกอร์ย่อย MCB 10 kA (IEC 60898) / RCBO = กันไฟรั่ว 30 mA (เต้ารับทุกวงจร + โหลดภายนอก) RCBO-A = Type A / RCBO-B = Type B (แอร์ inverter + ปั๊มน้ำดี: ตามข้อกำหนดผู้ผลิต) / ท่อร้อยสาย: ในอาคาร EMT ภายนอกและฝังดิน IMC ขนาดเป็นนิ้วในตาราง (สาย THW 2 เส้น + G) / แอร์ isolator IP55 ภายนอก สาย NYY ใน IMC / ปั๊มน้ำดีผ่านตู้ควบคุม PC-1 (สลับทำงาน ลูกลอยกันน้ำแห้ง overload) ติดผนังหลังอาคารข้างปั๊ม กันน้ำ IP55 / กระแสลัดวงจรที่ MDB ≤ 9 kA เมื่อหม้อแปลง ≤ 250 kVA Uk 4 % (ขอค่าจริงจาก กฟภ. ถ้าเกิน 10 kA ใช้ MCB 15 kA) / ช่องว่างสำรองไม่น้อยกว่า 25 % ของจำนวนช่อง / MDB ติดตั้ง SPD Type 1+2 (Iimp 12.5 kA ต่อเฟส) ป้องกันฟ้าผ่าและแรงดันกระชาก / สายวงจรรวมสายดินขนาดเท่าสายเฟสถึง 6 ตร.มม.', 300, 2.0, kind='note')
+    s.para(26, yy - 6, 'หมายเหตุ: เบรกเกอร์ย่อย MCB 10 kA (IEC 60898) / RCBO = กันไฟรั่ว 30 mA (เต้ารับทุกวงจร + โหลดภายนอก) RCBO-A = Type A / RCBO-B = Type B (แอร์ inverter + ปั๊มน้ำดี: ตามข้อกำหนดผู้ผลิต) / ท่อร้อยสาย: ในอาคาร EMT ภายนอกและฝังดิน IMC ขนาดเป็นนิ้วในตาราง (สาย THW 2 เส้น + G) / แอร์ isolator IP65 ภายนอก สาย NYY ใน IMC / ปั๊มน้ำดีผ่านตู้ควบคุม PC-1 (สลับทำงาน ลูกลอยกันน้ำแห้ง overload) ติดผนังห้องปั๊ม IP65 / ปั๊มน้ำทิ้ง: กล่องควบคุม IP65 + ลูกลอยเตือนระดับสูง ไฟ+เสียงที่ R08 (แบตเตอรี่สำรอง) / (CT ตู้) = คอนแทคเตอร์ + time switch ในตู้ (PC ตู้) = photocell + time switch (สวิตช์ห้อง) = สวิตช์ข้างประตู ตาม E-001 ข้อ 3a / กระแสลัดวงจรที่ MDB ≤ 9 kA เมื่อหม้อแปลง ≤ 250 kVA Uk 4 % (ขอค่าจริงจาก กฟภ. ถ้าเกิน 10 kA ใช้ MCB 15 kA) / ช่องว่างสำรองไม่น้อยกว่า 25 % ของจำนวนช่อง / MDB ติดตั้ง SPD Type 1+2 (Iimp 12.5 kA ต่อเฟส) ป้องกันฟ้าผ่าและแรงดันกระชาก / สายวงจรรวมสายดินขนาดเท่าสายเฟสถึง 6 ตร.มม.', 300, 2.0, kind='note')
     s.notes['schedule'] = {'circuit': [code(c) for c in P['E']['circuits']]}
     return s
 
@@ -164,6 +175,7 @@ def e103(P):
     s = Sheet('E-103', 'ตารางตู้ไฟ DB-G DB-E DB-ACG DB-ACE', 'E', '-')
     yy = db_table(s, 26, 270, P, 'DB-G'); yy = db_table(s, 26, yy - 10, P, 'DB-E')
     yy = db_table(s, 26, yy - 10, P, 'DB-ACG'); yy = db_table(s, 200, 270, P, 'DB-ACE') if yy < 60 else db_table(s, 26, yy - 10, P, 'DB-ACE')
+    s.para(26 if yy > 30 else 200, yy - 6 if yy > 30 else 150, f'หมายเหตุ: RCBO-A / RCBO-B = กันไฟรั่ว 30 mA Type A / B / {code(next(c for c in P["E"]["circuits"] if "flap gate" in c["desc"]))} จุดจ่ายไฟ flap gate + reception + CCTV ใช้ RCBO 30 mA Type A / isolator แอร์ภายนอก IP65 / (CT ตู้) คอนแทคเตอร์ + time switch ในตู้ ตาม E-001 ข้อ 3a / รายละเอียดอื่นตามหมายเหตุ E-102', 170, 2.0, kind='note')
     return s
 
 # ------------------------------------------------------------------ plans
@@ -174,12 +186,21 @@ def e201(P):
     for l in L:
         q = V.P(tuple(l['at'])); sym(s, q, l['type']); placed.append((q[0] - 2, q[1] - 2, q[0] + 2, q[1] + 2))
     m = P['E']['mdb']; q = V.P(tuple(m['at'])); sym(s, q, 'DB'); place(s, q, 'MDB', 2.0, placed, [(0, 3.5), (0, -3.5), (6, 0), (-6, 0), (0, 7), (6, 5), (-6, 5)], bold=True, kind='tag')
+    D.tenant(s, V, P); cw2 = [c for c in P['tenant']['climbing_walls'] if c['id'] == 'CW2'][0]; fz = P['E']['sf_row']['fall_zone']
+    V.pline([(cw2['a'][0], fz[0]), (cw2['b'][0], fz[0]), (cw2['b'][0], fz[1]), (cw2['a'][0], fz[1])], 'HIDDEN', True)
+    for sw in P['E']['switches']:
+        if sw['level'] != 'ffl': continue
+        q = V.P(tuple(sw['at'])); sym(s, q, 'SW'); placed.append((q[0] - 1.0, q[1] - 1.0, q[0] + 1.8, q[1] + 1.8))
     ckt_labels(s, V, P, L, placed)
+    q = V.P((cw2['b'][0] + 2.0, (fz[0] + fz[1]) / 2)); place(s, q, f"พื้นที่ตก CW2 {fz[1] - fz[0]:.1f} ม.", 2.0, placed, [(0, 0), (0, -2.5), (4, 0)], kind='note')
     s.view_title(26, 104, 'ผังแสงสว่าง ชั้นล่าง', '1:200', num='1'); s.north(120, 72, ang=-90); s.scale_bar(26, 92, 200)
-    legend(s, 140, 104, keys=('HB', 'DL', 'DLX', 'RP', 'DB'))
+    legend(s, 140, 104, keys=('HB', 'SF', 'DL', 'DLX', 'RP', 'SW', 'DB'))
     rows = [[r['room'], r['name'], f"{r['area']:.0f}", r['type'], f"{r['n']}", f"{r['lux']}", f"{r['E']}", r['owner']] for r in P['E']['lighting'] if r['level'] == 'ffl']
     yy = s.table(226, 104, [('ห้อง', 12, 'c'), ('ชื่อ', 40, 'l'), ('ตร.ม.', 12, 'c'), ('โคม', 10, 'c'), ('ชุด', 10, 'c'), ('เป้า lux', 14, 'c'), ('ได้ lux', 14, 'c'), ('งบ', 8, 'c')], rows, h=2.0, wrap=True)
-    s.para(26, 86, 'หมายเหตุ: โคมในห้องอาบน้ำ R09 R10 และโคมภายนอก กันน้ำ IP65 / ห้อง EE R05: MDB ติดผนัง x 6.31 DB-L ติดผนังทิศเหนือ ช่องว่างหน้าตู้ ≥ 1.00 ม. ไม่ทับกัน', 100, 2.0, kind='note')
+    sf = P['E']['sf_row']
+    s.para(26, 86, f"หมายเหตุ: 1. โคมในห้องอาบน้ำ R09 R10 และโคมภายนอก กันน้ำ IP65 / ห้อง EE R05: MDB ติดผนัง x 6.31 DB-L ติดผนังทิศเหนือ ช่องว่างหน้าตู้ ≥ 1.00 ม. ไม่ทับกัน "
+           f"2. ใต้ลาน bouldering: โคม SF ติดลอยแนบท้องพื้นลานระหว่างตง (ไม่ต่ำกว่าท้องตง +5.85) แถวเดียว y {sf['y']:.2f} นอกพื้นที่ตก CW2 (y {sf['fall_zone'][0]:.2f}-{sf['fall_zone'][1]:.2f}, 2.0 ม. [ASSUMED EN 12572-2]) ห้ามโคมแขวน / high bay ห่างหน้าผนัง CW1 ≥ 3.0 ม. "
+           f"ช่องหลัง CW2 ดาวน์ไลท์ 50 lux สำหรับซ่อมบำรุง 3. การควบคุม: CT = คอนแทคเตอร์ + time switch ในตู้ / PC = photocell / สวิตช์ห้องตามสัญลักษณ์ (E-001 ข้อ 3a) ไฟฉุกเฉินต่อไฟถาวรก่อนสวิตช์/คอนแทคเตอร์", 84, 2.0, lh=2.4, kind='note')
     s.ref('E-102')
     return s
 
@@ -209,9 +230,12 @@ def e202(P):
     def items(s, V, lvl):
         L = [l for l in P['E']['lights'] if l['level'] == lvl]; placed = stair_boxes(V, P)
         for l in L: q = V.P(tuple(l['at'])); sym(s, q, l['type'], r=2.0); placed.append((q[0] - 2.5, q[1] - 2.5, q[0] + 2.5, q[1] + 2.5))
+        for sw in P['E']['switches']:
+            if sw['level'] == lvl: q = V.P(tuple(sw['at'])); sym(s, q, 'SW'); placed.append((q[0] - 1.0, q[1] - 1.0, q[0] + 1.8, q[1] + 1.8))
         ckt_labels(s, V, P, L, placed)
     upper_views(s, P, items, 'ผังแสงสว่าง')
-    legend(s, 222, 92, keys=('HB', 'PD'))
+    yy = legend(s, 222, 92, keys=('HB', 'PD', 'SW'))
+    s.para(282, 92, 'ชั้นลอย R21: สวิตช์ที่หัวบันได SP2 / ลาน R31 high bay: คอนแทคเตอร์ + time switch ในตู้ DB-G (CT) ไม่มีสวิตช์ในพื้นที่ / ไฟฉุกเฉินต่อไฟถาวรก่อนสวิตช์ (E-001 ข้อ 3a)', 56, 2.0, kind='note')
     rows = [[r['room'], r['name'], f"{r['area']:.0f}", r['type'], f"{r['n']}", f"{r['lux']}", f"{r['E']}", r['owner']] for r in P['E']['lighting'] if r['level'] in ('mezz', 'deck')]
     s.table(222, 72, [('ห้อง', 12, 'c'), ('ชื่อ', 38, 'l'), ('ตร.ม.', 12, 'c'), ('โคม', 10, 'c'), ('ชุด', 10, 'c'), ('เป้า lux', 14, 'c'), ('ได้ lux', 14, 'c'), ('งบ', 8, 'c')], rows, h=2.0, wrap=True)
     return s
@@ -223,6 +247,7 @@ def e301(P):
     placed = base(s, V, P, occupy=[o['at'] for o in O] + [o['at'] for o in E['loads']] + [f['at'] for f in E['feeders']] + [E['mdb']['at']])
     placed.append((224, 0, 420, 108))      # notes block
     for o in O: q = V.P(tuple(o['at'])); sym(s, q, 'OUT'); placed.append((q[0] - 1.5, q[1] - 1.5, q[0] + 1.5, q[1] + 1.5))
+    for f in E['feeders']: q = V.P(tuple(f['at'])); placed.append((q[0] - 2.6, q[1] - 1.4, q[0] + 2.6, q[1] + 1.4))
     ckt_labels(s, V, P, O, placed)
     placed.append((136, 84, 232, 108))     # legend block
     for o in E['loads']:
@@ -236,7 +261,7 @@ def e301(P):
         q = V.P((cs[0]['pts'][0][0], (ys[0] + ys[-1]) / 2))
         place(s, q, f"{a['id']} {a['units']} x {a['btu_each'] // 1000}k BTU (งบ {a['owner']}) @{(ys[-1] - ys[0]) / max(1, len(ys) - 1):.2f} ม.", 2.0, placed, [(0, -8.4), (-26, -8.4), (26, -8.4), (0, -11.6)], kind='tag')
     for f in E['feeders']:
-        q = V.P(tuple(f['at'])); sym(s, q, 'DB'); place(s, q, f['db'], 2.0, placed, [(0, 3.6), (0, -3.6), (8, 0), (-8, 0), (6, 5), (-6, 5), (0, 7), (0, -7), (9, -5), (-9, -5)], bold=True, kind='tag'); s.tag('db', f['db'])
+        q = V.P(tuple(f['at'])); sym(s, q, 'DB'); place(s, q, f['db'], 2.0, placed, [(0, 4.2), (7, 4.2), (-7, 4.2), (0, 7.5), (0, -3.6), (8, 0), (-8, 0)], bold=True, kind='tag'); s.tag('db', f['db'])
     m = E['mdb']; q = V.P(tuple(m['at'])); sym(s, q, 'DB'); place(s, q, 'MDB', 2.0, placed, [(0, -3.6), (0, 3.6), (-7, 0), (7, 0)], bold=True, kind='tag')
     for o in E['loads']:
         q = V.P(tuple(o['at']))
@@ -247,7 +272,7 @@ def e301(P):
     s.view_title(26, 104, 'ผังเต้ารับ จุดไฟแอร์ ตู้ไฟ ชั้นล่าง', '1:200', num='1'); s.north(120, 72, ang=-90); s.scale_bar(26, 92, 200)
     legend(s, 140, 104, keys=('OUT', 'AC', 'DB'))
     notes(s, 226, 104, ['หมายเหตุ', '1. จุดแอร์: isolator 3 เฟส IP65 บนลานหลังอาคาร ข้างคอยล์ร้อน เดินสายจาก DB-ACG / DB-ACE ตาม E-103 ตำแหน่งปรับตามแบบแอร์ผู้เช่าได้ ±1.0 ม.', '2. เต้ารับชั้นลอย ดูหมายเหตุตาราง E-102 (6 จุด ผนังรอบ R21)',
-        '3. จุดดำ = จุดต่อโหลดอื่น (พัดลม ปั๊ม ระบบหน้าร้าน) / ป้ายวงจรแสดงที่จุดแรกของวงจร จุดอื่นในห้องเดียวกันต่อวงจรเดียวกัน (จำนวนตาม E-102 E-103)', '4. แนวท่อสายป้อน MDB ถึง DB เดินลอยบนรางเคเบิลใต้ชั้นลอย / ใต้จันทัน'], w=118)
+        '3. จุดดำ = จุดต่อโหลดอื่น (พัดลม ปั๊ม ระบบหน้าร้าน) / ป้ายวงจรแสดงที่จุดแรกของวงจร จุดอื่นในห้องเดียวกันต่อวงจรเดียวกัน (จำนวนตาม E-102 E-103)', '4. สายป้อน MDB ถึง DB: NYY ในท่อ EMT เดินลอยยึดโครงเหล็กใต้ชั้นลอย / ใต้จันทัน ขนาดท่อตาม E-101 (ไม่ใช้รางเคเบิล)'], w=118)
     s.ref('E-103')
     return s
 
@@ -264,11 +289,11 @@ def e401(P):
     ckt_labels(s, V, P, [dict(it, room=None) for k in ('EM', 'EX') for it in E[k] if it['level'] == 'ffl'], placed)
     for o in P['openings']:
         if o['tag'] in ('D01', 'D02'):
-            q = V.P(tuple(o['at'])); place(s, q, f"ทางออก {o['tag']}", 2.0, placed, [(0, 6), (0, -6), (10, 0), (-10, 0)], bold=True, kind='note')
+            q = V.P(tuple(o['at'])); place(s, q, f"ทางออก {o['tag']}", 2.0, placed, [(13, 4.5), (-13, 4.5), (0, 7.5), (0, 10.5)], bold=True, kind='note')
     s.view_title(26, 104, 'ผังไฟฉุกเฉิน ป้ายทางออก ถังดับเพลิง ชั้นล่าง', '1:200', num='1'); s.north(120, 72, ang=-90); s.scale_bar(26, 92, 200)
     legend(s, 140, 104, keys=('EM', 'EX', 'FE'))
     cnt = {k: collections.Counter(i['level'] for i in E[k]) for k in ('EM', 'EX', 'FE')}
-    notes(s, 226, 104, ['หมายเหตุ (กฎกระทรวงฉบับที่ 39)', f"1. ไฟฉุกเฉิน {len(E['EM'])} ชุด (ชั้นล่าง {cnt['EM']['ffl']} ชั้นลอย {cnt['EM']['mezz']} ลาน {cnt['EM']['deck']}) สำรอง 2 ชม. ความสว่างทางหนีไม่น้อยกว่า 10 lux ชาร์จจากวงจรแสงสว่างของพื้นที่นั้น ต่อก่อนสวิตช์ (ไฟวงจรนั้นดับ = ไฟฉุกเฉินติด) รหัสวงจรกำกับที่ตัวโคม",
+    notes(s, 226, 104, ['หมายเหตุ (กฎกระทรวงฉบับที่ 39)', f"1. ไฟฉุกเฉิน {len(E['EM'])} ชุด (ชั้นล่าง {cnt['EM']['ffl']} ชั้นลอย {cnt['EM']['mezz']} ลาน {cnt['EM']['deck']}) สำรอง 2 ชม. ความสว่างทางหนีไม่น้อยกว่า 10 lux ชาร์จจากไฟถาวรของวงจรแสงสว่างในพื้นที่ ต่อก่อนสวิตช์ / คอนแทคเตอร์ (ปิดสวิตช์ไม่ติด / เบรกเกอร์ตัดหรือไฟดับ = ติด) รหัสวงจรกำกับที่ตัวโคม",
         f"2. ป้ายทางออก {len(E['EX'])} ชุด เหนือประตูทางออกและทางเปลี่ยนทิศ", f"3. ถังดับเพลิง ABC 4 กก. {sum(1 for f in E['FE'] if f['kind'].startswith('ABC'))} ถัง + CO2 5 ปอนด์ 1 ถังหน้าห้องไฟฟ้า ระยะห่างสูงสุดถึงถัง ABC ใกล้สุด {E['fe_max_dist']} ม. (เกณฑ์ ≤ 45 ม.) ติดสูง 1.50 ม. ถึงหัวถัง",
         '4. พื้นที่รวมไม่เกิน 2,000 ตร.ม. ไม่บังคับระบบสัญญาณเตือนเพลิงไหม้ (ใส่ detector ได้ตามผู้เช่า)', '5. ชั้นลอย / ลาน: EM EX FE ตำแหน่งตาม E-402'], w=118)
     s.ref('E-402')
@@ -288,7 +313,7 @@ def e402(P):
         ckt_labels(s, V, P, O, placed)
     upper_views(s, P, items, 'ผังไฟฟ้า')
     legend(s, 222, 92, keys=('OUT', 'EM', 'EX', 'FE'))
-    s.para(222, 58, 'ป้ายวงจรแสดงที่จุดแรกของวงจร จุดอื่นในห้องเดียวกันต่อวงจรเดียวกัน (เต้ารับ R21 6 จุด วงจรเดียว ตาม E-102) / ไฟฉุกเฉิน ป้ายทางออก ชาร์จจากวงจรแสงสว่างของพื้นที่ (รหัสที่ตัวโคม)', 112, 2.0, kind='note')
+    s.para(222, 58, 'ป้ายวงจรแสดงที่จุดแรกของวงจร จุดอื่นในห้องเดียวกันต่อวงจรเดียวกัน (เต้ารับ R21 6 จุด วงจรเดียว ตาม E-102) / ไฟฉุกเฉิน ป้ายทางออก ชาร์จจากไฟถาวรของวงจรแสงสว่างในพื้นที่ ต่อก่อนสวิตช์ / คอนแทคเตอร์ (รหัสที่ตัวโคม)', 112, 2.0, kind='note')
     return s
 
 def e501(P):

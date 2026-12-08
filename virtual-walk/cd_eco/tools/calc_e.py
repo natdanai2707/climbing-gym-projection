@@ -3,7 +3,8 @@ circuits, DB schedules, cable + breaker sizing, voltage drop, PEA service, sub-m
 import sys; sys.dont_write_bytecode = True
 import os, json, math
 import numpy as np
-from shapely.geometry import Polygon, Point, LineString
+from shapely.geometry import Polygon, Point, LineString, box as sbox
+from shapely.ops import unary_union
 import proj
 
 V3, V1 = 400.0, 230.0
@@ -15,13 +16,15 @@ R70 = {2.5: 8.87, 4: 5.52, 6: 3.69, 10: 2.19, 16: 1.38, 25: 0.870, 35: 0.627, 50
 XL = 0.08
 BRK = [10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 225, 250, 300, 350, 400, 500, 630]
 GND = [(35, 10), (50, 16), (95, 25), (185, 35), (300, 50), (500, 70)]       # main conductor <= mm2 -> ground mm2 (วสท. ตาราง 4-1)
-UF = {'HB': 0.55, 'PD': 0.60, 'DL': 0.55, 'DLX': 0.60}
+UF = {'HB': 0.55, 'PD': 0.60, 'DL': 0.55, 'DLX': 0.60, 'SF': 0.45}     # SF: single row at the deck edge, asymmetric distribution -> conservative UF
 MF = 0.80
 ROOM_FIX = {'R01': 'HB', 'R12': 'HB', 'R31': 'HB', 'R21': 'PD'}
 LUX_KEY = {'R01': 'climb', 'R02': 'store', 'R03': 'lobby', 'R04': 'corridor', 'R05': 'store', 'R06': 'store', 'R07': 'toilet', 'R08': 'office',
            'R09': 'toilet', 'R10': 'toilet', 'R11': 'toilet', 'R12': 'edge', 'R13': 'store', 'R21': 'cowork', 'R31': 'deck'}
 LEVEL_Z = {'ffl': 1.0, 'mezz': 4.2, 'deck': 6.3}
-RISE = {'HB': 10.5, 'PD': 5.0, 'DL': 3.0, 'DLX': 3.0, 'RP': 3.0}   # mounting height above floor (m) for route length
+RISE = {'HB': 10.5, 'PD': 5.0, 'SF': 5.0, 'DL': 3.0, 'DLX': 3.0, 'RP': 3.0}
+FALL_ZONE = 2.0      # bouldering impact zone in front of CW2 (m) [ASSUMED EN 12572-2; tenant wall maker to confirm]
+CW_CLEAR = 3.0       # no suspended fitting within 3.0 m (plan) of a climbing face taller than its mounting height   # mounting height above floor (m) for route length
 
 def grid_points(poly, n, margin=0.6):
     pg = Polygon(poly); x0, y0, x1, y1 = pg.bounds
@@ -47,12 +50,18 @@ def brk_for(I, cap):
         if b >= I * 1.0 and b <= cap: return b
     return None
 
-def perim_points(poly, n, skip_x=None, off=0.15):
+def perim_points(poly, n, skip_x=None, off=0.15, avoid=()):
+    """n points spread evenly along the room perimeter, skipping the glass line (skip_x) and any avoid box [x0, y0, x1, y1]
+    (climbing walls, DB fronts)."""
     pg = Polygon(poly); ring = list(pg.exterior.coords)
-    segs = []
+    segs = []; AV = unary_union([sbox(*b) for b in avoid]) if avoid else None
     for a, b in zip(ring[:-1], ring[1:]):
         if skip_x is not None and abs(a[0] - skip_x) < 0.05 and abs(b[0] - skip_x) < 0.05: continue
-        segs.append((np.array(a), np.array(b)))
+        ls = LineString([a, b])
+        if AV is not None: ls = ls.difference(AV)
+        for g in (getattr(ls, 'geoms', None) or [ls]):
+            if g.is_empty or g.length < 0.3: continue
+            c = list(g.coords); segs.append((np.array(c[0]), np.array(c[-1])))
     Ltot = sum(np.linalg.norm(b - a) for a, b in segs); step = Ltot / n; out = []; acc = step / 2
     for a, b in segs:
         Ls = np.linalg.norm(b - a); u = (b - a) / Ls
@@ -69,27 +78,35 @@ def run():
     lights = []; rows = []
     deck = Polygon(rooms['R31']['poly'])
     zones = []
+    CW = {c['id']: c for c in P['tenant']['climbing_walls']}; cw1, cw2 = CW['CW1'], CW['CW2']
     for rid, r in rooms.items():
         t = ROOM_FIX.get(rid, 'DL')
-        if rid == 'R01':          # high bays only outside the deck footprint; pendants under the deck (+5.80, below deck soffit)
-            zones.append((rid, r, t, [list(c) for c in Polygon(r['poly']).difference(deck).exterior.coords][:-1]))
-            zones.append((rid, r, 'PD', [list(c) for c in Polygon(r['poly']).intersection(deck).exterior.coords][:-1]))
-        else: zones.append((rid, r, t, r['poly']))
-    for rid, r, t, poly in zones:
-        lux = E['lux_target'][LUX_KEY[rid]]
+        if rid == 'R01':          # high bays only outside the deck footprint; under the deck: surface fittings flush to the deck soffit (no pendants: CW2 bouldering volume)
+            zones.append((rid, r, t, [list(c) for c in Polygon(r['poly']).difference(deck).exterior.coords][:-1], 'climb', ''))
+            dk = Polygon(r['poly']).intersection(deck); x0, y0, x1, y1 = dk.bounds; yw = cw2['a'][1]
+            zones.append((rid, r, 'SF', [list(c) for c in dk.intersection(sbox(x0, yw, x1, y1)).exterior.coords][:-1], 'climb', ' (ใต้ลาน หน้าผนัง CW2)'))
+            zones.append((rid, r, 'DL', [list(c) for c in dk.intersection(sbox(x0, y0, x1, yw)).exterior.coords][:-1], 'void', ' (ช่องหลังผนัง CW2 ซ่อมบำรุง)'))
+        else: zones.append((rid, r, t, r['poly'], LUX_KEY[rid], ''))
+    sf_row = None
+    for rid, r, t, poly, lkey, sfx in zones:
+        lux = E['lux_target'][lkey]
         A = proj.poly_area(poly); lm = FX[t]['lm']
         n = max(1, math.ceil(lux * A / (lm * UF[t] * MF)))
         holes = [(st['centre'], st['r'] + 0.3) for st in P['stairs'] if 'centre' in st and r['level'] in (st['from'], st['to'])]
-        free = lambda p: all(math.hypot(p[0] - c[0], p[1] - c[1]) > rr for c, rr in holes)
-        if n > 1:
+        cw_lines = [LineString([c['a'], c['b']]) for c in CW.values() if c['z'][0] < LEVEL_Z.get(r['level'], 1.0) + 1.0 and c['z'][1] > LEVEL_Z.get(r['level'], 1.0) + RISE.get(t, 3.0)]
+        free = lambda p: all(math.hypot(p[0] - c[0], p[1] - c[1]) > rr for c, rr in holes) and (t != 'HB' or all(ln.distance(Point(p)) > CW_CLEAR for ln in cw_lines))
+        if t == 'SF':             # one row flush to the soffit, just inside the deck edge, beyond the CW2 fall zone
+            x0, y0, x1, y1 = Polygon(poly).bounds; yr_ = round(y1 - 0.30, 2); assert yr_ - cw2['a'][1] > FALL_ZONE, 'SF row inside the fall zone'
+            pts = [(x0 + (i + 0.5) * (x1 - x0) / n, yr_) for i in range(n)]; sf_row = dict(y=yr_, fall_zone=[cw2['a'][1], round(cw2['a'][1] + FALL_ZONE, 2)], clear=round(yr_ - cw2['a'][1] - FALL_ZONE, 2))
+        elif n > 1:
             for extra in range(0, 12):
                 pts = [p for p in grid_points(poly, n + extra, margin=0.5 if A > 20 else 0.3) if free(p)]
                 if len(pts) >= n: break
             pts = pts[:n]
         else: pts = [proj.centroid(poly)]
         n = len(pts); Eav = n * lm * UF[t] * MF / A
-        owner = r['owner'] if t in ('HB', 'PD') or r['owner'] != 'L' else 'L'
-        rows.append(dict(room=rid, name=r['name'] + (' (ใต้ลาน bouldering)' if rid == 'R01' and t == 'PD' else ''), area=round(A, 1), type=t, lux=lux, n=n, E=round(Eav), W=n * FX[t]['W'], owner=owner, level=r['level']))
+        owner = r['owner'] if t in ('HB', 'PD', 'SF') or r['owner'] != 'L' else 'L'
+        rows.append(dict(room=rid, name=r['name'] + sfx, area=round(A, 1), type=t, lux=lux, n=n, E=round(Eav), W=n * FX[t]['W'], owner=owner, level=r['level']))
         for p in pts: lights.append(dict(type=t, at=[round(p[0], 2), round(p[1], 2)], room=rid, level=r['level'], owner=owner))
     # exterior walkway downlights under the ribbon: 50 lux on x -4.00..-1.97
     wk = P['site']['walkway']['box']; A = (wk[2] - wk[0]) * (wk[3] - wk[1]); t = 'DLX'
@@ -102,7 +119,7 @@ def run():
     for i in range(3): lights.append(dict(type='RP', at=[3.0, round(91.2 + i * 1.0, 2)], room='R03', level='ffl', owner='G'))
     # emergency lights (2 h battery, MR 39 ข้อ 7/17): egress path <= 12 m spacing + each toilet room + EE + stairs
     em = [(-1.2, 72.0), (-1.2, 80.0), (-1.2, 87.5), (-1.2, 93.0), (-1.2, 100.5), (-1.2, 108.0), (-1.2, 115.5),
-          (6.0, 76.0), (12.0, 80.0), (16.3, 70.0), (9.6, 90.0), (9.6, 96.5), (7.4, 89.1), (11.2, 92.0), (11.2, 98.5), (13.8, 105.0),
+          (6.0, 76.0), (12.0, 80.0), (16.2, 79.0), (9.6, 90.0), (9.6, 96.5), (7.4, 89.1), (11.2, 92.0), (11.2, 98.5), (13.8, 105.0),
           (6.0, 105.0), (6.0, 112.0), (12.0, 115.5), (3.8, 95.0)]
     em_m = [(7.0, 90.0), (14.0, 90.0), (12.0, 96.0), (14.0, 100.8), (4.0, 96.5)]
     em_d = [(0.5, 72.0), (6.0, 71.0), (11.0, 71.0)]
@@ -126,11 +143,17 @@ def run():
             if U.contains(Point(x, y)): worst = max(worst, min(math.hypot(x - f['at'][0], y - f['at'][1]) for f in FE if f['level'] == 'ffl' and f['kind'].startswith('ABC')))
     # outlets (counts from the BOQ)
     oc = E['outlets']; outlets = []
-    for p in perim_points(rooms['R01']['poly'], oc['climb']['n'], skip_x=-1.97): outlets.append(dict(at=list(p), room='R01', owner='G', level='ffl'))
-    for p in perim_points(rooms['R12']['poly'], oc['edge']['n'], skip_x=-1.97): outlets.append(dict(at=list(p), room='R12', owner='E' if False else 'L', level='ffl'))
+    DB_AT = [[8.1, 89.6], [12.81, 86.4], [16.71, 109.0], [16.71, 80.0], [16.71, 114.5], [6.6, 89.1]]       # DB / MDB fronts: no outlet within 1.0 m
+    AV_DB = [[d[0] - 1.0, d[1] - 1.0, d[0] + 1.0, d[1] + 1.0] for d in DB_AT]
+    AV_CW = [[cw1['a'][0] - 2.0, 67.5, 17.5, cw1['b'][1] + 0.7],                          # CW1 face + base: outlets at y >= 78.0
+             [cw2['a'][0] - 1.0, 67.5, cw2['b'][0] + 1.0, cw2['a'][1] + 0.5]]                            # behind / at the foot of CW2
+    for p in perim_points(rooms['R01']['poly'], oc['climb']['n'], skip_x=-1.97, avoid=AV_CW + AV_DB): outlets.append(dict(at=list(p), room='R01', owner='G', level='ffl'))
+    for p in perim_points(rooms['R12']['poly'], oc['edge']['n'], skip_x=-1.97, avoid=AV_DB): outlets.append(dict(at=list(p), room='R12', owner='E' if False else 'L', level='ffl'))
     common = [('R03', 4), ('R04', 2), ('R05', 1), ('R06', 1), ('R08', 3), ('R21', 6)]
     for rid, k in common:
-        for p in perim_points(rooms[rid]['poly'], k, skip_x=-1.97): outlets.append(dict(at=list(p), room=rid, owner='L', level=rooms[rid]['level']))
+        for p in perim_points(rooms[rid]['poly'], k, skip_x=-1.97, avoid=AV_DB if rid not in ('R05',) else ()): outlets.append(dict(at=list(p), room=rid, owner='L', level=rooms[rid]['level']))
+    for o in outlets:
+        if o['room'] == 'R01': assert not (cw1['a'][1] - 0.7 < o['at'][1] < cw1['b'][1] + 0.7 and o['at'][0] > 15.0), o
     assert sum(k for _, k in common) == oc['common']['n']
     # ---- circuits
     circuits = []
@@ -139,13 +162,41 @@ def run():
     by = {}
     for l in lights: by.setdefault((l['room'], l['type']), []).append(l)
     DBMAP = {'G': 'DB-G', 'E': 'DB-E', 'L': 'DB-L'}
+    CTRL = {'CT': 'CT ตู้', 'PC': 'PC ตู้', 'SW': 'สวิตช์ห้อง'}
+    def ctrl_of(rid, t):   # CT = contactor + 24 h timer + auto/off/manual selector in the DB; PC = photocell + timer; SW = room switch at the door
+        return 'SW' if t == 'RP' else 'CT' if (t in ('HB', 'SF') or rid in ('R03', 'R04')) else 'PC' if t == 'DLX' else 'SW'
     for (rid, t), ls in sorted(by.items()):
         W = FX[t]['W']; per = max(1, int(1500 // W)); own = ls[0]['owner']
         db = DBMAP[own] if rid not in ('R21',) else 'DB-L'
         for i in range(0, len(ls), per):
             grp = ls[i:i + per]
-            add(db, f"แสงสว่าง {rid} {t} x{len(grp)}", len(grp) * W / 1000, 1, own, len(grp), 'L', [g['at'] for g in grp], RISE.get(t, 3.0) + LEVEL_Z.get(grp[0]['level'], 1.0) - 1.0)
+            add(db, f"แสงสว่าง {rid} {t} x{len(grp)} ({CTRL[ctrl_of(rid, t)]})", len(grp) * W / 1000, 1, own, len(grp), 'L', [g['at'] for g in grp], RISE.get(t, 3.0) + LEVEL_Z.get(grp[0]['level'], 1.0) - 1.0)
             for g in grp: g['ckt'] = len(circuits)
+            circuits[-1]['ctrl'] = ctrl_of(rid, t)
+    # room switches (+1.20, latch side, 0.20 m from the door frame) for SW circuits; CT / PC groups have no room switch
+    switches = []
+    fixed = {'R21': (5.0, 97.2), 'RP': (2.9, 93.7)}     # R21: at the SP2 arrival; RP: tenant counter
+    for (rid, t), ls in sorted(by.items()):
+        if ctrl_of(rid, t) != 'SW': continue
+        ck = sorted({l['ckt'] for l in ls}); pg = Polygon(rooms[rid]['poly']) if rid in rooms else None; at = None
+        if t == 'RP': at = fixed['RP']
+        elif rid == 'R21': at = fixed['R21']
+        elif rid == 'R01': at = (10.2, 68.35)                    # void behind CW2: switch at its east opening
+        else:
+            for o in P['openings']:
+                if o['tag'] in ('D01', 'D02'): continue
+                for nv in ((0.3, 0), (-0.3, 0), (0, 0.3), (0, -0.3)):
+                    if not pg.contains(Point(o['at'][0] + nv[0], o['at'][1] + nv[1])): continue
+                    al = np.array([nv[1], nv[0]]) / 0.3
+                    for sg in (1, -1):
+                        q = np.array(o['at']) + np.array(nv) * 0.5 + sg * al * (o['w'] / 2 + 0.20)
+                        if pg.buffer(-0.05).contains(Point(*q)): at = (round(float(q[0]), 2), round(float(q[1]), 2)); break
+                    if not at:      # room too narrow beside the door: switch outside on the corridor side of the same wall
+                        q = np.array(o['at']) - np.array(nv) * 0.5 + al * (o['w'] / 2 + 0.20); at = (round(float(q[0]), 2), round(float(q[1]), 2))
+                    if at: break
+                if at: break
+        assert at, rid
+        switches.append(dict(room=rid, type=t, at=list(at), level=ls[0]['level'], ckts=ck))
     # emergency / exit units: charged from the unswitched live of the nearest lighting circuit on the same level, so a local trip turns them on
     for e in EM + EX:
         inroom = [rid for rid, r in rooms.items() if r['level'] == e['level'] and Polygon(r['poly']).buffer(0.3).contains(Point(*e['at']))]
@@ -167,7 +218,10 @@ def run():
     for o in E['other_loads']:
         if o['id'] == 'PUMP' and SNc:
             pu = SNc['pump']; o = dict(o, kw=round(pu['motor'] / 0.85, 2), phase=3 if pu['motor'] >= 2.2 else 1, at=pu['at'], desc=f"ปั๊มน้ำดี {pu['motor']} kW x 2 สลับทำงาน ผ่านตู้ควบคุมปั๊ม PC-1 (ประสิทธิภาพมอเตอร์ 0.85)")
-        if o['id'] == 'BLW' and SNc: o = dict(o, at=[SNc['septic']['at'][0] + 2.3, SNc['septic']['at'][1] - 2.2])   # own pad beside the tanks (not on a tank lid)
+        if o['id'] == 'BLW' and SNc:     # own pad beside the tanks (not on a tank lid); motor from SN calc
+            bw = SNc['septic']['blower']; o = dict(o, kw=bw['kw'], at=[SNc['septic']['at'][0] + 2.3, SNc['septic']['at'][1] - 2.2], desc=f"เครื่องเติมอากาศ {bw['q_total']} ล./นาที {bw['kw']} kW 24 ชม. ถังบำบัด {SNc['septic']['n']} ถัง")
+        if o['id'] == 'EFP' and SNc:
+            o = dict(o, desc=f"ปั๊มน้ำทิ้งบ่อสูบรวม {o['kw']} kW + ลูกลอยเตือนระดับสูง (ไฟ+เสียง สำรองแบตเตอรี่ ที่ R08)")
         add({'G': 'DB-G', 'L': 'DB-L', 'E': 'DB-E'}[o['owner']] if o['id'] not in ('CF',) else 'DB-E', o['desc'], o['kw'], o['phase'], o['owner'], 1, 'M', [o['at']], 4.0)
         loads.append(dict(o, ckt=len(circuits)))
     for a in E['ac_points']:
@@ -183,7 +237,7 @@ def run():
         mn = 2.5 if c['kind'] in ('L', 'EM') else 4 if c['kind'] in ('R', 'M') else 4
         brk = 16 if c['kind'] in ('L', 'EM') else 20 if c['kind'] in ('R', 'M') else max(20, brk_for(I * 1.25, 630))
         c.update(I=round(I, 1), brk=brk, poles=3 if c['phase'] == 3 else 1)
-        c['rcd'] = 30 if (c['kind'] in ('R', 'AC') or 'ถังบำบัด' in c['desc'] or 'EXT' in c['desc'] or 'ปั๊ม' in c['desc']) else 0   # outlets, outdoor loads: RCBO 30 mA
+        c['rcd'] = 30 if (c['kind'] in ('R', 'AC') or 'ถังบำบัด' in c['desc'] or 'EXT' in c['desc'] or 'ปั๊ม' in c['desc'] or 'flap gate' in c['desc']) else 0   # outlets, outdoor loads: RCBO 30 mA
         c['rcd_type'] = ('B' if (c['kind'] == 'AC' or 'แรงดันคงที่' in c['desc'] or 'ปั๊มน้ำดี' in c['desc']) else 'A') if c['rcd'] else ''   # inverter AC / VFD pump: Type B, others Type A
         if c['owner'] == 'E': c['owner'] = 'L'
     # assign phases (balance) and group per DB
@@ -247,12 +301,18 @@ def run():
                transformer=f"หม้อแปลงในระบบ กฟภ. (ขอใช้ไฟแรงต่ำ) ขนาดโหลด {S:.0f} kVA [ASSUMED: ถ้าหม้อแปลงในพื้นที่ไม่พอ กฟภ. จะกำหนดให้ติดหม้อแปลงลูกค้า 160 kVA]",
                submeters=[dict(id=k, dbs=v, owner={'M-L': 'L', 'M-G': 'G', 'M-E': 'L (Edge)'}[k], meter=(lambda b: f'kWh 3 เฟส 15(45) A ต่อตรง' if b <= 45 else f'kWh 3 เฟส CT {next(c for c in (100, 150, 200, 250) if c >= b)}/5 A')(sum(x['brk'] for x in feeders if x['db'] in v))) for k, v in meters.items()])
     vd_tot = max((f['vd'] or 0) + (vd or 0) + max((c['vd'] or 0) for c in dbs[f['db']]) for f in feeders)
-    grounding = dict(rod='แท่งหลักดินทองแดง 5/8 นิ้ว ยาว 3.0 ม.', n=2, R_max_ohm=5, main_gnd=gnd, note='ต่อประสานเหล็กโครงสร้าง ท่อน้ำโลหะ และแผงรางเคเบิล ที่ MDB (วสท. หมวด 4)')
+    grounding = dict(rod='แท่งหลักดินทองแดง 5/8 นิ้ว ยาว 3.0 ม.', n=2, R_max_ohm=5, main_gnd=gnd, note='ต่อประสานเหล็กโครงสร้าง ท่อน้ำโลหะ และท่อร้อยสาย EMT/IMC ที่ MDB (วสท. หมวด 4)')
+    # LPS earth rods: front x -6.20 (>= 0.8 m from the storm collector x -7.10); rear x 19.50, >= 1.0 m clear of every condenser pad
+    AC_PAD = (0.60, 1.20)        # condenser pad x-width, y-length (m) [ASSUMED for 60k BTU units; tenant AC drawings to confirm]
+    rods = [[-6.20, 71.20], [19.50, 71.20], [-6.20, 100.75], [19.50, 115.06]]
+    pads = [(a['at'][0], a['span'][0] + (a['span'][1] - a['span'][0]) * i / max(1, a['units'] - 1)) for a in E['ac_points'] for i in range(a['units'])]
+    rod_clear = round(min(sbox(px - AC_PAD[0] / 2, py - AC_PAD[1] / 2, px + AC_PAD[0] / 2, py + AC_PAD[1] / 2).distance(Point(*r)) for r in rods for px, py in pads), 2)
+    assert rod_clear >= 1.0, rod_clear
     lps = dict(required=False, basis='กฎกระทรวงฉบับที่ 33 (อาคารสูง/ขนาดใหญ่พิเศษ) ไม่ใช้กับอาคารนี้ (สูงถึงขอบ parapet +16.40 ม. < 23 ม., พื้นที่ < 10,000 ตร.ม.) ไม่พบข้อบังคับระบบป้องกันฟ้าผ่าโดยตรง',
-               provided='ใช้ชิ้นส่วนธรรมชาติตาม วสท./IEC 62305-3: หลังคาเหล็ก + โครงเหล็กเป็นตัวนำลง ตัวนำลง = เสาโครงหลักแนว A B 16 ต้น + เสา wind post หน้าจั่ว 4 ต้น (ระยะห่างสูงสุด 10.4 ม. ≤ 15 ม. LPL III IEC 62305-3) / ตัวนำวงแหวนทองแดงเปลือย 50 ตร.มม. วางท้องคานคอดิน GB2 รอบอาคาร (ตัวนำต่อประสาน ต่อเหล็กเสริมทุกฐานด้วย exothermic) / หลักดิน 4 แท่งนอกแนวฐานราก ระหว่างกริด (ห่างท่อรวมน้ำฝน ≥ 0.8 ม.) สายต่อ 50 ตร.มม. ฝัง -0.40 ตั้งฉากเข้า GB2 / ความต้านทานรวม ≤ 10 Ω วัดก่อนกลบ ถ้าเกินเพิ่มหลักดิน / SPD Type 1+2 ที่ MDB (ราคาต่ำ ป้องกันความเสียหายจากฟ้าผ่าตรง)',
+               provided='ใช้ชิ้นส่วนธรรมชาติตาม วสท./IEC 62305-3: หลังคาเหล็ก + โครงเหล็กเป็นตัวนำลง ตัวนำลง = เสาโครงหลักแนว A B 16 ต้น + เสา wind post หน้าจั่ว 4 ต้น (ระยะห่างสูงสุด 10.4 ม. ≤ 15 ม. LPL III IEC 62305-3) / ตัวนำวงแหวนทองแดงเปลือย 50 ตร.มม. วางท้องคานคอดิน GB2 รอบอาคาร (ตัวนำต่อประสาน ต่อเหล็กเสริมทุกฐานด้วย exothermic) / หลักดิน 4 แท่งนอกแนวฐานราก ระหว่างกริด (ด้านหน้า x -6.20 ห่างท่อรวมน้ำฝน ≥ 0.8 ม. / ด้านหลัง x 19.50 ห่างแท่นคอยล์ร้อนแอร์ ≥ 1.0 ม.) สายต่อ 50 ตร.มม. ฝัง -0.40 ตั้งฉากเข้า GB2 / ความต้านทานรวม ≤ 10 Ω วัดก่อนกลบ ถ้าเกินเพิ่มหลักดิน / SPD Type 1+2 ที่ MDB (ราคาต่ำ ป้องกันความเสียหายจากฟ้าผ่าตรง)',
                cols=[[gx_, y_] for gx_ in (-4.84, 16.86) for y_ in (67.75, 74.65, 81.55, 88.45, 97.45, 104.05, 110.65, 117.25)] + [[x_, y_] for x_ in (5.60, 9.62) for y_ in (67.75, 117.25)],
-               ring=[[-4.84, 67.75], [16.86, 67.75], [16.86, 117.25], [-4.84, 117.25]], rods=[[-6.20, 71.20], [18.30, 71.20], [-6.20, 100.75], [18.30, 114.00]], R_target=10)
-    out = dict(lighting=rows, lights=lights, EM=EM, EX=EX, FE=FE, fe_max_dist=round(worst, 1), outlets=outlets, circuits=circuits, feeders=feeders, loads=loads,
+               ring=[[-4.84, 67.75], [16.86, 67.75], [16.86, 117.25], [-4.84, 117.25]], rods=rods, rod_clear=rod_clear, pad=AC_PAD, R_target=10)
+    out = dict(lighting=rows, lights=lights, switches=switches, sf_row=sf_row, EM=EM, EX=EX, FE=FE, fe_max_dist=round(worst, 1), outlets=outlets, circuits=circuits, feeders=feeders, loads=loads,
                service=svc, vd_total=round(vd_tot, 2), grounding=grounding, lps=lps, ac=E['ac_points'],
                mdb=dict(at=[6.6, 89.1], name='MDB', desc='ตู้ควบคุมไฟฟ้าหลัก + มิเตอร์ย่อย M-L / M-G / M-E'))
     os.makedirs(os.path.join(proj.CD, 'calc'), exist_ok=True)
