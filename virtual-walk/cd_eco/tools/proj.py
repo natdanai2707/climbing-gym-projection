@@ -34,17 +34,19 @@ def load():
     return P
 
 def _annex(P):
-    """F2: women's WC annex in R11, 2 rows x 7 stalls 0.925 m pitch (0.90 clear), 1.50 deep, corridor 1.15 (room clear 4.15)."""
+    """F2: women's WC annex in R11. West row 7 stalls, rear row 6 stalls (column B/6 sits in the rear row: encased pier between
+    stalls 2 and 3). Pitch 0.915 with 12 mm compact HPL partitions = 0.903 clear; 1.50 deep, corridor 1.15 (room clear 4.15)."""
     r = [r for r in P['rooms'] if r['id'] == 'R11'][0]
     xs = [p[0] for p in r['poly']]; ys = [p[1] for p in r['poly']]
     x0, x1, y0 = min(xs), max(xs), min(ys)
+    pitch = 0.915; col = P['gy']['6']; pier = (round(col - 0.22, 3), round(col + 0.22, 3))   # column flange 0.20 + encasement 0.05 + gap
     wc = []
     for i in range(7):
-        yc = y0 + 0.05 + 0.4625 + i * 0.925
-        wc.append([round(x1 - 0.45, 3), round(yc, 3)])        # row against the rear wall, bowl faces -x
-        wc.append([round(x0 + 0.45, 3), round(yc, 3)])        # row against the annex west wall, bowl faces +x
+        wc.append([round(x0 + 0.45, 3), round(y0 + pitch / 2 + i * pitch, 3)])          # west row, bowl faces +x
+    rear = [y0 + pitch / 2 + i * pitch for i in range(2)] + [pier[1] + pitch / 2 + i * pitch for i in range(4)]
+    wc += [[round(x1 - 0.45, 3), round(yc, 3)] for yc in rear]                             # rear row, bowl faces -x
     P['sanitary_fixtures']['WC']['women_annex'] = wc
-    P['annex_rows'] = dict(x0=x0, x1=x1, y0=y0, pitch=0.925, depth=1.50, n=7)
+    P['annex_rows'] = dict(x0=x0, x1=x1, y0=y0, pitch=pitch, depth=1.50, n=7, n_rear=6, pier=list(pier))
 
 def _cm_c4(P):
     """F4: two extension columns CM_C4 (SHS100x100x6) at y 101.95 get the same base as the mezz columns in walls (BPP-030 type) on a 1-pile cap."""

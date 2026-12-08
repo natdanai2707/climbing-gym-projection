@@ -15,7 +15,7 @@ R70 = {2.5: 8.87, 4: 5.52, 6: 3.69, 10: 2.19, 16: 1.38, 25: 0.870, 35: 0.627, 50
 XL = 0.08
 BRK = [10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 225, 250, 300, 350, 400, 500, 630]
 GND = [(35, 10), (50, 16), (95, 25), (185, 35), (300, 50), (500, 70)]       # main conductor <= mm2 -> ground mm2 (วสท. ตาราง 4-1)
-UF = {'HB': 0.70, 'PD': 0.60, 'DL': 0.55, 'DLX': 0.60}
+UF = {'HB': 0.55, 'PD': 0.60, 'DL': 0.55, 'DLX': 0.60}
 MF = 0.80
 ROOM_FIX = {'R01': 'HB', 'R12': 'HB', 'R31': 'HB', 'R21': 'PD'}
 LUX_KEY = {'R01': 'climb', 'R02': 'store', 'R03': 'lobby', 'R04': 'corridor', 'R05': 'store', 'R06': 'store', 'R07': 'toilet', 'R08': 'office',
@@ -67,21 +67,29 @@ def run():
     P = proj.load(); E = P['electrical']; FX = E['fixtures']
     rooms = {r['id']: r for r in P['rooms']}
     lights = []; rows = []
+    deck = Polygon(rooms['R31']['poly'])
+    zones = []
     for rid, r in rooms.items():
-        t = ROOM_FIX.get(rid, 'DL'); lux = E['lux_target'][LUX_KEY[rid]]
-        A = proj.poly_area(r['poly']); lm = FX[t]['lm']
+        t = ROOM_FIX.get(rid, 'DL')
+        if rid == 'R01':          # high bays only outside the deck footprint; pendants under the deck (+5.80, below deck soffit)
+            zones.append((rid, r, t, [list(c) for c in Polygon(r['poly']).difference(deck).exterior.coords][:-1]))
+            zones.append((rid, r, 'PD', [list(c) for c in Polygon(r['poly']).intersection(deck).exterior.coords][:-1]))
+        else: zones.append((rid, r, t, r['poly']))
+    for rid, r, t, poly in zones:
+        lux = E['lux_target'][LUX_KEY[rid]]
+        A = proj.poly_area(poly); lm = FX[t]['lm']
         n = max(1, math.ceil(lux * A / (lm * UF[t] * MF)))
         holes = [(st['centre'], st['r'] + 0.3) for st in P['stairs'] if 'centre' in st and r['level'] in (st['from'], st['to'])]
         free = lambda p: all(math.hypot(p[0] - c[0], p[1] - c[1]) > rr for c, rr in holes)
         if n > 1:
             for extra in range(0, 12):
-                pts = [p for p in grid_points(r['poly'], n + extra, margin=0.5 if A > 20 else 0.3) if free(p)]
+                pts = [p for p in grid_points(poly, n + extra, margin=0.5 if A > 20 else 0.3) if free(p)]
                 if len(pts) >= n: break
             pts = pts[:n]
-        else: pts = [proj.centroid(r['poly'])]
+        else: pts = [proj.centroid(poly)]
         n = len(pts); Eav = n * lm * UF[t] * MF / A
         owner = r['owner'] if t in ('HB', 'PD') or r['owner'] != 'L' else 'L'
-        rows.append(dict(room=rid, name=r['name'], area=round(A, 1), type=t, lux=lux, n=n, E=round(Eav), W=n * FX[t]['W'], owner=owner, level=r['level']))
+        rows.append(dict(room=rid, name=r['name'] + (' (ใต้ลาน bouldering)' if rid == 'R01' and t == 'PD' else ''), area=round(A, 1), type=t, lux=lux, n=n, E=round(Eav), W=n * FX[t]['W'], owner=owner, level=r['level']))
         for p in pts: lights.append(dict(type=t, at=[round(p[0], 2), round(p[1], 2)], room=rid, level=r['level'], owner=owner))
     # exterior walkway downlights under the ribbon: 50 lux on x -4.00..-1.97
     wk = P['site']['walkway']['box']; A = (wk[2] - wk[0]) * (wk[3] - wk[1]); t = 'DLX'
@@ -100,10 +108,10 @@ def run():
     em_d = [(0.5, 72.0), (6.0, 71.0), (11.0, 71.0)]
     EM = [dict(at=list(p), level='ffl') for p in em] + [dict(at=list(p), level='mezz') for p in em_m] + [dict(at=list(p), level='deck') for p in em_d]
     # exit signs: above the two exits + directional at the corridor / mezz / deck stair heads
-    EX = [dict(at=[-1.85, 93.0], level='ffl', kind='ทางออก', dir='-'), dict(at=[-1.85, 111.33], level='ffl', kind='ทางออก', dir='-'),
-          dict(at=[9.6, 93.5], level='ffl', kind='ลูกศร', dir='ซ้าย'), dict(at=[6.0, 80.0], level='ffl', kind='ลูกศร', dir='ซ้าย'),
-          dict(at=[8.0, 112.0], level='ffl', kind='ลูกศร', dir='ซ้าย'), dict(at=[4.3, 97.0], level='mezz', kind='ลูกศร', dir='ลง'),
-          dict(at=[0.8, 73.0], level='deck', kind='ลูกศร', dir='ลง'), dict(at=[13.8, 103.5], level='ffl', kind='ลูกศร', dir='ซ้าย')]
+    EX = [dict(at=[-1.85, 94.6], level='ffl', kind='ทางออก', dir='-'), dict(at=[-1.85, 111.75], level='ffl', kind='ทางออก', dir='-'),
+          dict(at=[9.6, 93.5], level='ffl', kind='ลูกศร', dir='ไป D01', to=[9.6, 96.0]), dict(at=[6.0, 80.0], level='ffl', kind='ลูกศร', dir='ไป D01', to=[6.0, 94.6]),
+          dict(at=[8.0, 112.0], level='ffl', kind='ลูกศร', dir='ไป D02', to=[-1.85, 112.0]), dict(at=[4.3, 97.0], level='mezz', kind='ลูกศร', dir='ลง'),
+          dict(at=[0.8, 73.0], level='deck', kind='ลูกศร', dir='ลง'), dict(at=[13.8, 103.5], level='ffl', kind='ลูกศร', dir='ไป D11 → R10', to=[13.8, 100.0])]
     # extinguishers: 4 kg dry chemical (ABC) <= 45 m apart, >= 1 per floor, top <= 1.50 m (MR 39 ข้อ 3); CO2 5 lb outside the electrical room
     FE = [dict(at=[-1.6, 92.2], level='ffl', kind='ABC 4 กก.'), dict(at=[-1.6, 110.5], level='ffl', kind='ABC 4 กก.'),
           dict(at=[-1.6, 70.0], level='ffl', kind='ABC 4 กก.'), dict(at=[16.5, 78.0], level='ffl', kind='ABC 4 กก.'),
@@ -140,7 +148,9 @@ def run():
             for g in grp: g['ckt'] = len(circuits)
     # emergency / exit units: charged from the unswitched live of the nearest lighting circuit on the same level, so a local trip turns them on
     for e in EM + EX:
-        cand = [l for l in lights if l['level'] == e['level'] and l.get('ckt')] or [l for l in lights if l.get('ckt')]
+        inroom = [rid for rid, r in rooms.items() if r['level'] == e['level'] and Polygon(r['poly']).buffer(0.3).contains(Point(*e['at']))]
+        cand = [l for l in lights if l.get('ckt') and l['room'] in inroom and l['room'] != 'EXT'] or \
+               [l for l in lights if l['level'] == e['level'] and l.get('ckt') and l['room'] != 'EXT']      # never the exterior (photocell) circuit
         l = min(cand, key=lambda l: abs(l['at'][0] - e['at'][0]) + abs(l['at'][1] - e['at'][1]))
         c = circuits[l['ckt'] - 1]; c['kw'] = round(c['kw'] + (0.006 if e in EM else 0.003), 3); c['pts'].append(list(e['at'])); e['ckt'] = l['ckt']
         c['em'] = c.get('em', 0) + 1
@@ -156,7 +166,7 @@ def run():
     SNc = json.load(open(snp)) if os.path.exists(snp) else None
     for o in E['other_loads']:
         if o['id'] == 'PUMP' and SNc:
-            pu = SNc['pump']; o = dict(o, kw=pu['motor'], phase=3 if pu['motor'] >= 2.2 else 1, at=pu['at'], desc=f"ปั๊มน้ำดี {pu['motor']} kW x 2 สลับทำงาน (ทำงานครั้งละ 1 ตัว)")
+            pu = SNc['pump']; o = dict(o, kw=round(pu['motor'] / 0.85, 2), phase=3 if pu['motor'] >= 2.2 else 1, at=pu['at'], desc=f"ปั๊มน้ำดี {pu['motor']} kW x 2 สลับทำงาน ผ่านตู้ควบคุมปั๊ม PC-1 (ประสิทธิภาพมอเตอร์ 0.85)")
         if o['id'] == 'BLW' and SNc: o = dict(o, at=[SNc['septic']['at'][0], SNc['septic']['at'][1] + 1.6])
         add({'G': 'DB-G', 'L': 'DB-L', 'E': 'DB-E'}[o['owner']] if o['id'] not in ('CF',) else 'DB-E', o['desc'], o['kw'], o['phase'], o['owner'], 1, 'M', [o['at']], 4.0)
         loads.append(dict(o, ckt=len(circuits)))
@@ -173,6 +183,7 @@ def run():
         mn = 2.5 if c['kind'] in ('L', 'EM') else 4 if c['kind'] in ('R', 'M') else 4
         brk = 16 if c['kind'] in ('L', 'EM') else 20 if c['kind'] in ('R', 'M') else max(20, brk_for(I * 1.25, 630))
         c.update(I=round(I, 1), brk=brk, poles=3 if c['phase'] == 3 else 1)
+        c['rcd'] = 30 if (c['kind'] == 'R' or 'ถังบำบัด' in c['desc'] or 'EXT' in c['desc']) else 0   # outlets, outdoor loads: RCBO 30 mA
     # assign phases (balance) and group per DB
     dbs = {}
     for c in circuits: dbs.setdefault(c['db'], []).append(c)

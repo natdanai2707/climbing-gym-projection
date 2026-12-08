@@ -254,8 +254,8 @@ def cubicles(s, V, P=None):
         back = np.array(pts[0]) + u * 0.45            # wall line approx (fixture centre 0.45 from the wall)
         along = np.array([u[1], -u[0]]) if abs(u[0]) > 0.5 else np.array([1.0, 0])
         coords = [np.dot(np.array(p), along) for p in pts]
-        pitch = np.median(np.diff(coords)) if len(coords) > 1 else 0.925
-        edges = [coords[0] - pitch / 2] + [(a + b) / 2 for a, b in zip(coords[:-1], coords[1:])] + [coords[-1] + pitch / 2]
+        pitch = min(np.diff(coords)) if len(coords) > 1 else 0.925
+        edges = sorted({round(c + d, 3) for c in coords for d in (-pitch / 2, pitch / 2)})   # stall faces (a gap row for an encased column gets both faces)
         base = back - along * np.dot(back, along)
         for e in edges:
             a = base + along * e; b = a - u * depth
@@ -272,9 +272,24 @@ def stairs(s, V, P=None, level='ffl', labels=True):
         if 'centre' in st:
             c = st['centre']; r = st['r']
             V.circle(tuple(c), r, 'MED'); V.circle(tuple(c), 0.083, 'MED')
-            n = 16
-            for i in range(n):
-                a = 2 * math.pi * i / n; V.line((c[0] + 0.09 * math.cos(a), c[1] + 0.09 * math.sin(a)), (c[0] + r * math.cos(a), c[1] + r * math.sin(a)), 'XTHIN')
+            arms = [m for m in P['members'] if m['role'].startswith(f"spiral tread arm {st['id']} ")]
+            arms.sort(key=lambda m: m['p0'][2])
+            if arms:     # treads as built in the model (sweep, start and arrival), UP arrow along 0.6 r
+                for m in arms:
+                    d = np.subtract(m['p1'][:2], c); d = d / np.linalg.norm(d)
+                    V.line(tuple(np.add(c, d * 0.09)), tuple(np.add(c, d * r)), 'XTHIN')
+                a0 = math.atan2(arms[0]['p1'][1] - c[1], arms[0]['p1'][0] - c[0]); a1 = math.atan2(arms[-1]['p1'][1] - c[1], arms[-1]['p1'][0] - c[0])
+                sw = math.radians(st.get('sweep', 180)); dirn = 1 if ((a1 - a0) % (2 * math.pi)) < math.pi or sw > 2 * math.pi else -1
+                k = 24; ang = [a0 + dirn * min(sw, ((a1 - a0) * dirn) % (2 * math.pi) if sw <= 2 * math.pi else sw - 0.4) * i / k for i in range(k + 1)]
+                if sw > 2 * math.pi: ang = ang[-int(k * 2 * math.pi / sw):]   # multi-turn: draw the last turn only
+                pts = [(c[0] + 0.6 * r * math.cos(x), c[1] + 0.6 * r * math.sin(x)) for x in ang]
+                V.pline(pts, 'THIN'); tip = np.array(pts[-1]); back = np.array(pts[-3])
+                dv = (tip - back) / np.linalg.norm(tip - back); nv = np.array([-dv[1], dv[0]])
+                for sg in (-1, 1): V.line(tuple(tip), tuple(tip - dv * 0.30 + nv * sg * 0.15), 'THIN')
+                q = V.P((c[0] + 0.6 * r * math.cos(ang[0]), c[1] + 0.6 * r * math.sin(ang[0]))); s.circle(q, 0.6, 'THIN', fillc='#000')
+            else:
+                for i in range(16):
+                    a = 2 * math.pi * i / 16; V.line((c[0] + 0.09 * math.cos(a), c[1] + 0.09 * math.sin(a)), (c[0] + r * math.cos(a), c[1] + r * math.sin(a)), 'XTHIN')
             if labels:
                 q = V.P((c[0] + r + 0.5, c[1]))
                 s.text(q[0], q[1] - 1.0, st['id'], 2.0, ha='c', va='t', bold=True, kind='tag', mask=True); s.tag('stair', st['id'])

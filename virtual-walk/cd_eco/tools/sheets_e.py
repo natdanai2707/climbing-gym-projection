@@ -12,7 +12,7 @@ def code(c): return f"{c['db'].replace('DB-', '')}{c['no']}"
 def ckt_of(P, i): return P['E']['circuits'][i - 1]
 
 # ------------------------------------------------------------------ symbols
-def sym(s, q, t, r=1.4):
+def sym(s, q, t, r=1.4, d=None):
     x, y = q
     if t == 'HB': s.circle(q, r + 0.4, 'MED'); s.line((x - r, y - r), (x + r, y + r), 'THIN'); s.line((x - r, y + r), (x + r, y - r), 'THIN')
     elif t == 'PD': s.circle(q, r + 0.2, 'MED'); s.circle(q, 0.5, 'THIN', fillc='#000')
@@ -20,7 +20,11 @@ def sym(s, q, t, r=1.4):
     elif t == 'DLX': s.rect(x - r * 0.85, y - r * 0.85, 1.7 * r, 1.7 * r, 'MED'); s.circle(q, r * 0.6, 'THIN')
     elif t in ('RP', 'TR'): s.rect(x - r, y - 0.6, 2 * r, 1.2, 'MED')
     elif t == 'EM': s.rect(x - 1.6, y - 0.8, 3.2, 1.6, 'MED'); s.fill([(x - 1.6, y - 0.8), (x, y - 0.8), (x, y + 0.8), (x - 1.6, y + 0.8)], 0.0)
-    elif t == 'EX': s.rect(x - 2.0, y - 1.0, 4.0, 2.0, 'MED'); s.fill([(x - 1.4, y), (x + 0.2, y + 0.7), (x + 0.2, y - 0.7)], 0.0); s.line((x + 0.2, y), (x + 1.5, y), 'MED')
+    elif t == 'EX':
+        s.rect(x - 2.0, y - 1.0, 4.0, 2.0, 'MED'); u = np.array(d if d is not None else (-1.0, 0.0), float); u = u / max(np.linalg.norm(u), 1e-9); v = np.array([-u[1], u[0]])
+        if abs(u[0]) < 0.5: u, v = u * 0.6, v                      # vertical arrow: shorter inside the box
+        tip = np.array([x, y]) + u * 1.4; base = np.array([x, y]) - u * 0.2
+        s.fill([tuple(tip), tuple(base + v * 0.6), tuple(base - v * 0.6)], 0.0); s.line(tuple(base), tuple(np.array([x, y]) - u * 1.5), 'MED')
     elif t == 'FE': s.fill([(x, y + 1.8), (x - 1.5, y - 1.0), (x + 1.5, y - 1.0)], 0.0)
     elif t == 'OUT': s.circle(q, 1.1, 'MED'); s.line((x - 1.1, y), (x + 1.1, y), 'THIN')
     elif t == 'AC': s.rect(x - 1.8, y - 1.8, 3.6, 3.6, 'MED'); s.line((x - 1.8, y - 1.8), (x + 1.8, y + 1.8), 'THIN'); s.line((x - 1.8, y + 1.8), (x + 1.8, y - 1.8), 'THIN')
@@ -134,14 +138,14 @@ def e101(P):
 # ------------------------------------------------------------------ DB schedules
 def db_table(s, x, y, P, db):
     C = [c for c in P['E']['circuits'] if c['db'] == db]
-    rows = [[code(c), c['desc'], f"{c['kw']:.2f}", c.get('ph', '-') if c['poles'] == 1 else 'RST', f"{c['I']:.1f}", f"{c['brk']}/{c['poles']}P", f"{c['cable']}", f"{c['L']:.0f}", f"{c['vd']}", c['owner']] for c in C]
+    rows = [[code(c), c['desc'], f"{c['kw']:.2f}", c.get('ph', '-') if c['poles'] == 1 else 'RST', f"{c['I']:.1f}", f"{c['brk']}/{c['poles']}P" + (' RCBO' if c.get('rcd') else ''), f"{c['cable']}", f"{c['L']:.0f}", f"{c['vd']}", c['owner']] for c in C]
     s.text(x, y + 2, f"ตาราง {db}", 2.4, bold=True, kind='title')
-    return s.table(x, y - 2, [('วงจร', 14, 'c'), ('รายการ', 64, 'l'), ('kW', 12, 'c'), ('เฟส', 10, 'c'), ('I (A)', 12, 'c'), ('เบรกเกอร์', 18, 'c'), ('สาย ตร.มม.', 16, 'c'), ('ยาว ม.', 12, 'c'), ('VD %', 12, 'c'), ('งบ', 8, 'c')], rows, h=2.0, wrap=True)
+    return s.table(x, y - 2, [('วงจร', 14, 'c'), ('รายการ', 64, 'l'), ('kW', 12, 'c'), ('เฟส', 10, 'c'), ('I (A)', 12, 'c'), ('เบรกเกอร์', 22, 'c'), ('สาย ตร.มม.', 16, 'c'), ('ยาว ม.', 12, 'c'), ('VD %', 12, 'c'), ('งบ', 8, 'c')], rows, h=2.0, wrap=True)
 
 def e102(P):
     s = Sheet('E-102', 'ตารางตู้ไฟ DB-L', 'E', '-')
     yy = db_table(s, 26, 270, P, 'DB-L')
-    s.para(26, yy - 6, 'หมายเหตุ: เบรกเกอร์ย่อย MCB 6 kA / วงจรเต้ารับ RCBO 30 mA / ช่องว่างสำรองไม่น้อยกว่า 20 % ของจำนวนช่อง / สายวงจรรวมสายดินขนาดเท่าสายเฟสถึง 6 ตร.มม.', 300, 2.0, kind='note')
+    s.para(26, yy - 6, 'หมายเหตุ: เบรกเกอร์ย่อย MCB 10 kA (IEC 60898) / RCBO = กันไฟรั่ว 30 mA (เต้ารับทุกวงจร + โหลดภายนอก) / ปั๊มน้ำดีผ่านตู้ควบคุม PC-1 (สลับทำงาน ลูกลอยกันน้ำแห้ง overload) ติดผนังหลังอาคารข้างปั๊ม / ช่องว่างสำรองไม่น้อยกว่า 20 % ของจำนวนช่อง / สายวงจรรวมสายดินขนาดเท่าสายเฟสถึง 6 ตร.มม.', 300, 2.0, kind='note')
     s.notes['schedule'] = {'circuit': [code(c) for c in P['E']['circuits']]}
     return s
 
@@ -240,7 +244,7 @@ def e401(P):
     for k in ('EM', 'EX', 'FE'):
         for it in E[k]:
             if it['level'] != 'ffl': continue
-            q = V.P(tuple(it['at'])); sym(s, q, k); placed.append((q[0] - 2.2, q[1] - 2.2, q[0] + 2.2, q[1] + 2.2))
+            q = V.P(tuple(it['at'])); sym(s, q, k, d=tuple(np.subtract(V.P(tuple(it['to'])), q)) if 'to' in it else None); placed.append((q[0] - 2.2, q[1] - 2.2, q[0] + 2.2, q[1] + 2.2))
     for it in E['FE']:
         if it['kind'].startswith('CO2'): place(s, V.P(tuple(it['at'])), 'CO2', 2.0, placed, [(0, -4), (4.5, 0), (-4.5, 0), (0, 4)], bold=True, kind='tag')
     ckt_labels(s, V, P, [dict(it, room=None) for k in ('EM', 'EX') for it in E[k] if it['level'] == 'ffl'], placed)
@@ -263,7 +267,7 @@ def e402(P):
         placed = stair_boxes(V, P)
         for k in ('EM', 'EX', 'FE'):
             for it in E[k]:
-                if it['level'] == lvl: q = V.P(tuple(it['at'])); sym(s, q, k)
+                if it['level'] == lvl: q = V.P(tuple(it['at'])); sym(s, q, k, d=tuple(np.subtract(V.P(tuple(it['to'])), q)) if 'to' in it else None)
         ckt_labels(s, V, P, [dict(it, room=None) for k in ('EM', 'EX') for it in E[k] if it['level'] == lvl], placed)
         O = [o for o in E['outlets'] if o['level'] == lvl]
         for o in O: q = V.P(tuple(o['at'])); sym(s, q, 'OUT'); placed.append((q[0] - 1.5, q[1] - 1.5, q[0] + 1.5, q[1] + 1.5))

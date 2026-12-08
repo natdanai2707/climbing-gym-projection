@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461383.8131712964
+2461383.8289930555
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461383.8131712964
+2461383.8289930555
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{24DDA70D-E1E7-47A2-BF51-4AA225B8562C}
+{B7F2F385-988B-480A-A041-6CFCFAA60BCB}
   9
 $VERSIONGUID
   2
-{24DA162B-93DD-44E7-9C78-57A682D61B64}
+{95C48878-48FA-40D3-9831-A828972B1E0C}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -6249,7 +6249,7 @@ AcDbText
  40
 2.0
   1
-F1 ประตูห้องน้ำผู้พิการ บานเลื่อนกว้างสุทธิ 0.90 ม. / F2 เพิ่มห้องส้วมหญิง R11 14 ห้อง / F3 เพิ่มโถปัสสาวะ 2
+F1 ประตูห้องน้ำผู้พิการ บานเลื่อนกว้างสุทธิ 0.90 ม. / F2 เพิ่มห้องส้วมหญิง R11 13 ห้อง / F3 เพิ่มโถปัสสาวะ 2
   7
 SARABUN
  11
@@ -14033,7 +14033,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-08T19:30:58.745285+00:00
+1.4.5 @ 2026-12-08T19:53:45.784063+00:00
   0
 VISUALSTYLE
   5
@@ -20595,7 +20595,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-08T19:30:58.752558+00:00
+1.4.5 @ 2026-12-08T19:53:45.790956+00:00
   0
 ENDSEC
   0
