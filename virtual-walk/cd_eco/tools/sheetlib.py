@@ -205,7 +205,7 @@ class Sheet:
         if num:
             self.circle((x + 4, y + 2.4), 4.0, 'MED'); self.text(x + 4, y + 2.4, num, 2.6, ha='c', va='m', bold=True, kind='sym')
         self.line((x + (9 if num else 0), y), (x + w + 2, y), 'THICK')
-        self.text(x + (9 if num else 0), y - 1.2, f'มาตราส่วน {scale}', 2.0, va='t', kind='title')
+        self.text(x + (9 if num else 0), y - 1.2, 'ไม่ตามมาตราส่วน' if scale in ('-', 'ไม่ตามสเกล') else f'มาตราส่วน {scale}', 2.0, va='t', kind='title')
         self.group()
         return t
 

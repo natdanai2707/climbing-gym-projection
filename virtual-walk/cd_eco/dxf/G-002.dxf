@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461383.7813425926
+2461383.7819212964
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461383.7813425926
+2461383.7819212964
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{59F448E4-53D8-4DEA-BB28-481E51FC9C37}
+{2A7D5043-51FF-4411-8683-E144B329ED16}
   9
 $VERSIONGUID
   2
-{6427F7F9-279C-433A-BA72-72C3324246F3}
+{771150A2-D664-4F40-AA19-2821C7CC088E}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -6147,7 +6147,7 @@ AcDbText
  40
 2.2
   1
-4. แก้จากดีไซน์ (ขั้นต่ำตามกฎหมาย รายละเอียดใน ASSUMPTIONS.md)
+4. แก้จากดีไซน์ (ขั้นต่ำตามกฎหมาย)
   7
 SARABUN_B
  11
@@ -7719,7 +7719,7 @@ AcDbText
  40
 2.0
   1
-G-003 (A0.4)
+G-003
   7
 SARABUN
  11
@@ -9077,7 +9077,7 @@ AcDbText
  40
 2.0
   1
-ทิศเหนือ (ตามแกนโมเดล ดู A0.3)
+ทิศเหนือ (ตามแกนโมเดล ตรวจกับโฉนด)
   7
 SARABUN
  11
@@ -13965,7 +13965,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-08T18:45:08.005075+00:00
+1.4.5 @ 2026-12-08T18:45:58.226972+00:00
   0
 VISUALSTYLE
   5
@@ -20527,7 +20527,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-08T18:45:08.015539+00:00
+1.4.5 @ 2026-12-08T18:45:58.234061+00:00
   0
 ENDSEC
   0
