@@ -168,8 +168,8 @@ def f4(P):
                              ur=round(hl * max(sp, spf) ** 2 / 8 / phiMr, 3), n=2, length=round(Lr_, 2), kgm=3.6))
     out['items'].append(dict(id='GR1-I', what='ซี่ราว GR1-5 / GR1-F4 RB16 @ 110 มม. ยาว 0.96 ม.', sec='RB16', ur=0.0, n=math.ceil(Lr_ / 0.11), length=0.96, kgm=1.58, note='ไม่รับแรงออกแบบ (ช่องว่าง ≤ 100 มม.)'))
     hp = P['ur']['MISC_HP']
-    out['items'].append(dict(id='GR1-D', what='ราวกันตกลานต่อเพิ่ม แนว x -1.35 y 68.10-69.70 (หน้าผนังปีน CW3): เสา SHS50x50x3.2 2 ต้น (y 68.10 68.90) เหมือน MISC_HP ราวบน +7.40',
-                             sec=hp['sec'], ur=hp['ur'], n=2, length=1.24, note='เหมือน MISC_HP ในโมเดล ระยะเสา ≤ 1.20: ' + (hp['checks'][0][2] if hp.get('checks') else '')))
+    out['items'].append(dict(id='GR1-D', what='ราวกันตกลานต่อเพิ่ม แนว x -1.35 y 68.10-69.70 (หน้าผนังปีน CW3) + ขอบ x 12.20 y 68.10-70.50 หลัง CW3: เสา SHS50x50x3.2 @ ≤ 1.20 รวม 5 ต้น เหมือน MISC_HP ราวบน +7.40',
+                             sec=hp['sec'], ur=hp['ur'], n=5, length=1.24, note='เหมือน MISC_HP ในโมเดล ระยะเสา ≤ 1.20: ' + (hp['checks'][0][2] if hp.get('checks') else '')))
     # connections of the F4 addition + added guards (not in the model connections.json): AISC 360-16 J3 / J2, bolts 8.8 threads included
     def vb(d): return 0.75 * 0.45 * 800 * math.pi * d * d / 4 / 1000           # φRnv per bolt, single shear, kN
     def wld(L_mm, a_mm=6, n=2): return 0.75 * 0.6 * 490 * 0.707 * a_mm * L_mm * n / 1000
