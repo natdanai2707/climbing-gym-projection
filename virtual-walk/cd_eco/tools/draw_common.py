@@ -28,7 +28,7 @@ def grids(s, V, xr=(XF - 1.2, XR + 0.4), yr=(Y0 - 1.0, Y1 + 1.0), bubbles=('top'
         for end, p in (('top', a), ('bottom', b)):
             if end in bubbles:
                 c = (p[0], p[1] + bubble_r if end == 'top' else p[1] - bubble_r)
-                s.circle(c, bubble_r, 'MED'); s.text(c[0], c[1], k, 2.5, ha='c', va='m', bold=True, kind='grid')
+                s.group('gb'); s.top = True; s.circle(c, bubble_r, 'MED', fillc='#fff'); s.text(c[0], c[1], k, 2.5, ha='c', va='m', bold=True, kind='grid'); s.group(); s.top = False
                 s.tag('grid', k)
     for k, x in gx.items():
         a = V.P((x, yr[0])); b = V.P((x, yr[1]))
@@ -36,20 +36,20 @@ def grids(s, V, xr=(XF - 1.2, XR + 0.4), yr=(Y0 - 1.0, Y1 + 1.0), bubbles=('top'
         for end, p in (('left', a), ('right', b)):
             if end in bubbles:
                 c = (p[0] - bubble_r if end == 'left' else p[0] + bubble_r, p[1])
-                s.circle(c, bubble_r, 'MED'); s.text(c[0], c[1], k, 2.5, ha='c', va='m', bold=True, kind='grid')
+                s.group('gb'); s.top = True; s.circle(c, bubble_r, 'MED', fillc='#fff'); s.text(c[0], c[1], k, 2.5, ha='c', va='m', bold=True, kind='grid'); s.group(); s.top = False
                 s.tag('grid', k)
 
-def grid_dims(s, V, off_top=14.0, off_left=12.0, x_at=None):
+def grid_dims(s, V, off_top=3.0, off_left=3.0, x_at=None):
     """Grid dimension chains: along y (top) and along x (left)."""
     P = proj.load(); gy = P['gy']; gx = P['gx']
-    xs = x_at if x_at is not None else XF - 1.2
+    xs = x_at if x_at is not None else XF - 1.2 - 7.0 / V.k
     ks = list(gy.keys())
     ys = [gy[k] for k in ks]
     for a, b in zip(ys[:-1], ys[1:]):
         s.dim(V.P((xs, a)), V.P((xs, b)), off_top, value=b - a, chain='gridY', h=2.0)
     s.dim(V.P((xs, ys[0])), V.P((xs, ys[-1])), off_top + 6, value=ys[-1] - ys[0], chain='gridY_total', h=2.0)
     # x: A - B
-    yl = Y0 - 1.0
+    yl = Y0 - 1.0 - 7.0 / V.k
     s.dim(V.P((gx['A'], yl)), V.P((gx['B'], yl)), -off_left, value=gx['B'] - gx['A'], chain='gridX', h=2.0)
 
 def _rect_member(m, sec):
@@ -115,7 +115,7 @@ def walls(s, V, P=None, which=None, tag_types=True):
         if w['type'].startswith('G'):
             V.line(w['a'], w['b'], 'XTHIN')
 
-def doors(s, V, P=None, tags=True, tag_h=2.0, tag_r=2.4):
+def doors(s, V, P=None, tags=True, tag_h=2.0, tag_r=2.9):
     P = P or proj.load()
     for o in P['openings']:
         w = [w for w in P['walls'] if w['id'] == o['wall']][0]
@@ -137,8 +137,8 @@ def doors(s, V, P=None, tags=True, tag_h=2.0, tag_r=2.4):
         if tags:
             tp = c + n * (-sg) * (0.9 if o['w'] < 1.2 else 1.2)
             q = V.P(tuple(tp))
-            s.rect(q[0] - tag_r, q[1] - tag_r * 0.62, 2 * tag_r, 2 * tag_r * 0.62, 'TAG')
-            s.text(q[0], q[1], o['tag'], 1.8, ha='c', va='m', kind='tag')
+            s.group('dt'); s.rect(q[0] - tag_r, q[1] - tag_r * 0.62, 2 * tag_r, 2 * tag_r * 0.62, 'TAG')
+            s.text(q[0], q[1], o['tag'], 2.0, ha='c', va='m', kind='tag', mask=True); s.group()
             s.tag('door', o['tag'])
 
 def _swing(s, V, hinge, closed_tip, open_tip):
@@ -163,7 +163,7 @@ def room_labels(s, V, level, P=None, h=2.2, show_area=True, codes_only=False):
     P = P or proj.load()
     for r in P['rooms']:
         if r['level'] != level: continue
-        c = proj.centroid(r['poly']); q = V.P(c)
+        c = tuple(r['lab']) if 'lab' in r else proj.centroid(r['poly']); q = V.P(c)
         a = proj.poly_area(r['poly'])
         xs = [V.P(p)[0] for p in r['poly']]; ys = [V.P(p)[1] for p in r['poly']]
         wmax = (max(xs) - min(xs)) - 2; hmax = (max(ys) - min(ys)) - 2
@@ -176,10 +176,10 @@ def room_labels(s, V, level, P=None, h=2.2, show_area=True, codes_only=False):
         s.tag('room', r['id'])
 
 def level_mark(s, p, txt, h=2.0, left=False):
-    x, y = p
+    x, y = p; s.group('lv')
     s.pline([(x - 1.4, y + 1.4), (x, y), (x + 1.4, y + 1.4)], 'MED', True); s.line((x - 1.4, y + 1.4), (x + 1.4, y + 1.4), 'MED')
     s.fill([(x - 1.4, y + 1.4), (x, y), (x, y + 1.4)], 0.0)
-    s.text(x + (-2.0 if left else 2.0), y + 0.4, txt, h, ha='r' if left else 'l', va='b', kind='level')
+    s.text(x + (-2.0 if left else 2.0), y + 0.4, txt, h, ha='r' if left else 'l', va='b', kind='level', mask=True); s.group()
 
 def fmt_lv(z): return f'+{z:.2f}' if z >= 0 else f'{z:.2f}'
 
@@ -193,3 +193,149 @@ def section_profile(axis, val, z_lo=-0.3, z_hi=17.5):
         if a * b > 0 and min(abs(a), abs(b)) > 0.15: continue
         out.append(m)
     return out
+
+# ------------------------------------------------------------------ fixtures, stairs, site, tenant
+def _wall_lines(P):
+    L = [(np.array(w['a'], float), np.array(w['b'], float)) for w in P['walls'] if not w['type'].startswith('G')]
+    L += [(np.array([16.81, Y0]), np.array([16.81, Y1])), (np.array([XF, 68.10]), np.array([XR, 68.10])), (np.array([XF, 117.08]), np.array([XR, 117.08]))]
+    return L
+
+def _face(P, p):
+    """unit vector from the fixture toward the nearest wall (fixture back side)."""
+    p = np.array(p, float); best = None
+    for a, b in _wall_lines(P):
+        d = b - a; t = np.clip(np.dot(p - a, d) / np.dot(d, d), 0, 1); q = a + d * t; dist = np.linalg.norm(p - q)
+        if best is None or dist < best[0]: best = (dist, q)
+    v = best[1] - p; n = np.linalg.norm(v)
+    if n < 1e-6: return np.array([1.0, 0])
+    v = v / n
+    return np.array([round(v[0]), round(v[1])]) if abs(v[0]) > 0.9 or abs(v[1]) > 0.9 else v
+
+def fixtures(s, V, P=None, tags=False):
+    P = P or proj.load(); F = P['sanitary_fixtures']
+    def rect(c, u, w, d, back=0.0, lay='THIN'):
+        n = np.array([-u[1], u[0]]); c = np.array(c) + u * back
+        pts = [c + n * w / 2, c + n * w / 2 + u * d, c - n * w / 2 + u * d, c - n * w / 2]
+        V.pline([tuple(q) for q in pts], lay, True)
+    for grp in ('men', 'women', 'acc', 'women_annex'):
+        for p in F['WC'][grp]:
+            u = _face(P, p); c = np.array(p)
+            rect(c + u * 0.12, u, 0.42, 0.20, lay='THIN')            # tank
+            V.circle(tuple(c - u * 0.08), 0.20, 'THIN')               # bowl
+    for grp in ('men', 'men_add'):
+        for p in F['UR'][grp]:
+            u = _face(P, p); rect(np.array(p) - u * 0.05, u, 0.36, 0.22, lay='THIN')
+    for grp in ('men', 'women', 'women_add', 'acc'):
+        for p in F['LAV'][grp]:
+            u = _face(P, p); c = np.array(p); rect(c - u * 0.10, u, 0.48, 0.38, lay='THIN'); V.circle(tuple(c - u * 0.0), 0.12, 'XTHIN')
+    for grp in ('men', 'women'):
+        for p in F['SH'][grp]:
+            c = np.array(p); h = 0.42
+            V.pline([(c[0] - h, c[1] - h), (c[0] + h, c[1] - h), (c[0] + h, c[1] + h), (c[0] - h, c[1] + h)], 'THIN', True)
+            V.line((c[0] - h, c[1] - h), (c[0] + h, c[1] + h), 'XTHIN'); V.line((c[0] - h, c[1] + h), (c[0] + h, c[1] - h), 'XTHIN')
+    for p in F['MS']['maid']:
+        c = np.array(p); V.pline([(c[0] - 0.25, c[1] - 0.25), (c[0] + 0.25, c[1] - 0.25), (c[0] + 0.25, c[1] + 0.25), (c[0] - 0.25, c[1] + 0.25)], 'THIN', True)
+
+def cubicles(s, V, P=None):
+    """Toilet cubicle partitions (HPL 1.80 high on legs): between WCs of each row + front line with door gaps."""
+    P = P or proj.load(); F = P['sanitary_fixtures']
+    rows = {}
+    for grp in ('men', 'women'):
+        pts = sorted(F['WC'][grp]); rows[grp] = pts
+    ann = F['WC']['women_annex']; rows['annex_a'] = sorted([p for p in ann if p[0] > 15]); rows['annex_b'] = sorted([p for p in ann if p[0] < 15])
+    for k, pts in rows.items():
+        u = _face(P, pts[0]); depth = 1.50
+        back = np.array(pts[0]) + u * 0.45            # wall line approx (fixture centre 0.45 from the wall)
+        along = np.array([u[1], -u[0]]) if abs(u[0]) > 0.5 else np.array([1.0, 0])
+        coords = [np.dot(np.array(p), along) for p in pts]
+        pitch = np.median(np.diff(coords)) if len(coords) > 1 else 0.925
+        edges = [coords[0] - pitch / 2] + [(a + b) / 2 for a, b in zip(coords[:-1], coords[1:])] + [coords[-1] + pitch / 2]
+        base = back - along * np.dot(back, along)
+        for e in edges:
+            a = base + along * e; b = a - u * depth
+            V.line(tuple(a), tuple(b), 'MED')
+        for c in coords:          # front panel with a 0.60 door (swing in)
+            a = base + along * (c - pitch / 2) - u * depth; b = base + along * (c + pitch / 2) - u * depth
+            d0 = base + along * (c - 0.30) - u * depth; d1 = base + along * (c + 0.30) - u * depth
+            V.line(tuple(a), tuple(d0), 'MED'); V.line(tuple(d1), tuple(b), 'MED')
+            V.line(tuple(d0), tuple(d0 + u * 0.60), 'XTHIN')
+
+def stairs(s, V, P=None, level='ffl', labels=True):
+    P = P or proj.load()
+    for st in P['stairs']:
+        if 'centre' in st:
+            c = st['centre']; r = st['r']
+            V.circle(tuple(c), r, 'MED'); V.circle(tuple(c), 0.083, 'MED')
+            n = 16
+            for i in range(n):
+                a = 2 * math.pi * i / n; V.line((c[0] + 0.09 * math.cos(a), c[1] + 0.09 * math.sin(a)), (c[0] + r * math.cos(a), c[1] + r * math.sin(a)), 'XTHIN')
+            if labels:
+                q = V.P((c[0] + r + 0.5, c[1]))
+                s.text(q[0], q[1] - 1.0, st['id'], 2.0, ha='c', va='t', bold=True, kind='tag', mask=True); s.tag('stair', st['id'])
+        else:
+            x0, y0, x1, y1 = st['box']
+            V.pline([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], 'MED', True)
+            if 'risers' in st:
+                n = st['risers']; w = (x1 - x0) / n
+                for i in range(1, n): V.line((x0 + i * w, y0), (x0 + i * w, y1), 'THIN')
+                V.line(((x0 + x1) / 2, (y0 + y1) / 2), (x1 - 0.15, (y0 + y1) / 2), 'THIN')
+            else:
+                V.line(((x0 + x1) / 2, y0 + 0.3), ((x0 + x1) / 2, y1 - 0.3), 'THIN')
+                for sg in (-1, 1): V.line(((x0 + x1) / 2, y1 - 0.3), ((x0 + x1) / 2 + sg * 0.25, y1 - 0.75), 'THIN')
+            if labels:
+                q = V.P(((x0 + x1) / 2, (y0 + y1) / 2))
+                s.text(q[0], q[1] + (4.0 if 'slope' in st else 0), st['id'], 2.0, ha='c', va='m', bold=True, kind='tag', mask=True); s.tag('stair', st['id'])
+
+def site_front(s, V, P=None, labels=True):
+    P = P or proj.load(); S = P['site']
+    w = S['walkway']['box']; V.pline([(w[0], w[1]), (w[2], w[1]), (w[2], w[3]), (w[0], w[3])], 'THIN', True)
+    for b in S['planters']:
+        V.pline([(b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])], 'THIN', True)
+        V.line((b[0], b[1]), (b[2], b[3]), 'XTHIN')
+    c = S['court']['box']; V.pline([(c[0], c[1]), (c[2], c[1]), (c[2], c[3]), (c[0], c[3])], 'THIN', True)
+    V.circle(tuple(S['court']['tree']), 1.2, 'THIN'); V.circle(tuple(S['court']['tree']), 0.15, 'THIN')
+
+def tenant(s, V, P=None, level='ffl'):
+    P = P or proj.load(); T = P['tenant']
+    for cw in T['climbing_walls']:
+        if level == 'ffl' and cw['z'][0] > 2: continue
+        V.line(tuple(cw['a']), tuple(cw['b']), 'BYOWNER')
+    b = T['counter']['box']
+    if level == 'ffl': V.pline([(b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])], 'BYOWNER', True)
+
+def mezz_outline(s, V, P=None, lay='HIDDEN'):
+    P = P or proj.load()
+    for rid in ('R21', 'R31'):
+        r = proj.room(P, rid); V.pline([tuple(p) for p in r['poly']], lay, True)
+
+def plan_base(s, V, level='ffl', P=None, rooms=True, doors_tags=True, light=False):
+    """Architectural base used by every discipline plan. light=True: thin, no fills (background for E / SN / S)."""
+    P = P or proj.load()
+    grids(s, V)
+    if level == 'ffl':
+        envelope(s, V); walls(s, V, P); doors(s, V, P, tags=doors_tags)
+        fixtures(s, V, P); cubicles(s, V, P); stairs(s, V, P, labels=rooms); site_front(s, V, P)
+        columns(s, V, z=1.5)
+        if rooms: room_labels(s, V, 'ffl', P)
+    else:
+        envelope(s, V)
+        columns(s, V, z=4.0 if level == 'mezz' else 6.0)
+        r = proj.room(P, 'R21' if level == 'mezz' else 'R31'); V.pline([tuple(p) for p in r['poly']], 'THICK', True)
+        stairs(s, V, P, labels=rooms)
+        if rooms: room_labels(s, V, level, P)
+
+def elev_marks(s, V):
+    """Elevation reference marks: circle + solid pointer toward the face viewed."""
+    marks = (('E1', (-9.4, 64.3), (1, 0), 'A-201'), ('E2', (18.9, 64.3), (-1, 0), 'A-201'), ('E3', (1.0, 63.0), (0, 1), 'A-202'), ('E4', (10.0, 122.4), (0, -1), 'A-202'))
+    for lab, p, d, sh in marks:
+        q = V.P(p); t = V.P((p[0] + d[0], p[1] + d[1])); u = np.array(t) - np.array(q); u = u / np.linalg.norm(u); n = np.array([-u[1], u[0]])
+        c = np.array(q); tip = c + u * 6.6; s.group('em'); s.top = True
+        s.fill([tuple(tip), tuple(c + n * 3.0 + u * 1.2), tuple(c - n * 3.0 + u * 1.2)], 0.0)
+        s.circle(q, 4.4, 'MED', fillc='#fff'); s.line((q[0] - 4.4, q[1]), (q[0] + 4.4, q[1]), 'THIN')
+        s.text(q[0], q[1] + 0.5, lab, 2.0, ha='c', va='b', bold=True, kind='sym'); s.text(q[0], q[1] - 0.5, sh, 2.0, ha='c', va='t', kind='sym')
+        s.group(); s.top = False; s.ref(sh, 'elevation ' + lab)
+
+def x_chain(s, V, y, xs, off=0.0, chain='xchain'):
+    for a, b in zip(xs[:-1], xs[1:]):
+        s.dim(V.P((a, y)), V.P((b, y)), off, value=b - a, chain=chain, h=2.0)
+    s.dim(V.P((xs[0], y)), V.P((xs[-1], y)), off + (6 if off >= 0 else -6), value=xs[-1] - xs[0], chain=chain + '_total', h=2.0)

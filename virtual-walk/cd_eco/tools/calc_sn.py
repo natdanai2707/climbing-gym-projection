@@ -79,9 +79,9 @@ def run():
     # rainwater: 4 roof faces, eaves at A (front, behind the parapet: box gutter) and B (rear eave gutter)
     i = S['rain']['intensity_mm_h']; gx = P['gx']; gy = P['gy']; rx = P['grid']['ridge_x']
     faces = [('หลังคาสูง ด้านหน้า (box gutter หลัง parapet แนว A)', gy['4'] - P['grid']['envelope']['y0'], rx - P['grid']['envelope']['x0']),
-             ('หลังคาสูง ด้านหลัง (รางน้ำชายคาแนว B)', gy['4'] - P['grid']['envelope']['y0'], P['grid']['envelope']['x1'] - rx),
+             ('หลังคาสูง ด้านหลัง (box gutter หลัง parapet แนว B)', gy['4'] - P['grid']['envelope']['y0'], P['grid']['envelope']['x1'] - rx),
              ('หลังคาต่ำ ด้านหน้า (box gutter หลัง parapet แนว A)', P['grid']['envelope']['y1'] - gy['4'], rx - P['grid']['envelope']['x0']),
-             ('หลังคาต่ำ ด้านหลัง (รางน้ำชายคาแนว B)', P['grid']['envelope']['y1'] - gy['4'], P['grid']['envelope']['x1'] - rx)]
+             ('หลังคาต่ำ ด้านหลัง (box gutter หลัง parapet แนว B)', P['grid']['envelope']['y1'] - gy['4'], P['grid']['envelope']['x1'] - rx)]
     rain = []
     for name, Lg, w in faces:
         A = Lg * w; Q = i / 1000 * A / 3600 * 1000
@@ -89,7 +89,11 @@ def run():
         qseg = Q / ndp
         # gutter 300 x 150 steel box: Manning n 0.012, flowing at 0.10 m depth, slope 1:200 -> capacity
         b, h, n, s = 0.30, 0.10, 0.012, S['rain']['gutter_slope']; Ar = b * h; R = Ar / (b + 2 * h); cap = Ar * R ** (2 / 3) * s ** 0.5 / n * 1000
-        rain.append(dict(face=name, A=round(A, 1), Q=round(Q, 2), dp=ndp, dp_nom=100, q_dp=round(qseg, 2), gutter='รางเหล็กอาบสังกะสี 0.8 มม. 300 x 150 มม. ลาด 1:200',
+        side = 'A' if 'แนว A' in name else 'B'; ys = [v for k, v in gy.items() if (float(v) <= gy['4'] + 0.01) == ('สูง' in name)]
+        if 'ต่ำ' in name: ys = [v for k, v in gy.items() if float(v) >= gy['4'] + 0.01]
+        pick = [ys[round(i * (len(ys) - 1) / max(ndp - 1, 1))] for i in range(ndp)]
+        dps = [[gx[side] + (-0.45 if side == 'A' else 0.45), y] for y in pick]
+        rain.append(dict(dps=dps, side=side, face=name, A=round(A, 1), Q=round(Q, 2), dp=ndp, dp_nom=100, q_dp=round(qseg, 2), gutter='รางเหล็กอาบสังกะสี 0.8 มม. 300 x 150 มม. ลาด 1:200',
                          cap=round(cap, 2), ur=round(max(qseg / 6.0, qseg / 2 / cap * 2), 3)))
     # open U-channel around the sides and rear (cheaper than a 150 mm pipe ring, which is too small): Manning n 0.013, 1:300, 0.25 m water depth
     b, h, n, s_ = 0.30, 0.25, 0.013, 1 / 300; Ar = b * h; R = Ar / (b + 2 * h); cap = Ar * R ** (2 / 3) * s_ ** 0.5 / n * 1000

@@ -65,10 +65,17 @@ class Sheet:
     def __init__(self, no, title, disc, scale='ตามระบุ', title_en=''):
         self.no, self.title, self.disc, self.scale, self.title_en = no, title, disc, scale, title_en
         self.items, self.refs, self.tags, self.dims, self.views, self.notes = [], [], [], [], [], {}
-        self.uid = 0
+        self.uid = 0; self.grp = None; self.top = False
 
     # primitives
-    def _add(self, it): self.uid += 1; it['id'] = self.uid; self.items.append(it); return it
+    def _add(self, it):
+        self.uid += 1; it['id'] = self.uid
+        if self.grp is not None and 'grp' not in it: it['grp'] = self.grp
+        if self.top: it['top'] = 1
+        self.items.append(it); return it
+    def group(self, name=None):
+        """Start (name) or end (None) a symbol group: texts never count as 'over a line' of their own group."""
+        self.grp = name if name is None else f'{name}#{self.uid}'
     def line(self, a, b, lay='THIN', **kw): return self._add(dict(t='line', p=[list(a), list(b)], lay=lay, **kw))
     def pline(self, pts, lay='THIN', closed=False, **kw): return self._add(dict(t='pline', p=[list(p) for p in pts], lay=lay, closed=closed, **kw))
     def rect(self, x, y, w, h, lay='THIN', **kw): return self.pline([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], lay, True, **kw)
@@ -123,37 +130,45 @@ class Sheet:
         """Cut line a->b with circled labels at both ends; arrow heads drawn as short ticks to the viewing side."""
         self.line(a, b, 'CENTER')
         for p in (a, b):
-            self.circle(p, 3.6, 'MED'); self.line((p[0] - 3.6, p[1]), (p[0] + 3.6, p[1]), 'THIN')
-            self.text(p[0], p[1] + 0.6, label, h, ha='c', va='b', bold=True, kind='sym')
-            self.text(p[0], p[1] - 0.6, sheet_no, 1.8 if len(sheet_no) < 6 else 1.6, ha='c', va='t', kind='sym')
+            self.group('sec'); self.top = True
+            self.circle(p, 4.4, 'MED', fillc='#fff'); self.line((p[0] - 4.4, p[1]), (p[0] + 4.4, p[1]), 'THIN')
+            self.text(p[0], p[1] + 0.5, label, h, ha='c', va='b', bold=True, kind='sym')
+            self.text(p[0], p[1] - 0.5, sheet_no, 2.0, ha='c', va='t', kind='sym')
+            self.group(); self.top = False
         self.ref(sheet_no, 'section ' + label)
 
-    def callout(self, p, label, sheet_no, r=4.2):
-        self.circle(p, r, 'MED'); self.line((p[0] - r, p[1]), (p[0] + r, p[1]), 'THIN')
-        self.text(p[0], p[1] + 0.6, label, 2.2, ha='c', va='b', bold=True, kind='sym')
-        self.text(p[0], p[1] - 0.6, sheet_no, 1.8 if len(sheet_no) < 6 else 1.6, ha='c', va='t', kind='sym')
+    def callout(self, p, label, sheet_no, r=4.6):
+        self.group('call'); self.top = True
+        self.circle(p, r, 'MED', fillc='#fff'); self.line((p[0] - r, p[1]), (p[0] + r, p[1]), 'THIN')
+        self.text(p[0], p[1] + 0.5, label, 2.2, ha='c', va='b', bold=True, kind='sym')
+        self.text(p[0], p[1] - 0.5, sheet_no, 2.0, ha='c', va='t', kind='sym')
+        self.group(); self.top = False
         self.ref(sheet_no, 'detail ' + label)
 
     def view_title(self, x, y, title, scale, num=None, ref_sheet=None, h=3.0):
         """Underlined view title at (x, y) = left end of the underline."""
+        self.group('vt')
         t = self.text(x + (9 if num else 0), y + 1.0, title, h, bold=True, kind='title')
         w = t['bbox'][2] - x
         if num:
             self.circle((x + 4, y + 2.4), 4.0, 'MED'); self.text(x + 4, y + 2.4, num, 2.6, ha='c', va='m', bold=True, kind='sym')
         self.line((x + (9 if num else 0), y), (x + w + 2, y), 'THICK')
         self.text(x + (9 if num else 0), y - 1.2, f'มาตราส่วน {scale}', 2.0, va='t', kind='title')
+        self.group()
         return t
 
     def north(self, x, y, ang=0.0, r=7.0):
         """North arrow; ang = paper angle of north in degrees (0 = up, -90 = right)."""
+        self.group('north')
         a = math.radians(90 + ang)
         tip = (x + r * math.cos(a), y + r * math.sin(a)); l = (x + 0.45 * r * math.cos(a + 2.5), y + 0.45 * r * math.sin(a + 2.5))
         rr = (x + 0.45 * r * math.cos(a - 2.5), y + 0.45 * r * math.sin(a - 2.5))
         self.circle((x, y), r, 'THIN'); self.fill([tip, l, (x, y)], 0.0); self.pline([tip, rr, (x, y)], 'MED', True)
         self.text(x + (r + 2.5) * math.cos(a), y + (r + 2.5) * math.sin(a), 'N', 2.5, ha='c', va='m', bold=True, kind='sym')
+        self.group()
 
     def scale_bar(self, x, y, scale, length_m=None, h=2.0):
-        k = 1000.0 / scale
+        self.group('sbar'); k = 1000.0 / scale
         if length_m is None: length_m = {20: 2, 25: 2, 50: 5, 100: 10, 150: 10, 200: 20, 250: 20, 300: 30, 400: 40, 500: 50}.get(scale, 10)
         n = 5 if length_m in (5, 10) else 4; st = length_m / n
         for i in range(n):
@@ -161,11 +176,12 @@ class Sheet:
             if i % 2 == 0: self.fill([(x + i * st * k, y), (x + (i + 1) * st * k, y), (x + (i + 1) * st * k, y + 1.2), (x + i * st * k, y + 1.2)], 0.0)
         for i in (0, n):
             self.text(x + i * st * k, y - 0.8, f'{i * st:g}', h, ha='c', va='t', kind='scale')
-        self.text(x + n * st * k + 2.5, y - 0.8, 'ม.', h, va='t', kind='scale')
+        self.text(x + n * st * k + 2.5, y - 0.8, 'ม.', h, va='t', kind='scale'); self.group()
 
     def dim(self, a, b, off, txt=None, h=2.0, value=None, chain=None, tick=1.2):
         """Linear dimension between paper points a, b (horizontal or vertical), offset off mm (perpendicular, signed).
         value: real length (m) written, chain: name to group sub-dims for the sum check."""
+        self.group('dim')
         ax = 'h' if abs(a[1] - b[1]) < 1e-6 or abs(a[0] - b[0]) > abs(a[1] - b[1]) else 'v'
         if ax == 'h':
             y = a[1] + off if abs(a[1] - b[1]) < 1e-6 else (max(a[1], b[1]) + off if off > 0 else min(a[1], b[1]) + off)
@@ -183,8 +199,13 @@ class Sheet:
         mid = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
         t = None
         if s:
+            tw = text_size(s, h)[0]; L = abs(q[0] - p[0]) if ax == 'h' else abs(q[1] - p[1])
+            if tw + 1.0 > L:      # does not fit: put it past the far end
+                if ax == 'h': mid = (max(p[0], q[0]) + tw / 2 + 1.2, mid[1])
+                else: mid = (mid[0], max(p[1], q[1]) + tw / 2 + 1.2)
             if ax == 'h': t = self.text(mid[0], mid[1] + 0.5, s, h, ha='c', va='b', kind='dim')
             else: t = self.text(mid[0] - 0.5, mid[1], s, h, ha='c', va='b', rot=90, kind='dim')
+        self.group()
         self.dims.append(dict(value=value, chain=chain, txt=s, a=list(a), b=list(b)))
         return t
 
@@ -238,8 +259,8 @@ class Sheet:
         for i, ln in enumerate(P['project']['address_lines']): self.text(tx + 2, y - 11.8 - i * 3.6, ln, 2.0, va='m', kind='tb')
         y -= 12.8 + 3.6 * len(P['project']['address_lines']); hl(y)
         self.text(tx + 2, y - 3.2, 'เจ้าของโครงการ', 2.0, va='m', kind='tb')
-        self.text(tx + 2, y - 7.0, P['project']['owner'], 2.2, va='m', kind='tb')
-        y -= 10; hl(y)
+        self.text(tx + 2, y - 7.8, P['project']['owner'], 2.2, va='m', kind='tb')
+        y -= 11; hl(y)
         # status
         self.fill([(tx, y), (x1, y), (x1, y - 10), (tx, y - 10)], 0.0)
         self.text(tx + tw / 2, y - 5.0, 'FOR CONSTRUCTION', 3.6, bold=True, ha='c', va='m', lay='TB', kind='status')
@@ -285,7 +306,7 @@ class Sheet:
         self.text(tx + 2, y - 12.2, 'REV', 2.0, va='m', kind='tb'); self.text(x1 - 2, y - 12.2, revs[-1]['rev'], 2.0, ha='r', va='m', kind='tb')
         y -= 15; hl(y)
         self.text(tx + 2, y - 2.6, 'แผ่นที่', 2.0, va='m', kind='tb')
-        self.text(tx + tw / 2, y - 10.0, self.no, 7.0, bold=True, ha='c', va='m', kind='sheetno')
+        self.text(tx + tw / 2, y - 8.2, self.no, 7.0, bold=True, ha='c', va='m', kind='sheetno')
         self.text(x1 - 2, y0 + 2.0, f'{self._idx} / {self._tot}' if hasattr(self, '_idx') else '', 2.0, ha='r', va='b', kind='tb')
 
     # ---------- output ----------
@@ -335,7 +356,7 @@ def to_svg(sheet):
     body = []
     # fills first, then lines, then masked texts, then texts
     order = {'fill': 0, 'pline': 1, 'circle': 1, 'line': 1, 'text': 3}
-    for it in sorted(sheet.items, key=lambda i: (order.get(i['t'], 2), i['id'])):
+    for it in sorted(sheet.items, key=lambda i: (i.get('top', 0), order.get(i['t'], 2), i['id'])):
         body.append(_svg_item(it))
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}mm" height="{H}mm" viewBox="0 0 {W} {H}" '
             f'font-family="Sarabun">' + '\n'.join(body) + '</svg>')
