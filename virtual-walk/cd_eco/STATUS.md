@@ -8,8 +8,8 @@
 | 1 ตรวจ input | เสร็จ | build_eco.py rebuild ได้ geo.json + geo.bin byte-identical (BIN_MATCH, JSON_MATCH); grid y 67.75..117.25, x -4.84 / 16.86 ตรง; structure/out_eco มีผล lean แล้ว (ur max 0.949, 54.9 t) ไม่ต้องรัน brief ขั้น 3-5 |
 | 2 ข้อมูลกลาง project.yaml | เสร็จ | data/project.yaml + tools/proj.py |
 | 3 คำนวณ E / SN / สรุป S | เสร็จ | calc/S_calc, E_calc, SN_calc (.json + .md) |
-| 4 สร้างแผ่นแบบ | เสร็จ | 52 แผ่น G3 A17 S16 E10 SN6, check_all 0 |
-| 5 check_all + review loop | กำลังทำ | รอบ 1 เสร็จ: 27 รายการ แก้ 25 ไม่ใช่ปัญหา 2 (ISSUES.md) / รอบ 2 กำลังตรวจ |
+| 4 สร้างแผ่นแบบ | เสร็จ | 53 แผ่น, check_all 0 |
+| 5 check_all + review loop | กำลังทำ | รอบ 1: 27 ข้อ / รอบ 2: 72 ข้อ / รอบ 3: 66 ข้อ แก้แล้วเกือบทั้งหมด BLOCKED 1 (SP1 ลูกตั้ง) / รอบ 4 กำลังตรวจ / รอบสะอาดติดกัน 0 |
 | 6 รายงานเช้า | รอ | |
 
 ## วิธีรันใหม่
