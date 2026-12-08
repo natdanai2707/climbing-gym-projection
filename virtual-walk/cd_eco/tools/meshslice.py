@@ -1,4 +1,5 @@
 """Slice the eco model mesh (model/eco) with horizontal / vertical planes. Read-only use of model/eco."""
+import sys as _s; _s.dont_write_bytecode = True
 import os, sys, numpy as np
 H = os.path.dirname(os.path.abspath(__file__)); V = os.path.normpath(os.path.join(H, '..', '..'))
 sys.path.insert(0, os.path.join(V, 'design', 'tools')); import geo

@@ -1,0 +1,224 @@
+# Active Space Hat Yai, eco lean plan: central data for the For-Construction set.
+# Every sheet, schedule and index is generated from this file + the read-only sources listed under `sources`.
+# Coordinates: metres, model/eco frame. x = street side (-4.99) to rear (17.0); y along the building; z up.
+# Plan orientation on paper: y to the right (grid 1 at left), street side (x -) at the top, north = +y (to the right).
+# Owner tags: L = เจ้าของอาคาร (เจ้าของที่ดิน), G = บริษัทยิม, E = Edge.
+
+project:
+  name: Active Space Hat Yai
+  address_lines: [ถนนกาญจนวนิช อ.หาดใหญ่ จ.สงขลา]
+  owner: เจ้าของที่ดิน ร่วมกับบริษัทยิม (JV)
+  date: 8 ธ.ค. 2569
+  revisions:
+    - {rev: '0', date: 8/12/69, desc: ออกเพื่อก่อสร้าง (eco lean)}
+  use: สถานกีฬาในร่ม (ยิมปีนผา + ฟิตเนส Edge + co-working)
+
+sources:
+  model: model/eco (geo.json + geo.bin, read only)
+  structure: structure/out_eco (layout.json, calc.json, ur.json, connections.json, reactions.csv)
+  foundations: structure/tools/fdn.py (pile + cap take-off from calc.json)
+  boq: boq/eco (quantities and specs; prices never used here)
+
+grid:
+  y: {'1': 67.75, '2': 74.65, '3': 81.55, '4': 88.45, '5': 97.45, '6': 104.05, '7': 110.65, '8': 117.25}
+  x: {A: -4.84, B: 16.86}
+  ridge_x: 6.0
+  envelope: {x0: -4.99, x1: 17.01, y0: 67.58, y1: 117.63}
+
+levels:
+  street: {z: 0.00, name: ระดับถนน}
+  site: {z: 0.20, name: ระดับลานรอบอาคาร}
+  pedestal: {z: -0.20, name: หลังตอม่อ / ฐานเสาเหล็ก}
+  ffl: {z: 1.00, name: พื้นชั้นล่าง (FFL)}
+  room_ceiling: {z: 3.60, name: ฝ้าห้องน้ำ / ห้องย่อย}
+  mezz: {z: 4.20, name: ชั้นลอย co-working}
+  deck: {z: 6.30, name: ชั้น 2 bouldering}
+  eave_lo: {z: 7.00, name: ชายคาส่วนต่ำ}
+  parapet_lo: {z: 8.40, name: ขอบ parapet ส่วนต่ำ}
+  eave_hi: {z: 15.00, name: ชายคาส่วนสูง}
+  parapet_hi: {z: 16.40, name: ขอบ parapet ส่วนสูง}
+  zone_split_y: 92.95          # high roof y 67.75-88.45 (grid 1-4), step wall on grid 4, low roof grid 4-8
+
+areas:      # floor areas used for law checks (m2); GF from BOQ 04.05 (inside the glass line)
+  gf: 952.8
+  mezz: 134.0
+  deck: 64.4
+
+# ---------------------------------------------------------------- architecture
+wall_types:
+  WE: {name: ผนังเปลือกอาคาร, spec: 'เมทัลชีท COLORBOND ขาว 0.47 มม. ติด PU 25 มม. บนแป girt C200 (ผนังโซนผา/Edge ฉนวน PU เป็นงานบริษัทยิม/Edge ตาม BOQ 07.73-07.74)', t: 0.20, owner: L}
+  W1: {name: ผนังก่อ AAC 7.5 ซม., spec: 'อิฐมวลเบา 7.5 ซม. ฉาบเรียบ 2 ด้าน เสาเอ็นทับหลัง ค.ส.ล. ทุก 3.0 ม. / ช่องเปิด กรุกระเบื้องสูง 2.60 ม. ด้านห้องน้ำ', t: 0.10, owner: L}
+  W2: {name: ผนังเบา C75 สองหน้า, spec: 'โครง C75 @0.60 ยิปซัม 12 มม. 2 หน้า ทาสี (สูงถึงใต้คานชั้นลอย/ฝ้า)', t: 0.10, owner: L}
+  W3: {name: ผนังบุ C75 หน้าเดียว, spec: 'โครง C75 @0.60 ยิปซัม 12 มม. หน้าเดียว ทาสี ยึดแป girt', t: 0.10, owner: E}
+  G1: {name: ผนังกระจกหน้า, spec: 'กระจกเทมเปอร์ใส 8 มม. กรอบอลูมิเนียม 4 นิ้ว สูง 2.60 ม.', t: 0.10, owner: L}
+  G2: {name: ผนังกระจกกั้นส่วนกลาง | Edge, spec: 'กระจกเทมเปอร์ 6 มม. กรอบอลูมิเนียม (ตาม BOQ 08.04)', t: 0.10, owner: L}
+
+walls:      # GF partitions at +1.00 (from model/eco slice at +2.20; cross-checked by tools/xcheck.py). [x0, y0, x1, y1] centrelines
+  - {id: W1-01, type: W1, a: [10.66, 88.45], b: [10.66, 102.00], note: แนวห้องน้ำชาย/หญิง ด้านทางเดิน}
+  - {id: W1-02, type: W1, a: [10.66, 94.85], b: [16.81, 94.85], note: กั้นห้องน้ำชาย | หญิง}
+  - {id: W1-03, type: W1, a: [10.66, 101.95], b: [16.81, 101.95], note: ผนังห้องน้ำหญิงด้าน Edge}
+  - {id: W1-04, type: W1, a: [6.26, 88.45], b: [6.26, 95.65], note: ผนังบล็อกห้องบริการ ด้านโถง}
+  - {id: W1-05, type: W1, a: [8.56, 88.45], b: [8.56, 95.65], note: ผนังบล็อกห้องบริการ ด้านทางเดิน}
+  - {id: W1-06, type: W1, a: [6.26, 89.80], b: [8.56, 89.80], note: กั้นห้องไฟฟ้า | แม่บ้าน}
+  - {id: W1-07, type: W1, a: [6.26, 90.95], b: [8.56, 90.95], note: กั้นแม่บ้าน | ห้องน้ำผู้พิการ}
+  - {id: W1-08, type: W1, a: [6.26, 93.30], b: [8.56, 93.30], note: กั้นห้องน้ำผู้พิการ | ออฟฟิศ}
+  - {id: W1-09, type: W1, a: [6.26, 95.65], b: [8.56, 95.65], note: ผนังออฟฟิศด้านทิศเหนือ}
+  - {id: W1-10, type: W1, a: [8.56, 88.45], b: [16.81, 88.45], note: ผนังแนวเสา 4 (หลังโถส้วมชาย)}
+  - {id: W1-11, type: W1, a: [12.23, 90.10], b: [12.23, 92.12], note: ผนังข้างห้องส้วมชาย}
+  - {id: W1-12, type: W1, a: [12.23, 91.67], b: [16.81, 91.67], note: ผนังหลังโถส้วมชาย}
+  - {id: W1-13, type: W1, a: [14.09, 93.29], b: [14.09, 96.43], note: ผนังห้องอาบน้ำ}
+  - {id: W1-14, type: W1, a: [12.23, 97.63], b: [16.81, 97.63], note: ผนังหลังโถส้วมหญิง}
+  - {id: W1-15, type: W1, a: [12.23, 97.63], b: [12.23, 99.20], note: ผนังข้างห้องส้วมหญิง}
+  - {id: W1-16, type: W1, a: [12.61, 101.95], b: [12.61, 108.50], note: 'ห้องน้ำหญิงส่วนต่อ (แก้จากดีไซน์ ดู ASSUMPTIONS F2)'}
+  - {id: W1-17, type: W1, a: [12.61, 108.50], b: [16.81, 108.50], note: 'ห้องน้ำหญิงส่วนต่อ ผนังทิศเหนือ'}
+  - {id: W2-01, type: W2, a: [12.91, 84.45], b: [12.91, 88.45], note: ห้องเก็บของโซนผา}
+  - {id: W2-02, type: W2, a: [12.91, 84.45], b: [16.81, 84.45], note: ห้องเก็บของโซนผา}
+  - {id: W2-03, type: W2, a: [14.81, 108.50], b: [14.81, 112.50], note: 'ห้องเก็บของ Edge (ย้ายจาก y 102-106)'}
+  - {id: W2-04, type: W2, a: [14.81, 112.50], b: [16.81, 112.50], note: 'ห้องเก็บของ Edge'}
+  - {id: G2-01, type: G2, a: [-1.97, 97.55], b: [2.27, 97.55], note: กระจกกั้นแนวเสา 5}
+  - {id: W2-05, type: W2, a: [2.27, 97.55], b: [8.61, 97.55], note: ผนังแนวเสา 5 (หลังเคาน์เตอร์)}
+  - {id: G1-01, type: G1, a: [-1.97, 68.10], b: [-1.97, 117.58], note: ผนังกระจกหน้าชั้นล่าง}
+
+openings:   # doors: centre on wall line; w = clear opening; swing in/out side relative to wall normal (+ = +axis side)
+  - {tag: D01, type: DG2, wall: G1-01, at: [-1.97, 93.00], w: 1.50, h: 2.60, hinge: pair, swing: '-', room: โถงทางเข้าหลัก, owner: L}
+  - {tag: D02, type: DG2, wall: G1-01, at: [-1.97, 111.33], w: 1.50, h: 2.60, hinge: pair, swing: '-', room: ทางเข้า Edge, owner: L}
+  - {tag: D03, type: DS1, wall: W1-05, at: [8.56, 89.15], w: 0.80, h: 2.10, hinge: left, swing: '+', room: ห้องไฟฟ้า, owner: L}
+  - {tag: D04, type: DS1, wall: W1-05, at: [8.56, 90.45], w: 0.80, h: 2.10, hinge: left, swing: '+', room: ห้องแม่บ้าน, owner: L}
+  - {tag: D05, type: DSL, wall: W1-05, at: [8.56, 91.55], w: 1.00, h: 2.10, hinge: slide, swing: '+', room: ห้องน้ำผู้พิการ, owner: L}
+  - {tag: D06, type: DS1, wall: W1-04, at: [6.26, 94.35], w: 0.80, h: 2.10, hinge: left, swing: '-', room: ออฟฟิศ, owner: L}
+  - {tag: D07, type: DS1, wall: W1-01, at: [10.66, 92.15], w: 0.80, h: 2.10, hinge: right, swing: '+', room: ห้องน้ำชาย, owner: L}
+  - {tag: D08, type: DS1, wall: W1-01, at: [10.66, 95.50], w: 0.80, h: 2.10, hinge: left, swing: '+', room: ห้องน้ำหญิง, owner: L}
+  - {tag: D09, type: DS1, wall: W2-02, at: [15.76, 84.45], w: 0.90, h: 2.10, hinge: left, swing: '-', room: ห้องเก็บของโซนผา, owner: L}
+  - {tag: D10, type: DS1, wall: W2-03, at: [14.81, 110.50], w: 0.90, h: 2.10, hinge: left, swing: '-', room: ห้องเก็บของ Edge, owner: L}
+
+glazing:
+  - {tag: WG1, desc: ผนังกระจกหน้าชั้นล่าง เทมเปอร์ใส 8 มม. กรอบอลูมิเนียม, len: 48.9, h: 2.60, area: 105.35, owner: L, boq: '08.01'}
+  - {tag: WG2, desc: กระจกช่องแสงสูง หน้าจั่ว เหนือทางเข้า ปลาย Edge (เทมเปอร์/ลามิเนต), area: 96.34, owner: L, boq: '08.03'}
+  - {tag: WG3, desc: ผนังกระจกกั้นส่วนกลาง | Edge แนวเสา 5 เทมเปอร์ 6 มม., area: 47.95, owner: L, boq: '08.04'}
+  - {tag: WG4, desc: กระจกหลังระแนงคอร์ตต้นไม้ 2 แผง 3.0 x 4.2 ม., area: 25.2, owner: L, boq: '08.34'}
+
+door_types:
+  DG2: {name: ประตูกระจกบานสวิงคู่, spec: 'เทมเปอร์ใส 10 มม. กรอบอลูมิเนียม โช้คพื้น มือจับก้านผลัก เปิดออกทางหนีไฟ', boq: '08.02'}
+  DS1: {name: ประตูบานเปิดเดี่ยว ทึบ, spec: 'บาน UPVC/HDF ทึบ 35 มม. วงกบอลูมิเนียม บานพับสแตนเลส 3 ตัว ลูกบิด (ห้องน้ำ: ช่องเกล็ดระบายอากาศล่าง)', boq: '08.06 / 08.07'}
+  DSL: {name: ประตูบานเลื่อนห้องน้ำผู้พิการ, spec: 'บานเลื่อนแขวนรางบน ช่องกว้างสุทธิ 0.90 ม. มือจับยาว ล็อกแบบมีสัญญาณ ไม่มีธรณี', boq: '08.06'}
+
+rooms:      # polygon = outline inside finished walls; level key; owner; finishes = codes in finish_types
+  - {id: R01, name: โถงปีนผา, level: ffl, owner: G, poly: [[-1.97, 68.10], [16.81, 68.10], [16.81, 84.40], [12.86, 84.40], [12.86, 88.40], [-1.97, 88.40]], fin: [F1, WL0, C0], h: ใต้หลังคา}
+  - {id: R02, name: ห้องเก็บของโซนผา, level: ffl, owner: L, poly: [[12.96, 84.50], [16.81, 84.50], [16.81, 88.40], [12.96, 88.40]], fin: [F1, WL2, C2], h: 3.20}
+  - {id: R03, name: โถงต้อนรับ / ร้านค้า, level: ffl, owner: L, poly: [[-1.97, 88.45], [6.21, 88.45], [6.21, 97.50], [-1.97, 97.50]], fin: [F1, WL2, C1], h: 2.95}
+  - {id: R04, name: ทางเดิน, level: ffl, owner: L, poly: [[8.61, 88.50], [10.61, 88.50], [10.61, 97.50], [8.61, 97.50]], fin: [F1, WL2, C1], h: 2.95}
+  - {id: R05, name: ห้องไฟฟ้า (EE), level: ffl, owner: L, poly: [[6.31, 88.50], [8.51, 88.50], [8.51, 89.75], [6.31, 89.75]], fin: [F1, WL1, C0], h: 2.60}
+  - {id: R06, name: ห้องแม่บ้าน, level: ffl, owner: L, poly: [[6.31, 89.85], [8.51, 89.85], [8.51, 90.90], [6.31, 90.90]], fin: [F2, WL3, C2], h: 2.60}
+  - {id: R07, name: ห้องน้ำผู้พิการ, level: ffl, owner: L, poly: [[6.31, 91.00], [8.51, 91.00], [8.51, 93.25], [6.31, 93.25]], fin: [F2, WL3, C2], h: 2.60}
+  - {id: R08, name: ออฟฟิศ, level: ffl, owner: L, poly: [[6.31, 93.35], [8.51, 93.35], [8.51, 95.60], [6.31, 95.60]], fin: [F1, WL2, C1], h: 2.60}
+  - {id: R09, name: ห้องน้ำ + อาบน้ำชาย, level: ffl, owner: L, poly: [[10.71, 88.50], [16.81, 88.50], [16.81, 94.80], [10.71, 94.80]], fin: [F2, WL3, C2], h: 2.60}
+  - {id: R10, name: ห้องน้ำ + อาบน้ำหญิง, level: ffl, owner: L, poly: [[10.71, 94.90], [16.81, 94.90], [16.81, 101.90], [10.71, 101.90]], fin: [F2, WL3, C2], h: 2.60}
+  - {id: R11, name: ห้องส้วมหญิง (ส่วนต่อ), level: ffl, owner: L, poly: [[12.66, 102.00], [16.81, 102.00], [16.81, 108.45], [12.66, 108.45]], fin: [F2, WL3, C2], h: 2.60}
+  - {id: R12, name: โซน Edge (Hyrox), level: ffl, owner: E, poly: [[-1.97, 97.60], [10.61, 97.60], [10.61, 102.00], [12.56, 102.00], [12.56, 108.55], [14.76, 108.55], [14.76, 112.55], [16.81, 112.55], [16.81, 117.08], [-1.97, 117.08]], fin: [F3, WL4, C0], h: ใต้หลังคา}
+  - {id: R13, name: ห้องเก็บของ Edge, level: ffl, owner: L, poly: [[14.86, 108.55], [16.81, 108.55], [16.81, 112.45], [14.86, 112.45]], fin: [F1, WL2, C0], h: 2.60}
+  - {id: R21, name: ชั้นลอย co-working, level: mezz, owner: L, poly: [[6.27, 88.45], [16.81, 88.45], [16.81, 101.95], [10.66, 101.95], [10.66, 97.45], [2.10, 97.45], [2.10, 95.55], [6.27, 95.55]], fin: [F4, WL0, C0], h: ใต้หลังคา, note: 'ส่วน y 97.45-101.95 เหนือห้องน้ำหญิง: เพิ่มโครงเหล็ก (F4 ใน ASSUMPTIONS)'}
+  - {id: R31, name: ลาน bouldering ชั้น 2, level: deck, owner: G, poly: [[-1.40, 68.10], [12.20, 68.10], [12.20, 74.05], [-1.40, 74.05]], fin: [F5, WL0, C0], h: ใต้หลังคา}
+
+finish_types:
+  F1: {name: 'พื้นคอนกรีตขัดมัน + floor hardener', boq: '10.01'}
+  F2: {name: 'กระเบื้องแกรนิตโต้ 60x60 กันลื่น R10 + กันซึม ลาดเข้าท่อระบาย 1:100', boq: '10.02 / 10.04'}
+  F3: {name: 'พื้นยางยิม 15 มม. + ลู่หญ้าเทียม (งาน Edge)', boq: '10.07 / 10.08', owner: E}
+  F4: {name: 'คอนกรีตทับหน้า 100 มม. บน metal deck + วัสดุปูพื้น', boq: '04.07 / 10.05'}
+  F5: {name: 'ซีเมนต์บอร์ด 20 มม. บนตงเหล็ก + เบาะรองตก (งานบริษัทยิม)', boq: '04.71 / 18.08'}
+  WL0: {name: 'ผนังเปลือกอาคารเปลือย (ไม่มีงานผิว)', boq: '-'}
+  WL1: {name: 'ผิวฉาบเรียบ ทาสีรองพื้น + สีน้ำ 2 เที่ยว', boq: '12.03'}
+  WL2: {name: 'ยิปซัม/ฉาบเรียบ ทาสีน้ำ 2 เที่ยว', boq: '12.03'}
+  WL3: {name: 'กระเบื้องผนัง 30x60 สูง 2.60 ม. เหนือนั้นทาสีกันเชื้อรา', boq: '10.03'}
+  WL4: {name: 'ผนังบุยิปซัมทาสี (งาน Edge)', boq: '09.05 / 09.06', owner: E}
+  C0: {name: 'ไม่มีฝ้า (โครงหลังคา/ท้องพื้นเปลือย)', boq: '-'}
+  C1: {name: 'ฝ้ายิปซัม 9 มม. ฉาบรอยต่อเรียบ ทาสี โครงซีไลน์', boq: '11.06'}
+  C2: {name: 'ฝ้ายิปซัมกันชื้น 9 มม. ทาสีกันเชื้อรา โครงซีไลน์', boq: '11.05'}
+
+sanitary_fixtures:     # positions = fixture centre (model/eco components; added items marked fix)
+  WC:
+    men: [[12.73, 91.24], [13.64, 91.24], [14.55, 91.24], [15.45, 91.24], [16.36, 91.24]]
+    women: [[12.73, 98.06], [13.64, 98.06], [14.55, 98.06], [15.45, 98.06], [16.36, 98.06]]
+    acc: [[6.79, 92.87]]
+    women_annex: auto      # generated: 2 rows x 7 stalls in R11 (fix F2)
+  UR:
+    men: [[12.80, 88.66], [13.50, 88.66], [14.20, 88.66], [14.92, 88.66], [15.61, 88.66], [16.30, 88.66], [10.87, 88.99], [10.87, 89.67], [10.87, 90.40], [10.87, 91.10]]
+    men_add: [[12.10, 88.66], [11.40, 88.66]]    # fix F3 (12 required)
+  LAV:
+    men: [[11.19, 94.50], [11.76, 94.50], [12.33, 94.50], [12.90, 94.50], [13.52, 94.50]]
+    women: [[12.05, 95.19], [12.62, 95.19], [13.19, 95.19], [13.76, 95.19]]
+    women_add: [[11.30, 101.70], [11.90, 101.70]]   # fix F2 (6 required)
+    acc: [[7.85, 93.02]]
+  SH:
+    men: [[14.57, 94.07], [15.50, 94.07], [16.38, 94.07]]
+    women: [[14.57, 95.67], [15.50, 95.67], [16.38, 95.67]]
+  MS:  # mop sink
+    maid: [[7.80, 90.40]]
+  FD:  # floor drains (auto added per wet room by the sanitary script as well)
+    fixed: [[7.40, 92.40], [7.40, 90.20], [13.20, 93.80], [13.20, 96.30], [13.40, 89.60], [13.40, 99.60], [14.70, 105.20]]
+
+stairs:
+  - {id: SP1, name: บันไดวน SP1 ชั้นล่าง - ชั้น 2 bouldering, centre: [-0.5, 75.5], r: 1.3, from: ffl, to: deck, treads: 26, sweep: 560, owner: L}
+  - {id: SP2, name: บันไดวน SP2 ชั้นล่าง - co-working, centre: [2.0, 95.6], r: 1.9, from: ffl, to: mezz, treads: 16, sweep: 180, owner: L}
+  - {id: ST1, name: บันไดหน้าอาคาร ชุดที่ 1, box: [-5.59, 82.40, -4.00, 86.60], from: site, to: ffl, risers: 5, owner: L}
+  - {id: ST2, name: บันไดหน้าอาคาร ชุดที่ 2, box: [-5.59, 99.40, -4.00, 103.60], from: site, to: ffl, risers: 5, owner: L}
+  - {id: RP1, name: 'ทางลาดผู้พิการ 1:12', box: [-6.59, 104.00, -5.09, 113.60], from: site, to: ffl, slope: 12, owner: L}
+
+site:
+  walkway: {box: [-4.00, 67.58, -1.97, 117.63], z: 1.00, desc: 'ทางเดินหน้ามีหลังคา คอนกรีต 150 มม. ผิวทรายล้าง'}
+  planters: [[-5.59, 67.58, -4.00, 82.40], [-5.59, 86.60, -4.00, 90.40], [-5.59, 95.60, -4.00, 99.40], [-5.59, 113.60, -4.00, 117.63]]
+  court: {box: [-5.59, 90.40, -1.97, 95.60], tree: [-3.80, 93.00], desc: คอร์ตทางเข้า ต้นไม้ใหญ่}
+  apron: {desc: 'ลานคอนกรีตรอบอาคาร 100 มม. ข้าง 2 x 28.5 + หลัง 87.4 + ลานปลายทางเดิน', boq: '21.01'}
+  boundary_note: 'ไม่มีแนวเขตที่ดิน/รังวัดในข้อมูลโครงการ ระยะร่นแสดงเป็นค่าต่ำสุดตามกฎหมายที่ต้องตรวจในสนาม'
+  setbacks_min: {front_road_m: 6.0, side_m: 2.0, rear_m: 2.0}
+  utilities:
+    water: {from: ท่อประปาส่วนภูมิภาค หน้าโครงการ, at: [-12.0, 72.0]}
+    power: {from: สาย 22 kV กฟภ. หน้าโครงการ, at: [-12.0, 76.0]}
+    drain: {to: รางระบายน้ำสาธารณะ หน้าโครงการ, at: [-12.0, 108.0]}
+
+# ---------------------------------------------------------------- structure (read from structure/out_eco; only presentation choices here)
+structure:
+  pile: {type: 'เสาเข็มคอนกรีตอัดแรงรูปตัวไอ I-0.22 x 0.22 ม. ยาว 15 ม.', qa_kN: 196, qt_kN: 49, assumed: true}
+  concrete: {fc_cyl_MPa: 24, note: "f'c 240 ksc (ทรงกระบอก) ฐานราก ตอม่อ คานคอดิน พื้น; หยาบ 1:3:5"}
+  rebar: {main: SD40, ties: SR24, cover_mm: {footing: 75, pedestal: 40, beam: 30, slab: 25}}
+  grade_beam: {b: 0.25, h: 0.50, top: 0.85, bars: '3-DB16 บน 3-DB16 ล่าง ปลอก RB9@0.20', span_max: 6.9}
+  slab: {t: 0.15, mesh: 'DB12@0.20 ชั้นเดียว กลางความหนา', joint: 'ตัดรอยต่อตาราง 5.0 x 5.0 ม. ลึก 40 มม. ภายใน 24 ชม.', base: 'ทรายหยาบบดอัด 50 มม. + PE 0.15 มม. + ดินถมบดอัด 95% Standard Proctor ชั้นละ 200 มม.'}
+  live_loads_kPa: {gym: 5.0, mezz: 5.0, deck: 5.0, stairs: 5.0, roof: 0.30, guard_kNm: 0.75}
+
+# ---------------------------------------------------------------- electrical
+electrical:
+  supply: {utility: กฟภ., system: '3 เฟส 4 สาย 400/230 V 50 Hz', note: 'Hat Yai อยู่ในเขต กฟภ.'}
+  pf: 0.9
+  vd_limit_pct: {feeder: 2.0, branch: 3.0, total: 5.0}
+  demand_factor: {lighting: 1.0, outlets: 0.5, ac: 1.0, fans: 1.0, pump: 1.0}
+  lux_target: {climb: 300, edge: 300, cowork: 300, lobby: 200, corridor: 100, toilet: 200, store: 150, office: 300, deck: 300, walkway: 50}
+  fixtures:     # type catalogue; W = input watts, lm = luminaire lumens
+    HB:  {name: 'โคม LED high bay 200W IP65', W: 200, lm: 30000, mount: แขวนจากโครงหลังคา +11.50, boq: '15.04'}
+    PD:  {name: 'โคมแขวน LED 60W', W: 60, lm: 7800, mount: แขวน +5.80 (co-working / Edge), boq: '15.05 / 15.11'}
+    DL:  {name: 'ดาวน์ไลท์ LED 18W ติดลอย', W: 18, lm: 1800, mount: ติดลอยใต้พื้น / ฝ้า, boq: '15.06 / 15.08 / 15.32'}
+    DLX: {name: 'ดาวน์ไลท์ LED 15W IP65 ภายนอก', W: 15, lm: 1400, mount: ใต้ริบบิ้นหน้า, boq: '15.71'}
+    RP:  {name: 'โคมแขวนเคาน์เตอร์ LED 20W', W: 20, lm: 2000, mount: แขวนเหนือเคาน์เตอร์, boq: '15.09', owner: G}
+    TR:  {name: 'track light LED 15W', W: 15, lm: 1200, mount: รางติดฝ้า, boq: '15.10', owner: G}
+    EM:  {name: 'ไฟฉุกเฉิน LED 2 x 3W แบตเตอรี่ 2 ชม.', W: 6, lm: 0, mount: ผนัง +2.50, boq: '15.16'}
+    EX:  {name: 'ป้ายทางออก LED มีแบตเตอรี่ 2 ชม. ตัวอักษร/สัญลักษณ์ สูง >= 10 ซม.', W: 3, lm: 0, mount: เหนือประตู +2.40, boq: '15.16'}
+  ac_points:    # tenant prep only (no AC design): isolator + breaker + cable to point
+    - {id: AC-G1, zone: climb, owner: G, units: 10, btu_each: 60000, kw_each: 5.6, phase: 3, at: [16.5, 80.0], note: 'แอร์โซนผา + ส่วนกลาง 10 x 60,000 BTU (งานบริษัทยิม)'}
+    - {id: AC-E1, zone: edge, owner: L, units: 6, btu_each: 60000, kw_each: 5.6, phase: 3, at: [16.5, 114.0], note: 'แอร์ Edge 6 x 60,000 BTU (เจ้าของอาคาร)'}
+  other_loads:
+    - {id: HVLS, desc: 'พัดลม HVLS 5.5 ม. โถงผา', kw: 1.5, phase: 1, owner: G, at: [7.0, 78.0]}
+    - {id: CF, desc: 'พัดลมเพดาน Edge 6 ตัว', kw: 0.45, phase: 1, owner: L, at: [6.0, 107.0]}
+    - {id: EF, desc: 'พัดลมระบายอากาศห้องน้ำ 6 ตัว', kw: 0.24, phase: 1, owner: L, at: [13.0, 93.0]}
+    - {id: PUMP, desc: 'ปั๊มน้ำอัตโนมัติ (ถังพัก)', kw: 1.1, phase: 1, owner: L, at: [19.0, 95.0]}
+    - {id: GATE, desc: 'flap gate + reception + CCTV/network rack (จุดจ่ายไฟ)', kw: 2.0, phase: 1, owner: G, at: [3.8, 92.0]}
+  outlets:      # counts from BOQ, placement rule in tools/e_design.py
+    climb: {n: 8, owner: G}
+    common: {n: 17, owner: L}
+    edge: {n: 12, owner: L}
+
+# ---------------------------------------------------------------- sanitary
+sanitary:
+  water_lpcd: 50              # L/person visit for gym with showers [ASSUMED]
+  peak_users_day: 400         # visits per day (gym + Edge + co-working) [ASSUMED, from business plan order of magnitude]
+  storage_days: 1.0
+  fire_water: none            # MR 39: no standpipe for this building class (area < 2,000 m2)
+  septic: {type: 'ถังบำบัดน้ำเสียสำเร็จรูป ชนิดเติมอากาศ (aerobic) ไฟเบอร์กลาส', bod_in: 250, bod_out_limit: 50}
+  rain: {intensity_mm_h: 150, gutter_slope: 0.005}

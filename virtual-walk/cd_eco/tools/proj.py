@@ -1,0 +1,109 @@
+"""Load project.yaml + read-only sources (structure/out_eco, fdn.py) into one dict P. No numbers are retyped here."""
+import sys; sys.dont_write_bytecode = True
+import os, json, csv, yaml, math
+HERE = os.path.dirname(os.path.abspath(__file__))
+CD = os.path.normpath(os.path.join(HERE, '..'))
+VW = os.path.normpath(os.path.join(CD, '..'))
+SOUT = os.path.join(VW, 'structure', 'out_eco')
+sys.path.insert(0, os.path.join(VW, 'structure', 'tools'))
+import fdn
+
+_P = None
+
+def load():
+    global _P
+    if _P is not None: return _P
+    P = yaml.safe_load(open(os.path.join(CD, 'data', 'project.yaml')))
+    L = json.load(open(os.path.join(SOUT, 'layout.json')))
+    P['layout'] = L
+    P['sections'] = L['sections']
+    P['members'] = L['members']
+    P['ur'] = json.load(open(os.path.join(SOUT, 'ur.json')))
+    P['calc_s'] = json.load(open(os.path.join(SOUT, 'calc.json')))
+    P['conn'] = json.load(open(os.path.join(SOUT, 'connections.json')))
+    P['members_ur'] = list(csv.DictReader(open(os.path.join(SOUT, 'members_ur.csv'))))
+    P['reactions'] = list(csv.DictReader(open(os.path.join(SOUT, 'reactions.csv'))))
+    P['fdn_q'] = fdn.quantities(SOUT)
+    P['fdn_caps'] = fdn.CAPS; P['fdn_pad'] = fdn.PAD; P['fdn_ped'] = fdn.PED
+    P['gy'] = {k: float(v) for k, v in P['grid']['y'].items()}
+    P['gx'] = {k: float(v) for k, v in P['grid']['x'].items()}
+    _annex(P)
+    P['footings'] = footings(P)
+    _P = P
+    return P
+
+def _annex(P):
+    """F2: women's WC annex in R11, 2 rows x 7 stalls 0.925 m pitch (0.90 clear), 1.50 deep, corridor 1.20."""
+    r = [r for r in P['rooms'] if r['id'] == 'R11'][0]
+    xs = [p[0] for p in r['poly']]; ys = [p[1] for p in r['poly']]
+    x0, x1, y0 = min(xs), max(xs), min(ys)
+    wc = []
+    for i in range(7):
+        yc = y0 + 0.05 + 0.4625 + i * 0.925
+        wc.append([round(x1 - 0.45, 3), round(yc, 3)])        # row against the rear wall, bowl faces -x
+        wc.append([round(x0 + 0.45, 3), round(yc, 3)])        # row against the annex west wall, bowl faces +x
+    P['sanitary_fixtures']['WC']['women_annex'] = wc
+    P['annex_rows'] = dict(x0=x0, x1=x1, y0=y0, pitch=0.925, depth=1.50, n=7)
+
+def grid_xy(label_y, side):
+    P = load(); return (P['gx'][side], P['gy'][label_y])
+
+def footings(P):
+    """Footing list with positions. Main frames from fdn.main_frames (pile count), secondary from connections BPP/BPF."""
+    q = P['fdn_q']; gy = P['gy']; gx = P['gx']
+    inv = {round(v, 2): k for k, v in gy.items()}
+    out = []
+    bases = {}
+    for c in P['conn']['connections']:
+        if c['type'] in ('BPP', 'BPF'): bases[c['id']] = c
+    def base_at(x, y):
+        best = None
+        for c in bases.values():
+            d = math.hypot(c['at'][0] - x, c['at'][1] - y)
+            if d < 0.6 and (best is None or d < best[0]): best = (d, c)
+        return best[1] if best else None
+    for f in q['main']:
+        y = float(f['grid']); x = gx[f['side']]
+        b = base_at(x, y)
+        out.append(dict(kind='main', grid=f"{inv[round(y, 2)]}/{f['side']}", x=b['at'][0] if b else x, y=y, piles=f['piles'],
+                        cap=P['fdn_caps'][f['piles']][:3], base=b['id'] if b else None, plate=(b or {}).get('spec', {}).get('plate'),
+                        anchors=(b or {}).get('spec', {}).get('anchors'), grp=f['grp']))
+    for c in bases.values():
+        n = c['note']
+        if n.startswith('fixed base') or n.startswith('pinned base'): continue
+        if 'mezz column in wall' in n: k, piles = 'pile1', 1
+        elif 'deck column' in n: k, piles = 'piled2', 2
+        else: k, piles = 'pad', 0
+        cap = P['fdn_caps'][piles][:3] if piles else P['fdn_pad']
+        out.append(dict(kind=k, grid=None, x=c['at'][0], y=c['at'][1], piles=piles, cap=cap, base=c['id'], plate=c['spec'].get('plate'),
+                        anchors=c['spec'].get('anchors'), note=n, z=c['at'][2]))
+    # marks: F1.. by (piles, cap) type
+    types = {}
+    for f in out:
+        key = (f['piles'], tuple(f['cap']))
+        types.setdefault(key, []).append(f)
+    order = sorted(types, key=lambda k: (-k[0], -k[1][0]))
+    P['footing_types'] = []
+    for i, k in enumerate(order):
+        mark = f'F{i + 1}'
+        P['footing_types'].append(dict(mark=mark, piles=k[0], cap=list(k[1]), n=len(types[k])))
+        for f in types[k]: f['mark'] = mark
+    return out
+
+def room(P, rid): return [r for r in P['rooms'] if r['id'] == rid][0]
+
+def poly_area(poly):
+    a = 0
+    for i in range(len(poly)):
+        x0, y0 = poly[i]; x1, y1 = poly[(i + 1) % len(poly)]; a += x0 * y1 - x1 * y0
+    return abs(a) / 2
+
+def centroid(poly):
+    from shapely.geometry import Polygon
+    pg = Polygon(poly); p = pg.representative_point() if not pg.contains(pg.centroid) else pg.centroid
+    return (p.x, p.y)
+
+if __name__ == '__main__':
+    P = load()
+    print(len(P['members']), 'members;', len(P['footings']), 'footings;', P['footing_types'])
+    for r in P['rooms']: print(r['id'], r['name'], round(poly_area(r['poly']), 1))
