@@ -334,7 +334,7 @@ def enlarged(P, no, title, y0, y1, x0, x1, num, scale=50, oy=270):
     s.line(V.P((16.81, y0 - 0.3)), V.P((16.81, y1 + 0.3)), 'THICK')
     for r in P['rooms']:
         if r['level'] != 'ffl': continue
-        c = proj.centroid(r['poly'])
+        c = tuple(r['lab']) if 'lab' in r else proj.centroid(r['poly'])
         if not (y0 < c[1] < y1 and x0 < c[0] < x1): continue
         q = V.P((c[0], c[1]))
         s.text(q[0], q[1], r['id'], 2.4, ha='c', va='m', bold=True, mask=True, kind='room'); s.tag('room', r['id'])
@@ -367,11 +367,11 @@ def a401(P):
     return s
 
 def a402(P):
-    s, V = enlarged(P, 'A-402', 'ห้องน้ำหญิง และห้องส้วมหญิงส่วนต่อ (ขยาย)', 94.6, 109.0, 10.4, 17.2, 'B', scale=50, oy=262)
+    s, V = enlarged(P, 'A-402', 'ห้องน้ำหญิง และห้องส้วมหญิงส่วนต่อ (ขยาย)', 94.6, 108.55, 10.4, 17.2, 'B', scale=50, oy=262)
     ys = [94.85, 97.63, 101.95, 108.50]
     for a, b in zip(ys[:-1], ys[1:]): s.dim(V.P((10.45, a)), V.P((10.45, b)), 8.0, value=b - a, chain='wy')
     s.dim(V.P((10.45, ys[0])), V.P((10.45, ys[-1])), 14.0, value=ys[-1] - ys[0], chain='wy_total')
-    D.x_chain(s, V, 108.8, [12.61, 13.11, 15.91, 16.81], off=8.0, chain='annex_x')
+    D.x_chain(s, V, 108.8, [12.61, 14.11, 15.31, 16.81], off=11.0, chain='annex_x')
     s.view_title(30, 106, 'ผังขยายห้องน้ำหญิง + ส่วนต่อ R11', '1:50', num='B')
     yy = notes(s, 30, 90, ['หมายเหตุ', '1. ห้องส้วมหญิงส่วนต่อ R11: 14 ห้อง (2 แถว x 7) กว้าง 0.925 ลึก 1.50 ม. ทางเดินกลาง 1.20 ม. = แก้จากดีไซน์ F2',
                        '2. รวมส้วมหญิง 19 ชุด อ่างล้างมือ 6 ชุด (ต้องการ 18 / 6 ตามกฎกระทรวงฉบับที่ 39)', '3. ห้องเก็บของ Edge ย้ายไป R13 (x 14.81-16.81, y 108.50-112.50)',
