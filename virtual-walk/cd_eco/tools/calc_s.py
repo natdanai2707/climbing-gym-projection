@@ -124,6 +124,10 @@ def size_caps(P):
     """Start from fdn.CAPS; lengthen a main cap (pile pitch along the frame plane) in 0.1 m steps until every pile <= QA and >= -QT."""
     import fdn
     CAPS.clear(); CAPS.update({k: list(v) for k, v in fdn.CAPS.items()})
+    # M36 anchors of the fixed bases (BPF, embed 18d = 648 mm + anchor plate 12 + nut) need >= 0.90 m cap under a -0.25 top:
+    # 0.25 grout/plate zone + 0.648 + 0.05 plate/nut + 0.075 cover + 2 x DB16 bottom mat = 0.85 -> use 0.90 for every main cap
+    for k, v in CAPS.items():
+        if v[0] >= 2.0: v[2] = max(v[2], 0.90)
     for _ in range(10):
         pl = pile_loads(P); bad = {p['piles'] for p in pl if p['ur'] > 0.95}      # 5 % margin on the assumed pile capacity
         if not bad: return pl

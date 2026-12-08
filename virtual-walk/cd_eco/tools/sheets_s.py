@@ -160,12 +160,13 @@ def s102(P):
     yy = s.table(26, 270, [('ฐาน', 12, 'c'), ('เข็ม', 12, 'c'), ('กว้าง x ยาว x หนา (ม.)', 40, 'c'), ('เหล็กเสริม', 120, 'l'), ('แรงต่อต้น max/min kN', 34, 'c'), ('UR', 14, 'c'), ('จำนวน', 16, 'c')], rows, h=2.0, wrap=True)
     zb = {b['id']: (b['at'][2], int(_re.match(r'PL(\d+)', b['plate'] or 'PL20').group(1)) / 1000) for b in P['S']['bases']}
     def ped_h(zt):
-        z, tp = zt; seat = round(z - tp - 0.04, 2)        # top of plate z, plate tp, grout 40 mm
+        z, tp = zt; seat = round(z - tp - 0.05, 2)        # top of plate z, plate tp, grout 50 mm
         if z < 0.5: return f'แผ่น {lv(z)} ฐานใต้แผ่น {lv(seat)}'
         return f'แผ่น {lv(z)} ตอม่อถึง {lv(seat)} สูง {seat + 0.25:.2f}'
     rows = [[f"{p['size'][0]} x {p['size'][1]}", p['bars'], ' / '.join(ped_h(zt) for zt in sorted({zb.get(b, (-0.2, 0.025)) for b in p['bases']})), ' '.join(p['bases']), f"{p['count']}"] for p in F['pedestals']]
-    s.text(26, yy - 8, 'ตารางตอม่อ (มม. / ม.) หลังฐานราก -0.25 ยกหรือบากเฉพาะใต้แผ่นฐาน ให้ grout 40 มม. / แผ่นฐานต่ำกว่าพื้น: หุ้มเสาถึง +0.85 / ตอม่อผ่านพื้นแยกรอยต่อรอบตอม่อ', 2.6, bold=True, kind='title')
-    yy = s.table(26, yy - 12, [('ขนาด', 22, 'c'), ('เหล็กเสริม', 40, 'l'), ('ระดับ / ความสูง', 96, 'l'), ('ฐานเสา', 74, 'l'), ('จำนวน', 14, 'c')], rows, h=2.0, wrap=True)
+    s.text(26, yy - 8, 'ตารางตอม่อ (มม. / ม.) หลังฐานราก -0.25 ยกหรือบากเฉพาะใต้แผ่นฐาน ให้ grout 50 มม. / ตอม่อผ่านพื้นแยกรอยต่อรอบตอม่อ', 2.6, bold=True, kind='title')
+    s.text(26, yy - 13, 'แผ่นฐานต่ำกว่าพื้น (เสาโครงหลัก): หุ้มเสาคอนกรีตจากหลังฐานรากถึง +0.85 ใต้พื้น ระยะหุ้มรอบปีกเสา 100 มม. เหล็กยืน 4-DB12 ปลอก RB6@0.15 (กันสนิม ไม่รับแรง)', 2.0, kind='note')
+    yy = s.table(26, yy - 17, [('ขนาด', 22, 'c'), ('เหล็กเสริม', 40, 'l'), ('ระดับ / ความสูง', 96, 'l'), ('ฐานเสา', 74, 'l'), ('จำนวน', 14, 'c')], rows, h=2.0, wrap=True)
     rows = [[g['id'], f"{g['b']:.2f} x {g['h']:.2f}", g['bars'], g['stirrups'], f"{g['ur']:.2f}", g['use']] for g in F['grade_beams']]
     s.text(26, yy - 8, 'ตารางคานคอดิน', 2.6, bold=True, kind='title')
     yy = s.table(26, yy - 12, [('คาน', 12, 'c'), ('b x h (ม.)', 22, 'c'), ('เหล็กยืน', 52, 'l'), ('ปลอก', 22, 'c'), ('UR', 12, 'c'), ('ตำแหน่ง', 128, 'l')], rows, h=2.0, wrap=True)
@@ -252,7 +253,7 @@ def s104(P):
     for ax in (x0 + 2, x0 + 28):
         s.line((ax, y0 - 22), (ax, y0 + 9), 'MED'); s.line((ax, y0 - 22), (ax + 4, y0 - 22), 'MED'); s.rect(ax - 2, y0 + 6.5, 4, 1.5, 'THIN')
     leader(s, (x0 + 30, y0 + 5), (x0 + 58, y0 + 16), 'แผ่นฐานตามตาราง')
-    leader(s, (x0 + 15, y0 + 2), (x0 + 58, y0 + 6), 'grout ไม่หดตัว 30-50 มม.')
+    leader(s, (x0 + 15, y0 + 2), (x0 + 58, y0 + 6), 'grout ไม่หดตัว 50 มม.')
     leader(s, (x0 + 28, y0 - 12), (x0 + 58, y0 - 8), 'สลักยึดงอปลาย 4d ระยะฝังตามตาราง')
     leader(s, (x0 + 2, y0 + 8.5), (x0 + 58, y0 + 26), 'น็อต 2 ตัว + แหวน (แหวนแผ่นตามตาราง)')
     leader(s, (x0 + 15, y0 + 30), (x0 + 58, y0 + 36), 'เสาเหล็ก เชื่อม FW รอบ (S-601)')
@@ -273,6 +274,8 @@ def mlines(s, V, P, pred, axes2=(0, 1), lay=None):
         if not pred(m): continue
         if m['sec'].startswith('PL'): continue
         a = tuple(m['p0'][i] for i in range(3)); b = tuple(m['p1'][i] for i in range(3))
+        if m['grp'].startswith('ROD_WALL'):     # model ends the rods at the base plate (-0.20); built per note: gusset on the column at +1.15 (F8)
+            a = a if a[2] >= 1.15 else (a[0], a[1], 1.15); b = b if b[2] >= 1.15 else (b[0], b[1], 1.15)
         V.line(a, b, lay or LAYG.get(m['grp'], 'MED')); out[m['grp']].append(m)
     return out
 
@@ -423,9 +426,9 @@ def s401(P):
     s.view_title(40, 72, 'ผังโครงสร้างชั้นลอย +4.20 (เส้นหนา = ส่วนขยาย F4)', '1:100', num='1')
     rows = [[it['id'], it['what'], it['sec'], f"{it['ur']:.3f}"] for it in P['S']['f4']['items']]
     yy = s.table(200, 270, [('รหัส', 28, 'l'), ('รายการ', 78, 'l'), ('หน้าตัด', 30, 'l'), ('UR', 12, 'c')], rows, h=2.0, wrap=True)
-    notes(s, 200, yy - 8, ['หมายเหตุ', '1. พื้น metal deck 0.75 มม. + คอนกรีต 100 มม. wire mesh 4 มม.@0.20 ไม่ใช้ shear stud: คานออกแบบแบบ non-composite (น้ำหนักพื้นคิดตามข้อ 2)', '2. ' + P['S']['f4']['basis'],
-                          '3. เสา CM_CS SHS100 + แผ่นฐาน 200 มม. หุ้มด้วยผนังเบาหนา 0.25 ม. เฉพาะช่วงเสา (ผนังทั่วไป 100 มม.) ฐาน F4 (S-101)', '4. ราวกันตก GR1 ที่ขอบเปิด ดู A-501'], w=140)
-    for r in ('S-101', 'A-501'): s.ref(r)
+    notes(s, 240, yy - 8, ['หมายเหตุ', '1. พื้น metal deck 0.75 มม. + คอนกรีต 100 มม. wire mesh 4 มม.@0.20 ไม่ใช้ shear stud: คานออกแบบแบบ non-composite (น้ำหนักพื้นคิดตามข้อ 2)', '2. ' + P['S']['f4']['basis'],
+                          '3. เสา CM_CS SHS100 + แผ่นฐาน 200 มม. หุ้มด้วยผนังเบาหนา 0.25 ม. เฉพาะช่วงเสา (ผนังทั่วไป 100 มม.) ฐาน F4 (S-101)', '4. ราวกันตก GR1 ที่ขอบเปิด ดู A-501', '5. ส่วนขยาย F4 ไม่อยู่ในโมเดล / shop drawing เดิม: ผู้รับเหมาทำ shop drawing เพิ่มจาก S-401 S-402 S-601 ส่งตรวจก่อนผลิต (CM_N4 ใช้ BH350x175x6x12 แทน BH300)'], w=100)
+    for r in ('S-101', 'A-501', 'S-601'): s.ref(r)
     return s
 
 def s402(P):
@@ -514,7 +517,7 @@ def s601(P):
     yy = s.table(26, 272, [('รหัส', 12, 'c'), ('ชนิด', 46, 'l'), ('จำนวน', 14, 'c'), ('UR สูงสุด', 16, 'c'), ('จุดวิกฤต', 20, 'c'), ('ข้อกำหนดของจุดวิกฤต (ทุกจุดรายตัว: แบบขยายจุดต่อ S-2000 ActiveSpace_Steel_ShopDrawings_A3 ออกพร้อมชุดนี้)', 210, 'l')], rows, h=2.0, wrap=True)
     notes(s, 26, yy - 8, ['หมายเหตุ', '1. แบบขยายจุดต่อรายจุด (haunch สัน ฐานเสา splice cleat ทุกตำแหน่ง ขนาดแผ่น สลัก รอยเชื่อม ระดับ) อยู่ในชุดแบบขยาย S-2000 ActiveSpace_Steel_ShopDrawings_A3 ออกพร้อมชุดนี้ / UR "ตามแบบ" = จุดต่อกำหนดตามรายละเอียดมาตรฐาน ไม่มีแรงออกแบบ',
         '2. F10T ขันตึงเต็มแรงแบบ turn-of-nut ตรวจ 10 % ของจำนวน / 8.8 ขันแน่น snug', '3. รอยเชื่อม fillet ตรวจด้วยสายตา 100 % / CJP ตรวจ UT 100 %',
-        '4. ตำแหน่งจุดต่อแต่ละรหัสดูผังโครงหลังคา S-201 โครงข้อแข็ง S-301 ถึง S-303 และโครงชั้นลอย S-401'], w=300)
+        '4. ตำแหน่งจุดต่อแต่ละรหัสดูผังโครงหลังคา S-201 โครงข้อแข็ง S-301 ถึง S-303 และโครงชั้นลอย S-401', f"5. จำนวน BPP รวมฐานเสา CM_C4 ส่วนขยาย F4 2 จุด ที่เพิ่มจากโมเดล (connections.json มี {sum(1 for c in P['conn']['connections'] if c['type'] == 'BPP' and not str(c['id']).startswith('BPP-C4'))} จุด)"], w=300)
     for r in ('S-201', 'S-301', 'S-401'): s.ref(r)
     return s
 
