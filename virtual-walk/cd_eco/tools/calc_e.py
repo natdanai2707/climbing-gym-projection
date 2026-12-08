@@ -71,7 +71,14 @@ def run():
         t = ROOM_FIX.get(rid, 'DL'); lux = E['lux_target'][LUX_KEY[rid]]
         A = proj.poly_area(r['poly']); lm = FX[t]['lm']
         n = max(1, math.ceil(lux * A / (lm * UF[t] * MF)))
-        pts = grid_points(r['poly'], n, margin=0.5 if A > 20 else 0.3)[:n] if n > 1 else [proj.centroid(r['poly'])]
+        holes = [(st['centre'], st['r'] + 0.3) for st in P['stairs'] if 'centre' in st and r['level'] in (st['from'], st['to'])]
+        free = lambda p: all(math.hypot(p[0] - c[0], p[1] - c[1]) > rr for c, rr in holes)
+        if n > 1:
+            for extra in range(0, 12):
+                pts = [p for p in grid_points(r['poly'], n + extra, margin=0.5 if A > 20 else 0.3) if free(p)]
+                if len(pts) >= n: break
+            pts = pts[:n]
+        else: pts = [proj.centroid(r['poly'])]
         n = len(pts); Eav = n * lm * UF[t] * MF / A
         owner = r['owner'] if t in ('HB', 'PD') or r['owner'] != 'L' else 'L'
         rows.append(dict(room=rid, name=r['name'], area=round(A, 1), type=t, lux=lux, n=n, E=round(Eav), W=n * FX[t]['W'], owner=owner, level=r['level']))
@@ -95,9 +102,9 @@ def run():
     # exit signs: above the two exits + directional at the corridor / mezz / deck stair heads
     EX = [dict(at=[-1.85, 93.0], level='ffl', kind='ทางออก', dir='-'), dict(at=[-1.85, 111.33], level='ffl', kind='ทางออก', dir='-'),
           dict(at=[9.6, 93.5], level='ffl', kind='ลูกศร', dir='ซ้าย'), dict(at=[6.0, 80.0], level='ffl', kind='ลูกศร', dir='ซ้าย'),
-          dict(at=[8.0, 112.0], level='ffl', kind='ลูกศร', dir='ซ้าย'), dict(at=[3.2, 96.5], level='mezz', kind='ลูกศร', dir='ลง'),
+          dict(at=[8.0, 112.0], level='ffl', kind='ลูกศร', dir='ซ้าย'), dict(at=[4.3, 97.0], level='mezz', kind='ลูกศร', dir='ลง'),
           dict(at=[0.8, 73.0], level='deck', kind='ลูกศร', dir='ลง'), dict(at=[13.8, 103.5], level='ffl', kind='ลูกศร', dir='ซ้าย')]
-    # extinguishers: 4 kg dry chemical (ABC) <= 45 m apart, >= 1 per floor, top <= 1.50 m (MR 39 ข้อ 3); CO2 5 lb at the EE room
+    # extinguishers: 4 kg dry chemical (ABC) <= 45 m apart, >= 1 per floor, top <= 1.50 m (MR 39 ข้อ 3); CO2 5 lb outside the electrical room
     FE = [dict(at=[-1.6, 92.2], level='ffl', kind='ABC 4 กก.'), dict(at=[-1.6, 110.5], level='ffl', kind='ABC 4 กก.'),
           dict(at=[-1.6, 70.0], level='ffl', kind='ABC 4 กก.'), dict(at=[16.5, 78.0], level='ffl', kind='ABC 4 กก.'),
           dict(at=[9.0, 89.0], level='ffl', kind='CO2 5 ปอนด์ (หน้าห้องไฟฟ้า)'), dict(at=[16.5, 115.0], level='ffl', kind='ABC 4 กก.'),
@@ -108,7 +115,7 @@ def run():
     U = unary_union(gf); worst = 0
     for x in np.arange(U.bounds[0], U.bounds[2], 1.0):
         for y in np.arange(U.bounds[1], U.bounds[3], 1.0):
-            if U.contains(Point(x, y)): worst = max(worst, min(math.hypot(x - f['at'][0], y - f['at'][1]) for f in FE if f['level'] == 'ffl'))
+            if U.contains(Point(x, y)): worst = max(worst, min(math.hypot(x - f['at'][0], y - f['at'][1]) for f in FE if f['level'] == 'ffl' and f['kind'].startswith('ABC')))
     # outlets (counts from the BOQ)
     oc = E['outlets']; outlets = []
     for p in perim_points(rooms['R01']['poly'], oc['climb']['n'], skip_x=-1.97): outlets.append(dict(at=list(p), room='R01', owner='G', level='ffl'))

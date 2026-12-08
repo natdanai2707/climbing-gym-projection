@@ -16,7 +16,8 @@ def sym(s, q, t, r=1.4):
     x, y = q
     if t == 'HB': s.circle(q, r + 0.4, 'MED'); s.line((x - r, y - r), (x + r, y + r), 'THIN'); s.line((x - r, y + r), (x + r, y - r), 'THIN')
     elif t == 'PD': s.circle(q, r + 0.2, 'MED'); s.circle(q, 0.5, 'THIN', fillc='#000')
-    elif t in ('DL', 'DLX'): s.circle(q, r * 0.75, 'MED'); (s.circle(q, 0.4, 'THIN', fillc='#000') if t == 'DLX' else None)
+    elif t == 'DL': s.circle(q, r * 0.75, 'MED')
+    elif t == 'DLX': s.rect(x - r * 0.85, y - r * 0.85, 1.7 * r, 1.7 * r, 'MED'); s.circle(q, r * 0.6, 'THIN')
     elif t in ('RP', 'TR'): s.rect(x - r, y - 0.6, 2 * r, 1.2, 'MED')
     elif t == 'EM': s.rect(x - 1.6, y - 0.8, 3.2, 1.6, 'MED'); s.fill([(x - 1.6, y - 0.8), (x, y - 0.8), (x, y + 0.8), (x - 1.6, y + 0.8)], 0.0)
     elif t == 'EX': s.rect(x - 2.0, y - 1.0, 4.0, 2.0, 'MED'); s.fill([(x - 1.4, y), (x + 0.2, y + 0.7), (x + 0.2, y - 0.7)], 0.0); s.line((x + 0.2, y), (x + 1.5, y), 'MED')
@@ -26,7 +27,7 @@ def sym(s, q, t, r=1.4):
     elif t == 'DB': s.rect(x - 2.4, y - 1.2, 4.8, 2.4, 'MED'); s.fill([(x - 2.4, y - 1.2), (x + 2.4, y - 1.2), (x + 2.4, y + 1.2)], 0.0)
     elif t == 'GR': s.circle(q, 1.4, 'MED'); s.line((x, y - 1.4), (x, y - 3.0), 'MED'); [s.line((x - w, y - 3.0 - i * 0.6), (x + w, y - 3.0 - i * 0.6), 'MED') for i, w in enumerate((1.4, 0.9, 0.4))]
 
-LEG = [('HB', 'โคม high bay LED 200W'), ('PD', 'โคมแขวน LED 60W'), ('DL', 'ดาวน์ไลท์ LED 18W'), ('DLX', 'ดาวน์ไลท์ LED 15W IP65 ภายนอก'), ('RP', 'โคมแขวนเคาน์เตอร์ (งานบริษัทยิม)'),
+LEG = [('HB', 'โคม high bay LED 200W'), ('PD', 'โคมแขวน LED 60W'), ('DL', 'ดาวน์ไลท์ LED 18W'), ('DLX', 'ดาวน์ไลท์ LED 15W IP65 ภายนอก (กรอบเหลี่ยม)'), ('RP', 'โคมแขวนเคาน์เตอร์ (งานบริษัทยิม)'),
        ('EM', 'ไฟฉุกเฉิน 2 x 3W แบตเตอรี่ 2 ชม.'), ('EX', 'ป้ายทางออก LED แบตเตอรี่ 2 ชม.'), ('FE', 'ถังดับเพลิง ABC 4 กก.'), ('OUT', 'เต้ารับคู่ มีสายดิน 16A +0.30 (ห้องน้ำ +1.20)'),
        ('AC', 'จุดต่อแอร์ + isolator (งานเครื่อง: ผู้เช่า)'), ('DB', 'ตู้ไฟย่อย DB'), ('GR', 'หลักดิน')]
 
@@ -238,6 +239,8 @@ def e401(P):
         for it in E[k]:
             if it['level'] != 'ffl': continue
             q = V.P(tuple(it['at'])); sym(s, q, k); placed.append((q[0] - 2.2, q[1] - 2.2, q[0] + 2.2, q[1] + 2.2))
+    for it in E['FE']:
+        if it['kind'].startswith('CO2'): place(s, V.P(tuple(it['at'])), 'CO2', 2.0, placed, [(0, -4), (4.5, 0), (-4.5, 0), (0, 4)], bold=True, kind='tag')
     ckt_labels(s, V, P, [dict(it, room=None) for k in ('EM', 'EX') for it in E[k] if it['level'] == 'ffl'], placed)
     for o in P['openings']:
         if o['tag'] in ('D01', 'D02'):
@@ -246,7 +249,7 @@ def e401(P):
     legend(s, 140, 104, keys=('EM', 'EX', 'FE'))
     cnt = {k: collections.Counter(i['level'] for i in E[k]) for k in ('EM', 'EX', 'FE')}
     notes(s, 226, 104, ['หมายเหตุ (กฎกระทรวงฉบับที่ 39)', f"1. ไฟฉุกเฉิน {len(E['EM'])} ชุด (ชั้นล่าง {cnt['EM']['ffl']} ชั้นลอย {cnt['EM']['mezz']} ลาน {cnt['EM']['deck']}) สำรอง 2 ชม. ความสว่างทางหนีไม่น้อยกว่า 10 lux ชาร์จจากวงจรแสงสว่างของพื้นที่นั้น ต่อก่อนสวิตช์ (ไฟวงจรนั้นดับ = ไฟฉุกเฉินติด) รหัสวงจรกำกับที่ตัวโคม",
-        f"2. ป้ายทางออก {len(E['EX'])} ชุด เหนือประตูทางออกและทางเปลี่ยนทิศ", f"3. ถังดับเพลิง ABC 4 กก. {len(E['FE'])} ถัง ระยะห่างสูงสุดถึงถังใกล้สุด {E['fe_max_dist']} ม. (เกณฑ์ ≤ 45 ม.) ติดสูง 1.50 ม. ถึงหัวถัง",
+        f"2. ป้ายทางออก {len(E['EX'])} ชุด เหนือประตูทางออกและทางเปลี่ยนทิศ", f"3. ถังดับเพลิง ABC 4 กก. {sum(1 for f in E['FE'] if f['kind'].startswith('ABC'))} ถัง + CO2 5 ปอนด์ 1 ถังหน้าห้องไฟฟ้า ระยะห่างสูงสุดถึงถัง ABC ใกล้สุด {E['fe_max_dist']} ม. (เกณฑ์ ≤ 45 ม.) ติดสูง 1.50 ม. ถึงหัวถัง",
         '4. พื้นที่รวมไม่เกิน 2,000 ตร.ม. ไม่บังคับระบบสัญญาณเตือนเพลิงไหม้ (ใส่ detector ได้ตามผู้เช่า)', '5. ชั้นลอย / ลาน: EM EX FE ตำแหน่งตาม E-402'], w=118)
     s.ref('E-402')
     return s
@@ -279,9 +282,9 @@ def e501(P):
     for r, c in zip(rods, lp['cols']): V.line(tuple(c), tuple(r), 'MED'); q = V.P(tuple(r)); sym(s, q, 'GR')
     m = E['mdb']; q = V.P(tuple(m['at'])); sym(s, q, 'DB'); s.text(q[0] + 3.5, q[1] + 1.0, 'MDB', 2.0, va='b', bold=True, mask=True, kind='tag')
     for i in range(g['n']):
-        r = (m['at'][0] + 1.5 + i * 3.0, m['at'][1] + 1.5); qq = V.P(r); sym(s, qq, 'GR'); s.line(q, qq, 'MED')
+        r = (7.4, 89.1 - i * 3.0); qq = V.P(r); sym(s, qq, 'GR'); s.line(q, qq, 'MED'); s.rect(qq[0] - 2.2, qq[1] - 2.2, 4.4, 4.4, 'THIN')
     s.view_title(26, 104, 'ผังระบบสายดินและป้องกันฟ้าผ่า', '1:200', num='1'); s.north(120, 72, ang=-90); s.scale_bar(26, 92, 200)
-    yy = notes(s, 140, 104, ['ระบบสายดิน', f"1. {g['rod']} {g['n']} แท่ง ห่างกัน ≥ 3 ม. ที่ MDB ค่าความต้านทาน ≤ {g['R_max_ohm']} Ω วัดก่อนส่งมอบ ถ้าเกินเพิ่มแท่ง",
+    yy = notes(s, 140, 104, ['ระบบสายดิน', f"1. {g['rod']} {g['n']} แท่ง ห่างกัน ≥ 3 ม. ที่ MDB (ห้อง EE + พื้นโถงผาข้างผนัง ห่าง 3.0 ม.) ในบ่อตรวจ 0.30 x 0.30 ม. ฝาเหล็กหล่อเรียบพื้น (กรอบสี่เหลี่ยม) ตอกและวัดก่อนเทพื้น วัดซ้ำได้ทางบ่อตรวจ ค่าความต้านทาน ≤ {g['R_max_ohm']} Ω ถ้าเกินเพิ่มแท่ง / ต่อประสานกับวงแหวนสายดินรอบอาคาร",
         f"2. สายต่อหลักดิน {g['main_gnd']} ตร.มม. เชื่อมด้วย exothermic / {g['note']}", 'ระบบป้องกันฟ้าผ่า', f"3. {lp['basis']}", f"4. {lp['provided']} (เส้นประ = สายดินทองแดงเปลือย 50 ตร.มม. ฝังดิน 0.5 ม. รอบอาคาร ห่างแนวอาคาร 0.8 ม. / เส้นทึบ = สายต่อประสานเสามุมลงหลักดิน)"], w=200)
     rows = [[m_['id'], ', '.join(m_['dbs']), m_['owner'], m_['meter']] for m_ in E['service']['submeters']]
     s.table(140, yy - 6, [('มิเตอร์', 16, 'c'), ('ตู้', 36, 'l'), ('งบ', 10, 'c'), ('ชนิด', 130, 'l')], rows, h=2.0, wrap=True)

@@ -62,7 +62,7 @@ def f4(P):
     wD_s = 0.30                                         # joist self weight kN/m allowance
     xs = [10.66, 12.57, 14.49, 16.30]; y0, y1 = P['gy']['5'], 101.95
     Lj = y1 - y0
-    out = dict(basis=f'floor D {D} kPa (composite slab 2.6 + finish/MEP 1.0 + partitions 1.0), L {L} kPa, 1.2D+1.6L, L/360 live, L/240 total', items=[])
+    out = dict(basis=f'floor D {D} kPa (deck slab 2.6 + finish/MEP 1.0 + partitions 1.0), L {L} kPa, 1.2D+1.6L, L/360 live, L/240 total', items=[])
     trib = {x: ((xs[i + 1] - x if i + 1 < len(xs) else 16.81 - x) + (x - xs[i - 1] if i > 0 else 0)) / 2 for i, x in enumerate(xs)}
     tj = max(trib.values())
     wu = (1.2 * (D * tj + wD_s) + 1.6 * L * tj); Mu = wu * Lj ** 2 / 8; Vu = wu * Lj / 2
@@ -125,7 +125,7 @@ def size_caps(P):
     import fdn
     CAPS.clear(); CAPS.update({k: list(v) for k, v in fdn.CAPS.items()})
     for _ in range(10):
-        pl = pile_loads(P); bad = {p['piles'] for p in pl if p['ur'] > 1.0}
+        pl = pile_loads(P); bad = {p['piles'] for p in pl if p['ur'] > 0.95}      # 5 % margin on the assumed pile capacity
         if not bad: return pl
         for n in bad:
             L, B, D, arm = CAPS[n]; L = round(L + 0.1, 2); CAPS[n] = [L, B, D, round((L - 0.70) / 2, 3)]
@@ -158,7 +158,9 @@ def cap_design(n, L, B, D, arm, Pu_pile, col_b, col_h):
     d = D * 1000 - 75 - 16
     if n == 1:
         As_min = 0.0018 * B * 1000 * D * 1000
-        nb = max(4, math.ceil(As_min / 201)); return dict(d=round(d), bars=f'{nb}-DB16 แต่ละทาง ล่าง + {nb}-DB12 บน', ur=0.0, checks=[['เข็มต้นเดียว ใต้เสาโดยตรง ไม่มีโมเมนต์ (ใช้ As min)', 0.0]])
+        nb = max(4, math.ceil(As_min / 201))
+        Mu = Pu_pile * 0.075; a = nb * 201 * FYR / (0.85 * FC * B * 1000); phiMn = 0.9 * nb * 201 * FYR * (d - a / 2) / 1e6     # pile placed 75 mm off (tolerance)
+        return dict(d=round(d), bars=f'{nb}-DB16 แต่ละทาง ล่าง + {nb}-DB12 บน', ur=round(Mu / phiMn, 3), checks=[['เข็มต้นเดียว เยื้องศูนย์ 75 มม. (ระยะคลาดเคลื่อน) Mu / φMn', round(Mu / phiMn, 3)]])
     # piles along L (2 rows across B when n >= 4)
     ncol = n // 2 if n >= 4 else n
     rows = 2 if n >= 4 else 1
@@ -279,7 +281,12 @@ def run():
     steel = []
     for k, v in P['ur'].items():
         steel.append(dict(group=k, sec=v['sec'], ur=v['ur'], note=v.get('note', ''), gov=(max(v['checks'], key=lambda c: c[1])[0] if v.get('checks') else '')))
-    out = dict(steel=steel, f4=f, fdn=fd)
+    # seismic screening (กฎกระทรวง 2564: สงขลา = บริเวณเฝ้าระวัง [ตรวจยืนยัน]): light steel shed, compare V = Cs W (Cs 0.05 upper bound zone 1) with the factored wind shear
+    Ws = sum(m['kg'] for m in P['members']) * 9.81 / 1000
+    W = Ws + 0.30 * 1090 + (4.6 + 0.25 * 5.0) * P['areas_boq']['mezz'] + 1.5 * P['areas_boq']['deck']
+    Vw_t = 0.469 * 1.3 * 1.6 * 49.5 * 11.5; Vw_l = 0.469 * 1.3 * 1.6 * 21.7 * 12.0
+    out_seis = dict(W=round(W), V=round(0.05 * W), Vw_t=round(Vw_t), Vw_l=round(Vw_l))
+    out = dict(steel=steel, f4=f, fdn=fd, seismic=out_seis)
     # anchor / base plate list
     out['bases'] = [dict(id=c['id'], at=c['at'], note=c['note'], plate=c.get('spec', {}).get('plate'), anchors=c.get('spec', {}).get('anchors'),
                          ur=max(x[1] for x in c['checks'])) for c in P['conn']['connections'] if c['type'] in ('BPF', 'BPP')]
