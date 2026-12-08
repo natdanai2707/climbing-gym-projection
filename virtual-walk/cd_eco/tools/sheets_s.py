@@ -231,6 +231,15 @@ def s104(P):
         kind = 'ยึดแน่น' if bs[0]['id'].startswith('BPF') else 'ยึดหมุน'
         rows.append([c, kind, pl, an, f"{max(b['ur'] for b in bs):.2f}", ' '.join(b['id'].split('-')[1] for b in bs), f'{len(bs)}'])
     s.notes['schedule'] = {'base': codes}
+    code_of = {b['id']: c for c, (k, bs) in zip(codes, groups.items()) for b in bs}
+    V = View(s, 200, 40, 400, w0=(66.6, -18.0), axes=('y', '-x'))
+    D.grids(s, V, bubble_r=2.2)
+    placed = [(it['bbox'][0], it['bbox'][1], it['bbox'][2], it['bbox'][3]) for it in s.items if it['t'] == 'text' and it.get('kind') == 'grid']
+    for b in P['S']['bases']:
+        q = V.P((b['at'][0], b['at'][1])); s.rect(q[0] - 0.6, q[1] - 0.6, 1.2, 1.2, 'MED')
+        place(s, q, code_of[b['id']], 2.0, placed, [(0, 3.0), (0, -3.0), (5, 0), (-5, 0), (5, 3), (-5, 3), (5, -3), (-5, -3), (0, 6), (0, -6), (6, 6), (-6, 6), (6, -6), (-6, -6), (0, 9), (0, -9), (10, 0), (-10, 0)], kind='tag')
+        s.tag('base', code_of[b['id']])
+    s.view_title(200, 20, 'ผังตำแหน่งแผ่นฐานเสา', '1:400', num='2')
     s.text(26, 274, 'ตารางแผ่นฐานเสา (รหัสฐานตาม connections.json: BPF = ยึดแน่น BPP = ยึดหมุน)', 2.6, bold=True, kind='title')
     yy = s.table(26, 270, [('รหัส', 12, 'c'), ('ชนิด', 16, 'c'), ('แผ่นฐาน', 30, 'c'), ('สลักยึด', 90, 'l'), ('UR', 12, 'c'), ('เลขฐาน (BPF/BPP-)', 132, 'l'), ('จำนวน', 14, 'c')], rows, h=2.0, wrap=True)
     x0, y0 = 60, min(yy - 30, 110)
@@ -250,7 +259,7 @@ def s104(P):
 
 # ------------------------------------------------------------------ framing helpers
 ROOF = ('MF_HI_END_RAF', 'MF_HI_RAF', 'MF_STEP_RAF', 'MF_STEP_LRAF', 'MF_LO_MEZZ_RAF', 'MF_LO_RAF', 'MF_LO_END_RAF', 'PUR', 'PUR9', 'ROD_ROOF_HI', 'ROD_ROOF_LO',
-        'STRUT_ROOF', 'EAVE_HI', 'EAVE_LO', 'SAG', 'CY_R')
+        'STRUT_ROOF', 'EAVE_HI', 'EAVE_LO', 'SAG', 'CY_R', 'CY_RB')
 LAYG = {'PUR': 'THIN', 'PUR9': 'THIN', 'SAG': 'XTHIN', 'ROD_ROOF_HI': 'HIDDEN', 'ROD_ROOF_LO': 'HIDDEN', 'ROD_WALL_HI': 'HIDDEN', 'ROD_WALL_LO': 'HIDDEN', 'CY_RB': 'HIDDEN',
         'GIRT': 'THIN', 'CY_G': 'THIN', 'MISC_HI': 'XTHIN', 'MISC_HR': 'THIN', 'MISC_HP': 'THIN', 'MISC_HB': 'THIN'}
 
@@ -264,11 +273,11 @@ def mlines(s, V, P, pred, axes2=(0, 1), lay=None):
         V.line(a, b, lay or LAYG.get(m['grp'], 'MED')); out[m['grp']].append(m)
     return out
 
-def label_groups(s, V, P, groups, per=1, h=2.0, skip=()):
+def label_groups(s, V, P, groups, per=1, h=2.0, skip=(), placed=None):
     """One label per group at the longest member mid point: 'GROUP SEC'."""
-    sec = SEC(P); placed = []
+    sec = SEC(P); placed = placed if placed is not None else []
     for g, ms in sorted(groups.items()):
-        if g in skip: continue
+        if g in skip or g == 'CM_N': continue
         ms = sorted(ms, key=lambda m: -m['L'])[:per]
         for m in ms:
             mid = tuple((np.array(m['p0']) + np.array(m['p1'])) / 2)
@@ -282,6 +291,23 @@ def label_groups(s, V, P, groups, per=1, h=2.0, skip=()):
                 q = (q[0], q[1] - 4.2)
             placed.append(box)
             s.text(q[0], q[1], txt, h, ha='c', va='m', mask=True, kind='member'); s.tag('member', g)
+    return placed
+
+def conn_tags(s, V, P, pred, placed=None):
+    """One callout per connection type: code in a small box with a leader to the first connection of that type."""
+    seen = set(); placed = placed if placed is not None else []
+    for c in P['conn']['connections']:
+        if c['type'] in seen or not pred(c): continue
+        q = V.P(tuple(c['at']))
+        if not (22 < q[0] < 344 and 14 < q[1] < 284): continue
+        seen.add(c['type'])
+        for dx, dy in ((8, 8), (-8, 8), (8, -8), (-8, -8), (14, 0), (-14, 0), (0, 12), (0, -12), (16, 14), (-16, 14)):
+            t = (q[0] + dx, q[1] + dy); box = (t[0] - 3.5, t[1] - 2, t[0] + 3.5, t[1] + 2)
+            if not any(not (box[2] < b[0] or box[0] > b[2] or box[3] < b[1] or box[1] > b[3]) for b in placed): break
+        placed.append(box)
+        s.group('ct'); s.line(q, (t[0] - (3.5 if dx > 0 else -3.5), t[1]), 'XTHIN'); s.circle(q, 0.5, 'THIN', fillc='#000')
+        s.top = True; s.rect(t[0] - 3.5, t[1] - 2.0, 7.0, 4.0, 'TAG', fillc='#fff') if False else s.rect(t[0] - 3.5, t[1] - 2.0, 7.0, 4.0, 'TAG')
+        s.text(t[0], t[1], c['type'], 2.0, ha='c', va='m', mask=True, kind='tag'); s.top = False; s.group(); s.tag('conn', c['type'])
 
 def s201(P):
     s = Sheet('S-201', 'ผังโครงหลังคา แป และค้ำยัน', 'S', '1:200')
@@ -289,7 +315,8 @@ def s201(P):
     D.grids(s, V); D.grid_dims(s, V)
     G = mlines(s, V, P, lambda m: m['grp'] in ROOF)
     D.columns(s, V, z=6.5, systems=('MAIN',))
-    label_groups(s, V, P, G, skip=('SAG',))
+    pl = label_groups(s, V, P, G)
+    conn_tags(s, V, P, lambda c: c['at'][2] > 6.5 and c['type'] in ('CL', 'AP'), placed=pl)
     s.view_title(26, 104, 'ผังโครงหลังคา', '1:200', num='1'); s.north(330, 100, ang=-90); s.scale_bar(26, 92, 200)
     sec = SEC(P)
     notes(s, 140, 104, ['หมายเหตุ', f"1. แป PUR {sec['PUR']['sec']} @ 1.50 ม. (ช่วง 6.9 ม.) / PUR9 {sec['PUR9']['sec']} (ช่วง 9.0 ม.) ต่อทาบเหนือจันทัน 10 % ของช่วง",
@@ -309,7 +336,8 @@ def s202(P):
         G = side_elev(s, V, P, x)
         grid_v(s, V, list(gy.keys()), [(x, v) for v in gy.values()], z0=-0.4, z1=17.0)
         elev_levels(s, V, 296, ['ffl', 'eave_lo', 'eave_hi'], P=P)
-        label_groups(s, V, P, {g: m for g, m in G.items() if not g.startswith('MF_')})
+        pl = label_groups(s, V, P, {g: m for g, m in G.items() if not g.startswith('MF_')})
+        conn_tags(s, V, P, lambda c: abs(c['at'][0] - x) < 0.6 and c['type'] in ('GU', 'XC', 'SE', 'CL', 'GP'), placed=pl)
         s.view_title(30, oy - 12, f'โครงผนังแนว {side} ' + ('(มองจากด้านหน้าอาคาร)' if side == 'A' else '(มองจากด้านหลัง)'), '1:200', num=str(i + 1))
     sec = SEC(P)
     notes(s, 150, 44, ['หมายเหตุ', f"1. girt {sec['GIRT']['sec']} @ ไม่เกิน 1.50 ม. / ค้ำยันผนัง ROD_WALL_HI {sec['ROD_WALL_HI']['sec']} (ช่วง 3-4) ROD_WALL_LO {sec['ROD_WALL_LO']['sec']} (ช่วง 7-8)",
@@ -327,7 +355,7 @@ def frame_view(s, P, fid, grids, ox, oy):
         a = V.P((xv, y, -0.6)); s.line(a, V.P((xv, y, 17.0)), 'GRID')
         s.group('gb'); s.top = True; c = (a[0], a[1] - 3.0); s.circle(c, 3.0, 'MED', fillc='#fff'); s.text(c[0], c[1], k, 2.5, ha='c', va='m', bold=True, kind='grid'); s.group(); s.top = False
     s.line(V.P((-6.0, y, 0.0)), V.P((18.0, y, 0.0)), 'THIN')
-    label_groups(s, V, P, G)
+    pl = label_groups(s, V, P, G)
     bases = [b for b in P['S']['bases'] if abs(b['at'][1] - y) < 0.12 and abs(abs(b['at'][0] - 6.0) - 10.85) < 0.6]
     for b in bases:
         q = V.P((b['at'][0], y, b['at'][2]))
@@ -338,6 +366,7 @@ def frame_view(s, P, fid, grids, ox, oy):
     for z, t in ((1.0, 'FFL'), (cz, 'หัวเสา'), (rz, 'สัน')):
         q = V.P((xb, y, z)); dx = 20.0 if last is not None and abs(q[1] - last) < 4.6 else 0.0; last = q[1]
         s.line((q[0] + 1.0, q[1]), (q[0] + 4.0 + dx, q[1]), 'THIN'); D.level_mark(s, (q[0] + 4.5 + dx, q[1]), f'{t} {lv(z)}')
+    conn_tags(s, V, P, lambda c: abs(c['at'][1] - y) < 0.15 and c['type'] in ('KN', 'AP', 'BPF', 'BPP', 'SP', 'EP', 'SE', 'WT', 'SB', 'GP'), placed=pl + [tuple(it['bbox']) for it in s.items if it['t'] == 'text' and it.get('kind') == 'level'])
     s.dim(V.P((P['gx']['A'], y, -0.6)), V.P((P['gx']['B'], y, -0.6)), -9.0, value=P['gx']['B'] - P['gx']['A'], chain=f'fr{fid}')
     s.view_title(ox - 4, oy - 22, f"โครงข้อแข็ง {fid} แนว grid {', '.join(grids)}", '1:200', num=grids[0])
     return G
@@ -372,7 +401,9 @@ def s401(P):
     for x in (10.66, 12.57, 14.49, 16.30): V.line((x, 97.45), (x, 101.95), 'THICK')
     V.line((10.66, 101.95), (16.30, 101.95), 'THICK'); V.line((10.66, 97.45), (16.81, 97.45), 'THICK')
     for x in (10.66, 16.30): V.pline([(x - 0.05, 101.9), (x + 0.05, 101.9), (x + 0.05, 102.0), (x - 0.05, 102.0)], 'MED', True)
-    label_groups(s, V, P, G, skip=('CM_N',))
+    pl = label_groups(s, V, P, G, skip=('CM_N',))
+    conn_tags(s, V, P, lambda c: 3.5 < c['at'][2] < 4.6 and c['type'] in ('FP', 'EP', 'CP', 'SB'), placed=pl)
+    q = V.P((16.30, 102.6)); s.text(q[0], q[1], f"CM_C4 {[i for i in P['S']['f4']['items'] if i['id'] == 'CM_C4'][0]['sec']}", 2.0, ha='c', va='m', mask=True, kind='member'); s.tag('member', 'CM_C4')
     for txt, p in ((f"CM_J4 {F4['CM_J4']['sec']}", (13.5, 99.7)), (f"CM_E4 {F4['CM_E4']['sec']}", (13.5, 102.5)), (f"CM_N4 {F4['CM_N4']['sec']}", (15.6, 96.9))):
         q = V.P(p); s.text(q[0], q[1], txt, 2.0, ha='c', va='m', mask=True, kind='member'); s.tag('member', txt.split()[0])
     s.clip = None
@@ -391,9 +422,13 @@ def s402(P):
     s.clip_view(V, (-2.0, 12.8), (66.6, 76.2))
     G = mlines(s, V, P, lambda m: m['grp'].startswith('BD_') and abs(m['p0'][2] - m['p1'][2]) < 0.3)
     D.columns(s, V, z=4.0, systems=('MAIN', 'BD'))
-    label_groups(s, V, P, G)
+    pl = label_groups(s, V, P, G)
+    conn_tags(s, V, P, lambda c: 5.4 < c['at'][2] < 6.5 and c['type'] in ('FP', 'CP', 'SB'), placed=pl)
     s.clip = None
-    s.view_title(40, 112, 'ผังโครงสร้างลาน bouldering +6.30', '1:100', num='1')
+    sec = SEC(P); yk = 98
+    for g in ('BD_C', 'BD_P', 'BD_BR'):
+        s.text(40, yk, f"{g} {sec[g]['sec']}: {sec[g]['note'][:70]}", 2.0, kind='member'); s.tag('member', g); yk -= 4.6
+    s.view_title(40, 110, 'ผังโครงสร้างลาน bouldering +6.30', '1:100', num='1')
     CL = P['tenant']['climb_loads']
     rows = [[c['id'], f"({c['a'][0]:.2f}, {c['a'][1]:.2f}) - ({c['b'][0]:.2f}, {c['b'][1]:.2f})", f"{lv(c['z'][0])} ถึง {lv(c['z'][1])}"] for c in P['tenant']['climbing_walls']]
     s.text(160, 274, 'จุดยึดผนังปีนผา (งานบริษัทยิม: โครงผนังโดยผู้ผลิตผนัง)', 2.4, bold=True, kind='title')
@@ -409,9 +444,9 @@ def s402(P):
 def s501(P):
     s = Sheet('S-501', 'โครงสร้างบันไดวน SP1 SP2', 'S', '1:50')
     sec = SEC(P)
-    rows = [[g, sec[g]['sec'], f"{sec[g]['ur']:.3f}", sec[g]['note'][:110]] for g in ('SP_COL', 'SP_ARM', 'SP_TIE', 'SP_LND', 'MISC_HB', 'MISC_HR') if g in sec]
+    rows = [[g, sec[g]['sec'], f"{sec[g]['ur']:.3f}", sec[g]['note'][:110]] for g in ('SP_COL', 'SP_ARM', 'SP_TIE', 'SP_LND', 'MISC_HB', 'MISC_HR', 'MISC_HP', 'MISC_HI') if g in sec]
     yy = s.table(26, 270, [('กลุ่ม', 26, 'l'), ('หน้าตัด', 34, 'l'), ('UR', 14, 'c'), ('หมายเหตุ', 230, 'l')], rows, h=2.0, wrap=True)
-    for g in ('SP_COL', 'SP_ARM', 'SP_TIE', 'SP_LND'): s.tag('member', g)
+    for g in ('SP_COL', 'SP_ARM', 'SP_TIE', 'SP_LND', 'MISC_HB', 'MISC_HR', 'MISC_HP', 'MISC_HI'): s.tag('member', g)
     x0, y0, k = 80, 60, 20.0
     s.view_title(40, yy - 10, 'รูปด้านบันไดวนทั่วไป (SP1)', '1:50', num='1')
     st = [x for x in P['stairs'] if x['id'] == 'SP1'][0]
