@@ -4,6 +4,7 @@ Live 3D model: https://hdy-active-space.vercel.app/model/ (orbit, cut slider, la
 Repo: github.com/natdanai2707/climbing-gym-projection, branch `virtual-walk`
 
 ## Where the data is
+- AC: zone loads and the supplier scheme cross-check in `design/AC_BASIS.md`; supplier quotes / prices in `boq/eco/INTERNAL/ac_basis.json` + `boq/eco/INTERNAL/ac_quotes/` (git-ignored).
 
 | Path | What |
 |---|---|

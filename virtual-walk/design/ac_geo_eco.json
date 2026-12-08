@@ -1,0 +1,23 @@
+{
+ "N|E|glass": 0.0,
+ "N|E|opaque": 152.1,
+ "N|G5|glass": 13.6,
+ "N|G5|opaque": 1.6,
+ "N|N|glass": 19.1,
+ "N|N|opaque": 137.9,
+ "N|W|glass": 41.9,
+ "N|W|opaque": 100.8,
+ "N|roof": 413.8,
+ "N|sky": 59.2,
+ "N|soffit": 59.0,
+ "S|E|opaque": 391.6,
+ "S|G5|glass": 4.5,
+ "S|G5|opaque": 0.1,
+ "S|S|glass": 60.7,
+ "S|S|opaque": 298.8,
+ "S|W|glass": 84.0,
+ "S|W|opaque": 286.8,
+ "S|roof": 592.5,
+ "S|sky": 76.7,
+ "S|soffit": 76.2
+}
