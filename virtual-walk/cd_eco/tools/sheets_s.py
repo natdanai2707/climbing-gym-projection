@@ -478,8 +478,8 @@ def s601(P):
     rows = []
     for t, cs in sorted(by.items(), key=lambda kv: -max(c.get('ur', 0) for c in kv[1])):
         w = max(cs, key=lambda c: c.get('ur', 0))
-        spec = w.get('spec', {}); sp = ' / '.join(f'{v}' for v in spec.values()) if spec else (w['checks'][-1][2] if w['checks'] else w['note'])
-        rows.append([t, CTYPE.get(t, t), f'{len(cs)}', f"{w.get('ur', 0):.2f}", w['id'], sp[:150]])
+        spec = w.get('spec', {}); sp = ' / '.join(f'{v}' for v in spec.values() if str(v).strip() not in ('', '-', 'None')) if spec else (w['checks'][-1][2] if w['checks'] else w['note'])
+        rows.append([t, CTYPE.get(t, t), f'{len(cs)}', f"{w.get('ur', 0):.2f}", w['id'], clean_num(sp)])
     s.notes['schedule'] = {'conn': list(by)}
     yy = s.table(26, 272, [('รหัส', 12, 'c'), ('ชนิด', 46, 'l'), ('จำนวน', 14, 'c'), ('UR สูงสุด', 16, 'c'), ('จุดวิกฤต', 20, 'c'), ('ข้อกำหนดของจุดวิกฤต (จุดอื่นในกลุ่มใช้ตามรายการ connections.json / shop drawing)', 210, 'l')], rows, h=2.0, wrap=True)
     notes(s, 26, yy - 8, ['หมายเหตุ', '1. ผู้รับจ้างทำ shop drawing ทุกจุดต่อตามรายการคำนวณจุดต่อ (structure/out_eco/connections.json) ส่งผู้ออกแบบอนุมัติก่อนผลิต',
@@ -489,6 +489,9 @@ def s601(P):
     return s
 
 # ------------------------------------------------------------------ member schedule
+import re as _re
+def clean_num(t): return _re.sub(r'\d+\.\d{5,}', lambda m: f'{float(m.group()):.3f}'.rstrip('0').rstrip('.'), str(t))
+
 def member_rows(P):
     cnt = collections.Counter(); L = collections.Counter()
     for m in P['members']:
@@ -498,7 +501,7 @@ def member_rows(P):
     sec = SEC(P)
     for g in [sec[x['group']] for x in built_groups(P)]:
         if g['group'] == 'CM_N': continue   # replaced by CM_N4 (F4)
-        rows.append([g['group'], g['sec'], f"{cnt[g['group']]}", f"{L[g['group']]:.1f}", f"{g['ur']:.3f}", g['note'][:120]])
+        rows.append([g['group'], g['sec'], f"{cnt[g['group']]}", f"{L[g['group']]:.1f}", f"{g['ur']:.3f}", clean_num(g['note'])])
     for it in P['S']['f4']['items']:
         if it.get('n'): rows.append([it['id'], it['sec'], f"{it['n']}", f"{it['n'] * it.get('length', 0):.1f}", f"{it['ur']:.3f}", it['what']])
     return rows
