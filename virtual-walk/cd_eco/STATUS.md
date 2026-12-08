@@ -9,7 +9,7 @@
 | 2 ข้อมูลกลาง project.yaml | เสร็จ | data/project.yaml + tools/proj.py |
 | 3 คำนวณ E / SN / สรุป S | เสร็จ | calc/S_calc, E_calc, SN_calc (.json + .md) |
 | 4 สร้างแผ่นแบบ | เสร็จ | 52 แผ่น G3 A17 S16 E10 SN6, check_all 0 |
-| 5 check_all + review loop | กำลังทำ | รอบ 1: subagent ตรวจ PNG ทุกแผ่น (ISSUES.md) |
+| 5 check_all + review loop | กำลังทำ | รอบ 1 เสร็จ: 27 รายการ แก้ 25 ไม่ใช่ปัญหา 2 (ISSUES.md) / รอบ 2 กำลังตรวจ |
 | 6 รายงานเช้า | รอ | |
 
 ## วิธีรันใหม่

@@ -162,9 +162,14 @@ def s102(P):
     s.notes['schedule'] = {'footing': [r[0] for r in rows], 'gbeam': [g['id'] for g in F['grade_beams']]}
     s.text(26, 274, 'ตารางฐานราก', 2.6, bold=True, kind='title')
     yy = s.table(26, 270, [('ฐาน', 12, 'c'), ('เข็ม', 12, 'c'), ('กว้าง x ยาว x หนา (ม.)', 40, 'c'), ('เหล็กเสริม', 120, 'l'), ('แรงต่อต้น max/min kN', 34, 'c'), ('UR', 14, 'c'), ('จำนวน', 16, 'c')], rows, h=2.0, wrap=True)
-    rows = [[f"{p['size'][0]} x {p['size'][1]}", p['bars'], ' '.join(p['bases']), f"{p['count']}"] for p in F['pedestals']]
-    s.text(26, yy - 8, 'ตารางตอม่อ (มม.) สูงจากหลังฐานถึงใต้แผ่นฐานเสา', 2.6, bold=True, kind='title')
-    yy = s.table(26, yy - 12, [('ขนาด', 26, 'c'), ('เหล็กเสริม', 50, 'l'), ('ฐานเสา', 156, 'l'), ('จำนวน', 16, 'c')], rows, h=2.0, wrap=True)
+    zb = {b['id']: b['at'][2] for b in P['S']['bases']}
+    def ped_h(z):
+        if z >= 0.9: return f'แผ่นฐาน {lv(z)} บนพื้น: ไม่มีตอม่อ พุกเคมีในพื้น'
+        top = 0.85 if z < 0 else z + 0.10
+        return f'ใต้แผ่นฐาน {lv(z - 0.04)} หลังตอม่อ {lv(top)} สูง {top + 0.25:.2f} ม.'
+    rows = [[f"{p['size'][0]} x {p['size'][1]}", p['bars'], ' / '.join(ped_h(z) for z in sorted({zb.get(b, -0.2) for b in p['bases']})), ' '.join(p['bases']), f"{p['count']}"] for p in F['pedestals']]
+    s.text(26, yy - 8, 'ตารางตอม่อ (ขนาด มม. / ระดับ ม.) หลังฐานราก -0.25 ตอม่อหุ้มแผ่นฐานและเสาเหล็กถึงใต้พื้น +0.85', 2.6, bold=True, kind='title')
+    yy = s.table(26, yy - 12, [('ขนาด', 22, 'c'), ('เหล็กเสริม', 40, 'l'), ('ระดับ / ความสูง', 96, 'l'), ('ฐานเสา', 74, 'l'), ('จำนวน', 14, 'c')], rows, h=2.0, wrap=True)
     rows = [[g['id'], f"{g['b']:.2f} x {g['h']:.2f}", g['bars'], g['stirrups'], f"{g['ur']:.2f}", g['use']] for g in F['grade_beams']]
     s.text(26, yy - 8, 'ตารางคานคอดิน', 2.6, bold=True, kind='title')
     yy = s.table(26, yy - 12, [('คาน', 12, 'c'), ('b x h (ม.)', 22, 'c'), ('เหล็กยืน', 52, 'l'), ('ปลอก', 22, 'c'), ('UR', 12, 'c'), ('ตำแหน่ง', 128, 'l')], rows, h=2.0, wrap=True)
