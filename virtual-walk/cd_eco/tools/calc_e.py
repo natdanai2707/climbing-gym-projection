@@ -118,6 +118,120 @@ def perim_points(poly, n, skip_x=None, off=0.15, avoid=()):
         acc -= Ls
     return out[:n]
 
+EM_CEIL_GAP = 0.10   # R11-E01: emergency light underside <= room ceiling - 0.10 (body 0.08 below the ceiling)
+EX_CEIL_GAP = 0.15   # exit sign centre <= room ceiling - 0.15 (sign 0.20 high, top 0.05 below the ceiling)
+
+def room_ceil(r):
+    """Ceiling level of a room with a ceiling (A master): FFL (wet rooms F2 -0.02) + h; None when the room is open to the roof / deck."""
+    h = r.get('h')
+    if not isinstance(h, (int, float)) or r['level'] != 'ffl': return None
+    return round(LEVEL_Z['ffl'] - (0.02 if r['fin'][0] == 'F2' else 0.0) + h, 2)
+
+def room_at(P, p, level):
+    for r in P['rooms']:
+        if r['level'] == level and Polygon(r['poly']).contains(Point(*p)): return r
+    for r in P['rooms']:
+        if r['level'] == level and Polygon(r['poly']).buffer(0.3).contains(Point(*p)): return r
+    return None
+
+OD_EMT = {'1/2': 17.9, '3/4': 23.4, '1': 29.5, '1 1/4': 38.4, '1 1/2': 44.2, '2': 55.8, '2 1/2': 73.0, '3': 88.9}
+OD_IMC = {'1/2': 20.7, '3/4': 26.1, '1': 32.8, '1 1/4': 41.6, '1 1/2': 47.8, '2': 60.0, '2 1/2': 72.6, '3': 88.3}
+TOILETS = ('R06', 'R07', 'R09', 'R10', 'R11')
+
+def clash3d(P, SNc, routes, step=0.05, gap=0.01):
+    """R11-E02 / E03: 3D check of the conduit routes (feeders, outdoor circuits, AP-1). Each route is sampled every 0.05 m and must keep >= 0.01
+    clear of: every layout member (oriented box h x b about its axis; CM_ beams: axis = top of steel; MF haunch plates: solid web up to the rafter),
+    the SN ceiling services (water / vent / duct tubes), the EF wall openings (0.30 x 0.30, x 16.75-17.15), the VTR (x 17.11 y 93.60 +3.40-8.70),
+    the R07 duct exit, high-bay / pendant lights (0.6 x 0.6 x 0.4 box), and every other route (except within 0.40 of a shared end point at a board).
+    No route may run below +4.00 inside a toilet room (R06 R07 R09-R11 ceiling voids are for the SN services). Returns the summary dict."""
+    L = P['layout']; S = L['sections']; boxes = []
+    for m in L['members']:
+        sec = S.get(m['sec']) or {}; g = m.get('grp', '') or ''
+        h = (sec.get('h') or 30) / 1000; b = (sec.get('b') or 30) / 1000
+        p0, p1 = np.array(m['p0'], float), np.array(m['p1'], float); u = p1 - p0; Lm = np.linalg.norm(u)
+        if Lm < 1e-6: continue
+        u /= Lm
+        w = np.array(m.get('web', [1, 0, 0]), float)
+        if abs(u[2]) < 0.9: w = np.array([0.0, 0.0, 1.0]) if not g == 'GIRT' else np.array([-u[1], u[0], 0.0])   # girts: web horizontal, across the wall
+        w = w - u * (w @ u); n_ = np.linalg.norm(w)
+        if n_ < 1e-6: w = np.array([0.0, 0.0, 1.0]) if abs(u[2]) < 0.9 else np.array([1.0, 0.0, 0.0]); w = w - u * (w @ u); n_ = np.linalg.norm(w)
+        w /= n_; v = np.cross(u, w)
+        c0 = p0.copy()
+        if g.startswith('CM_') and abs(u[2]) < 0.9: c0 = c0 - w * h / 2
+        if m['sec'].startswith('PL') and g.startswith('MF_'): h = 0.80; c0 = c0 + w * 0.40          # haunch: plate + web up to the rafter
+        if m['sec'].startswith('PL') and not g.startswith('MF_'): h, b = 0.03, (sec.get('b') or 150) / 1000
+        boxes.append((g, c0, u, Lm, w, h / 2, v, b / 2))
+    O = np.array([bx[1] for bx in boxes]); U = np.array([bx[2] for bx in boxes]); LL = np.array([bx[3] for bx in boxes])
+    W = np.array([bx[4] for bx in boxes]); HH = np.array([bx[5] for bx in boxes]); Vv = np.array([bx[6] for bx in boxes]); BB = np.array([bx[7] for bx in boxes])
+    aabb = []                                   # other obstacles: (name, x0, y0, z0, x1, y1, z1)
+    if SNc:
+        for s_ in SNc['ceiling']['services']:
+            r_ = (s_['z'][1] - s_['z'][0]) / 2
+            for a_, b_ in zip(s_['route'][:-1], s_['route'][1:]):
+                aabb.append((s_['id'], min(a_[0], b_[0]) - r_, min(a_[1], b_[1]) - r_, s_['z'][0], max(a_[0], b_[0]) + r_, max(a_[1], b_[1]) + r_, s_['z'][1]))
+    for y_ in P.get('_ef_open', []):
+        aabb.append(('EF opening', 16.75, y_ - 0.15, 2.80, 17.15, y_ + 0.15, 3.10))
+    aabb.append(('VTR', 17.11 - 0.06, 93.60 - 0.06, 3.40, 17.11 + 0.06, 93.60 + 0.06, 8.70))
+    aabb.append(('R07 duct exit', 16.40, 91.30 - 0.06, 3.40, 17.20, 91.30 + 0.06, 3.51))
+    for l_ in P.get('_lights', []):
+        if l_.get('z'): aabb.append((l_['type'], l_['at'][0] - 0.30, l_['at'][1] - 0.30, l_['z'] - 0.40, l_['at'][0] + 0.30, l_['at'][1] + 0.30, l_['z'] + 0.05))
+    A = np.array([a_[1:] for a_ in aabb]) if aabb else np.zeros((0, 6))
+    toil = [(r['id'], Polygon(r['poly'])) for r in P['rooms'] if r['id'] in TOILETS]
+    samp = {}
+    for nm, r3, od in routes:
+        pts = []
+        for a_, b_ in zip(r3[:-1], r3[1:]):
+            a_, b_ = np.array(a_, float), np.array(b_, float); n = max(1, int(np.ceil(np.linalg.norm(b_ - a_) / step)))
+            pts += [a_ + (b_ - a_) * t for t in np.linspace(0, 1, n + 1)]
+        samp[nm] = (np.array(pts), od / 2, np.array(r3[0], float), np.array(r3[-1], float))
+    worst = dict(member=9.0, other=9.0, route=9.0); fails = []; nm_worst = {}
+    for nm, (pts, r, e0, e1) in samp.items():
+        D = pts[:, None, :] - O[None, :, :]
+        t = D @ U.T if False else np.einsum('pmk,mk->pm', D, U)
+        dh = np.abs(np.einsum('pmk,mk->pm', D, W)); dv = np.abs(np.einsum('pmk,mk->pm', D, Vv))
+        ex_ = np.maximum.reduce([-t, t - LL[None, :], np.zeros_like(t)])
+        cl = np.sqrt(ex_ ** 2 + np.maximum(dh - HH[None, :], 0) ** 2 + np.maximum(dv - BB[None, :], 0) ** 2) - r
+        inside = (ex_ <= 0) & (dh <= HH[None, :]) & (dv <= BB[None, :])
+        cl = np.where(inside, -r - np.minimum(HH[None, :] - dh, BB[None, :] - dv), cl)
+        # end points sit on a board / device: ignore members within 0.30 of the route ends (wall plates, the board's own wall)
+        nearend = (np.linalg.norm(pts - e0, axis=1) < 0.30) | (np.linalg.norm(pts - e1, axis=1) < 0.30)
+        cl[nearend, :] = 9.0
+        k = np.unravel_index(np.argmin(cl), cl.shape); mn = float(cl[k]); worst['member'] = min(worst['member'], mn); nm_worst[nm] = (boxes[k[1]][0], round(mn, 3), [round(x, 2) for x in pts[k[0]]])
+        if mn < gap: fails.append((nm, 'member', boxes[k[1]][0], round(mn, 3), [round(x, 2) for x in pts[k[0]]]))
+        if len(A):
+            lo = A[None, :, :3] - pts[:, None, :]; hi = pts[:, None, :] - A[None, :, 3:]
+            dd = np.sqrt((np.maximum(np.maximum(lo, hi), 0) ** 2).sum(-1)) - r
+            dd[nearend, :] = 9.0
+            k = np.unravel_index(np.argmin(dd), dd.shape); mn = float(dd[k]); worst['other'] = min(worst['other'], mn)
+            if mn < gap: fails.append((nm, 'other', aabb[k[1]][0], round(mn, 3), [round(x, 2) for x in pts[k[0]]]))
+        for p_ in pts:
+            if p_[2] < 4.0:
+                for rid, pg in toil:
+                    if pg.contains(Point(p_[0], p_[1])): fails.append((nm, 'toilet zone', rid, round(float(p_[2]), 2), [round(x, 2) for x in p_])); break
+    names = list(samp); npair = 0
+    for i, a in enumerate(names):
+        pa, ra, a0, a1 = samp[a]
+        for b in names[i + 1:]:
+            pb, rb, b0, b1 = samp[b]
+            d = np.linalg.norm(pa[:, None, :] - pb[None, :, :], axis=2) - ra - rb
+            shared = [e for e in (a0, a1) if any(np.linalg.norm(e - f) < 0.5 for f in (b0, b1))]
+            for e in shared:
+                d[np.linalg.norm(pa - e, axis=1) < 0.40, :] = 9.0; d[:, np.linalg.norm(pb - e, axis=1) < 0.40] = 9.0
+            npair += 1; mn = float(d.min()); worst['route'] = min(worst['route'], mn)
+            if mn < gap: k = np.unravel_index(np.argmin(d), d.shape); fails.append((a, b, 'route', round(mn, 3), [round(x, 2) for x in pa[k[0]]]))
+    assert not fails, fails
+    return dict(n_routes=len(samp), n_pairs=npair, n_members=len(boxes), n_other=len(aabb), step=step, gap=gap,
+                worst={k_: round(v_, 3) for k_, v_ in worst.items()}, per_route=nm_worst, toilet_rule='ไม่มีท่อสายป้อน / สายภายนอก / AP-1 ต่ำกว่า +4.00 ในห้อง ' + ' '.join(TOILETS))
+
+def plan2(r3):
+    out = []
+    for p_ in r3:
+        q = [round(p_[0], 3), round(p_[1], 3)]
+        if not out or math.hypot(q[0] - out[-1][0], q[1] - out[-1][1]) > 1e-6: out.append(q)
+    return out
+
+def len3(r3): return round(sum(math.dist(a, b) for a, b in zip(r3[:-1], r3[1:])), 2)
+
 def run():
     P = proj.load(); E = P['electrical']; FX = E['fixtures']
     rooms = {r['id']: r for r in P['rooms']}
@@ -138,7 +252,7 @@ def run():
         if t == 'RP': return round(z0 + RP_ABOVE, 2)
         if t == 'DLX': return rib_under
         if rid == 'R01': return j_under                       # behind CW2: under the deck
-        h = rooms[rid].get('h'); return round(z0 + h, 2) if isinstance(h, (int, float)) else None
+        return room_ceil(rooms[rid])
     def cw_ok(p, z):
         """True if a fitting at plan p, height z keeps CW_CLEAR from every climbing face it could be reached from."""
         return all(LineString([c['a'], c['b']]).distance(Point(p)) >= CW_CLEAR for c in CW.values() if c['z'][0] - 0.5 <= z <= c['z'][1] + CW_REACH)
@@ -223,16 +337,30 @@ def run():
     em_m = [(7.0, 90.0), (14.0, 90.0), (12.0, 96.0), (14.0, 100.8), (4.0, 96.5)]
     em_d = [(0.5, 72.0), (6.0, 71.0), (11.0, 71.0)]
     EM = [dict(at=list(p), level='ffl') for p in em] + [dict(at=list(p), level='mezz') for p in em_m] + [dict(at=list(p), level='deck') for p in em_d]
-    for e in EM: e['z'] = round(LEVEL_Z[e['level']] + EM_ABOVE, 2)
+    for e in EM:                                  # R11-E01: wall +2.50 above the floor, capped under the room ceiling (rooms with a ceiling: ceiling - 0.10)
+        r_ = room_at(P, e['at'], e['level']); c_ = room_ceil(r_) if r_ else None
+        e['room'] = r_['id'] if r_ else ''; e['ceil'] = c_; z_ = round(LEVEL_Z[e['level']] + EM_ABOVE, 2)
+        e['z'] = min(z_, round(c_ - EM_CEIL_GAP, 2)) if c_ else z_; e['mount'] = 'wall'
     # exit signs: above the two exits + directional at the corridor / mezz / deck stair heads
-    EX = [dict(at=[-1.85, 94.6], level='ffl', kind='ทางออก', dir='-'), dict(at=[-1.85, 111.75], level='ffl', kind='ทางออก', dir='-'),
+    EX = [dict(at=[-1.37, 94.6], level='ffl', kind='ทางออก', dir='-'), dict(at=[-1.85, 111.75], level='ffl', kind='ทางออก', dir='-'),
           dict(at=[9.6, 93.5], level='ffl', kind='ลูกศร', dir='ไป D01', to=[9.6, 96.0]), dict(at=[6.0, 80.0], level='ffl', kind='ลูกศร', dir='ไป D01', to=[6.0, 94.6]),
           dict(at=[8.0, 112.0], level='ffl', kind='ลูกศร', dir='ไป D02', to=[-1.85, 112.0]), dict(at=[4.3, 97.0], level='mezz', kind='ลูกศร', dir='ลง SP2', to=[2.0, 96.8]),
           dict(at=[0.8, 73.0], level='deck', kind='ลูกศร', dir='ลง SP1', to=[0.0, 74.3]), dict(at=[13.8, 103.5], level='ffl', kind='ลูกศร', dir='ไป D11 → R10', to=[13.8, 100.0])]
     OP = {o['tag']: o for o in P['openings']}
-    for e in EX:
+    for e in EX:          # R11-E01: above the door head (+0.15) or +2.40 directional; in a room with a ceiling never above ceiling - 0.15: where the
+                          # door head is at / above that (D01 head +3.60 = R03 ceiling) the sign hangs under the ceiling 0.60 m inside the door
         dr = [o for o in ('D01', 'D02') if e['kind'] == 'ทางออก' and abs(OP[o]['at'][1] - e['at'][1]) < 0.3]
-        e['z'] = round(LEVEL_Z['ffl'] + OP[dr[0]]['h'] + EX_ABOVE_HEAD, 2) if dr else round(LEVEL_Z[e['level']] + EX_DIR, 2); e['door'] = dr[0] if dr else ''
+        z_ = round(LEVEL_Z['ffl'] + OP[dr[0]]['h'] + EX_ABOVE_HEAD, 2) if dr else round(LEVEL_Z[e['level']] + EX_DIR, 2); e['door'] = dr[0] if dr else ''
+        r_ = room_at(P, e['at'], e['level']); c_ = room_ceil(r_) if r_ else None; e['room'] = r_['id'] if r_ else ''; e['ceil'] = c_
+        e['mount'] = 'wall'
+        if c_ and z_ > c_ - EX_CEIL_GAP:
+            z_ = round(c_ - EX_CEIL_GAP, 2)
+            if dr and LEVEL_Z['ffl'] + OP[dr[0]]['h'] >= z_ - 0.10:
+                e['mount'] = 'ceiling'; assert abs(e['at'][0] - OP[dr[0]]['at'][0]) >= 0.50, e      # hung under the ceiling inside the door, not over the head
+        e['z'] = z_
+    for e in EM + EX:
+        assert e['ceil'] is None or (e['z'] <= e['ceil'] - (EM_CEIL_GAP if e in EM else EX_CEIL_GAP) + 1e-6), ('EM/EX above the ceiling', e)
+        assert e['z'] - LEVEL_Z[e['level']] >= 2.00, ('EM/EX headroom', e)
     # mounting-height table (E-001) + checks: high bays / pendants under the rafters, pendants >= 2.40 above the floor, HVLS strobe / strike clearance
     mtab = {}
     for l in lights:
@@ -254,9 +382,18 @@ def run():
     assert hvls['hb_min'] >= hvls['hb_req'] and hvls['above_deck'] >= 3.05 and HVLS['z'] < hvls['roof_under'] - 1.0, hvls
     ORD = ['HB', 'PD', 'SF', 'FL', 'DL', 'DLX', 'RP']
     mounts = sorted(mtab.values(), key=lambda v: (ORD.index(v['type']) if v['type'] in ORD else 9, v['room']))
-    mounts += [dict(type='EM', room=lv, level=lv, z=round(LEVEL_Z[lv] + EM_ABOVE, 2), above=EM_ABOVE, n=sum(1 for e in EM if e['level'] == lv), roof_under=None) for lv in ('ffl', 'mezz', 'deck')]
-    mounts += [dict(type='EX', room=e['door'], level='ffl', z=e['z'], above=round(e['z'] - 1.0, 2), n=1, roof_under=None) for e in EX if e['door']]
-    mounts += [dict(type='EX', room='ลูกศร', level='ffl', z=round(1.0 + EX_DIR, 2), above=EX_DIR, n=sum(1 for e in EX if not e['door']), roof_under=None)]
+    for lv in ('ffl', 'mezz', 'deck'):            # EM / EX rows grouped by level + ceiling cap (R11-E01)
+        for z_ in sorted({e['z'] for e in EM if e['level'] == lv}, reverse=True):
+            g_ = [e for e in EM if e['level'] == lv and e['z'] == z_]; rms = sorted({e['room'] for e in g_ if e['ceil']})
+            op_ = any(not e['ceil'] for e in g_)
+            mounts.append(dict(type='EM', room=lv, level=lv, z=z_, above=round(z_ - LEVEL_Z[lv], 2), n=len(g_), roof_under=None,
+                               where=' / '.join((['ไม่มีฝ้า'] if op_ else []) + ([('ใต้ฝ้า ' + ' '.join(rms))] if rms else []))))
+    for e in EX:
+        if e['door']: mounts.append(dict(type='EX', room=e['door'], level='ffl', z=e['z'], above=round(e['z'] - 1.0, 2), n=1, roof_under=None, where=('แขวนใต้ฝ้า ' + e['room']) if e['mount'] == 'ceiling' else 'เหนือวงกบ'))
+    for lv in ('ffl', 'mezz', 'deck'):
+        for z_ in sorted({e['z'] for e in EX if not e['door'] and e['level'] == lv}, reverse=True):
+            g_ = [e for e in EX if not e['door'] and e['level'] == lv and e['z'] == z_]; rms = sorted({e['room'] for e in g_ if e['ceil']})
+            mounts.append(dict(type='EX', room='ลูกศร', level=lv, z=z_, above=round(z_ - LEVEL_Z[lv], 2), n=len(g_), roof_under=None, where=('ใต้ฝ้า ' + ' '.join(rms)) if rms else 'ไม่มีฝ้า'))
     # extinguishers: 4 kg dry chemical (ABC) <= 45 m apart, >= 1 per floor, top <= 1.50 m (MR 39 ข้อ 3); CO2 5 lb outside the electrical room
     FE = [dict(at=[-1.6, 92.2], level='ffl', kind='ABC 4 กก.'), dict(at=[-1.6, 110.5], level='ffl', kind='ABC 4 กก.'),
           dict(at=[-1.6, 70.0], level='ffl', kind='ABC 4 กก.'), dict(at=[16.5, 78.0], level='ffl', kind='ABC 4 กก.'),
@@ -349,7 +486,7 @@ def run():
     #      R10-E03: the toilet ceiling void (+3.22 to the CM_K1 soffit +3.46) takes only the water + air pipes (SN-101 section 2): R09 R10 R11
     #      fans are through-wall fans on wall B (centre +2.95, below the ceiling, louvre + backdraft shutter outside); R07 (no outside wall) has a
     #      low-profile ceiling fan (body <= 0.20 m, between the CM_K1 beams) + Ø 100 duct to wall B on the SN 'D-R07' route, checked for pressure.
-    WALLB = P['gx']['B'] - 0.15
+    WALLB = 16.75                                  # R11-A02: wet-room lining W4 face x 16.75; wall-fan openings 0.30 x 0.30 centre +2.95
     EF_AT = [('R07', (8.10, 91.30), 2.20 * 2.25, 'C'), ('R09', (WALLB, 90.95), 6.10 * 3.20, 'W'), ('R09', (WALLB, 94.30), 6.10 * 3.10, 'W'),
              ('R10', (WALLB, 96.20), 6.10 * 3.00, 'W'), ('R10', (WALLB, 99.80), 6.10 * 4.00, 'W'), ('R11', (WALLB, 106.30), 4.15 * 6.45, 'W')]
     EF_SIZES = [(150, 0.025), (250, 0.035), (350, 0.045), (450, 0.06), (600, 0.08)]     # fan m3/h at 50 Pa, motor kW [ASSUMED catalogue range]
@@ -396,13 +533,15 @@ def run():
     acall['routes'] = [[acall['cu'], [6.45, 91.30], acall['pull']], [acall['cu'], [8.30, 91.30], acall['reset']], [acall['cu'], [acall['cu'][0], acall['over'][1]], acall['over']],
                        [acall['cu'], [acall['cu'][0], 90.95], [5.90, 90.95], [5.90, acall['rep'][1]], acall['rep']]]
     acall['L'] = round(sum(sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(r[:-1], r[1:])) for r in acall['routes']) + 4 * 2.5, 1)    # + drops 2.5 m each
-    # ---- outdoor services behind wall B (PC-1, effluent pump, blower) + septic alarm panel AP-1 in R08 (battery backed, 24 V):
+    # ---- outdoor services behind wall B (PC-1, effluent pump, blower) + septic alarm panel AP-1 in R03 (R11-E03) (battery backed, 24 V):
     #      clear of the septic excavation (SN slab + 0.60 m working space), the water tanks and the AC pads
-    al = dict(at=[8.25, 94.20], kw=0.02, desc='แผงเตือน AP-1 24 V DC แบตเตอรี่สำรอง 24 ชม. ไฟกะพริบ + เสียง 2 จุด (ระดับสูงบ่อสูบ / ลมต่ำ blower) + ปุ่มรับทราบ')
+    # R11-E03: AP-1 moved from R08 to the R03 face of wall W1 behind the reception counter (staffed in opening hours; R08 has no route out that avoids
+    # the toilet / corridor ceiling voids): signal conduit up the W1 face, above the R03 ceiling (open to the roof, no mezz there) to grid 4, then with
+    # the rest of the bundle in R01 / R02 and down wall B outside
+    al = dict(at=[6.12, 93.40], kw=0.02, desc='แผงเตือน AP-1 24 V DC แบตเตอรี่สำรอง 24 ชม. ไฟกะพริบ + เสียง 2 จุด (ระดับสูงบ่อสูบ / ลมต่ำ blower) + ปุ่มรับทราบ', room='R03', z=1.50)
     if SNc:
         st_ = SNc['septic']; sx_, sy_ = st_['at']; pj_ = st_['flotation']['slab']['proj']
-        exc = sbox(sx_ - 1.0 - pj_, sy_ - 2.6 - pj_, sx_ + 1.0 + pj_, sy_ - 0.2 + 2.9 * (st_['n'] - 1) + pj_).union(
-            sbox(sx_ + 1.5 - 0.75, st_['ic']['at'][1] - 0.75, sx_ + 1.5 + 0.75, st_['ic']['at'][1] + 0.75)).buffer(0.60, join_style=2)
+        exc = sbox(*st_['exc'])                    # R11-E07: the drawn dig rectangle (SN calc: tank slab + sump + 0.60 working space), same on SN-102 / E-301
         sump = [sx_ + 1.5 + 0.45, st_['ic']['at'][1]]; blw = st_['blower'].get('at', [sx_ + 2.3, sy_ - 2.2])
         tk = SNc['tank']; tanks_w = [Point(tk['at'][0], tk['at'][1] - 1.2 + i * 2.6).buffer(1.15 + 0.30) for i in range(tk['n'])]
         slab_ = sbox(sx_ - 1.0 - pj_, sy_ - 2.6 - pj_, sx_ + 1.0 + pj_, sy_ - 0.2 + 2.9 * (st_['n'] - 1) + pj_)
@@ -410,7 +549,7 @@ def run():
         exc = sbox(0, 0, 0, 0); sump = [21.85, 99.5]; blw = [21.6, 103.65]; tanks_w = []; slab_ = sbox(0, 0, 0, 0)
     # R10-E05: rear fence x FENCE; the trench stays inside it (x <= FENCE - 0.30). The sump sits inside the dig, so the two sump circuits leave
     # the trench north of the dig and run straight south into it (nested: inner line turns west first); the blower pad is outside the dig.
-    FENCE = 22.90; tx_in, tx_out = round(min(blw[0] + 0.40, FENCE - 0.60), 2), round(FENCE - 0.60 + 0.0, 2)     # AL x 22.00, EFP x 22.30
+    FENCE = P['site']['fence']['x']; tx_in, tx_out = round(min(blw[0] + 0.40, FENCE - 0.60), 2), round(FENCE - 0.60 + 0.0, 2)     # AL x 22.00, EFP x 22.30
     PADS = [sbox(a['at'][0] - 0.30, y_ - 0.60, a['at'][0] + 0.30, y_ + 0.60) for a in E['ac_points'] for y_ in
             [a['span'][0] + (a['span'][1] - a['span'][0]) * i / max(1, a['units'] - 1) for i in range(a['units'])]]       # condenser pads 0.60 x 1.20 [ASSUMED]
     assert all(not pd_.intersects(exc) for pd_ in PADS), 'AC pad inside the septic excavation'
@@ -418,42 +557,63 @@ def run():
     while any(LineString([(P['gx']['B'], ys_ + d_), (tx_out, ys_ + d_)]).distance(pd_) < 0.30 for pd_ in PADS for d_ in (0.0, 0.15, 0.30)): ys_ = round(ys_ + 0.05, 2)
     yB = 90.45; xB = P['gx']['B']; ud_x = SNc['storm']['ud_x'] if SNc else 17.50
     pu_ = SNc['pump']['at'] if SNc else [20.4, 89.65]
-    head = [[8.10, 89.60], [8.10, yB], [xB, yB], [xB + 0.10, yB + 0.15]]
-    out_r = {'PUMP': [[8.10, 89.60], [8.10, yB], [xB, yB], [pu_[0] - 0.75, yB]],
-             'BLW': head + [[xB + 0.10, ys_], [blw[0] - 0.15, ys_], [blw[0] - 0.15, blw[1] + 0.30]],
-             'EFP': head + [[xB + 0.10, ys_ + 0.30], [tx_out, ys_ + 0.30], [tx_out, sump[1] - 0.15], [sump[0], sump[1] - 0.15]]}
-    al_r = [al['at'], [9.60, al['at'][1]], [9.60, yB + 0.30], [xB, yB + 0.30], [xB + 0.10, yB + 0.45], [xB + 0.10, ys_ + 0.15], [tx_in, ys_ + 0.15], [tx_in, sump[1] + 0.15], [sump[0], sump[1] + 0.15]]
+    # R11-E02 / E03: no MDB / DB-L run passes a toilet ceiling. Indoor bundle: from R05 south through the grid-4 wall into R01 / R02 at +3.00
+    # (outdoor circuits) / +3.25 (feeders) / +3.45 (AP-1), east along y 87.5-88.3 (R01 face of the core, then inside store R02 under its ceiling
+    # +3.60), out through wall B between the girts +2.20 / +3.70; outside on a strut on the cladding at x XO, one conduit per level +2.30 / +2.40 /
+    # +2.50 / +2.60 (below the EF openings +2.80-3.10, the R07 duct / VTR exits +3.40-3.51), each dropping to -0.50 at its own y beyond the
+    # grid-6 cap (y >= 104.85) into the U-drain sleeves; the pump circuit drops at y 90.45. Routes are 3D (x, y, z); plan = projection.
+    # levels absolute (FFL +1.00): boards top +2.90; R05 wall crossing (below CM_K1 soffit +3.46) outdoor +3.00 / feeders +3.25; in R01 / R02 the
+    # lanes rise above the R02 ceiling (+3.60): outdoor +3.85 / feeders +4.10 / AP-1 +4.35, and leave wall B between the girts +3.70 / +5.20
+    XO, ZB, ZO, ZA = round(P['grid']['envelope']['x1'] + 0.09, 2), -0.50, 3.00, 4.35      # strut line x 17.10 (cladding face 17.01 + strut)
+    ZOL = 3.85
+    LN = dict(EFP=87.98, AL=87.88, BLW=87.78, PUMP=87.68)                       # lane y in R01 / R02 (north -> south); AP-1 joins its lane at x 16.45
+    JX = dict(PUMP=8.00, BLW=8.10, EFP=8.20)                                    # jogs from DB-L (8.10, 89.60): southern lanes start furthest west (no crossings)
+    ZS = dict(PUMP=2.30, BLW=2.40, AL=2.50, EFP=2.60)                           # strut levels: the first to drop is the lowest, northern exits highest
+    DBL = (8.10, 89.60, 2.90)
+    def out3(k, tail):
+        return [DBL, (JX[k], DBL[1], DBL[2]), (JX[k], DBL[1], ZO), (JX[k], LN[k], ZO), (JX[k], LN[k], ZOL), (xB, LN[k], ZOL), (XO, LN[k], ZOL), (XO, LN[k], ZS[k])] + tail
+    out3d = {'PUMP': out3('PUMP', [(XO, yB, ZS['PUMP']), (XO, yB, ZB), (pu_[0] - 0.75, yB, ZB), (pu_[0] - 0.75, yB, 0.50)]),
+             'BLW': out3('BLW', [(XO, ys_, ZS['BLW']), (XO, ys_, ZB), (blw[0] - 0.15, ys_, ZB), (blw[0] - 0.15, blw[1] + 0.30, ZB), (blw[0] - 0.15, blw[1] + 0.30, 0.50)]),
+             'EFP': out3('EFP', [(XO, ys_ + 0.30, ZS['EFP']), (XO, ys_ + 0.30, ZB), (tx_out, ys_ + 0.30, ZB), (tx_out, sump[1] - 0.15, ZB), (sump[0], sump[1] - 0.15, ZB), (sump[0], sump[1] - 0.15, 0.40)])}
+    ap = al['at']
+    al3d = [(ap[0], ap[1], round(1.00 + al['z'] + 0.20, 2)), (ap[0], ap[1], 3.80), (6.00, ap[1], 3.80), (6.00, 88.32, 3.80), (6.00, 88.32, ZA), (16.45, 88.32, ZA), (16.45, LN['AL'], ZA), (xB, LN['AL'], ZA),
+            (XO, LN['AL'], ZA), (XO, LN['AL'], ZS['AL']), (XO, ys_ + 0.15, ZS['AL']), (XO, ys_ + 0.15, ZB), (tx_in, ys_ + 0.15, ZB), (tx_in, sump[1] + 0.15, ZB), (sump[0], sump[1] + 0.15, ZB), (sump[0], sump[1] + 0.15, 0.40)]
+    out_r = {k: plan2(v) for k, v in out3d.items()}
+    al_r = plan2(al3d)
     al_b = [[tx_in, blw[1]], [blw[0] + 0.30, blw[1]]]                     # tee box at x tx_in: branch to the blower low-air pressure switch
     assert all(p_[0] <= FENCE - 0.30 + 1e-6 for r_ in list(out_r.values()) + [al_r] for p_ in r_), 'cable trench outside the fence line'
     assert tx_in - (blw[0] + 0.30) >= 0.10 - 1e-6
     def rl(r): return round(sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(r[:-1], r[1:])), 1)
     in_exc = {}
-    for k_, r_ in list(out_r.items()) + [('AL', al_r)]:          # buried legs: clear of the septic tanks / slab and the water tank bases; length inside the dig noted
-        for a_, b_ in zip(r_[:-1], r_[1:]):
-            if min(a_[0], b_[0]) <= xB + 0.2: continue
-            seg = LineString([a_, b_]); assert seg.distance(slab_) >= 0.30 or SNc is None, (k_, 'septic slab', a_, b_)
+    for k_, r3 in list(out3d.items()) + [('AL', al3d)]:          # buried legs (z -0.50): clear of the septic tanks / slab and the water tank bases; length inside the dig noted
+        for a_, b_ in zip(r3[:-1], r3[1:]):
+            if not (a_[2] <= 0.0 and b_[2] <= 0.0) or math.hypot(b_[0] - a_[0], b_[1] - a_[1]) < 1e-6: continue
+            assert min(a_[0], b_[0]) > xB + 0.20, (k_, 'buried leg at x <= 17.06 (pile caps / soil pipes)', a_, b_)
+            seg = LineString([a_[:2], b_[:2]]); assert seg.distance(slab_) >= 0.30 or SNc is None, (k_, 'septic slab', a_, b_)
             assert all(not seg.intersects(t_) for t_ in tanks_w), (k_, 'water tank', a_, b_)
             in_exc[k_] = round(in_exc.get(k_, 0.0) + seg.intersection(exc).length, 2)
     assert in_exc.get('BLW', 0.0) == 0.0 and in_exc.get('PUMP', 0.0) == 0.0, in_exc
-    al.update(route=al_r, route_blw=al_b, L=round(rl(al_r) + rl(al_b) + 2 * 1.5, 1), sw_kw=0.0, signal='สายสัญญาณ 2 x (2C x 1.0 ตร.มม.) ใน IMC 3/4" ฝังดิน -0.50 / EMT ในอาคาร (แยกท่อจากสายกำลัง)',
-              exc=[round(v, 2) for v in exc.bounds], trench_x=[tx_in, tx_out], trench_y=ys_, fence=FENCE, in_exc=in_exc, blw=blw, sump=sump)
+    al.update(route=al_r, route3=[list(p_) for p_ in al3d], route_blw=al_b, L=round(len3(al3d) + rl(al_b) + 2 * 1.5, 1), sw_kw=0.0, conduit='1',
+              signal='สายสัญญาณ 2 x (2C x 1.0 ตร.มม.) ท่อ 1" ทั้งแนว: IMC 1" ภายนอก / ฝังดิน -0.50 (ขนาดเท่าปลอกลอดราง) EMT 1" ในอาคาร (แยกท่อจากสายกำลัง)',
+              exc=[round(v, 2) for v in exc.bounds], trench_x=[tx_in, tx_out], trench_y=ys_, fence=FENCE, in_exc=in_exc, blw=blw, sump=sump,
+              strut=dict(x=XO, z=ZS, lane=LN, z_in=dict(out=ZO, ap=ZA), ys=dict(PUMP=yB, BLW=ys_, AL=round(ys_ + 0.15, 2), EFP=round(ys_ + 0.30, 2))))
     for o in E['other_loads']:
         if o['id'] == 'PUMP' and SNc:
             pu = SNc['pump']; o = dict(o, kw=round(pu['motor'] / 0.85, 2), phase=3 if pu['motor'] >= 2.2 else 1, at=pu['at'], desc=f"ปั๊มน้ำดี {pu['motor']} kW x 2 สลับทำงาน ผ่านตู้ควบคุมปั๊ม PC-1 (ประสิทธิภาพมอเตอร์ 0.85)")
         if o['id'] == 'BLW' and SNc:     # own pad beside the tanks (not on a tank lid); motor from SN calc
             bw = SNc['septic']['blower']; o = dict(o, kw=bw['kw'], at=list(blw), desc=f"เครื่องเติมอากาศ {bw['q_total']} ล./นาที {bw['kw']} kW 24 ชม. ถังบำบัด {SNc['septic']['n']} ถัง")
         if o['id'] == 'EFP' and SNc:
-            o = dict(o, desc=f"ปั๊มน้ำทิ้งบ่อสูบรวม {o['kw']} kW + ลูกลอยเตือนระดับสูง → แผงเตือน AP-1 (R08)")
+            o = dict(o, desc=f"ปั๊มน้ำทิ้งบ่อสูบรวม {o['kw']} kW + ลูกลอยเตือนระดับสูง → แผงเตือน AP-1 (R03)")
         if o['id'] == 'EF': o = dict(o, kw=round(sum(f_['kw'] for f_ in ef), 3), desc=f"พัดลมระบายอากาศห้องน้ำ {len(ef)} ตัว 10 ACH (CT ตู้)", pts=[f_['at'] for f_ in ef])
         if o['id'] == 'CF': o = dict(o, desc=f"พัดลมเพดาน Edge {len(cf)} ตัว + ตัวปรับรอบ {len(cf)} ชุด ข้าง D02", pts=[list(c_) for c_ in cf] + [cf_sw])
         add({'G': 'DB-G', 'L': 'DB-L', 'E': 'DB-E'}[o['owner']] if o['id'] not in ('CF',) else 'DB-E', o['desc'], o['kw'], o['phase'], o['owner'], 1, 'M', o.get('pts') or [o['at']], 4.0)
-        if o['id'] in out_r: circuits[-1]['route'] = out_r[o['id']]; circuits[-1]['outdoor'] = True
+        if o['id'] in out_r: circuits[-1]['route'] = out_r[o['id']]; circuits[-1]['route3'] = [list(p_) for p_ in out3d[o['id']]]; circuits[-1]['outdoor'] = True; circuits[-1]['rise'] = 0.0
         if o['id'] == 'EF': circuits[-1]['ctrl'] = 'CT'
         loads.append(dict(o, ckt=len(circuits)))
-    # emergency call (R07 lighting circuit, unswitched) / alarm panel AP-1 (R08 outlet circuit, fused spur 3 A): add their loads + points
+    # emergency call (R07 lighting circuit, unswitched) / alarm panel AP-1 (R03 outlet circuit, fused spur 3 A): add their loads + points
     c7 = next(c for c in circuits if c['kind'] == 'L' and c.get('room') == 'R07'); c7['kw'] = round(c7['kw'] + acall['kw'], 3); c7['pts'] += [acall['cu'], acall['rep']]
     c7['desc'] += ' + ชุดเรียกฉุกเฉิน 24 V'; acall['ckt'] = circuits.index(c7) + 1
-    c8 = next(c for c in circuits if c['kind'] == 'R' and c.get('room') == 'R08'); c8['kw'] = round(c8['kw'] + al['kw'], 3); c8['pts'].append(al['at'])
+    c8 = next(c for c in circuits if c['kind'] == 'R' and c.get('room') == 'R03'); c8['kw'] = round(c8['kw'] + al['kw'], 3); c8['pts'].append(al['at'])
     c8['desc'] += ' + แผงเตือน AP-1'; al['ckt'] = circuits.index(c8) + 1
     for a in E['ac_points']:
         db = 'DB-ACG' if a['owner'] == 'G' else 'DB-ACE'
@@ -481,12 +641,30 @@ def run():
                'DB-ACG': dict(at=[16.71, 80.0], owner='G', meter='M-G', L=24.0, desc='จุดไฟแอร์โซนผา (บริษัทยิม)'),
                'DB-ACE': dict(at=[16.71, 114.5], owner='L', meter='M-E', L=36.0, desc='จุดไฟแอร์ Edge')}
     MDB_AT = [6.6, 89.1]
-    for k, v in DB_INFO.items():   # feeder route MDB -> DB: orthogonal x 1.10 + 6 m risers / tails (DB-L next to MDB)
-        if k != 'DB-L': v['L'] = round((abs(v['at'][0] - MDB_AT[0]) + abs(v['at'][1] - MDB_AT[1])) * 1.10 + 6.0, 0)
+    # R11-E02: feeders MDB -> DB as drawn 3D routes, none through a toilet ceiling void. From the MDB top (+2.00) up to +3.25 inside R05, south
+    # through the grid-4 wall into R01 / R02 on their own lanes (west jog -> south lane, no crossings), then
+    #   F1 DB-G  : east on y 87.48 to x 12.70, south to the DB (R01 face of R02);
+    #   F2 DB-ACG: east on y 87.58 to x 16.30 (inside R02 under its ceiling +3.60), south along wall B through W2-02 above the door head, to y 80.00;
+    #   F3 DB-E / F4 DB-ACE: east on y 88.18 / 88.08 to x 16.20 / 16.10 (R02), up to +FZ in R01 (south of the grid-4 rafter / mezz edge), north on
+    #   the wall-B side of the mezz / R11 / R13 (clear of the column flanges x >= 16.40 and below the rafter haunches), then east and down to the DB.
+    FZ = 5.80                                           # haunch plates at x 16.20: y 97.45 +6.01, 104.05 / 110.65 +6.29; mezz floor +4.20 (1.60 above)
+    FLANE = {'DB-G': (6.45, 87.48, None), 'DB-ACG': (6.55, 87.58, 16.30), 'DB-ACE': (6.65, 88.08, 16.10), 'DB-E': (6.75, 88.18, 16.20)}
+    ZF, ZD, ZL = 3.25, 2.90, 4.10
+    def froute(db):
+        jx, ly, xr_ = FLANE[db]; at = list(DB_INFO[db]['at']); m0 = (MDB_AT[0], MDB_AT[1], ZD)
+        if at[0] > 16.6: at[0] = 16.50              # wall-B boards: drop in front of the wall-plane rod braces (x 16.70) into the board top
+        r = [m0, (jx, MDB_AT[1], ZD), (jx, MDB_AT[1], ZF), (jx, ly, ZF), (jx, ly, ZL)]
+        if db == 'DB-G': r += [(12.70, ly, ZL), (12.70, at[1], ZL), (at[0], at[1], ZL), (at[0], at[1], ZD)]
+        elif db == 'DB-ACG': r += [(xr_, ly, ZL), (xr_, at[1], ZL), (at[0], at[1], ZL), (at[0], at[1], ZD)]
+        else: r += [(xr_, ly, ZL), (xr_, ly, FZ), (xr_, at[1], FZ), (at[0], at[1], FZ), (at[0], at[1], ZD)]
+        return r
+    for k, v in DB_INFO.items():   # feeder length = drawn 3D route x 1.05 + 2 m tails (DB-L next to the MDB: 3 m)
+        if k != 'DB-L': v['route3'] = [list(p_) for p_ in froute(k)]; v['route'] = plan2(v['route3']); v['L'] = round(len3(v['route3']) * 1.05 + 2.0, 0)
     for c in circuits:   # route length: DB -> farthest point, orthogonal x 1.10 + rise + 2 m tails (min 10 m)
         d = DB_INFO[c['db']]['at']
         Lr = max(10.0, round(max([(abs(p[0] - d[0]) + abs(p[1] - d[1])) * 1.10 for p in c['pts']] or [20.0]) + c['rise'] + 2.0, 0))
-        if c.get('route'): Lr = max(10.0, round(rl(c['route']) * 1.05 + c['rise'] + 2.0, 0))       # drawn route (E-301) + 5 % + rise + tails
+        if c.get('route3'): Lr = max(10.0, round(len3(c['route3']) * 1.05 + 2.0, 0))                 # drawn 3D route (E-301, rises included) + 5 % + tails
+        elif c.get('route'): Lr = max(10.0, round(rl(c['route']) * 1.05 + c['rise'] + 2.0, 0))       # drawn route (E-301) + 5 % + rise + tails
         mn = 2.5 if c['kind'] in ('L', 'EM') else 4
         k = 1.0 if c['kind'] in ('L', 'EM', 'AC', 'M') else 0.8      # VD at design current (outlets: 80 % of breaker, diversity)
         Iv = max(c['I'], k * c['brk'] if c['kind'] == 'R' else c['I'])
@@ -526,6 +704,9 @@ def run():
         t_, f_, lim_ = conduit_for([OD_NYY4[mm], OD_THW[gnd]], 'EMT', '1')        # NYY 4C + G in EMT (fill check)
         feeders.append(dict(db=db, **DB_INFO[db], connected_kw=round(conn, 2), demand_kw=round(dem, 2), phase_kw=[round(p, 2) for p in ph],
                             I=round(Id, 1), brk=brk, cable=mm, gnd=gnd, amp=amp, vd=vd, ways=ways, n=len(cs), conduit=t_, fill=f_, fill_lim=lim_))
+    P['_ef_open'] = [f_['at'][1] for f_ in ef if f_['mount'] == 'wall']; P['_lights'] = [l for l in lights if l['type'] in ('HB', 'PD', 'RP')]
+    clash = clash3d(P, SNc, [(f['db'], f['route3'], (OD_EMT.get(f['conduit']) or 30.0) / 1000) for f in feeders if f.get('route3')] +
+                    [(f"{c['db'].replace('DB-', '')}{c['no']}", c['route3'], 0.0328) for c in circuits if c.get('route3')] + [('AP-1', al['route3'], 0.0328)])
     # MDB + service
     Dtot = sum(f['demand_kw'] for f in feeders)
     S = Dtot / E['pf']; Im = S * 1000 / (math.sqrt(3) * V3)
@@ -544,6 +725,14 @@ def run():
                meter=f"มิเตอร์ กฟภ. 3 เฟส 4 สาย แรงต่ำ CT {next(c for c in (100, 150, 200, 250, 300, 400, 600) if c >= main_brk)}/5 A", kA=25,
                transformer=f"หม้อแปลงในระบบ กฟภ. (ขอใช้ไฟแรงต่ำ) ขนาดโหลด {S:.0f} kVA [ASSUMED: ถ้าหม้อแปลงในพื้นที่ไม่พอ กฟภ. จะกำหนดให้ติดหม้อแปลงลูกค้า 160 kVA]",
                submeters=[dict(id=k, dbs=v, owner={'M-L': 'L', 'M-G': 'G', 'M-E': 'L (Edge)'}[k], meter=(lambda b: f'kWh 3 เฟส 15(45) A ต่อตรง' if b <= 45 else f'kWh 3 เฟส CT {next(c for c in (100, 150, 200, 250) if c >= b)}/5 A')(sum(x['brk'] for x in feeders if x['db'] in v))) for k, v in meters.items()])
+    # R11-E06: a direct (whole-current) kWh meter 15(45) A must sit downstream of its feeder MCCB (the MDB bus is fed through the 225 A main):
+    # MDB bus -> MCCB -> kWh -> feeder. CT meters (M-G / M-E, two boards each) take their CTs on the group tap ahead of the two MCCBs.
+    for m_ in svc['submeters']:
+        brs = [x['brk'] for x in feeders if x['db'] in m_['dbs']]
+        if 'ต่อตรง' in m_['meter']:
+            assert len(brs) == 1 and brs[0] <= 45, (m_['id'], brs); m_['pos'] = 'after'; m_['upstream'] = f"MCCB {brs[0]} AT"
+        else:
+            ct = int(m_['meter'].split('CT ')[1].split('/')[0]); assert ct >= sum(brs), (m_['id'], ct, brs); m_['pos'] = 'before'; m_['upstream'] = 'บัส MDB (CT)'
     # MDB breakers: MCCB 3P, frame (AF) = smallest standard frame >= trip (AT), breaking capacity Icu = the main's 25 kA (selectivity / fault level
     # at the MDB from the PEA transformer <= 250 kVA Uk 4 %: about 9 kA, E-102)
     AF = (100, 160, 250, 400, 630)
@@ -592,16 +781,16 @@ def run():
         sy = cross_y(c['route']); assert cap_clear(sy) >= CLR_CAP - 1e-6, (c['desc'], sy); sleeves.append(dict(ckt=code_(c), y=sy, clr=round(cap_clear(sy), 2), kind='OUT'))
     sy = cross_y(al['route']); assert cap_clear(sy) >= CLR_CAP - 1e-6, ('AP-1', sy); sleeves.append(dict(ckt='AP-1', y=sy, clr=round(cap_clear(sy), 2), kind='SIG'))
     ys_all = sorted(s_['y'] for s_ in sleeves); assert all(b - a >= 0.10 - 1e-6 for a, b in zip(ys_all[:-1], ys_all[1:])), ys_all
-    sig_fill = fill_pct([OD_SIG, OD_SIG], '3/4', 'IMC'); assert sig_fill[0] <= sig_fill[1], sig_fill
+    sig_fill = fill_pct([OD_SIG, OD_SIG], '1', 'IMC'); assert sig_fill[0] <= sig_fill[1], sig_fill
     ud_sleeve = dict(x=[round(ud_x - 0.25, 2), round(ud_x + 0.25, 2)], il=ud_il, base=ud_base, crown=round(ud_base - 0.15, 2), n_ac=len(acc), n_out=len(occ), n_sig=1,
                      n=len(acc) + len(occ) + 1, cable=max(c['cable'] for c in acc + occ), L=round(0.50 + 2 * 0.60, 2),
                      at_out=[[round(ud_x, 2), cross_y(c['route'])] for c in occ], sleeves=sorted(sleeves, key=lambda s_: s_['y']), caps=caps, cap_clr=CLR_CAP,
                      clr_min=round(min(s_['clr'] for s_ in sleeves), 2), fill=max(c['fill'] for c in acc + occ), sig_fill=sig_fill[0])
     fills = [dict(what=c['desc'][:40], kind=c['conduit_kind'], conduit=c['conduit'], fill=c['fill'], lim=c['fill_lim']) for c in circuits] + \
             [dict(what=f['db'], kind='EMT', conduit=f['conduit'], fill=f['fill'], lim=f['fill_lim']) for f in feeders] + \
-            [dict(what='service', kind='IMC', conduit=svc['conduit'], fill=svc['fill'], lim=svc['fill_lim']), dict(what='AP-1 signal', kind='IMC', conduit='3/4', fill=sig_fill[0], lim=sig_fill[1])]
+            [dict(what='service', kind='IMC', conduit=svc['conduit'], fill=svc['fill'], lim=svc['fill_lim']), dict(what='AP-1 signal', kind='IMC', conduit='1', fill=sig_fill[0], lim=sig_fill[1])]
     assert all(f_['fill'] <= f_['lim'] for f_ in fills)
-    out = dict(lighting=rows, spd=spd, ud_sleeve=ud_sleeve, fills=fills, dl_water=dl_water, ef=ef, cf=[list(c_) for c_ in cf], cf_sw=cf_sw, acall=acall, alarm=al, lights=lights, switches=switches, sf_row=sf_row, cw1_ev=cw1_ev, mounts=mounts, hvls=hvls, cw_rule=dict(clear=CW_CLEAR, reach=CW_REACH), EM=EM, EX=EX, FE=FE, fe_max_dist=round(worst, 1), outlets=outlets, circuits=circuits, feeders=feeders, loads=loads,
+    out = dict(em_rule=dict(em=EM_CEIL_GAP, ex=EX_CEIL_GAP, head=2.00), clash=clash, lighting=rows, spd=spd, ud_sleeve=ud_sleeve, fills=fills, dl_water=dl_water, ef=ef, cf=[list(c_) for c_ in cf], cf_sw=cf_sw, acall=acall, alarm=al, lights=lights, switches=switches, sf_row=sf_row, cw1_ev=cw1_ev, mounts=mounts, hvls=hvls, cw_rule=dict(clear=CW_CLEAR, reach=CW_REACH), EM=EM, EX=EX, FE=FE, fe_max_dist=round(worst, 1), outlets=outlets, circuits=circuits, feeders=feeders, loads=loads,
                service=svc, vd_total=round(vd_tot, 2), grounding=grounding, lps=lps, ac=E['ac_points'],
                mdb=dict(at=[6.6, 89.1], name='MDB', desc='ตู้ควบคุมไฟฟ้าหลัก + มิเตอร์ย่อย M-L / M-G / M-E'))
     os.makedirs(os.path.join(proj.CD, 'calc'), exist_ok=True)

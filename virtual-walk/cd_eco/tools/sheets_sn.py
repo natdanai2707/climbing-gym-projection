@@ -88,6 +88,12 @@ def sn101(P):
         pipe(s, V, pts, 'MED', f"Ø {B[k]['nom']}", pl, at=0.5)
         a0, a1 = np.array(pts[0], float), np.array(pts[1], float); u = (a1 - a0) / np.linalg.norm(a1 - a0)
         gv(s, V, tuple(a0 + u * 0.6), u)
+    # R11-E04: W-R10 branches inside the R10 / R11 ceilings: row headers (labelled) + one drop per flush valve / basin group (SN calc fx_branches)
+    for c_ in SN['ceiling']['services']:
+        if not c_.get('branch'): continue
+        pts = [tuple(p_) for p_ in c_['route']]
+        if c_['id'] in ('W-R10a', 'W-R11r'): pipe(s, V, pts, 'MED', f"Ø {c_['nom']}", pl, at=0.5)
+        else: V.pline(pts, 'MED')
     hb = list(B)[3]; pipe(s, V, [(20.6, pump[1] - 0.5), (20.6, 70.0)], 'MED', f"Ø {B[hb]['nom']} ก๊อกสนาม 2 จุด (หลังแนวคอยล์ร้อน)", pl, at=0.45)
     gv(s, V, (20.6, pump[1] - 1.0), np.array([0.0, -1.0]))
     for yb in (84.0, 70.0): V.circle((20.6, yb), 0.3, 'MED')
@@ -99,9 +105,9 @@ def sn101(P):
     rows = [[b['group'], str(b['wsfu']), f"{b['q_ls']}", f"{b['nom']}", f"{b['v']}"] for b in SN['branches']]
     yy = s.table(140, 104, [('กลุ่มท่อแยก', 50, 'l'), ('WSFU', 12, 'c'), ('ล./วินาที', 16, 'c'), ('Ø มม.', 12, 'c'), ('ม./วินาที', 16, 'c')], rows, h=2.0)
     CC = SN['ceiling']; bw_, ba_ = CC['band']['water'], CC['band']['air']
-    notes(s, 140, yy - 5, ['หมายเหตุ', f"1. เส้นประ = ท่อฝังดิน เส้นเต็ม = ท่อเดินลอยในอาคาร เหนือฝ้าห้องน้ำ {D.fmt_lv(CC['ceil'])}: ศูนย์ท่อน้ำ +3.30 ({D.fmt_lv(bw_[0])} ถึง {D.fmt_lv(bw_[1])}) ใต้ท้องคานต่ำสุด CM_K1 {D.fmt_lv(CC['beams'][0][1])} ห้ามเจาะเอวคาน / เส้นประจุด = ท่ออากาศ + ท่อลม R07 (ท้องท่อ {D.fmt_lv(ba_[0])}) วงกลม = จุดตัดท่อ {len(CC['crossings'])} จุด (ช่องคาน ห่างชั้น ≥ {min(x_['gap'] for x_ in CC['crossings']):.3f} ม.) ลำดับชั้นตามรูปตัด 2 / ประตูน้ำติดที่ท่อแยกลงแนวดิ่งในผนัง (เปิดฝาตรวจ) / จุดดำ = จุดต่อสุขภัณฑ์",
+    notes(s, 140, yy - 5, ['หมายเหตุ', f"1. เส้นประ = ท่อฝังดิน เส้นเต็ม = ท่อเดินลอยในอาคาร เหนือฝ้าห้องน้ำ {D.fmt_lv(CC['ceil'])}: ศูนย์ท่อน้ำ +3.30 ({D.fmt_lv(bw_[0])} ถึง {D.fmt_lv(bw_[1])}) ใต้ท้องคานต่ำสุด CM_K1 {D.fmt_lv(CC['beams'][0][1])} ห้ามเจาะเอวคาน / เส้นประจุด = ท่ออากาศ + ท่อลม R07 (ท้องท่อ {D.fmt_lv(ba_[0])}) วงกลม = จุดตัดท่อ {len(CC['crossings'])} จุด (ช่องคาน ห่างชั้น ≥ {min(x_['gap'] for x_ in CC['crossings']):.3f} ม.) ลำดับชั้นตามรูปตัด 2 / ประตูน้ำที่ท่อลงในผนัง / จุดดำ = จุดต่อสุขภัณฑ์",
         '2. สามเหลี่ยมคู่บนท่อ = ประตูน้ำ (gate valve) ต้นทางทุกกลุ่มท่อแยก + ทุกห้อง / check valve หลังปั๊ม / ก๊อกสนาม 2 จุดที่ลานหลังอาคาร', '2a. จุดตัดท่อ PE Ø 32 กับท่อออกบ่อพักน้ำฝน Ø 200 (x -8.5 y ~66.7): ท่อน้ำดีลอดใต้ ระยะห่างผิวท่อ ≥ 0.10 ม. ใส่ปลอก PVC Ø 55 ยาว 1.0 ม. / ท่อเข้าห้องปั๊มแนว x 21.6 นอกผนังห้อง',
-        '3. ผังขยาย A-401 A-402 / ไดอะแกรม SN-201 / ลานหลังอาคาร ตาราง 3 (ไฟฟ้า E-301)'], w=106)
+        f"3. ผังขยาย A-401 A-402 / SN-201 / ตาราง 3 (E-301) / R10 + R11: Ø {B[list(B)[1]]['nom']} x {CS['W-R10']['route'][-1][0]:.2f} เหนือฝ้า (รูปตัด 2) หัวแถว Ø {max(c_['nom'] for c_ in SN['ceiling']['services'] if c_.get('branch'))} ลงฟลัชวาล์ว Ø {min(c_['nom'] for c_ in SN['ceiling']['services'] if c_.get('branch'))} ทุกตัว"], w=106)
     ceiling_section(s, P, 252, 50)
     yard_table(s, P, 26, 82)
     for r in ('A-401', 'A-402', 'SN-201', 'E-301'): s.ref(r)
@@ -124,10 +130,12 @@ def ceiling_section(s, P, x0, y0):
     CC = P['SN']['ceiling']; k = 50.0; z0 = 2.75
     Y = lambda z: y0 + (z - z0) * k
     bm = dict(CC['beams']); bw_, ba_ = CC['band']['water'], CC['band']['air']
-    cw = 13.0
-    cuts = [(x0, 'ใต้ CM_K1', bm['CM_K1'], 0.150, [('W', 0.048, 3.30)]), (x0 + 15, 'ใต้ CM_E', bm['CM_E'], 0.125, [('A', 0.089, ba_[0] + 0.0445)]),
-            (x0 + 30, 'จุดตัด', None, 0, [('W', 0.076, 3.30), ('X', 0.114, ba_[0] + 0.057)])]
-    for cx, lab, sf, bwid, pipes in cuts:
+    cw = 10.5
+    wr10 = next(c_ for c_ in CC['services'] if c_['id'] == 'W-R10'); odw = round(wr10['z'][1] - wr10['z'][0], 3)
+    cuts = [(x0, 'ใต้ CM_K1', bm['CM_K1'], 0.150, [('W', 0.048, 3.30)]), (x0 + 12, 'ใต้ CM_N', bm['CM_N'], 0.125, [('W', odw, 3.30)]),
+            (x0 + 24, 'ใต้ CM_E', bm['CM_E'], 0.125, [('A', 0.089, ba_[0] + 0.0445)]),
+            (x0 + 38, 'จุดตัด', None, 0, [('W', 0.076, 3.30), ('X', 0.114, ba_[0] + 0.057)])]
+    for ic_, (cx, lab, sf, bwid, pipes) in enumerate(cuts):
         s.line((cx, Y(CC['ceil'])), (cx + cw, Y(CC['ceil'])), 'THICK'); s.line((cx, Y(CC['frame'])), (cx + cw, Y(CC['frame'])), 'XTHIN')
         s.line((cx, Y(CC['deck_soffit'])), (cx + cw, Y(CC['deck_soffit'])), 'MED')
         if sf: s.rect(cx + cw / 2 - bwid * k / 2, Y(sf), bwid * k, Y(CC['deck_soffit']) - Y(sf), 'MED', fillc='#bbb')
@@ -135,8 +143,8 @@ def ceiling_section(s, P, x0, y0):
             if kind == 'X': s.rect(cx + 0.8, Y(zc - od / 2), cw - 1.6, od * k, 'MED')       # air pipe along the cut, passing over the water pipe
             else: s.circle((cx + cw / 2, Y(zc)), od * k / 2, 'MED')
         s.text(cx + cw / 2, Y(CC['deck_soffit']) + 1.2, lab, 2.0, ha='c', va='b', kind='note')
-        s.text(cx + cw / 2, Y(z0) + 0.5, 'น้ำ / อากาศ' if not sf else ('น้ำ Ø 40' if lab.endswith('K1') else 'อากาศ Ø 75'), 2.0, ha='c', va='b', kind='note')
-    wx = x0 + 45                                                    # wall B: girt, air pipes through the wall, wall fan below the ceiling
+        s.text(cx + cw / 2, Y(z0) + 0.5 - 3.6 * (ic_ % 2), 'น้ำ+อากาศ' if not sf else ('น้ำ Ø 40' if lab.endswith('K1') else (f"น้ำ Ø {wr10['nom']}" if lab.endswith('N') else 'อากาศ Ø 75')), 2.0, ha='c', va='b', kind='note')
+    wx = x0 + 50                                                    # wall B: girt, air pipes through the wall, wall fan below the ceiling
     s.line((wx + 6, Y(z0)), (wx + 6, Y(CC['deck_soffit'])), 'THICK'); s.line((wx, Y(CC['ceil'])), (wx + 6, Y(CC['ceil'])), 'THICK')
     s.line((wx, Y(CC['deck_soffit'])), (wx + 9, Y(CC['deck_soffit'])), 'MED')
     s.rect(wx + 6, Y(CC['girt']), 3.0, 0.075 * k, 'MED', fillc='#bbb')
@@ -146,13 +154,14 @@ def ceiling_section(s, P, x0, y0):
     s.text(wx + 3, Y(z0) + 0.5, 'EF', 2.0, ha='c', va='b', kind='note')
     # level labels right of the wall (leader to the level)
     lv = [(CC['deck_soffit'], f"{D.fmt_lv(CC['deck_soffit'])} ท้องพื้นชั้นลอย"), (bm['CM_J'], f"{D.fmt_lv(bm['CM_J'])} ท้อง CM_J"), (CC['girt'], f"{D.fmt_lv(CC['girt'])} ใต้ girt ผนัง B"),
+          (bm['CM_N'], f"{D.fmt_lv(bm['CM_N'])} ท้อง CM_N"),
           (bm['CM_E'], f"{D.fmt_lv(bm['CM_E'])} ท้อง CM_E"), (ba_[1], f"{D.fmt_lv(ba_[1])} หลังท่ออากาศ Ø 100"), (bm['CM_K1'], f"{D.fmt_lv(bm['CM_K1'])} ท้อง CM_K1"),
-          (ba_[0], f"{D.fmt_lv(ba_[0])} ท้องท่ออากาศ / ท่อลม"), (bw_[1], f"{D.fmt_lv(bw_[1])} หลังท่อน้ำ (ศูนย์ +3.30)"), (CC['frame'], f"{D.fmt_lv(CC['frame'])} โครงฝ้า"),
+          (ba_[0], f"{D.fmt_lv(ba_[0])} ท้องท่ออากาศ / ท่อลม"), (bw_[1], f"{D.fmt_lv(bw_[1])} หลังท่อน้ำ ศูนย์ +3.30"), (CC['frame'], f"{D.fmt_lv(CC['frame'])} โครงฝ้า"),
           (CC['ceil'], f"{D.fmt_lv(CC['ceil'])} ฝ้า C2"), (2.80, 'พัดลมผนัง B +2.80 ถึง +3.10')]
-    ly = Y(CC['deck_soffit']) + 1.0; lx = wx + 15
+    ly = Y(CC['deck_soffit']) + 1.0; lx = wx + 10.3
     for z, t in lv:
         ty = min(ly, Y(z))
-        s.text(lx, ty, t, 2.0, va='m', kind='note'); s.line((lx - 0.6, ty), (wx + 10, Y(z)), 'XTHIN'); ly = ty - 4.7
+        s.text(lx, ty, t, 2.0, va='m', kind='note'); s.line((lx - 0.6, ty), (wx + 9.3, Y(z)), 'XTHIN'); ly = ty - 4.7
     s.view_title(x0, y0 - 10, 'รูปตัดประสานงานเหนือฝ้าห้องน้ำ', '1:20 (ตัดต่อ)', num='2')
     s.para(x0, y0 - 21, f"ท่อทุกเส้นลอดใต้คานที่ข้าม เหลือ ≥ {CC['worst'] * 1000:.0f} มม. (ตรวจ SN calc ทุกจุด) / จุดตัดท่อน้ำ-ท่ออากาศ {len(CC['crossings'])} จุด อยู่ในช่องคาน ไม่ตัดกันใต้คาน / EF R09 R10 R11 ติดผนัง B ใต้ฝ้า / R07 พัดลมฝ้า low-profile สูง ≤ 0.20 ม. + ท่อลม Ø 100 ไปผนัง B (E-301) / ดาวน์ไลท์ลึก ≤ 0.07 ม. ไม่วางใต้ท่อน้ำ", 92, 2.0, kind='note')
 
@@ -199,7 +208,7 @@ def sn102(P):
     notes(s, 140, yy - 6, ['หมายเหตุ', f"1. เส้นหนา = ท่อส้วม PVC 8.5 Ø 100 มม. ลาด 1:10 ฝังใต้พื้น แยก 4 แนวลง IC-1 (ท่อที่สูงกว่าต่อแบบ drop) / วงกลม = ต้นท่อ + VTR Ø 50 / ลอดคานคอดิน {gc['n']} จุด: หลังท่อที่ขอบคานด้านต้นน้ำ ≤ ท้องคาน - {gc['clr']:.2f} (GB1 ≤ {D.fmt_lv(gc['gb1_lim'])} GB2 ≤ {D.fmt_lv(gc['gb2_lim'])}) ห่างตอม่อ ≥ 0.10 ม. (ตรวจใน SN calc ห้ามยกท่อ/ย้ายแนวโดยไม่ตรวจใหม่)",
         f"1a. ท่ออากาศ VTR Ø 50 ขึ้นในผนัง W1 ถึงใต้พื้นชั้นลอย / เหนือฝ้า (ห้ามเจาะพื้นชั้นลอย) {SN['vent'].replace('ท่ออากาศ PVC Ø 50 มม. ทุกกลุ่มส้วม (≥ 25 มม. ตามกฎกระทรวง) ', '')}",
         f"2. เส้นประ = ท่อน้ำทิ้ง PVC Ø 75 ลาด 1:50 ({gc['n_waste']} จุด อ่าง โถปัสสาวะ ฝักบัว floor drain วงกลมขีด) ผ่านดักกลิ่น: IL ต้น ≤ {D.fmt_lv(SN['waste'][0]['il_start'])} (หลังท่อต่ำกว่าท้องพื้น +0.85 ≥ 0.05) ต่อเข้าท่อส้วมในช่องคานคอดินเดียวกัน ไม่ลอดคาน ไม่ผ่านตอม่อ ยาว ≤ {gc['waste_L_max']:.1f} ม. IL ปลาย ≥ {D.fmt_lv(gc['waste_il_min'])} สูงกว่าท้องท่อส้วมที่จุดต่อ ≥ {gc['waste_drop_min']:.2f} (Y 45° / drop)",
-        f"3. ถังบำบัด: เข้า IL {D.fmt_lv(st['inlet_inv'])} ออก IL {D.fmt_lv(st['outlet_inv'])} ต่อขนาน บ่อแบ่งน้ำ 2 ทาง (ฝายเท่ากัน) → ถัง 2 ใบ → บ่อสูบรวม ปั๊ม 0.4 kW (L22) ลูกลอยเตือนระดับสูง + blower {st['blower']['q_total']} ล./นาที {st['blower']['kw']} kW (L23) สวิตช์แรงดันลมต่ำ → แผงเตือน AP-1 ที่ R08 (E-301) / blower บนฐาน ค.ส.ล. 0.60 x 0.60 แยกนอกเขตขุด x {st['blower']['at'][0]:.2f} y {st['blower']['at'][1]:.2f} (ห่างเขตขุด {P['SN']['yard_clear']['blower_exc']:.2f} ม.) ท่อลม PE Ø 20 ยาว {st['blower']['air']:.1f} ม. ลงถัง / ถังห่าง 0.50 ม. ทรายถมรอบ / กันลอย: แผ่นฐาน {st['flotation']['slab']['t']:.2f} ม. ยื่น {st['flotation']['slab']['proj']:.2f} ม. + สายรัด FS {st['flotation']['FS']} (SN-301 D1) / ผัง 2: เส้นประ = ฐานราก B/5 ห่าง ≥ 0.50 ม.",
+        f"3. ถังบำบัด: เข้า IL {D.fmt_lv(st['inlet_inv'])} ออก IL {D.fmt_lv(st['outlet_inv'])} ต่อขนาน บ่อแบ่งน้ำ 2 ทาง (ฝายเท่ากัน) → ถัง 2 ใบ → บ่อสูบรวม ปั๊ม 0.4 kW (L22) ลูกลอยเตือนระดับสูง + blower {st['blower']['q_total']} ล./นาที {st['blower']['kw']} kW (L23) สวิตช์แรงดันลมต่ำ → แผงเตือน AP-1 ที่ R03 เคาน์เตอร์ต้อนรับ (E-301) / blower บนฐาน ค.ส.ล. 0.60 x 0.60 แยกนอกเขตขุด x {st['blower']['at'][0]:.2f} y {st['blower']['at'][1]:.2f} (ห่างเขตขุด {P['SN']['yard_clear']['blower_exc']:.2f} ม.) ท่อลม PE Ø 20 ยาว {st['blower']['air']:.1f} ม. ลงถัง / ถังห่าง 0.50 ม. ทรายถมรอบ / กันลอย: แผ่นฐาน {st['flotation']['slab']['t']:.2f} ม. ยื่น {st['flotation']['slab']['proj']:.2f} ม. + สายรัด FS {st['flotation']['FS']} (SN-301 D1) / ผัง 2: เส้นประ = ฐานราก B/5 ห่าง ≥ 0.50 ม.",
         '4. ลำดับงาน: วางถังบำบัดก่อนหล่อฐานถังน้ำดี / ขุดลึกเกิน 1.50 ม. ค้ำยัน sheet pile ด้านฐานราก B/5 และถังน้ำ ห้ามขุดต่ำกว่า -0.85 ภายใน 1.0 ม. จากขอบฐาน'], w=200)
     septic_inset(s, P)
     s.ref('SN-201'); s.ref('SN-103')
@@ -291,7 +300,11 @@ def sn103(P):
     gxm = sum(ct['gx']) / 2; V.line((gxm, 90.40), (gxm, 95.60), 'THICK')          # court gutter x -2.30..-2.45 on the court face of wall WC
     pc = ct['pit']; hw = ct['pit_size'] / 2
     V.pline([(pc[0] - hw, pc[1] - hw), (pc[0] + hw, pc[1] - hw), (pc[0] + hw, pc[1] + hw), (pc[0] - hw, pc[1] + hw)], 'MED', True)
-    V.line(tuple(ct['dp']), tuple(pc), 'HIDDEN'); V.line((pc[0] - hw, pc[1]), (fr['x'], pc[1]), 'HIDDEN')
+    V.line(tuple(ct['dp']), tuple(pc), 'HIDDEN'); V.pline([tuple(p_) for p_ in ct['lat']['route']], 'HIDDEN')    # R11-A: lateral dog-leg clear of the tree pit
+    d2 = fr['d02']                                     # R11-A: D02 threshold box -> PVC Ø 100 through the GB2 sleeve -> ramp DP (y 113.80)
+    V.pline([tuple(p_) for p_ in d2['route']], 'HIDDEN'); q = V.P(tuple(d2['box'])); s.rect(q[0] - 1.0, q[1] - 1.0, 2.0, 2.0, 'MED'); pl.append((q[0] - 1.5, q[1] - 1.5, q[0] + 1.5, q[1] + 1.5))
+    qs = V.P((d2['sleeve_x'], d2['route'][1][1])); s.rect(qs[0] - 0.8, qs[1] - 0.8, 1.6, 1.6, 'THIN')
+    leader(s, q, (q[0] - 6, q[1] - 24), ha='r', txt=f"บ่อรับน้ำ D02 ท้อง {D.fmt_lv(d2['inv0'])} → PVC Ø {d2['nom']} 1:100 ยาว {d2['L']:.2f} ม. ลอดปลอก Ø {d2['sleeve']} GB2 x {d2['sleeve_x']:.2f} (ศูนย์ {D.fmt_lv(d2['sleeve_c'])}) → ท่อลง y {d2['route'][-1][1]:.2f} ท้อง {D.fmt_lv(d2['inv_dp'])}", mask=True)
     chn = ct['channel']                                # grated channel 100 mm along the glass line D01 -> CP-C (double line)
     for d_ in (-chn['w'] / 2, chn['w'] / 2):
         V.pline([(chn['route'][0][0] + d_, chn['route'][0][1]), (chn['route'][1][0] + d_, chn['route'][1][1] + d_), (chn['route'][2][0], chn['route'][2][1] + d_)], 'THIN')
@@ -314,9 +327,9 @@ def sn103(P):
         '4. ช่องน้ำล้นทะลุผนัง parapet ทุกช่วงราง (สถาปนิกเพิ่มใน A-601 D1) ขนาดรับ Q เต็มของช่วงนั้นเมื่อท่อลงอุดตัน ท้องช่องน้ำล้นต่ำกว่าขอบรางด้านอาคาร 25 มม.',
         f"5. คอร์ตทางเข้า: {ct['gutter']} → DP-C Ø 100 (x {ct['dp'][0]:.2f} y {ct['dp'][1]:.2f}) → บ่อพัก CP-C {ct['pit_size']:.2f} x {ct['pit_size']:.2f} ฝาตะแกรง ท่อออก {D.fmt_lv(ct['pit_il'])} → PVC Ø 100 1:100 ยาว {ct['lat']['L']:.1f} ม. เข้าท่อรวม / DP-C ยึดผนัง WC ใต้ราง ต่อ CP-C ใต้พื้น Ø 100 ยาว {ct['dp_pit']:.2f} ม. / พื้นคอร์ต {D.fmt_lv(ct['channel']['z_d01'])} ที่ D01 ลาด 1:100 ลงรางตะแกรง 100 มม. แนวกระจก ยาว {ct['channel']['L']:.1f} ม. เข้า CP-C (ท้องราง {D.fmt_lv(ct['channel']['inv_cp'])}) / CP-C รวม DP-C {ct['inlets']['dp']:.2f} + ราง {ct['inlets']['channel']:.2f} = {ct['Q']:.2f} ล./วินาที (A-601 D8)"], w=200)
     ft = fr['ftg']
-    notes(s, 26, 82, ['หมายเหตุ (ต่อ)', f"6. ท่อแยกใต้ทางลาด RP1 ({' '.join('y %.2f' % r_['y'] for r_ in fr['ramp_laterals'])}): PVC Ø 100 ยาว {fr['ramp_laterals'][0]['L']:.2f} ม. ใต้ทางลาด {fr['ramp_laterals'][0]['L_under']:.2f} ม. หุ้มคอนกรีตหยาบ 0.10 ม. ลอดฐานขอบกันดินในปลอก PVC Ø 150 / บ่อตรวจ IP {fr['ramp_laterals'][0]['pit_size']:.2f} x {fr['ramp_laterals'][0]['pit_size']:.2f} ฝาเหล็กหล่อที่ท่อรวม (นอกทางลาด) + ช่องล้างที่โคนท่อลง",
+    notes(s, 26, 82, ['หมายเหตุ (ต่อ)', f"6. ท่อแยกใต้ทางลาด RP1 ({' '.join('y %.2f' % r_['y'] for r_ in fr['ramp_laterals'])}): PVC Ø 100 ยาว {fr['ramp_laterals'][0]['L']:.2f} ม. ใต้ทางลาด {fr['ramp_laterals'][0]['L_under']:.2f} ม. หุ้มคอนกรีตหยาบ 0.10 ม. ลอดฐานขอบกันดินในปลอก PVC Ø 150 / บ่อตรวจ IP {fr['ramp_laterals'][0]['pit_size']:.2f} x {fr['ramp_laterals'][0]['pit_size']:.2f} ฝาเหล็กหล่อที่ท่อรวม (นอกทางลาด) + ช่องล้างที่โคนท่อลง / ท้องท่อ: " + ' / '.join(f"y {r_['y']:.2f} โคนท่อลง {D.fmt_lv(r_['inv_dp'])} ส้นฐาน {D.fmt_lv(r_['inv_heel'])} ปลายฐาน {D.fmt_lv(r_['toe'])} ที่ IP {D.fmt_lv(r_['col'])}" for r_ in fr['ramp_laterals']) + f" / ฐานหนาถึง {D.fmt_lv(fr['ramp_laterals'][0]['ftg_bot'])} ช่วง " + ' '.join(f"y {r_['thick'][0]:.2f}-{r_['thick'][1]:.2f}" for r_ in fr['ramp_laterals']),
         f"7. ท่อรวม Ø 200 ข้างฐานขอบกันดิน RP1 (x {ft['x'][0]:.2f} ถึง {ft['x'][1]:.2f} ใต้ฐาน {D.fmt_lv(ft['bot'])} S-101): ผิวท่อ x {ft['pipe_edge']:.2f} / ร่องกว้าง {ft['trench_w']:.2f} ขอบร่อง x {ft['tr_edge']:.2f} / ท้องท่อช่วงทางลาด {D.fmt_lv(ft['il'][0])} ถึง {D.fmt_lv(ft['il'][1])} ก้นร่อง {D.fmt_lv(ft['tb'][0])} ถึง {D.fmt_lv(ft['tb'][1])} / เส้น 1:1 จากมุมฐานที่ขอบร่อง {D.fmt_lv(ft['line_z'])}"
-        + (f" ก้นร่องต่ำกว่าเส้น: เทคอนกรีตหยาบใต้ฐานขอบกันดินถึงก้นร่อง {D.fmt_lv(ft['lean_to'])}" if ft['lean'] else ' ก้นร่องอยู่เหนือเส้น') + ' / วางท่อก่อนหล่อฐาน (ระดับท่อสำหรับ A-502)'], w=96)
+        + (f" ก้นร่องต่ำกว่าเส้น: เทคอนกรีตหยาบใต้ฐานขอบกันดินถึงก้นร่อง {D.fmt_lv(ft['lean_to'])}" if ft['lean'] else ' ก้นร่องอยู่เหนือเส้น') + ' / วางท่อก่อนหล่อฐาน (ระดับท่อ ดู A-502 รายละเอียด 3)'], w=96)
     s.ref('S-101')
     s.ref('A-601')
     return s

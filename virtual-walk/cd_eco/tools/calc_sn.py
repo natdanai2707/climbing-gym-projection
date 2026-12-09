@@ -72,18 +72,21 @@ def ped_clear(route, peds, r, inv_at, name, check=True, gap=0.10):
             return False
     return True
 
-CEIL = 3.22                 # toilet ceilings C2 (FFL +1.00 + 2.22); ceiling frame top +3.25
-OD_PVC = {40: 0.048, 50: 0.060, 65: 0.076, 75: 0.089, 80: 0.089, 100: 0.114}
+CEIL = 3.20                 # toilet ceilings C2 +3.20 = A master (wet floor +0.98 + 2.22, R11-A11); ceiling frame top +3.23
+OD_PVC = {25: 0.032, 32: 0.040, 40: 0.048, 50: 0.060, 65: 0.076, 75: 0.089, 80: 0.089, 100: 0.114}
 
 def ceiling_coord(P, S, br=None, main_nom=80):
-    """Toilet ceiling void (+3.22 ceiling to the mezz beam soffits): one coordinated set of routes + levels, checked here.
-    Stacking: ceiling frame +3.25 / water (centre +3.30) / air: vent collector + R07 exhaust duct (invert +3.40), out through wall B in the same
+    """Toilet ceiling void (+3.20 ceiling to the mezz beam soffits): one coordinated set of routes + levels, checked here.
+    Stacking: ceiling frame +3.23 / water (centre +3.30) / air: vent collector + R07 exhaust duct (invert +3.40), out through wall B in the same
     band under the wall-B girt (girt web horizontal: underside = z - flange/2). Water and air cross only with disjoint bands. EF in R09 R10 R11
     are wall fans on wall B below the ceiling (no ceiling void used); R07 (no outside wall) has a low-profile ceiling fan <= 0.20 m between beams.
     Checks: every service under every beam it crosses (top <= soffit - 0.02), every service-service crossing with disjoint level bands (>= 0.03),
     all bands above the ceiling frame. Beam soffit = top of steel (layout z) - section depth."""
     br = br or {'R09': 65, 'R10': 65, 'R07': 40}
     pu = [20.4, 89.65]
+    XW = 13.40                                       # W-R10 line in the R10 / R11 ceilings, parallel to V-N (x 13.11)
+    wcw = sorted([p_ for p_ in P['sanitary_fixtures']['WC']['women_annex'] if p_[0] < 14.0], key=lambda p_: p_[1])
+    wm0 = min(P['sanitary_fixtures']['WC']['men'], key=lambda p_: p_[0]); ww0 = min(P['sanitary_fixtures']['WC']['women'], key=lambda p_: p_[0])
     xr = P['gx']['B'] + 0.15                         # air pipes run on through wall B (outer face) at the air band
     VY, DY = 93.60, 91.30                            # vent collector / R07 duct lines (y)
     W = lambda c, nom: (round(c - OD_PVC[nom] / 2, 3), round(c + OD_PVC[nom] / 2, 3))
@@ -91,13 +94,17 @@ def ceiling_coord(P, S, br=None, main_nom=80):
     exit_band = band['air']
     sv = [dict(id='W-main', kind='water', nom=main_nom, z=W(3.30, main_nom), route=[pu, [16.6, pu[1]], [16.6, 95.0]]),
           dict(id='W-R09', kind='water', nom=br['R09'], z=W(3.30, br['R09']), route=[[16.6, 93.0], [11.0, 93.0], [11.0, 89.2]]),
-          dict(id='W-R10', kind='water', nom=br['R10'], z=W(3.30, br['R10']), route=[[16.6, 95.0], [16.6, 96.8], [11.2, 96.8], [11.2, 108.0]]),
+          dict(id='W-R10', kind='water', nom=br['R10'], z=W(3.30, br['R10']), route=[[16.6, 95.0], [16.6, 96.8], [XW, 96.8], [XW, round(wcw[-1][1], 2)]]),
           dict(id='W-R07', kind='water', nom=br['R07'], z=W(3.30, br['R07']), route=[[11.0, 90.2], [7.6, 90.2], [7.6, 92.6]]),
           dict(id='V-col', kind='vent', nom=100, z=(3.40, round(3.40 + OD_PVC[100], 3)), route=[[6.79, 93.10], [8.75, 93.10], [8.75, VY], [xr, VY]]),
-          dict(id='V-S2', kind='vent', nom=50, z=(3.40, round(3.40 + OD_PVC[50], 3)), route=[[12.64, 91.50], [12.64, VY]]),
+          dict(id='V-S2', kind='vent', nom=50, z=(3.40, round(3.40 + OD_PVC[50], 3)), route=[[wm0[0], 91.50], [wm0[0], VY]]),
           dict(id='V-N', kind='vent', nom=75, z=(3.40, round(3.40 + OD_PVC[75], 3)), route=[[13.11, 108.0], [13.11, VY]]),
-          dict(id='V-S3', kind='vent', nom=50, z=(3.40, round(3.40 + OD_PVC[50], 3)), route=[[12.64, 98.06], [13.11, 98.06]]),
+          dict(id='V-S3', kind='vent', nom=50, z=(3.40, round(3.40 + OD_PVC[50], 3)), route=[[ww0[0], ww0[1]], [13.11, ww0[1]]]),
           dict(id='D-R07', kind='duct', nom=100, z=(3.40, 3.50), route=[[8.10, DY], [xr, DY]])]
+    # R11-E04: W-R10 inside the R10 / R11 ceilings at x XW (0.29 east of V-N, not in the R12 pocket) + branches to every R10 / R11 WC row and the
+    # R10 added basins: row headers sized on their own WSFU (flush valves), one stub per flush valve down the wall behind the bowl
+    for id_, nom_, rt_ in fx_branches(P, XW):
+        sv.append(dict(id=id_, kind='water', nom=nom_, z=W(3.30, nom_), route=rt_, branch=True))
     from shapely.geometry import LineString as LS
     beams = []
     for m in P['layout']['members']:
@@ -134,6 +141,23 @@ def ceiling_coord(P, S, br=None, main_nom=80):
     beam_lo = sorted({(b_['grp'], b_['soffit']) for b_ in beams if b_['grp'] != 'GIRT'}, key=lambda t: t[1])
     return dict(ceil=CEIL, frame=round(CEIL + 0.03, 2), band=band, exit_band=exit_band, vent_y=VY, duct_y=DY, rise_x=xr, services=sv, beams=beam_lo,
                 girt=min(b_['soffit'] for b_ in beams if b_['grp'] == 'GIRT'), deck_soffit=3.935, hits=hits, worst=worst, crossings=xs, void_min=round(beam_lo[0][1] - CEIL, 2))
+
+def fx_branches(P, XW):
+    """Water branches from W-R10 (x XW) to the R10 / R11 fixtures: (id, nom, route). R10 WC row: header 0.30 behind the bowls; R11 west row
+    (bowls face +x, valves at the wall x 12.76): one stub each; R11 rear row (bowls face -x, valves at the lining x 16.65): header x 16.10 (clear of
+    column B/6 + pier) + stubs; R10 added basins: header y 101.45."""
+    F = P['sanitary_fixtures']['WC']; out = []
+    def nom_of(w): return pipe_for(gpm(w) * 0.0631, 25)[0]
+    wr = sorted(F['women'], key=lambda p_: p_[0]); yh = round(wr[0][1] + 0.30, 2)
+    out.append(('W-R10a', nom_of(len(wr) * WSFU['WC']), [[wr[0][0], yh], [wr[-1][0], yh]]))
+    ann = F['women_annex']; west = sorted([p_ for p_ in ann if p_[0] < 14.0], key=lambda p_: p_[1]); rear = sorted([p_ for p_ in ann if p_[0] >= 14.0], key=lambda p_: p_[1])
+    for i, p_ in enumerate(west): out.append((f'W-R11w{i + 1}', nom_of(WSFU['WC']), [[XW, round(p_[1], 2)], [12.76, round(p_[1], 2)]]))
+    yr0 = 102.20; xr_ = 16.10
+    out.append(('W-R11r', nom_of(len(rear) * WSFU['WC']), [[XW, yr0], [xr_, yr0], [xr_, round(rear[-1][1], 2)]]))
+    for i, p_ in enumerate(rear): out.append((f'W-R11r{i + 1}', nom_of(WSFU['WC']), [[xr_, round(p_[1], 2)], [16.65, round(p_[1], 2)]]))
+    la = sorted(P['sanitary_fixtures']['LAV']['women_add'], key=lambda p_: p_[0])
+    out.append(('W-R10L', nom_of(len(la) * WSFU['LAV']), [[XW, round(la[0][1] - 0.25, 2)], [la[0][0], round(la[0][1] - 0.25, 2)]]))
+    return out
 
 def sec_h(P, sec): return P['layout']['sections'][sec]['h'] / 1000
 
@@ -195,7 +219,8 @@ def run():
     ud_x = 17.50                       # rear U-drain centreline (0.30 + 2 x 0.10 walls = x 17.25-17.75) clear of the grid-B pedestals (to x 17.2)
     ic = [18.2, septic_at[1]]          # inspection / junction chamber IC-1 (x 17.90-18.50) clear of the rear U-drain (x 17.25-17.75); LPS ring is in GB2 on grid B (x 16.86), rods at x 19.50 (E calc); 4 soil runs drop in separately
     ic_max = -0.45                     # soil runs pass under the U-drain (invert about -0.12, base -0.22): crown <= -0.25 at the crossing
-    runs = [('ส้วมผู้พิการ R07', (6.79, 92.87)), ('ส้วมชาย R09', (12.64, 91.24)), ('ส้วมหญิง R10', (12.64, 98.06)), ('ส้วมหญิงส่วนต่อ R11', (13.11, 108.0))]
+    wm0 = min(F['WC']['men'], key=lambda p_: p_[0]); ww0 = min(F['WC']['women'], key=lambda p_: p_[0])     # soil runs start at the first WC of each row (R11-A02 set-out)
+    runs = [('ส้วมผู้พิการ R07', tuple(F['WC']['acc'][0])), ('ส้วมชาย R09', tuple(wm0)), ('ส้วมหญิง R10', tuple(ww0)), ('ส้วมหญิงส่วนต่อ R11', (13.11, 108.0))]
     # ---- routes under the slab, clear of the grade beams (GB1 0.25 x 0.50 top +0.85 bottom +0.35, GB2 0.25 x 0.80 bottom +0.05) and pedestals
     GBX = grade_beam_lines(P); PED = pedestal_boxes(P)
     # runs west of the F4 tie x 8.56 (R07) go y-first (cross the frame GB1 at grid 5 only, 4.6 m from the start); the others x-first to a lane
@@ -255,7 +280,7 @@ def run():
     sept_n = math.ceil(sept_req / 8.0)
     septic = dict(Q=round(Qww, 1), V_req=round(sept_req, 1), n=sept_n, each=8.0, inlet_inv=tank_in, ic=dict(id='IC-1', at=ic, size='0.60 x 0.60 ม. ค.ส.ล. ฝาเหล็กหล่อ', out_inv=ic_out, bottom=round(ic_out - 0.10, 2)), outlet_inv=round(tank_in - 0.10, 2), at=septic_at, type=S['septic']['type'],
                   effluent=f"BOD ออก ≤ {S['septic']['bod_out_limit']} มก./ล. (ประกาศ ทส. มาตรฐานน้ำทิ้งอาคาร)",
-                  outlet='น้ำทิ้งหลังบำบัด ท้องท่อต่ำกว่ารางระบายน้ำ: ไหลลงบ่อสูบรวม ค.ส.ล. 0.60 x 0.60 ม. แยกนอกถัง (ก้น -2.20) ปั๊มน้ำทิ้ง 0.4 kW 1 ชุด + ลูกลอยเตือนระดับสูง (ไฟ+เสียง ที่ออฟฟิศ R08) ส่งท่อ PE Ø 50 + check valve + gate valve ขึ้นรางระบายน้ำหลังอาคาร → รางระบายน้ำสาธารณะ')
+                  outlet='น้ำทิ้งหลังบำบัด ท้องท่อต่ำกว่ารางระบายน้ำ: ไหลลงบ่อสูบรวม ค.ส.ล. 0.60 x 0.60 ม. แยกนอกถัง (ก้น -2.20) ปั๊มน้ำทิ้ง 0.4 kW 1 ชุด + ลูกลอยเตือนระดับสูง (ไฟ+เสียง ที่แผง AP-1 เคาน์เตอร์ต้อนรับ R03) ส่งท่อ PE Ø 50 + check valve + gate valve ขึ้นรางระบายน้ำหลังอาคาร → รางระบายน้ำสาธารณะ')
     # effluent sump levels: tank 2 outlet -> sump inlet falls 0.05 (PVC 100 over ~0.5 m); alarm 0.08 below the inlet; pump start / stop give 0.30 m draw-down
     oi = septic['outlet_inv']; zb_s = -2.20
     septic['sump'] = dict(inlet=round(oi - 0.05, 2), alarm=round(oi - 0.13, 2), start=round(oi - 0.28, 2), stop=round(oi - 0.58, 2), bottom=zb_s)
@@ -264,7 +289,7 @@ def run():
     q_t = 150; Qa = q_t * sept_n; Ha = 2.0 + 0.5; eta = 0.40
     kw_a = Qa / 60000 * 9810 * Ha / eta / 1000
     septic['blower'] = dict(q_tank=q_t, q_total=Qa, head_m=Ha, eta=eta, kw_calc=round(kw_a, 3), kw=next(m for m in (0.15, 0.25, 0.37, 0.55, 0.75) if m >= kw_a * 1.1),
-                            alarm=f'ลูกลอยเตือนระดับสูงบ่อสูบ {septic["sump"]["alarm"]:+.2f} → ไฟกะพริบ + เสียง ที่ออฟฟิศ R08 (แบตเตอรี่สำรอง) / blower มีสวิตช์แรงดันลมต่ำแจ้งเตือนที่เดียวกัน')
+                            alarm=f'ลูกลอยเตือนระดับสูงบ่อสูบ {septic["sump"]["alarm"]:+.2f} → ไฟกะพริบ + เสียง ที่แผง AP-1 เคาน์เตอร์ต้อนรับ R03 (แบตเตอรี่สำรอง) / blower มีสวิตช์แรงดันลมต่ำแจ้งเตือนที่เดียวกัน')
     # ---- flotation (groundwater at grade, tanks EMPTY, buoyant unit weights, tank self weight ignored)
     gw = P['levels']['site']['z']; g_w, g_c, g_s = 9.81, 24.0, 18.0          # soil gamma_sat 18 kN/m3 [ASSUMED, sand backfill]
     TL, TW, TH, base = 2.40, 2.00, 2.30, -2.90                            # tank envelope [ASSUMED maker 8 m3 FRP, confirm with shop drawing]; top -0.60
@@ -292,7 +317,8 @@ def run():
     sx_, sy_ = septic_at; pj_ = proj_
     exc = [round(sx_ - 1.0 - pj_ - 0.60, 2), round(sy_ - 2.6 - pj_ - 0.60, 2), round(max(sx_ + 1.0 + pj_, sx_ + 1.5 + 0.75) + 0.60, 2), round(sy_ - 0.2 + 2.9 * (sept_n - 1) + pj_ + 0.60, 2)]
     blw = [21.60, round(exc[3] + 0.25 + 0.30, 2)]                   # pad 0.60 x 0.60, 0.25 m clear of the excavation line
-    assert blw[1] - 0.30 >= exc[3] + 0.20 and blw[0] + 0.30 <= 22.90 - 0.60
+    FENCE_X = P['site']['fence']['x']                                # R11-A10: rear fence x 23.05 (excavation edge 22.75 + 0.30)
+    assert blw[1] - 0.30 >= exc[3] + 0.20 and blw[0] + 0.30 <= FENCE_X - 0.60 and exc[2] + 0.30 <= FENCE_X + 1e-6, (exc, FENCE_X)
     septic['blower']['at'] = blw; septic['blower']['pad'] = 0.60; septic['exc'] = exc
     septic['blower']['air'] = round(abs(blw[1] - (sy_ - 0.2 + 2.9 * (sept_n - 1))) + abs(blw[0] - sx_) + 2 * 1.5, 1)   # PE 20 air line to the far diffuser + 2 drops
     # rainwater: 4 roof faces, eaves at A (front, behind the parapet: box gutter) and B (rear eave gutter)
@@ -349,20 +375,36 @@ def run():
     d100 = 0.094; A1 = math.pi * d100 ** 2 / 4; cap100 = A1 * (d100 / 4) ** (2 / 3) * (1 / 100) ** 0.5 / 0.010 * 1000
     hO, dO = 0.075, 0.100; cap_o = min(1.6 * math.pi * dO * hO ** 1.5, 0.6 * math.pi * dO ** 2 / 4 * math.sqrt(2 * 9.81 * hO)) * 1000
     # court gutter x -2.30..-2.45 hung on the court face of wall WC; DP-C under it on the WC court face (A-601 D8)
+    # R11-A03 (S/A): CP-C at the yaml set-out (-2.35, 93.00) rim +0.96, outlet invert -0.10; channel x -2.03 y 95.35 -> 93.00 -> pit face
+    CT = P['site']['court']; cp_ = list(CT['cp'])
     court = dict(gutter='รางน้ำ COLORBOND 0.47 มม. 150 x 100 มม. ขอบคอร์ต x -2.30..-2.45 (หน้าผนัง WC ด้านคอร์ต) ลาด 1:200 ไปมุม y 90.40', A_roof=round(Ag, 1), Q_roof=round(Qg, 2), cap_gutter=round(capg, 2),
                  gx=[-2.45, -2.30], dp=[-2.38, round(rb[1] + 0.15, 2)], dp_nom=100, cap_out=round(cap_o, 2), ur_dp=round(Qg / min(6.0, cap_o), 3), ur_gutter=round(Qg / capg, 3),
-                 pit=[-2.60, 90.90], pit_size=0.40, pit_il=-0.10, A_floor=round(Af_, 1), Q_floor=round(Qf_, 2), Q=round(Qg + Qf_, 2),
-                 lat=dict(nom=100, slope='1:100', L=round(-2.60 - FRONT_X, 2), cap=round(cap100, 2), ur=round((Qg + Qf_) / cap100, 3)))
+                 pit=cp_, pit_size=0.40, pit_il=-0.10, rim=CT['cp_rim'], A_floor=round(Af_, 1), Q_floor=round(Qf_, 2), Q=round(Qg + Qf_, 2),
+                 lat=dict(nom=100, slope='1:100', cap=round(cap100, 2), ur=round((Qg + Qf_) / cap100, 3)))
+    # lateral CP-C -> front collector (R11 recheck): leaves the pit west face, turns south clear of the tree pit (centre (-3.80, 93.00), grate 1.20 x 1.20
+    # [ASSUMED], kept >= 0.40 off), then west at y 91.60 to the collector; crossings of GB2 (x -4.00 / grid A) checked: crown <= soffit +0.05 - 0.05
+    TP = CT['tree']; TPH = 0.60; ylat = 91.60; xb_ = round(cp_[0] - 0.45, 2)
+    lr = [[round(cp_[0] - 0.20, 2), cp_[1]], [xb_, cp_[1]], [xb_, ylat], [FRONT_X, ylat]]
+    from shapely.geometry import LineString as _LS, box as _bx
+    tp_clr = round(_LS(lr).distance(_bx(TP[0] - TPH, TP[1] - TPH, TP[0] + TPH, TP[1] + TPH)), 2); assert tp_clr >= 0.40 - 1e-6, tp_clr
+    Ll = route_len(lr); crl = crossings(lr, grade_beam_lines(P))
+    for c in crl: c['inv'] = round(-0.10 - (c['d'] - BW / 2) / 100, 3); c['crown'] = round(c['inv'] + OD_SOIL, 3); c['lim'] = round(c['bottom'] - CLR, 3)
+    assert all(c['crown'] <= c['lim'] + 1e-6 for c in crl), crl
+    il_col = round(-0.35 - abs(ylat - (P['grid']['envelope']['y0'] + P['grid']['envelope']['y1']) / 2) / 200, 3)
+    court['lat'].update(route=lr, L=round(Ll, 2), inv_end=round(-0.10 - Ll / 100, 3), col_inv=il_col, cross=crl, tp_clr=tp_clr, y=ylat,
+                        drop=round(-0.10 - Ll / 100 - il_col, 3))
+    assert court['lat']['inv_end'] > il_col + 0.05, court['lat']
     court['dp_pit'] = round(math.hypot(court['pit'][0] - court['dp'][0], court['pit'][1] - court['dp'][1]), 2)
     # R10 (S/A agent): 100 mm grated channel along the glass line (x -1.97) from D01 to CP-C takes the court floor; court +0.98 at D01 falls 1:100
     d01 = next(d for d in P['openings'] if isinstance(d, dict) and d.get('tag') == 'D01')
-    chx = -1.97 - 0.06; y_top = round(d01['at'][1] + d01['w'] / 2, 2); pit_e = court['pit'][0] + court['pit_size'] / 2
-    ch_r = [[chx, y_top], [chx, court['pit'][1]], [round(pit_e, 2), court['pit'][1]]]
+    ch_r = [list(p_) for p_ in CT['ch']]; y_top = ch_r[0][1]          # R11-A03: (-2.03, 95.35) -> (-2.03, 93.00) -> (-2.15, 93.00) = CP-C east face
+    assert abs(ch_r[-1][0] - (cp_[0] + 0.20)) < 0.01 and abs(ch_r[-1][1] - cp_[1]) < 0.01, ch_r
     Lch = round(sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(ch_r[:-1], ch_r[1:])), 2)
     bc, hc = 0.10, 0.075; Ac = bc * hc; Rc = Ac / (bc + 2 * hc); capc = Ac * Rc ** (2 / 3) * (1 / 100) ** 0.5 / 0.013 * 1000   # polymer channel n 0.013, water 75 mm
-    z_d01 = 0.98; z_cp = round(z_d01 - (y_top - court['pit'][1]) / 100, 2)
-    court['channel'] = dict(route=ch_r, L=Lch, w=bc, depth=0.10, slope='1:100', cap=round(capc, 2), Q=round(Qf_, 2), ur=round(Qf_ / capc, 3), z_d01=z_d01, z_cp=z_cp,
-                            inv_cp=round(z_cp - 0.12, 2), grate='ตะแกรงเหล็กหล่อ / สเตนเลส กันส้นรองเท้า (heel-safe) รับน้ำหนักคนเดิน A15')
+    z_d01 = CT['z_d01']; z_cp = CT['cp_rim']
+    assert abs((CT['ch_il'][0] - CT['ch_il'][1]) - Lch / 100) <= 0.01 and CT['ch_il'][1] > court['pit_il'] + 0.30, (CT['ch_il'], Lch)
+    court['channel'] = dict(route=ch_r, L=Lch, w=bc, depth=0.10, slope='1:100', cap=round(capc, 2), Q=round(Qf_, 2), ur=round(Qf_ / capc, 3), z_d01=z_d01, z_cp=z_cp, z_edge=CT['z_edge'],
+                            inv_top=CT['ch_il'][0], inv_cp=CT['ch_il'][1], grate='ตะแกรงเหล็กหล่อ / สเตนเลส กันส้นรองเท้า (heel-safe) รับน้ำหนักคนเดิน A15')
     court['inlets'] = dict(dp=round(Qg, 2), channel=round(Qf_, 2))      # CP-C total Q = DP-C + channel (court floor); lateral check uses the sum
     assert court['channel']['ur'] <= 1.0 and abs(court['Q'] - (Qg + Qf_)) < 0.02
     assert court['gx'][0] <= court['dp'][0] <= court['gx'][1]
@@ -379,7 +421,30 @@ def run():
     for p in fr:
         if not (ry0 - 0.20 <= p[1] <= ry1 + 0.20): continue
         pit_ = [FRONT_X, p[1]]; assert pit_[0] + 0.20 <= RP_FTG - 0.10, pit_
-        front['ramp_laterals'].append(dict(y=p[1], x_dp=p[0], L=round(p[0] - FRONT_X, 2), L_under=round(rp_['box'][2] - rp_x if p[0] >= rp_['box'][2] else p[0] - rp_x, 2), pit=pit_, pit_size=0.40))
+        front['ramp_laterals'].append(dict(y=p[1], x_dp=p[0], L=round(p[0] - FRONT_X, 2), L_under=round(rp_['box'][2] - rp_x if p[0] >= rp_['box'][2] else p[0] - rp_x, 2), pit=pit_, pit_size=0.40,
+                                           q=next(q_ for r in rain if r['side'] == 'A' for pp, q_ in zip(r['dps'], r['qs']) if pp == p)))
+    # R11-S01 / A-502 detail 3 (S/A agent): lateral sleeves through the RP1 edge footing (x -7.04 toe .. -5.79 heel, thickened to -0.65 over 0.80 m
+    # at each lateral): pipe inverts at the toe face / sleeve centres toe + heel / collector junction. Invert at the DP = toe + (x_dp - toe) / 100.
+    RLV = {106.80: dict(col=-0.421, toe=-0.39, c_toe=-0.34, c_heel=-0.33, thick=[106.40, 107.20]), 113.80: dict(col=-0.456, toe=-0.43, c_toe=-0.38, c_heel=-0.37, thick=[113.40, 114.20])}
+    X_TOE, X_HEEL = RP_FTG, -5.79
+    for rl in front['ramp_laterals']:
+        v = RLV[round(rl['y'], 2)]; rl.update(v, x_toe=X_TOE, x_heel=X_HEEL, inv_heel=round(v['toe'] + (X_HEEL - X_TOE) / 100, 3), inv_dp=round(v['toe'] + (rl['x_dp'] - X_TOE) / 100, 3), ftg_bot=-0.65)
+        il_c = -0.35 - abs(rl['y'] - ymid) / 200; assert v['col'] < v['toe'] < rl['inv_heel'] < rl['inv_dp'] and abs(v['col'] - il_c) <= 0.002, (rl, il_c)   # collector invert matches the 1:200 line
+        rl['cover_bot'] = round(min(v['c_toe'], v['c_heel']) - 0.084 + 0.65, 3)                      # Ø 150 sleeve (OD 0.168) to the thickened soffit -0.65
+        assert rl['inv_dp'] - v['toe'] >= (rl['x_dp'] - X_TOE) / 100 - 0.001 and rl['cover_bot'] >= 0.15, rl
+    # R11-A05: D02 threshold slot drain -> box (-2.05, 112.50) inv +0.45 -> PVC 100 1:100 west, Ø 150 sleeve in GB2 x -4.00 -> DP (-4.60, 113.80) at +0.42
+    # (Y into the DP leg below the planter, then the y 113.80 ramp lateral). Catchment: walkway strip in front of D02 (door width x walkway depth) [ASSUMED full rain]
+    wk_ = P['site']['walkway']['box']; d02 = next(d for d in P['openings'] if isinstance(d, dict) and d.get('tag') == 'D02')
+    A02 = d02['w'] * (wk_[2] - wk_[0]); Q02 = i / 1000 * A02 / 3600 * 1000
+    dr = [[-2.05, 112.50], [-4.00, 112.50], [-4.60, 113.80]]; L02 = route_len(dr); xs_ = -4.00
+    inv_s = round(0.45 - (abs(-2.05 - xs_)) / 100, 3); inv_dp2 = round(0.45 - L02 / 100, 3)
+    gbx = [g for g in grade_beam_lines(P) if g['id'] == 'GB2' and abs(g['a'][0] - xs_) < 1e-6 and abs(g['b'][0] - xs_) < 1e-6][0]
+    sl_c = round(0.45 - abs(-2.05 - xs_) / 100 + 0.094 / 2, 2); assert gbx['bottom'] + 0.10 <= sl_c - 0.084 and sl_c + 0.084 <= 0.85 - 0.10, sl_c     # Ø 150 sleeve (OD 0.168) >= 0.10 inside the GB2 faces
+    rl13 = next(r_ for r_ in front['ramp_laterals'] if abs(r_['y'] - 113.80) < 0.01)
+    assert abs(dr[-1][1] - rl13['y']) < 0.01 and abs(dr[-1][0] - rl13['x_dp']) < 0.01 and inv_dp2 > rl13['inv_dp'] + 0.30
+    rl13['q_d02'] = round(Q02, 2); rl13['q'] = round(rl13['q'] + Q02, 2)
+    front['d02'] = dict(box=dr[0], route=dr, L=round(L02, 2), inv0=0.45, inv_sleeve=inv_s, sleeve_c=sl_c, sleeve_x=xs_, inv_dp=inv_dp2, A=round(A02, 2), Q=round(Q02, 2), ur=round(Q02 / cap100, 3), nom=100, sleeve=150)
+    for rl in front['ramp_laterals']: rl['ur'] = round(rl['q'] / cap100, 3); assert rl['ur'] <= 1.0, rl
     # corner catch pits 0.60 x 0.60 on the collector line at the drain ends, clear of the RP1 bottom landing and its retaining edge footing
     front['corner_pits'] = [[FRONT_X, round(67.58 - 0.88, 2)], [FRONT_X, round(117.63 + 0.75, 2)]]; front['corner_pit_size'] = 0.60
     front['corner_clear'] = round(RP_FTG - (FRONT_X + 0.30), 2); assert front['corner_clear'] >= 0.10, front['corner_clear']
@@ -427,7 +492,7 @@ def run():
     yard.append(dict(item='ฐาน blower 0.60 x 0.60 (นอกเขตขุด)', box=[st['blower']['at'][0] - 0.30, st['blower']['at'][1] - 0.30, st['blower']['at'][0] + 0.30, st['blower']['at'][1] + 0.30]))
     yard.append(dict(item='ขอบเขตขุดถังบำบัด (ฐาน + 0.60)', box=list(st['exc'])))
     yard.append(dict(item=f"ท่ออากาศ VTR Ø {vent['nom']} ยึดผนัง B", box=[vx - 0.06, vy - 0.06, vx + 0.06, vy + 0.06], centre=f"x {vx:.2f} y {vy:.2f}"))
-    yard.append(dict(item='แนวรั้วหลัง', box=[22.90, 66.60, 22.90, 118.40], centre='x 22.90'))
+    yard.append(dict(item='แนวรั้วหลัง', box=[FENCE_X, 66.60, FENCE_X, 118.40], centre=f'x {FENCE_X:.2f}'))
     for d_ in yard:
         d_['box'] = [round(v_, 2) for v_ in d_['box']]
         d_.setdefault('centre', f"x {(d_['box'][0] + d_['box'][2]) / 2:.2f} y {(d_['box'][1] + d_['box'][3]) / 2:.2f}")
