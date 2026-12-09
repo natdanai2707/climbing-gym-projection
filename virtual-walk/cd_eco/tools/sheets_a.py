@@ -52,6 +52,49 @@ def w4_lining(s, V, ef=True):
     if ef:
         for y, _ in W4_EF: V.pline([(W4_FACE - 0.04, y - 0.15), (W4_FACE - 0.04, y + 0.15)], 'HIDDEN')
 
+# R11 follow-up (A-side of R11-E02/E03): conduit / feeder routes read from E_calc (3D, absolute levels) -> wall crossings for A-201 / A-301 / A-701
+FEED_ID = {'DB-G': 'F1', 'DB-ACG': 'F2', 'DB-E': 'F3', 'DB-ACE': 'F4'}
+def e_routes(P):
+    E = P['E']; out = [(FEED_ID.get(f['db'], f['db']), f['route3']) for f in E['feeders'] if f.get('route3')]
+    out += [(f"{c['db'].replace('DB-', '')}{c['no']}", c['route3']) for c in E['circuits'] if c.get('route3')]
+    return out + [('AP-1', E['alarm']['route3'])]
+
+def wall_cross(P, ax, val, lo, hi):
+    """Crossings of the plane coord[ax] = val by the E routes, with the other plan coord in [lo, hi]: [(name, other, z)] sorted."""
+    o = 1 - ax; res = []
+    for nm, r in e_routes(P):
+        for a, b in zip(r[:-1], r[1:]):
+            if (a[ax] - val) * (b[ax] - val) < 0 and abs(a[o] - b[o]) < 1e-6 and abs(a[2] - b[2]) < 1e-6 and lo <= a[o] <= hi:
+                res.append((nm, round(a[o], 2), round(a[2], 2)))
+    return sorted(res, key=lambda t: (t[2], t[1]))
+
+def strut_b(P):
+    """Outside wall B: conduit exits (y, z) through the cladding, the strut run and its brackets on the +2.20 girt (<= 1.50 m)."""
+    al = P['E']['alarm']; st = al['strut']; xs = st['x']
+    ex = wall_cross(P, 0, P['grid']['envelope']['x1'], 80.0, 110.0)
+    y0 = min(st['lane'].values()); y1 = max(st['ys'].values()); nb = math.ceil((y1 - y0) / 1.50 - 1e-6) + 1
+    zg = sorted({round(m['p0'][2], 2) for m in P['members'] if m['grp'] == 'GIRT' and abs(m['p0'][0] - P['gx']['B']) < 0.6})   # wall-B girt levels (S-202)
+    zb = max(z for z in zg if z < min(st['z'].values()))                                       # brackets on the girt under the strut
+    ze = [e[2] for e in ex]; gb = (max(z for z in zg if z < min(ze)), min(z for z in zg if z > max(ze)))   # girts above / below the exits
+    return dict(x=xs, ex=ex, y0=y0, y1=y1, nb=nb, ys=[round(y0 + (y1 - y0) * i / (nb - 1), 2) for i in range(nb)], z=st['z'], lane=st['lane'], drop=st['ys'], zg=zb, gb=gb)
+
+def pen_note(P, no):
+    """R11-A13: feeder / conduit wall crossings (E_calc 3D routes, R11-E02/E03); R05 = electrical room -> fire-stopping."""
+    gy = P['gy']
+    def rng(v): return f"{min(v):.2f}-{max(v):.2f}" if max(v) - min(v) > 1e-6 else f"{v[0]:.2f}"
+    def zs(c): return ' / '.join(f"+{z_:.2f}" for z_ in sorted({t[2] for t in c}))
+    w18 = [w for w in P['walls'] if w['id'] == 'W1-18'][0]; w21 = [w for w in P['walls'] if w['id'] == 'W2-01'][0]; w22 = [w for w in P['walls'] if w['id'] == 'W2-02'][0]
+    c18 = wall_cross(P, 1, w18['a'][1], w18['a'][0], w18['b'][0]); c21 = wall_cross(P, 0, w21['a'][0], w21['a'][1], w21['b'][1]); c22 = wall_cross(P, 1, w22['a'][1], w22['a'][0], w22['b'][0])
+    cm = wall_cross(P, 1, gy['4'], w18['b'][0], P['grid']['envelope']['x1']); zgd = P['levels']['mezz']['z'] + 1.10
+    assert c18 and c21 and c22 and cm
+    assert all(z_ > 3.70 for _, _, z_ in c21 + c22), 'conduit through a W2 wall below its head'
+    assert all(z_ - zgd >= 0.30 for _, _, z_ in cm), 'riser over the mezz edge below guard top + 0.30'
+    return (f"{no}. ช่องท่อสายไฟผ่านผนัง (E-301): ห้องไฟฟ้า R05 ผนัง W1-18 (y {w18['a'][1]:.2f}) x {rng([t[1] for t in c18])} {len(c18)} ท่อ ที่ {zs(c18)} ใต้ท้องคาน CM_K1 +3.46: "
+            f"ปลอกเหล็ก / EMT ฝังในบล็อก อุดรอบท่อและในปลอกด้วยวัสดุอุดกันไฟ (fire-stop sealant / ปูนทนไฟ ≥ 1 ชม. [ASSUMED]) ทั้งสองหน้า แทนโฟม PU (ทุกช่องท่อ R05) / "
+            f"แนว y {rng([t[1] for t in c21])} ข้ามหัวผนัง W2-01 (x {w21['a'][0] - 0.05:.2f}-{w21['a'][0] + 0.05:.2f}) ที่ {zs(c21)} และ {c22[0][0]} ข้ามหัว W2-02 ที่ x {c22[0][1]:.2f} {zs(c22)} "
+            f"เหนือหัวผนัง +3.70 ไม่เจาะผนัง ห้ามแขวนท่อกับคานหัวผนัง W2-HB / " + ' '.join(t[0] for t in cm) + f" ขึ้นที่ x {rng([t[1] for t in cm])} ข้ามขอบชั้นลอยกริด 4 ที่ {zs(cm)} "
+            f"เหนือราวกันตก {zgd:+.2f} ยึดโครงสร้าง ห้ามยึดราว / ผนัง B ดู A-201 E2 ข้อ 7")
+
 def a101(P):
     s = Sheet('A-101', 'ผังพื้นชั้นล่าง', 'A', '1:200')
     V = D.plan_view(s, 200, oy=250, x_top=-7.6)
@@ -86,6 +129,14 @@ def a101(P):
     V.line((cp[0] - 0.20, cp[1] - 0.20), (cp[0] + 0.20, cp[1] + 0.20), 'XTHIN')
     for dx in (-0.05, 0.05): V.pline([(x_ + dx, y_) for x_, y_ in C['ch']], 'THIN')
     q = V.P(tuple(cp)); leader(s, q, (q[0] + 14, q[1] - 4.5), f"CP-C ({cp[0]:.2f}, {cp[1]:.2f}) ขอบ {lv(C['cp_rim'])} ราง x -2.03 ท้อง {lv(C['ch_il'][0])} → {lv(C['ch_il'][1])}", mask=True)
+    LT = P['SN']['storm']['court']['lat']                                  # R11-A12: CP-C lateral dog-leg round the tree pit (SN_calc route)
+    V.pline([tuple(p_) for p_ in LT['route']], 'HIDDEN')
+    q = V.P((-6.50, LT['y'])); leader(s, q, V.P((-7.60, 89.6)), 'ท่อแยก CP-C (หมายเหตุ 7)', mask=True)
+    LTt = (f"7. ท่อแยก CP-C (เส้นประในคอร์ต) PVC Ø {LT['nom']} ลาด {LT['slope']} ยาว {LT['L']:.2f} ม. หักหลบหลุมต้นไม้: " + ' → '.join(f"({a:.2f}, {b:.2f})" for a, b in LT['route'])
+           + f" = ท่อรวมหน้า (ท้อง {P['SN']['storm']['court']['pit_il']:+.2f} → {LT['inv_end']:+.2f} ท่อรวม {LT['col_inv']:+.2f}) ลอด GB2 ที่ x " + ' / '.join(f"{c['at'][0]:.2f}" for c in LT['cross']) + ' (A-601 D8 / SN-103)')
+    yb_ = s.para(26, 58.5, LTt, 120, 2.0, lh=2.4, kind='note'); s.para(26, yb_ - 1.0, pen_note(P, 8), 120, 2.0, lh=2.4, kind='note'); s.ref('A-201'); s.ref('SN-103'); s.ref('E-301')
+    al = P['E']['alarm']; q = V.P(tuple(al['at'])); s.rect(q[0] - 0.9, q[1] - 0.6, 1.8, 1.2, 'MED', fillc='#000')     # R11-A14: alarm panel AP-1 on the R03 wall
+    leader(s, q, (q[0] - 3.0, q[1] + 9.0), f"AP-1 แผงเตือนบ่อสูบ / เติมอากาศ ผนัง {al['room']} +{al['z']:.2f} จากพื้น (E-301)", ha='r', mask=True)
     D.level_mark(s, V.P((-5.25, 91.0)), f"ขอบคอร์ต {lv(C['z_edge'])}")
     s.dim(V.P((-1.97, 90.40)), V.P((-1.97, cp[1])), -3.0, value=cp[1] - 90.40, chain='cpy', h=2.0)
     VB = [p_ for p_ in P['S']['fdn']['pedestals'] if p_.get('id') == 'VB019-PED'][0]['up']   # R11-S10: VB019 pedestal stub above FFL
@@ -442,12 +493,27 @@ def a201(P):
                              ((89.65, 3.30), 'ปลอกท่อประปาเข้า +3.30 (SN-101)', 9.0),
                              ((93.60, 8.70), 'ท่ออากาศ (vent) y 93.60 ถึง +8.70 (SN-102)', 13.8)):
         q = V2.P((17.01, y_, z_)); q1 = V2.P((17.01, 97.8, zt)); leader(s, q, q1, t_, mask=True)
+    # R11-A12: conduit exits through wall B (E-301 note 8) + outdoor strut on the cladding, brackets into the girt below (values from E_calc)
+    SB = strut_b(P); key = {'L21': 'PUMP', 'L23': 'BLW', 'L22': 'EFP', 'AP-1': 'AL'}
+    for nm, y_, z_ in SB['ex']:
+        s.circle(V2.P((17.01, y_, z_)), 0.3, 'MED')
+        k_ = key[nm]; zs_ = SB['z'][k_]; yd_ = SB['drop'][k_]
+        V2.pline([(SB['x'], y_, z_ - 0.05), (SB['x'], y_, zs_), (SB['x'], yd_, zs_), (SB['x'], yd_, 0.2)], 'THIN')
+    for y_ in SB['ys']: V2.line((SB['x'], y_, SB['zg']), (SB['x'], y_, max(SB['z'].values()) + 0.05), 'MED')
+    zl_ = ' / '.join(f"+{z_:.2f}" for z_ in sorted(SB['z'].values()))
+    ex_ = ' / '.join(f"{nm} y {y_:.2f} +{z_:.2f}" for nm, y_, z_ in SB['ex'])
+    q = V2.P((17.01, SB['ex'][-1][1], SB['ex'][-1][2])); q1 = V2.P((17.01, 86.6, 6.10)); s.line(q, q1, 'THIN'); s.circle(q, 0.5, 'THIN', fillc='#000')
+    s.mtext(q1[0] - 1.0, q1[1] + 1.0, s.wrap(f"ท่อร้อยสายผ่านผนัง B {len(SB['ex'])} จุด ระหว่าง girt +{SB['gb'][0]:.2f} / +{SB['gb'][1]:.2f}: {ex_} (E-301 ข้อ 8) ปลอก + ซีล ดูข้อ 7", 96), 2.0, lh=2.4, ha='r', kind='note', mask=True)
+    q = V2.P((17.01, SB['ys'][2], SB['zg'])); q1 = V2.P((17.01, 86.6, 2.90)); s.line(q, q1, 'THIN'); s.circle(q, 0.5, 'THIN', fillc='#000')
+    s.mtext(q1[0] - 1.0, q1[1] + 1.0, s.wrap(f"strut 41x41 x {SB['x']:.2f} y {SB['y0']:.2f}-{SB['y1']:.2f} ท่อ {zl_} ยึด girt +{SB['zg']:.2f} ด้วยฉากยึด {SB['nb']} จุด @ ≤ 1.50 ม. ลงดินที่ y " + ' / '.join(f"{v:.2f}" for v in sorted(set(SB['drop'].values()))), 96), 2.0, lh=2.4, ha='r', kind='note', mask=True)
     s.view_title(30, 52, 'รูปด้าน E2 ด้านหลัง', '1:200', num='E2')
     notes(s, 150, 52, ['วัสดุ', '1. ผนัง COLORBOND ขาว 0.47 มม. + PU 25 มม. (G: โซนผา/Edge ตาม BOQ 07.73-07.74)', '2. parapet และหน้าจั่วเหนือหลังคา ZINCALUME 0.42 มม.',
                        '3. กระจก WG1-WG4 ประตู D01 D02 ดูตาราง A-701 / WG2 เหนือทางเข้า 5.10 x 3.20 ม. +4.20 ถึง +7.40', '4. รายละเอียดขอบหลังคา รางน้ำ ช่องน้ำล้น OF ฐานผนัง ดู A-601',
                        '5. DP = ท่อลง Ø 100 มม. ตำแหน่งตามผังหลังคา A-103 / ด้านหน้า DP ที่กริด 7, 8 อยู่หลังผิวอาคาร (เส้นประ) เห็นใต้ฝ้า +4.20',
-                       '6. GR1-W ราวกันตก 1.10 ม. ที่ช่องคอร์ตและปลายทางเดินหน้า ดู A-502'])
-    s.ref('A-701'); s.ref('A-601'); s.scale_bar(30, 36, 200)
+                       '6. GR1-W ราวกันตก 1.10 ม. ที่ช่องคอร์ตและปลายทางเดินหน้า ดู A-502',
+                       '7. ช่องทะลุผนัง B (ท่อร้อยสาย ปลอกประปา ท่อลม EF): เจาะพอดีท่อ ห่าง girt ≥ 50 มม. ห้ามตัด girt / ปลอกยาง EPDM (pipe flashing boot) ยึด rivet บนลอนแผ่น',
+                       '   + ซีลกันน้ำ MS polymer รอบท่อทั้งสองหน้า อุด PU รอบปลอก / ท่อลาดออกนอก / สกรูฉากยึด strut แหวนยาง EPDM ทุกตัว (A-701 ข้อ 9)'])
+    s.ref('A-701'); s.ref('A-601'); s.ref('E-301'); s.scale_bar(30, 36, 200)
     return s
 
 def a202(P):
@@ -641,8 +707,15 @@ def section_sheet(P, no, title, y, num):
         V.fill([(W4_FACE, y, 1.15), (W4_BACK, y, 1.15), (W4_BACK, y, 3.20), (W4_FACE, y, 3.20)], 0.35); V.pline([(W4_FACE, y, 1.15), (W4_FACE, y, 3.20)], 'THICK')
         V.fill([(W4_FACE, y, 0.98), (W4_BACK, y, 0.98), (W4_BACK, y, 1.15), (W4_FACE, y, 1.15)], 0.7)
         leader(s, V.P((W4_FACE, y, 1.9)), V.P((14.6, y, 1.6)), 'W4 ผนังบุกันน้ำ + คัน 150 (A-401 ข้อ 8)', ha='r', mask=True)
+    SB = strut_b(P)
+    if y < SB['y0']:                                                       # R11-A12: looking north, wall-B conduit exits + outdoor strut seen beyond (y 87.68 ->)
+        xw = P['grid']['envelope']['x1']; zs = sorted(SB['z'].values())
+        for z_ in sorted({e[2] for e in SB['ex']}): V.line((P['gx']['B'], y, z_), (SB['x'], y, z_), 'HIDDEN')
+        V.pline([(xw, y, SB['zg']), (SB['x'] + 0.04, y, SB['zg']), (SB['x'] + 0.04, y, zs[-1] + 0.05), (xw, y, zs[-1] + 0.05)], 'HIDDEN')
+        leader(s, V.P((SB['x'], y, sum(zs) / len(zs))), V.P((13.2, y, 2.25)), f"เห็นไกล y {SB['y0']:.2f}: ท่อร้อยสายผ่านผนัง B +" + ' / +'.join(f"{z_:.2f}" for z_ in sorted({e[2] for e in SB['ex']}))
+               + f" / strut {zs[0]:+.2f} ถึง {zs[-1]:+.2f} บน girt {SB['zg']:+.2f} (A-201 E2)", ha='r', mask=True); s.ref('A-201')
     grid_v(s, V, ['A', 'B'], [(v, y) for v in P['gx'].values()], z0=-1.4)
-    keys = ['site', 'ffl', 'deck', 'eave_hi', 'parapet_hi'] if y < 88.45 else ['site', 'ffl', 'mezz', 'eave_lo', 'parapet_lo']
+    keys =['site', 'ffl', 'deck', 'eave_hi', 'parapet_hi'] if y < 88.45 else ['site', 'ffl', 'mezz', 'eave_lo', 'parapet_lo']
     elev_levels(s, V, 300, keys, P=P)
     q = V.P((6.0, y, 3.0)); s.text(q[0], q[1], 'R01 โถงปีนผา' if y < 88.45 else 'R12 โซน Edge', 2.2, ha='c', va='m', bold=True, mask=True, kind='room')
     s.view_title(30, 36, title, '1:100', num=num)
@@ -782,6 +855,8 @@ def a401(P):
     for a, b in (((6.40, 92.2), (6.40, 93.1)), ((6.45, 93.17), (7.25, 93.17))): s.line(V.P(a), V.P(b), 'THICK')     # fixed bars: side wall + behind WC2
     s.line(V.P((7.20, 92.25)), V.P((7.20, 93.10)), 'HIDDEN')                                                         # fold-up bar, transfer side
     tagc(s, V.P((6.50, 92.15)), 'GB1', 'fixture')
+    al = P['E']['alarm']; q = V.P(tuple(al['at'])); s.rect(q[0] - 2.0, q[1] - 1.2, 4.0, 2.4, 'MED', fillc='#000')   # R11-A14: AP-1 on the R03 face of W1-04
+    leader(s, (q[0] - 2.0, q[1]), (q[0] - 6.0, q[1] + 8.0), f"AP-1 แผงเตือน ผนัง {al['room']} +{al['z']:.2f} จากพื้น (E-301)", ha='r', mask=True); s.ref('E-301')
     s.circle(V.P((7.76, 92.25)), 0.75 * V.k, 'HIDDEN')                                                               # 1.50 m turning circle
     s.dim(V.P((6.31, 93.40)), V.P((7.00, 93.40)), 3.0, value=0.69, chain='r07_x'); s.dim(V.P((7.00, 93.40)), V.P((8.51, 93.40)), 3.0, value=1.51, chain='r07_x')   # wall | WC edge | side transfer space
     s.dim(V.P((7.05, 91.00)), V.P((7.05, 92.59)), 0.0, value=1.59)                                                     # clear space in front of WC2
@@ -1128,7 +1203,7 @@ def a601(P):
            60, 72, 30, w=32)
     s.view_title(26, 20, 'D5 ช่องน้ำล้น (มองจากด้านนอก)', '1:20', num='D5')
     # ---------------- D8 entrance court drainage (section across the court, x direction, schematic)
-    ox, fy = 102, 36
+    ox, fy = 102, 36; CS = P['SN']['storm']['court']; LT = CS['lat']
     s.line((ox, fy), (ox + 28.2, fy), 'THICK')                                                                # court floor +0.98 at D01, falls 1:100 to CP-C
     s.pline([(ox + 28.2, fy), (ox + 28.2, fy - 2.2), (ox + 29.6, fy - 2.2), (ox + 29.6, fy)], 'MED')             # grated channel 100 along the glass line, D01 -> CP-C
     s.line((ox + 28.0, fy - 0.3), (ox + 29.8, fy - 0.3), 'THIN')
@@ -1148,7 +1223,7 @@ def a601(P):
                ((ox + 30, fy + 0.6), 'ธรณี D01: FFL +1.00 / คอร์ต +0.98 ต่าง 20 มม. ลบมุม 1:2'),
                ((ox + 29.2, fy - 1.0), 'รางตะแกรง 100 x -2.03 y 95.35 → 93.00 → CP-C ยาว 2.47 ลาด 1:100 ท้อง +0.88 → +0.86'),
                ((ox + 25.0, fy - 6.5), 'CP-C 0.40 x 0.40 (-2.35, 93.00) ขอบ +0.96 ท่อออก -0.10'),
-               ((ox + 21, fy - 5.5), 'หลุมต้นไม้ท่อซับน้ำ → CP-C / PVC Ø 100 ลงท่อรวม (SN-103)')],
+               ((ox + 21, fy - 5.5), f"ท่อซับน้ำหลุมต้นไม้ → CP-C / ท่อแยก Ø {LT['nom']} {LT['L']:.2f} ม. หักหลบหลุมต้นไม้ ท้อง {CS['pit_il']:+.2f} → {LT['inv_end']:+.2f} (ผัง A-101)")],
            138, 75, 33, w=74)
     q = (ox + 13, fy + 2.0); s.text(q[0], q[1], 'คอร์ต +1.00 → CP-C +0.96', 2.0, ha='c', va='b', kind='note', mask=True)
     s.view_title(100, 20, 'D8 ระบายน้ำคอร์ตทางเข้า', 'ไม่ตามสเกล', num='D8')
@@ -1353,7 +1428,8 @@ def a701(P):
     s.para(222, yw - 4, 'หมายเหตุ 6. WG4 ข้างคอร์ต 2 แผง y 90.40 / 95.60 x -4.99 ถึง -2.26 (ผิว WC) กว้าง 2.73 ธรณี +4.20 หัว +8.40 ใต้ flashing ขอบหลังคา / transom ลาดบน R019 แนวหลังคา + flashing + stop-end ราง (A-103 รูป 2) '
            '/ WG1 = แนว G1 x -1.97 / WG2 ดู A-202 / หัว G1 ดู A-602 7. ห้องไฟฟ้า R05: ผนัง W1 ครบ 4 ด้าน ก่อชนท้องคาน / พื้นชั้นลอย หัวผนังและช่องท่ออุดวัสดุกันไฟแทนโฟม PU / D03 บานทึบทนไฟ [ตรวจยืนยัน] '
            '8. W2 หัวผนังไม่ชนโครงสร้าง (R02 หัว +3.70 ฝ้า C2 +3.60 / R13 +3.60): รางบน C75 + คาน C100x50x20x2.3 วางนอน (W2-HB): W2-01 ยึดใต้ปีกล่าง CM_E (+3.71) L50x50x5 + 2-M12 / '
-           'W2-02 W2-04 ตัวผนังหยุด x 16.55 พ้นค้ำยันแนว B คานหัวผนังต่อถึง girt +3.70 cleat PL8 + 2-M12 (W2-HE, S-202) / W2-03 ยึด W1-17 / มุมเสาเคร่าคู่ / ไม่มีค้ำยาว kicker หรือเสาสั้น', 122, 2.0, kind='note')
+           'W2-02 W2-04 ตัวผนังหยุด x 16.55 พ้นค้ำยันแนว B คานหัวผนังต่อถึง girt +3.70 cleat PL8 + 2-M12 (W2-HE, S-202) / W2-03 ยึด W1-17 / มุมเสาเคร่าคู่ / ไม่มีค้ำยาว kicker หรือเสาสั้น '
+           '9. ช่องท่อสายไฟผนังห้องไฟฟ้า R05 อุดวัสดุกันไฟ ≥ 1 ชม. ทั้งสองหน้า / ท่อข้ามหัวผนัง W2-01 W2-02 ไม่เจาะผนัง / F3 F4 ข้ามขอบชั้นลอยกริด 4 ที่ +5.80 ดู A-101 หมายเหตุ 8 / ผนัง B ดู A-201 E2 ข้อ 7', 122, 2.0, kind='note')
     yy = s.table(26, 272, [('รหัส', 14, 'c'), ('แบบ', 12, 'c'), ('ชนิด', 44, 'l'), ('กว้าง x สูง (ม.)', 28, 'c'), ('ห้อง / ตำแหน่ง', 46, 'l'), ('บาน', 12, 'c'), ('BOQ', 20, 'c'), ('งบ', 10, 'c')], rows, h=2.0)
     s.notes['schedule'] = {'door': [o['tag'] for o in P['openings']], 'glazing': [g['tag'] for g in P['glazing']]}
     yy = s.table(26, yy - 5, [('แบบ', 14, 'c'), ('รายละเอียด (แบบประตูตามคอลัมน์ "แบบ" ในตารางบน)', 172, 'l')], [[k, v['spec']] for k, v in DT.items()], h=2.0, wrap=True)
@@ -1374,7 +1450,7 @@ def a701(P):
            '3. ห้องน้ำผู้พิการ R07: ระบบขอความช่วยเหลือ EC ปุ่ม 0.45 / สายดึง 0.10 / ปุ่มยกเลิก 0.90 ม. จากพื้น (A-401 / E-301) '
            '4. ป้ายผู้พิการ 3 ป้าย: D05 D01 เชิงทางลาด RP1 '
            '5. ประตูส้วม HPL 0.60 ม. (BOQ 13.08-13.09) / กระจกเทมเปอร์ทุกบาน + แถบสติกเกอร์ระดับสายตา', 190, 2.0, kind='note')
-    s.ref('E-401'); s.ref('A-601'); s.ref('A-602')
+    s.ref('E-401'); s.ref('A-601'); s.ref('A-602'); s.ref('A-101'); s.ref('A-201')
     return s
 
 def a702(P):

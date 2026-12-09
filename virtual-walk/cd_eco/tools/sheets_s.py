@@ -4,7 +4,7 @@ import math, collections
 import numpy as np
 import proj, draw_common as D
 from sheetlib import Sheet, View, text_size
-from sheets_a import notes, leader, tagc, elev_levels, grid_v
+from sheets_a import notes, leader, tagc, elev_levels, grid_v, strut_b
 
 def lv(z): return D.fmt_lv(z)
 
@@ -501,10 +501,16 @@ def s202(P):
             for yy_, zz_ in ((84.45, 3.70), (112.50, 3.60)):
                 q = V.P((x, yy_, zz_)); s.rect(q[0] - 0.8, q[1] - 0.8, 1.6, 1.6, 'MED', fillc='#000')
             leader(s, V.P((x, 84.45, 3.70)), V.P((x, 76.2, 10.8)), 'W2-HE (ข้อ 5)', mask=True); s.tag('member', 'W2-HB')
+            SB = strut_b(P)                                                 # R11-A12: conduit exits between girts + strut brackets on the girt below (A-201 E2)
+            for _, y_, z_ in SB['ex']: s.circle(V.P((x, y_, z_)), 0.3, 'MED')
+            for y_ in SB['ys']: s.rect(V.P((x, y_, SB['zg']))[0] - 0.4, V.P((x, y_, SB['zg']))[1] - 0.4, 0.8, 0.8, 'MED')
+            leader(s, V.P((x, SB['ys'][-4], SB['zg'])), V.P((x, 101.2, 0.3)), f"ฉากยึด strut {SB['nb']} จุด (ข้อ 6)", mask=True)
         s.view_title(30, oy - 12, f'โครงผนังแนว {side} ' + ('(มองจากด้านหน้าอาคาร)' if side == 'A' else '(มองจากด้านหลัง)'), '1:200', num=str(i + 1))
     sec = SEC(P)
     notes(s, 150, 50, ['หมายเหตุ', f"1. girt {sec['GIRT']['sec']} @ ไม่เกิน 1.50 ม. / ค้ำยันผนัง ROD_WALL_HI {sec['ROD_WALL_HI']['sec']} (ช่วง 3-4) ROD_WALL_LO {sec['ROD_WALL_LO']['sec']} (ช่วง 7-8)",
                        '2. รายละเอียดจุดต่อค้ำยัน gusset / crossing plate ดู S-601', '3. ปลายล่างค้ำยัน (GU) ยกขึ้นต่อที่เสา +1.15 เหนือพื้น ไม่ฝังในตอม่อ / พื้น (แก้จากโมเดล F8 มุมค้ำเปลี่ยน < 3° แรงเปลี่ยน < 3 %)', '4. ระดับชายคา +7.00 / +15.00 = ระดับสถาปัตย์ (ขอบบนผนัง/รางน้ำ) / หัวเสาใน S-301 ถึง S-303 (+7.14 / +15.14) = แนวศูนย์กลางจันทันที่หน้าเสา / strut ชายคา EAVE_HI ศก. +14.75', (lambda h, p: f"5. ระดับ girt (ศก.) ที่ปลายผนัง / แนว B สี่เหลี่ยมทึบ = ปลายคานหัวผนัง W2 บน girt +3.70 (W2-HE UR {h['ur']:.2f} W2-HB UR {p['ur']:.2f} A-701 ข้อ 8)")(*[next(i for i in P['S']['r10']['items'] if i['id'] == k) for k in ('W2-HE', 'W2-HB')])], w=190)
+    s.para(30, 34, (lambda b: f"6. แนว B วงกลม = ท่อร้อยสายผ่านผนัง {len(b['ex'])} จุด y {min(e[1] for e in b['ex']):.2f}-{max(e[1] for e in b['ex']):.2f} ระหว่าง girt +{b['gb'][0]:.2f} / +{b['gb'][1]:.2f} ห่าง girt ≥ 50 มม. ห้ามตัด girt / "
+                                  f"สี่เหลี่ยมโปร่ง = ฉากยึด strut ภายนอก {b['nb']} จุด y {b['y0']:.2f}-{b['y1']:.2f} สกรู 2 ตัวเข้าปีก girt +{b['zg']:.2f} (ท่อ IMC 1\" 4 เส้น น้ำหนักเบา) (A-201 E2)")(strut_b(P)), 112, 2.0, lh=2.4, kind='note'); s.ref('A-201')
     s.ref('S-601')
     return s
 
