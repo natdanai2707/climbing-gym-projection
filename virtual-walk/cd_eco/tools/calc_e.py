@@ -124,12 +124,14 @@ EX_H = {'wall': 0.20, 'ceiling': 0.15}    # sign body height: wall / over-door /
 EX_ABOVE_HEAD = 0.05  # over-door sign underside above the door head
 HEAD_EM = 2.00      # EM / EX underside >= 2.00 above the floor it serves
 MOUNT_TOL = 0.30    # wall / post units: within 0.30 m (plan) of a real mounting face
+G1_H = 2.60         # front glass G1 height above FFL (door frames D01 / D02 run full glass height)
 # emergency luminaire data [ASSUMED, to be confirmed by the supplier: photometric file per unit]: emergency-mode lumens after 2 h (end of duration), body height,
 # charger W; distribution I(g) constant to g1, linear to 0 at g2 (deg from nadir), rotationally symmetric; wall units emit all flux into the front half space
 EMF = {'EM': dict(lm=400, body=EM_BODY, W=6, g=(60, 90), name='ไฟฉุกเฉินติดผนัง LED 2 x 3W (low-profile สูง ≤ 0.10 ม.)'),
        'EMH': dict(lm=3000, body=0.30, W=12, g=(45, 70), name='ไฟฉุกเฉินแขวนสูง LED 25W 3,000 lm (โหมดฉุกเฉิน) แบตเตอรี่ LiFePO4 2 ชม. IP65 แขวนแปข้าง high bay'),
        'EMP': dict(lm=1000, body=0.15, W=8, g=(60, 90), name='ไฟฉุกเฉินแขวนก้าน LED 10W 1,000 lm (โหมดฉุกเฉิน) แบตเตอรี่ 2 ชม.')}
 EM_MF = 0.80        # maintenance factor on the emergency lumens
+EM_FRONT_R01_GABLE, EM_FRONT_R12_GABLE = (-1.60, 68.25), (-1.75, 116.95)    # R13-E03: glass-corner units on the gable inner faces
 ROUTE_LUX = dict(avg=10.0, min=1.0, ratio=40.0, step=0.5)    # MR 39 / วสท. 2004 avg >= 10 lux on the escape route floor, any point >= 1 lux, Emax/Emin <= 40 (EN 1838)
 
 def _sec_dims(sec):
@@ -152,7 +154,19 @@ def mount_face(P, level, p, z):
             on_gable = level == 'ffl' and abs(a[1] - b[1]) < 0.01 and (abs(a[1] - 68.10) < 0.01 or abs(a[1] - 117.08) < 0.01)
             if on_back or on_gable: cands.append((LineString([a, b]).distance(q), f"ผนังเปลือก {r['id']}"))
     if level == 'ffl':
-        for w in P['walls']: cands.append((LineString([w['a'], w['b']]).distance(q), 'ผนัง ' + w['id']))
+        # R13-E03: glass walls (G1 8 mm pane in a 4" frame, no mullion grid / G2 glass partition) are NOT a mounting face; in the G1 line only the
+        # exit-door frames count: jambs (frame 0.10 deep, full glass height) and the door head transom (bracket, E-401 detail B) above the door head
+        for w in P['walls']:
+            if w['type'] in ('G1', 'G2'): continue
+            cands.append((LineString([w['a'], w['b']]).distance(q), 'ผนัง ' + w['id']))
+        gh = LEVEL_Z['ffl'] + G1_H
+        for o in P['openings']:
+            if o.get('wall', '').startswith('G1') and o['tag'] in ('D01', 'D02'):
+                ya, yb = o['at'][1] - o['w'] / 2, o['at'][1] + o['w'] / 2; xg = o['at'][0]
+                if z <= gh + 1e-6:
+                    for yj in (ya, yb): cands.append((sbox(xg - 0.05, yj - 0.05, xg + 0.05, yj + 0.05).distance(q), f"วงกบตั้งประตู {o['tag']} y {yj:.2f}"))
+                if LEVEL_Z['ffl'] + o['h'] <= z <= gh + 0.30:
+                    cands.append((LineString([(xg, ya), (xg, yb)]).distance(q), f"คานทับหน้าประตู {o['tag']} (แขนยึด รายละเอียด B E-401)"))
     for m in P['layout']['members']:
         (x0, y0, z0), (x1, y1, z1) = m['p0'], m['p1']
         if abs(x0 - x1) < 0.05 and abs(y0 - y1) < 0.05 and min(z0, z1) <= max(fz, z - 0.30) and max(z0, z1) >= z:
@@ -446,7 +460,9 @@ def run():
         h_ = min((l for l in lights if l['type'] == 'HB' and l['room'] == rid), key=lambda l: math.hypot(l['at'][0] - near[0], l['at'][1] - near[1]))
         return dict(at=[h_['at'][0], round(h_['at'][1] + dy, 2)], level=level, kind='EMH', mount='hb', hb=list(h_['at']))
     EM = [dict(at=list(p), level='ffl', kind='EM', mount='wall') for p in (
-              (-1.85, 73.6), (-1.85, 80.0), (-1.85, 87.5), (-1.85, 93.0), (-1.85, 100.5), (-1.85, 108.0), (-1.85, 115.5),   # front glass line x -1.97: unit on the mullion
+              # R13-E03: nothing on the G1 glass (8 mm pane, no mullions): front units on the RIB_P posts x -1.85 (inner face, R01 / R12 side),
+              # the grid-1 / grid-8 gable inner faces at the glass corners and the D02 door jamb
+              EM_FRONT_R01_GABLE, (-1.85, 81.65), (-1.85, 88.30), (-1.85, 93.0), (-1.85, 104.15), (-1.85, 112.58), EM_FRONT_R12_GABLE,
               (16.40, 81.55),                                   # R01: inner flange of frame column B/3, 4.25 m past the CW1 end (auto-belay lanes y 70.1-76.5)
               (10.53, 90.0), (10.53, 96.6),                     # R04: corridor face of W1-01
               (7.40, 89.68), (10.80, 90.5), (10.80, 98.5), (14.70, 108.35),   # R05 on W1-06 / R09 R10 on W1-01 / R11 on W1-17
@@ -489,7 +505,7 @@ def run():
         e['zb'] = zb; e['zt'] = round(zb + e['h'], 2); e['z'] = round(zb + e['h'] / 2, 2)
     # extinguishers: 4 kg dry chemical (ABC) <= 45 m apart, >= 1 per floor, top <= 1.50 m (MR 39 ข้อ 3); CO2 5 lb outside the electrical room.
     # R12-E01: on walls / mullions / guard posts, clear of the climbing walls
-    FE = [dict(at=[-1.75, 92.95], level='ffl', kind='ABC 4 กก.'), dict(at=[-1.75, 110.65], level='ffl', kind='ABC 4 กก.'),
+    FE = [dict(at=[-1.75, 92.95], level='ffl', kind='ABC 4 กก.'), dict(at=[-1.80, 110.92], level='ffl', kind='ABC 4 กก.'),
           dict(at=[-1.75, 81.55], level='ffl', kind='ABC 4 กก.'), dict(at=[16.66, 82.4], level='ffl', kind='ABC 4 กก.'),
           dict(at=[9.6, 88.6], level='ffl', kind='CO2 5 ปอนด์ (หน้าห้องไฟฟ้า)'), dict(at=[16.66, 115.0], level='ffl', kind='ABC 4 กก.'),
           dict(at=[5.8, 95.62], level='mezz', kind='ABC 4 กก.'), dict(at=[-1.25, 73.6], level='deck', kind='ABC 4 กก.')]
@@ -632,10 +648,14 @@ def run():
                 if at: break
         assert at, rid
         switches.append(dict(room=rid, type=t, at=list(at), level=ls[0]['level'], ckts=ck))
-    # emergency / exit units: charged from the unswitched live of the nearest lighting circuit on the same level, so a local trip turns them on
+    # emergency / exit units: charged from the unswitched live of the nearest lighting circuit on the same level, so a local trip turns them on.
+    # R13-E01: every lighting circuit that feeds EM / EX units is switched (CT contactor or room switch), so it is run as THW 3 x 2.5 + G:
+    # L-sw (through the contactor / switch) + L-perm (tapped on the MCB load side AHEAD of the contactor / switch, never switched) + N. The EM / EX
+    # units take L-perm (charge + mains sensing); the circuit MCB tripping or a supply failure drops L-perm and the units light; the time switch /
+    # room switch only drops L-sw.
     for e in EM + EX:
         inroom = [rid for rid, r in rooms.items() if r['level'] == e['level'] and Polygon(r['poly']).buffer(0.3).contains(Point(*e['at']))]
-        cand = [l for l in lights if l.get('ckt') and l['room'] in inroom and l['room'] != 'EXT'] or \
+        cand = [l for l in lights if l.get('ckt') and l['room'] in inroom and l['room'] != 'EXT' and not (l['room'] == 'R01' and l['type'] == 'DL')] or \
                [l for l in lights if l['level'] == e['level'] and l.get('ckt') and l['room'] != 'EXT']      # never the exterior (photocell) circuit
         l = min(cand, key=lambda l: abs(l['at'][0] - e['at'][0]) + abs(l['at'][1] - e['at'][1]))
         c = circuits[l['ckt'] - 1]; c['kw'] = round(c['kw'] + (EMF[e['kind']]['W'] / 1000 if e['kind'] in EMF else 0.003), 3); c['pts'].append(list(e['at'])); e['ckt'] = l['ckt']
@@ -856,9 +876,12 @@ def run():
             t_, f_, lim_ = conduit_for(ods, 'IMC', '1')
             c.update(cable_type=f"NYY {4 if c['phase'] == 3 else 2}C x {mm} + G {g_}", conduit=t_, conduit_kind='IMC', fill=f_, fill_lim=lim_, gnd=g_)
         else:                                          # THW in EMT: 1 phase L N + G / 3 phase L1 L2 L3 N + G
-            ods = [OD_THW[mm]] * (2 if c['phase'] == 1 else 4) + [OD_THW[g_]]
+            lp_ = c['kind'] == 'L' and c.get('em', 0) > 0 and c.get('ctrl') in ('CT', 'SW')      # R13-E01: + L-perm for the EM / EX units
+            assert not (c['kind'] == 'L' and c.get('em', 0) > 0) or lp_, ('EM on an unswitchable circuit type', c['desc'])
+            nc_ = (3 if lp_ else 2) if c['phase'] == 1 else 4
+            ods = [OD_THW[mm]] * nc_ + [OD_THW[g_]]
             t_, f_, lim_ = conduit_for(ods, 'EMT', '1/2')
-            c.update(cable_type=f"THW {2 if c['phase'] == 1 else 4} x {mm} + G {g_}", conduit=t_, conduit_kind='EMT', fill=f_, fill_lim=lim_, gnd=g_)
+            c.update(cable_type=f"THW {nc_} x {mm} + G {g_}" + (' (L ถาวร + L สวิตช์ + N)' if lp_ else ''), conduit=t_, conduit_kind='EMT', fill=f_, fill_lim=lim_, gnd=g_, n_cond=nc_, lp=lp_)
     feeders = []
     for db, cs in dbs.items():
         ph = [0.0, 0.0, 0.0]

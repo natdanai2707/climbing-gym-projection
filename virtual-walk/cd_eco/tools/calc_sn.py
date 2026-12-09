@@ -449,6 +449,26 @@ def run():
     assert not crossings(br, grade_beam_lines(P)); ped_clear(br, PED_, OD_SOIL / 2, None, 'DP-C branch')
     court['dp_branch'] = dict(route=br, L=round(Lb, 2), junction=br[-1], d_j=0.0, inv_j=inv_j, inv_dp=inv_dpf, tp_clr=b_clr, nom=100, into='CP-C')
     court['dp_pit'] = court['dp_branch']['L']
+    # R13-SN6: DP-C support. Wall WC only spans +4.23 .. +7.47 (calc_s S2), so below +4.23 the Ø 100 would stand free in the open court (G1 glass
+    # 0.41 m away): clamps <= DP_CC c/c on a stand-off arm from the nearest solid steel post reaching the court floor .. +4.23 (layout.json),
+    # U-bolt band round the post (no drilling / welding of the post); above +4.23 clamps on the WC wall at the same pitch.
+    WC_Z0, DP_CC, zf_ = 4.23, 1.50, CT['z_edge']
+    best = None
+    for m in P['layout']['members']:
+        (x0_, y0_, z0_), (x1_, y1_, z1_) = m['p0'], m['p1']
+        if abs(x0_ - x1_) > 0.05 or abs(y0_ - y1_) > 0.05 or min(z0_, z1_) > zf_ or max(z0_, z1_) < WC_Z0: continue
+        if not any(m.get('grp', '').startswith(g_) for g_ in ('CY_P', 'RIB_P', 'WP_')): continue
+        d_ = math.hypot(x0_ - dpf[0], y0_ - dpf[1])
+        if best is None or d_ < best[0]: best = (d_, m)
+    assert best and best[0] <= 0.60, ('R13 DP-C: no post within 0.60 m', best)
+    pm = best[1]; hs_ = float(pm['sec'].split('x')[0][3:]) / 2000 if pm['sec'].startswith('SHS') else 0.06
+    arm = round(best[0] - hs_, 3)                                          # post face -> pipe centre
+    z_top = round(WC_Z0 - 0.10, 2); z_bot = round(zf_ + 0.40, 2); n_ = math.ceil((z_top - z_bot) / DP_CC - 1e-9)
+    zc_ = [round(z_bot + k * (z_top - z_bot) / n_, 2) for k in range(n_ + 1)]
+    assert all(b_ - a_ <= DP_CC + 1e-6 for a_, b_ in zip(zc_[:-1], zc_[1:])) and WC_Z0 + DP_CC - z_top >= 0.10
+    g1_ = round(abs(-1.97 - dpf[0]), 2)
+    court['dp_branch']['support'] = dict(post=f"{pm.get('grp')} {pm['sec']}", post_at=[round(pm['p0'][0], 3), round(pm['p0'][1], 3)], d=round(best[0], 3), arm=arm, z_clamps=zc_, cc_max=DP_CC,
+                                         wall_from=WC_Z0, g1_clr=g1_, desc=f"ท่อ DP-C ใต้ผนัง WC (+{WC_Z0:.2f} ลงมา) ยึดแคลมป์รัดท่อสเตนเลส บนแขนยื่นเหล็กฉาก L50x50x5 ยาว {arm + 0.10:.2f} ม. จากเสา {pm.get('grp')} {pm['sec']} ({pm['p0'][0]:.2f}, {pm['p0'][1]:.2f}) รัดเสาด้วย U-bolt M10 (ไม่เจาะ/ไม่เชื่อมเสา) ที่ " + ' / '.join(f"{z_:+.2f}" for z_ in zc_) + f" (≤ {DP_CC:.2f} ม.) เหนือ +{WC_Z0:.2f} ยึดผนัง WC ทุก ≤ {DP_CC:.2f} ม.")
     # grated channel D01 -> CP-C north face, x off the glass-line GB1 (R12-A2)
     d01 = next(d for d in P['openings'] if isinstance(d, dict) and d.get('tag') == 'D01')
     ch_r = [list(p_) for p_ in CT['ch']]; y_top = ch_r[0][1]
@@ -465,14 +485,19 @@ def run():
     court['tree'] = dict(c=list(TP), d=CT['tree_d'], soil=CT['tree_soil'], tb=calc_s_tb(P))
     # R12-A1: tree-pit sub-drain (perforated PVC Ø 50 ring in 100 gravel under the soil) -> solid PVC Ø 50 1:50 straight to the CP-C north face
     TS = P['site']['court']; zg = TS['z_d01'] if 'z_grate' not in TS else TS['z_grate']
-    ux, uy = cp_[0] - TP[0], cp_[1] - TP[1]; dl = math.hypot(ux, uy); ux, uy = ux / dl, uy / dl
-    p0 = (TP[0] + TPR * ux, TP[1] + TPR * uy); tN = (TP[1] - (cp_[1] + hwo)) / -uy; p1 = (TP[0] + tN * ux, cp_[1] + hwo)
-    assert cp_[0] - hwo <= p1[0] <= cp_[0] + hwo, ('R12 sub-drain does not meet the CP-C north face', p1)
+    # R13-SN4: the entry is set >= SD_IN (0.10) inside the CP-C inside west face (was on the centre line tree -> pit: x -2.67, tangent to the inside
+    # corner x -2.70); straight line tree centre -> entry point, pipe edge >= 0.05 clear of the D01 channel body entering the same face
+    SD_IN = 0.10; xin = max(cp_[0] - hwi + SD_IN, TP[0] + (cp_[0] - TP[0]) * (TP[1] - (cp_[1] + hwo)) / (TP[1] - cp_[1]))
+    p1 = (round(xin, 3), cp_[1] + hwo); ux, uy = p1[0] - TP[0], p1[1] - TP[1]; dl = math.hypot(ux, uy); ux, uy = ux / dl, uy / dl
+    p0 = (TP[0] + TPR * ux, TP[1] + TPR * uy)
+    assert cp_[0] - hwi + SD_IN - 1e-6 <= p1[0] <= cp_[0] + hwi - SD_IN, ('R13 sub-drain entry too near the CP-C inside corner', p1)
+    sd_ch = round(abs(CT['ch'][-1][0] - p1[0]) - 0.15 / 2 - 0.03, 3); assert sd_ch >= 0.05 - 1e-6, ('R13 sub-drain vs D01 channel', sd_ch)
     Lsd = math.hypot(p1[0] - p0[0], p1[1] - p0[1]); soil_b = round(zg - CT['tree_soil'], 3); gr_b = round(soil_b - 0.10, 3)
     inv0 = round(gr_b + 0.02, 3); inv1 = round(inv0 - Lsd / 50, 3)
     assert inv1 >= court['pit_il'] - 1e-6, ('R12 sub-drain below the CP-C outlet', inv1)
     court['tree'].update(z_grate=zg, soil_b=soil_b, gravel_b=gr_b, kerb=[0.10, 0.30],
-                         subdrain=dict(nom=50, slope='1:50', route=[[round(p0[0], 3), round(p0[1], 3)], [round(p1[0], 3), round(p1[1], 3)]], L=round(Lsd, 2), inv_pit=inv0, inv_cp=inv1))
+                         subdrain=dict(nom=50, slope='1:50', route=[[round(p0[0], 3), round(p0[1], 3)], [round(p1[0], 3), round(p1[1], 3)]], L=round(Lsd, 2), inv_pit=inv0, inv_cp=inv1,
+                                      in_corner=round(p1[0] - (cp_[0] - hwi), 3), ch_clr=sd_ch))
     court['inlets'] = dict(dp=round(Qg, 2), channel=round(Qf_, 2))      # lateral total Q = DP-C (Y junction, R11-A15) + CP-C (channel / court floor); lateral check uses the sum
     assert court['channel']['ur'] <= 1.0 and abs(court['Q'] - (Qg + Qf_)) < 0.02
     assert court['gx'][0] <= court['dp'][0] <= court['gx'][1]
@@ -500,22 +525,37 @@ def run():
         il_c = -0.35 - abs(rl['y'] - ymid) / 200; assert v['col'] < v['toe'] < rl['inv_heel'] < rl['inv_dp'] and abs(v['col'] - il_c) <= 0.002, (rl, il_c)   # collector invert matches the 1:200 line
         rl['cover_bot'] = round(min(v['c_toe'], v['c_heel']) - 0.084 + 0.65, 3)                      # Ø 150 sleeve (OD 0.168) to the thickened soffit -0.65
         assert rl['inv_dp'] - v['toe'] >= (rl['x_dp'] - X_TOE) / 100 - 0.001 and rl['cover_bot'] >= 0.15, rl
-    # R11-A05 / R12-A2: D02 threshold slot drain (yaml site.d02, x clear of the glass-line GB1) -> trap box (0.30 outside, >= 0.10 off the GB1 face)
-    # inv +0.45 -> PVC 100 1:100 west, Ø 150 sleeve in GB2 x -4.00 -> DP (-4.60, 113.80) at the ramp lateral (Y into the DP leg below the planter).
-    # The slot drain + box are wholly west of GB1, so GB1 is not crossed (no GB1 sleeve). Catchment: walkway strip in front of D02 [ASSUMED full rain]
+    # R11-A05 / R12-A2: D02 threshold slot drain (yaml site.d02, x clear of the glass-line GB1) -> trap box (0.30 outside, >= 0.10 off the GB1 face).
+    # R13-SN1: NO sleeve in GB2 x -4.00 (S-101 note 9: no beam penetrations, crown <= 0.00 under GB2): the box is deepened, its outlet invert set so
+    # the PVC 100 1:100 west passes UNDER GB2 with the crown <= GB2 soffit - CLR at the upstream beam face, then on to the DP (-4.60, 113.80) of the
+    # ramp lateral (Y into the DP leg below the planter, well above the lateral invert). R13-SN5: backwater flap valve on the box outlet (own line to
+    # the IP y 113.80 would need a 2nd Ø 150 sleeve through the RP1 edge footing: S/A scope, not taken). Slot + box wholly west of GB1.
     wk_ = P['site']['walkway']['box']; d02 = next(d for d in P['openings'] if isinstance(d, dict) and d.get('tag') == 'D02'); DD = P['site']['d02']
     A02 = d02['w'] * (wk_[2] - wk_[0]); Q02 = i / 1000 * A02 / 3600 * 1000
     bx0 = list(DD['box']); hb = DD['box_out'] / 2; xs_ = -4.00
-    dr = [bx0, [xs_, bx0[1]], [-4.60, 113.80]]; L02 = route_len(dr)
-    inv_s = round(DD['inv'] - (abs(bx0[0] - xs_)) / 100, 3); inv_dp2 = round(DD['inv'] - L02 / 100, 3)
+    dr = [bx0, [-4.30, bx0[1]], [-4.60, 113.80]]; L02 = route_len(dr)            # R13-SN1: straight through under GB2, bend 0.18 past its face
     gbx = [g for g in grade_beam_lines(P) if g['id'] == 'GB2' and abs(g['a'][0] - xs_) < 1e-6 and abs(g['b'][0] - xs_) < 1e-6 and min(g['a'][1], g['b'][1]) <= bx0[1] <= max(g['a'][1], g['b'][1])][0]
-    sl_c = round(DD['inv'] - abs(bx0[0] - xs_) / 100 + 0.094 / 2, 2); assert gbx['bottom'] + 0.10 <= sl_c - 0.084 and sl_c + 0.084 <= 0.85 - 0.10, sl_c     # Ø 150 sleeve (OD 0.168) >= 0.10 inside the GB2 faces
+    lim02 = round(gbx['bottom'] - CLR, 3) or 0.0                                              # crown limit under GB2 (S-101 note 9: <= 0.00)
+    d_face = abs(bx0[0] - xs_) - BW / 2 - hb                                           # box outlet face -> upstream GB2 face
+    inv_out = math.floor((lim02 - OD_SOIL + d_face / 100) * 100 - 1e-6) / 100 - 0.01   # 0.01 setting-out margin
+    def inv02(sd): return round(inv_out - (sd - hb) / 100, 3)                          # invert at distance sd along the route from the box centre
+    cr02 = crossings(dr, grade_beam_lines(P))
+    for c in cr02: c['inv'] = inv02(c['d'] - BW / 2); c['crown'] = round(c['inv'] + OD_SOIL, 3); c['lim'] = round(c['bottom'] - CLR, 3)
+    assert cr02 and all(c['crown'] <= c['lim'] + 1e-6 for c in cr02), cr02
+    assert all(c['beam'] == 'GB2' for c in cr02), cr02                                 # no GB1 crossed
+    cx02 = next(c for c in cr02 if abs(c['at'][0] - xs_) < 0.01)
+    inv_dp2 = inv02(L02); inv_s = cx02['inv']; sl_c = round(inv02(cx02['d']) + OD_SOIL / 2, 3)
+    box_bot = round(inv_out - 0.15, 2)                                                 # 150 silt / trap sump below the outlet
     slot = [list(p_) for p_ in DD['slot']]; assert slot[0][1] <= d02['at'][1] - d02['w'] / 2 + 0.01 and abs(slot[-1][1] - (bx0[1] - hb)) < 0.01, slot
-    assert abs(slot[0][0] - bx0[0]) < 0.01 and DD['slot_w'] / 2 <= hb - 0.05
+    assert abs(slot[0][0] - bx0[0]) < 0.01 and DD['slot_w'] / 2 <= hb - 0.05 and DD['inv'] - inv_out >= 0.30
     rl13 = next(r_ for r_ in front['ramp_laterals'] if abs(r_['y'] - 113.80) < 0.01)
-    assert abs(dr[-1][1] - rl13['y']) < 0.01 and abs(dr[-1][0] - rl13['x_dp']) < 0.01 and inv_dp2 > rl13['inv_dp'] + 0.30
+    assert abs(dr[-1][1] - rl13['y']) < 0.01 and abs(dr[-1][0] - rl13['x_dp']) < 0.01 and inv_dp2 > rl13['inv_dp'] + 0.20, (inv_dp2, rl13['inv_dp'])
     rl13['q_d02'] = round(Q02, 2); rl13['q'] = round(rl13['q'] + Q02, 2)
-    front['d02'] = dict(box=dr[0], box_out=DD['box_out'], slot=slot, slot_w=DD['slot_w'], route=dr, L=round(L02, 2), inv0=DD['inv'], inv_sleeve=inv_s, sleeve_c=sl_c, sleeve_x=xs_, inv_dp=inv_dp2, A=round(A02, 2), Q=round(Q02, 2), ur=round(Q02 / cap100, 3), nom=100, sleeve=150)
+    front['d02'] = dict(box=dr[0], box_out=DD['box_out'], slot=slot, slot_w=DD['slot_w'], route=dr, L=round(L02, 2), inv0=DD['inv'], inv_sleeve=inv_s, sleeve_c=sl_c, sleeve_x=xs_, inv_dp=inv_dp2, A=round(A02, 2), Q=round(Q02, 2), ur=round(Q02 / cap100, 3), nom=100,
+                        sleeve='ไม่มี (ลอดใต้ GB2)',                                    # R13-SN1: GB2 sleeve deleted; sleeve_c / inv_sleeve = pipe centre / invert under GB2
+                        no_sleeve=True, inv_out=inv_out, box_bot=box_bot, box_depth=round(P['site']['court']['z_d01'] - box_bot, 2),
+                        cross=[dict(c) for c in cr02], crown_gb2=cx02['crown'], lim_gb2=lim02, j_above=round(inv_dp2 - rl13['inv_dp'], 3),
+                        flap='วาล์วกันน้ำย้อน (flap valve) PVC Ø 100 ที่ปากท่อออกในกล่องดัก ถอดล้างได้จากฝาตะแกรง', into='DP y 113.80 (Y ขาท่อลง ใต้กระบะต้นไม้)')
     for rl in front['ramp_laterals']: rl['ur'] = round(rl['q'] / cap100, 3); assert rl['ur'] <= 1.0, rl
     # R12-A2: grade-beam clash check (plan) for every pit / box / channel / buried route of the front + court drainage
     ch_ = court['channel']; cx_ = ch_['route'][0][0]; po_ = court['pit_out'] / 2; pc_ = court['pit']
