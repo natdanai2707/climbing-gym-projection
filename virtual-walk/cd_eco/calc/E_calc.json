@@ -261,86 +261,741 @@
    ],
    [
     17.5,
-    104.7
+    105.15
    ],
    [
     17.5,
     104.85
    ]
-  ]
+  ],
+  "sleeves": [
+   {
+    "ckt": "ACG1",
+    "y": 69.6,
+    "pad_y": 69.6,
+    "clr": 1.13,
+    "kind": "AC"
+   },
+   {
+    "ckt": "ACG2",
+    "y": 71.82,
+    "pad_y": 71.82,
+    "clr": 2.11,
+    "kind": "AC"
+   },
+   {
+    "ckt": "ACG3",
+    "y": 73.78,
+    "pad_y": 74.04,
+    "clr": 0.15,
+    "kind": "AC"
+   },
+   {
+    "ckt": "ACG4",
+    "y": 76.27,
+    "pad_y": 76.27,
+    "clr": 0.9,
+    "kind": "AC"
+   },
+   {
+    "ckt": "ACG5",
+    "y": 78.49,
+    "pad_y": 78.49,
+    "clr": 2.34,
+    "kind": "AC"
+   },
+   {
+    "ckt": "ACG6",
+    "y": 80.68,
+    "pad_y": 80.71,
+    "clr": 0.15,
+    "kind": "AC"
+   },
+   {
+    "ckt": "ACG7",
+    "y": 82.93,
+    "pad_y": 82.93,
+    "clr": 0.66,
+    "kind": "AC"
+   },
+   {
+    "ckt": "ACG8",
+    "y": 85.16,
+    "pad_y": 85.16,
+    "clr": 2.57,
+    "kind": "AC"
+   },
+   {
+    "ckt": "ACG9",
+    "y": 87.38,
+    "pad_y": 87.38,
+    "clr": 0.35,
+    "kind": "AC"
+   },
+   {
+    "ckt": "ACG10",
+    "y": 89.6,
+    "pad_y": 89.6,
+    "clr": 0.43,
+    "kind": "AC"
+   },
+   {
+    "ckt": "L21",
+    "y": 90.45,
+    "clr": 1.28,
+    "kind": "OUT"
+   },
+   {
+    "ckt": "ACE1",
+    "y": 103.58,
+    "pad_y": 103.9,
+    "clr": 0.15,
+    "kind": "AC"
+   },
+   {
+    "ckt": "L23",
+    "y": 104.85,
+    "clr": 0.48,
+    "kind": "OUT"
+   },
+   {
+    "ckt": "AP-1",
+    "y": 105.0,
+    "clr": 0.63,
+    "kind": "SIG"
+   },
+   {
+    "ckt": "L22",
+    "y": 105.15,
+    "clr": 0.78,
+    "kind": "OUT"
+   },
+   {
+    "ckt": "ACE2",
+    "y": 106.4,
+    "pad_y": 106.4,
+    "clr": 2.03,
+    "kind": "AC"
+   },
+   {
+    "ckt": "ACE3",
+    "y": 108.9,
+    "pad_y": 108.9,
+    "clr": 1.43,
+    "kind": "AC"
+   },
+   {
+    "ckt": "ACE4",
+    "y": 111.4,
+    "pad_y": 111.4,
+    "clr": 0.43,
+    "kind": "AC"
+   },
+   {
+    "ckt": "ACE5",
+    "y": 113.9,
+    "pad_y": 113.9,
+    "clr": 2.93,
+    "kind": "AC"
+   },
+   {
+    "ckt": "ACE6",
+    "y": 116.4,
+    "pad_y": 116.4,
+    "clr": 0.53,
+    "kind": "AC"
+   }
+  ],
+  "caps": [
+   {
+    "id": "F2 1/B",
+    "y": [
+     67.05,
+     68.45
+    ]
+   },
+   {
+    "id": "F1 2/B",
+    "y": [
+     73.95,
+     75.35
+    ]
+   },
+   {
+    "id": "F1 3/B",
+    "y": [
+     80.85,
+     82.25
+    ]
+   },
+   {
+    "id": "F2 4/B",
+    "y": [
+     87.75,
+     89.15
+    ]
+   },
+   {
+    "id": "F3 5/B",
+    "y": [
+     97.15,
+     97.75
+    ]
+   },
+   {
+    "id": "F3 6/B",
+    "y": [
+     103.75,
+     104.35
+    ]
+   },
+   {
+    "id": "F3 7/B",
+    "y": [
+     110.35,
+     110.95
+    ]
+   },
+   {
+    "id": "F3 8/B",
+    "y": [
+     116.95,
+     117.55
+    ]
+   }
+  ],
+  "cap_clr": 0.15,
+  "clr_min": 0.15,
+  "fill": 29.1,
+  "sig_fill": 17.6
  },
+ "fills": [
+  {
+   "what": "แสงสว่าง EXT DLX x8 (PC ตู้)",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 18.3,
+   "lim": 40
+  },
+  {
+   "what": "แสงสว่าง R01 DL x3 (สวิตช์ห้อง)",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 18.3,
+   "lim": 40
+  },
+  {
+   "what": "แสงสว่าง R01 FL x1 (CT ตู้)",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 18.3,
+   "lim": 40
+  },
+  {
+   "what": "แสงสว่าง R01 HB x5 (CT ตู้)",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 18.3,
+   "lim": 40
+  },
+  {
+   "what": "แสงสว่าง R01 HB x4 (CT ตู้)",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 18.3,
+   "lim": 40
+  },
+  {
+   "what": "แสงสว่าง R01 SF x6 (CT ตู้)",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 18.3,
+   "lim": 40
+  },
+  {
+   "what": "แสงสว่าง R02 DL x3 (สวิตช์ห้อง)",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 18.3,
+   "lim": 40
+  },
+  {
+   "what": "แสงสว่าง R03 DL x19 (CT ตู้)",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 18.3,
+   "lim": 40
+  },
+  {
+   "what": "แสงสว่าง R03 RP x3 (สวิตช์ห้อง)",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 18.3,
+   "lim": 40
+  },
+  {
+   "what": "แสงสว่าง R04 DL x3 (CT ตู้)",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 18.3,
+   "lim": 40
+  },
+  {
+   "what": "แสงสว่าง R05 DL x1 (สวิตช์ห้อง)",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 18.3,
+   "lim": 40
+  },
+  {
+   "what": "แสงสว่าง R06 DL x1 (สวิตช์ห้อง)",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 18.3,
+   "lim": 40
+  },
+  {
+   "what": "แสงสว่าง R07 DL x2 (สวิตช์ห้อง) + ชุดเรี",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 18.3,
+   "lim": 40
+  },
+  {
+   "what": "แสงสว่าง R08 DL x2 (สวิตช์ห้อง)",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 18.3,
+   "lim": 40
+  },
+  {
+   "what": "แสงสว่าง R09 DL x10 (สวิตช์ห้อง)",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 18.3,
+   "lim": 40
+  },
+  {
+   "what": "แสงสว่าง R10 DL x11 (สวิตช์ห้อง)",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 18.3,
+   "lim": 40
+  },
+  {
+   "what": "แสงสว่าง R11 DL x7 (สวิตช์ห้อง)",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 18.3,
+   "lim": 40
+  },
+  {
+   "what": "แสงสว่าง R12 HB x7 (CT ตู้)",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 18.3,
+   "lim": 40
+  },
+  {
+   "what": "แสงสว่าง R13 DL x2 (สวิตช์ห้อง)",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 18.3,
+   "lim": 40
+  },
+  {
+   "what": "แสงสว่าง R21 PD x11 (สวิตช์ห้อง)",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 18.3,
+   "lim": 40
+  },
+  {
+   "what": "แสงสว่าง R31 HB x2 (CT ตู้)",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 18.3,
+   "lim": 40
+  },
+  {
+   "what": "เต้ารับ R01 x8",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 23.3,
+   "lim": 40
+  },
+  {
+   "what": "เต้ารับ R03 x4",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 23.3,
+   "lim": 40
+  },
+  {
+   "what": "เต้ารับ R04 x2",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 23.3,
+   "lim": 40
+  },
+  {
+   "what": "เต้ารับ R05 x1",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 23.3,
+   "lim": 40
+  },
+  {
+   "what": "เต้ารับ R06 x1",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 23.3,
+   "lim": 40
+  },
+  {
+   "what": "เต้ารับ R08 x3 + แผงเตือน AP-1",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 23.3,
+   "lim": 40
+  },
+  {
+   "what": "เต้ารับ R12 x8",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 23.3,
+   "lim": 40
+  },
+  {
+   "what": "เต้ารับ R12 x4",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 23.3,
+   "lim": 40
+  },
+  {
+   "what": "เต้ารับ R21 x6",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 23.3,
+   "lim": 40
+  },
+  {
+   "what": "พัดลม HVLS 5.5 ม. โถงผา",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 23.3,
+   "lim": 40
+  },
+  {
+   "what": "พัดลมเพดาน Edge 6 ตัว + ตัวปรับรอบ 6 ชุด",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 23.3,
+   "lim": 40
+  },
+  {
+   "what": "พัดลมระบายอากาศห้องน้ำ 6 ตัว 10 ACH (CT ",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 23.3,
+   "lim": 40
+  },
+  {
+   "what": "ปั๊มน้ำดี 3.7 kW x 2 สลับทำงาน ผ่านตู้คว",
+   "kind": "IMC",
+   "conduit": "1",
+   "fill": 29.1,
+   "lim": 31
+  },
+  {
+   "what": "ปั๊มน้ำทิ้งบ่อสูบรวม 0.4 kW + ลูกลอยเตือ",
+   "kind": "IMC",
+   "conduit": "1",
+   "fill": 22.2,
+   "lim": 31
+  },
+  {
+   "what": "เครื่องเติมอากาศ 300 ล./นาที 0.37 kW 24 ",
+   "kind": "IMC",
+   "conduit": "1",
+   "fill": 22.2,
+   "lim": 31
+  },
+  {
+   "what": "flap gate + reception + CCTV/network rac",
+   "kind": "EMT",
+   "conduit": "1/2",
+   "fill": 23.3,
+   "lim": 40
+  },
+  {
+   "what": "จุดไฟแอร์ AC-G1-01 60k BTU + isolator",
+   "kind": "IMC",
+   "conduit": "1",
+   "fill": 29.1,
+   "lim": 31
+  },
+  {
+   "what": "จุดไฟแอร์ AC-G1-02 60k BTU + isolator",
+   "kind": "IMC",
+   "conduit": "1",
+   "fill": 29.1,
+   "lim": 31
+  },
+  {
+   "what": "จุดไฟแอร์ AC-G1-03 60k BTU + isolator",
+   "kind": "IMC",
+   "conduit": "1",
+   "fill": 29.1,
+   "lim": 31
+  },
+  {
+   "what": "จุดไฟแอร์ AC-G1-04 60k BTU + isolator",
+   "kind": "IMC",
+   "conduit": "1",
+   "fill": 29.1,
+   "lim": 31
+  },
+  {
+   "what": "จุดไฟแอร์ AC-G1-05 60k BTU + isolator",
+   "kind": "IMC",
+   "conduit": "1",
+   "fill": 29.1,
+   "lim": 31
+  },
+  {
+   "what": "จุดไฟแอร์ AC-G1-06 60k BTU + isolator",
+   "kind": "IMC",
+   "conduit": "1",
+   "fill": 29.1,
+   "lim": 31
+  },
+  {
+   "what": "จุดไฟแอร์ AC-G1-07 60k BTU + isolator",
+   "kind": "IMC",
+   "conduit": "1",
+   "fill": 29.1,
+   "lim": 31
+  },
+  {
+   "what": "จุดไฟแอร์ AC-G1-08 60k BTU + isolator",
+   "kind": "IMC",
+   "conduit": "1",
+   "fill": 29.1,
+   "lim": 31
+  },
+  {
+   "what": "จุดไฟแอร์ AC-G1-09 60k BTU + isolator",
+   "kind": "IMC",
+   "conduit": "1",
+   "fill": 29.1,
+   "lim": 31
+  },
+  {
+   "what": "จุดไฟแอร์ AC-G1-10 60k BTU + isolator",
+   "kind": "IMC",
+   "conduit": "1",
+   "fill": 29.1,
+   "lim": 31
+  },
+  {
+   "what": "จุดไฟแอร์ AC-E1-01 60k BTU + isolator",
+   "kind": "IMC",
+   "conduit": "1",
+   "fill": 29.1,
+   "lim": 31
+  },
+  {
+   "what": "จุดไฟแอร์ AC-E1-02 60k BTU + isolator",
+   "kind": "IMC",
+   "conduit": "1",
+   "fill": 29.1,
+   "lim": 31
+  },
+  {
+   "what": "จุดไฟแอร์ AC-E1-03 60k BTU + isolator",
+   "kind": "IMC",
+   "conduit": "1",
+   "fill": 29.1,
+   "lim": 31
+  },
+  {
+   "what": "จุดไฟแอร์ AC-E1-04 60k BTU + isolator",
+   "kind": "IMC",
+   "conduit": "1",
+   "fill": 29.1,
+   "lim": 31
+  },
+  {
+   "what": "จุดไฟแอร์ AC-E1-05 60k BTU + isolator",
+   "kind": "IMC",
+   "conduit": "1",
+   "fill": 29.1,
+   "lim": 31
+  },
+  {
+   "what": "จุดไฟแอร์ AC-E1-06 60k BTU + isolator",
+   "kind": "IMC",
+   "conduit": "1",
+   "fill": 29.1,
+   "lim": 31
+  },
+  {
+   "what": "DB-L",
+   "kind": "EMT",
+   "conduit": "1 1/2",
+   "fill": 22.9,
+   "lim": 31
+  },
+  {
+   "what": "DB-G",
+   "kind": "EMT",
+   "conduit": "1 1/2",
+   "fill": 22.9,
+   "lim": 31
+  },
+  {
+   "what": "DB-E",
+   "kind": "EMT",
+   "conduit": "1 1/2",
+   "fill": 22.9,
+   "lim": 31
+  },
+  {
+   "what": "DB-ACG",
+   "kind": "EMT",
+   "conduit": "3",
+   "fill": 20.6,
+   "lim": 31
+  },
+  {
+   "what": "DB-ACE",
+   "kind": "EMT",
+   "conduit": "2",
+   "fill": 31.0,
+   "lim": 31
+  },
+  {
+   "what": "service",
+   "kind": "IMC",
+   "conduit": "4",
+   "fill": 24.6,
+   "lim": 40
+  },
+  {
+   "what": "AP-1 signal",
+   "kind": "IMC",
+   "conduit": "3/4",
+   "fill": 17.6,
+   "lim": 31
+  }
+ ],
+ "dl_water": 0.19,
  "ef": [
   {
    "room": "R07",
    "at": [
-    7.6,
-    92.9
+    8.1,
+    91.3
    ],
    "A": 5.0,
    "q_req": 110.0,
    "q": 150,
    "kw": 0.025,
-   "d_light": 0.77
+   "d_light": 1.27,
+   "mount": "ceiling",
+   "z": null,
+   "duct": {
+    "L": 9.2,
+    "v": 3.89,
+    "dp": 41.8,
+    "route": [
+     [
+      8.1,
+      91.3
+     ],
+     [
+      17.009999999999998,
+      91.3
+     ]
+    ],
+    "body_h": 0.2,
+    "z": [
+     3.4,
+     3.5
+    ]
+   }
   },
   {
    "room": "R09",
    "at": [
-    14.0,
-    91.7
+    16.71,
+    90.95
    ],
    "A": 19.5,
    "q_req": 433.0,
    "q": 450,
    "kw": 0.06,
-   "d_light": 0.99
+   "d_light": 2.19,
+   "mount": "wall",
+   "z": 2.95
   },
   {
    "room": "R09",
    "at": [
-    15.5,
-    93.6
+    16.71,
+    94.3
    ],
    "A": 18.9,
    "q_req": 420.0,
    "q": 450,
    "kw": 0.06,
-   "d_light": 2.53
+   "d_light": 3.72,
+   "mount": "wall",
+   "z": 2.95
   },
   {
    "room": "R10",
    "at": [
-    15.5,
-    96.4
+    16.71,
+    96.2
    ],
    "A": 18.3,
    "q_req": 406.0,
    "q": 450,
    "kw": 0.06,
-   "d_light": 0.68
+   "d_light": 1.01,
+   "mount": "wall",
+   "z": 2.95
   },
   {
    "room": "R10",
    "at": [
-    14.0,
-    98.6
+    16.71,
+    99.8
    ],
    "A": 24.4,
    "q_req": 542.0,
    "q": 600,
    "kw": 0.08,
-   "d_light": 0.72
+   "d_light": 1.06,
+   "mount": "wall",
+   "z": 2.95
   },
   {
    "room": "R11",
    "at": [
-    14.7,
-    105.2
+    16.71,
+    106.3
    ],
    "A": 26.8,
    "q_req": 594.0,
    "q": 600,
    "kw": 0.08,
-   "d_light": 1.27
+   "d_light": 0.98,
+   "mount": "wall",
+   "z": 2.95
   }
  ],
  "cf": [
@@ -376,7 +1031,7 @@
  "acall": {
   "cu": [
    8.2,
-   91.3
+   92.55
   ],
   "pull": [
    6.45,
@@ -386,6 +1041,11 @@
    8.3,
    92.0
   ],
+  "h": {
+   "button": 0.45,
+   "pull": 0.1,
+   "reset": 0.9
+  },
   "over": [
    9.01,
    91.8
@@ -400,7 +1060,7 @@
    [
     [
      8.2,
-     91.3
+     92.55
     ],
     [
      6.45,
@@ -414,7 +1074,7 @@
    [
     [
      8.2,
-     91.3
+     92.55
     ],
     [
      8.3,
@@ -428,7 +1088,7 @@
    [
     [
      8.2,
-     91.3
+     92.55
     ],
     [
      8.2,
@@ -442,7 +1102,7 @@
    [
     [
      8.2,
-     91.3
+     92.55
     ],
     [
      8.2,
@@ -462,7 +1122,7 @@
     ]
    ]
   ],
-  "L": 23.4,
+  "L": 26.5,
   "ckt": 13
  },
  "alarm": {
@@ -498,19 +1158,29 @@
     105.0
    ],
    [
-    23.45,
+    22.0,
     105.0
    ],
    [
-    23.45,
+    22.0,
     99.65
    ],
    [
     21.849999999999998,
-    99.5
+    99.65
    ]
   ],
-  "L": 39.8,
+  "route_blw": [
+   [
+    22.0,
+    103.65
+   ],
+   [
+    21.900000000000002,
+    103.65
+   ]
+  ],
+  "L": 40.0,
   "sw_kw": 0.0,
   "signal": "สายสัญญาณ 2 x (2C x 1.0 ตร.มม.) ใน IMC 3/4\" ฝังดิน -0.50 / EMT ในอาคาร (แยกท่อจากสายกำลัง)",
   "exc": [
@@ -519,8 +1189,25 @@
    22.75,
    103.1
   ],
-  "trench_x": 23.15,
-  "trench_y": 104.7,
+  "trench_x": [
+   22.0,
+   22.3
+  ],
+  "trench_y": 104.85,
+  "fence": 22.9,
+  "in_exc": {
+   "BLW": 0.0,
+   "EFP": 1.95,
+   "AL": 1.35
+  },
+  "blw": [
+   21.6,
+   103.65
+  ],
+  "sump": [
+   21.849999999999998,
+   99.5
+  ],
   "ckt": 27
  },
  "lights": [
@@ -3263,6 +3950,12 @@
    "amp": 21,
    "vd": 0.18,
    "L": 44.0,
+   "cable_type": "THW 2 x 2.5 + G 2.5",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 18.3,
+   "fill_lim": 40,
+   "gnd": 2.5,
    "ph": "S",
    "no": 1
   },
@@ -3301,6 +3994,12 @@
    "amp": 21,
    "vd": 0.08,
    "L": 39.0,
+   "cable_type": "THW 2 x 2.5 + G 2.5",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 18.3,
+   "fill_lim": 40,
+   "gnd": 2.5,
    "ph": "T",
    "no": 1
   },
@@ -3331,6 +4030,12 @@
    "amp": 21,
    "vd": 0.13,
    "L": 26.0,
+   "cable_type": "THW 2 x 2.5 + G 2.5",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 18.3,
+   "fill_lim": 40,
+   "gnd": 2.5,
    "ph": "R",
    "no": 2
   },
@@ -3394,6 +4099,12 @@
    "amp": 21,
    "vd": 1.3,
    "L": 38.0,
+   "cable_type": "THW 2 x 2.5 + G 2.5",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 18.3,
+   "fill_lim": 40,
+   "gnd": 2.5,
    "ph": "T",
    "no": 3
   },
@@ -3445,6 +4156,12 @@
    "amp": 21,
    "vd": 0.76,
    "L": 28.0,
+   "cable_type": "THW 2 x 2.5 + G 2.5",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 18.3,
+   "fill_lim": 40,
+   "gnd": 2.5,
    "ph": "S",
    "no": 4
   },
@@ -3500,6 +4217,12 @@
    "amp": 21,
    "vd": 0.57,
    "L": 39.0,
+   "cable_type": "THW 2 x 2.5 + G 2.5",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 18.3,
+   "fill_lim": 40,
+   "gnd": 2.5,
    "ph": "R",
    "no": 5
   },
@@ -3538,6 +4261,12 @@
    "amp": 21,
    "vd": 0.04,
    "L": 18.0,
+   "cable_type": "THW 2 x 2.5 + G 2.5",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 18.3,
+   "fill_lim": 40,
+   "gnd": 2.5,
    "ph": "T",
    "no": 2
   },
@@ -3653,6 +4382,12 @@
    "amp": 21,
    "vd": 0.26,
    "L": 22.0,
+   "cable_type": "THW 2 x 2.5 + G 2.5",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 18.3,
+   "fill_lim": 40,
+   "gnd": 2.5,
    "ph": "R",
    "no": 3
   },
@@ -3691,6 +4426,12 @@
    "amp": 21,
    "vd": 0.05,
    "L": 22.0,
+   "cable_type": "THW 2 x 2.5 + G 2.5",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 18.3,
+   "fill_lim": 40,
+   "gnd": 2.5,
    "ph": "T",
    "no": 6
   },
@@ -3742,6 +4483,12 @@
    "amp": 21,
    "vd": 0.03,
    "L": 13.0,
+   "cable_type": "THW 2 x 2.5 + G 2.5",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 18.3,
+   "fill_lim": 40,
+   "gnd": 2.5,
    "ph": "R",
    "no": 4
   },
@@ -3777,6 +4524,12 @@
    "amp": 21,
    "vd": 0.01,
    "L": 10.0,
+   "cable_type": "THW 2 x 2.5 + G 2.5",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 18.3,
+   "fill_lim": 40,
+   "gnd": 2.5,
    "ph": "S",
    "no": 5
   },
@@ -3807,6 +4560,12 @@
    "amp": 21,
    "vd": 0.01,
    "L": 10.0,
+   "cable_type": "THW 2 x 2.5 + G 2.5",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 18.3,
+   "fill_lim": 40,
+   "gnd": 2.5,
    "ph": "R",
    "no": 6
   },
@@ -3829,7 +4588,7 @@
     ],
     [
      8.2,
-     91.3
+     92.55
     ],
     [
      3.4,
@@ -3849,6 +4608,12 @@
    "amp": 21,
    "vd": 0.02,
    "L": 14.0,
+   "cable_type": "THW 2 x 2.5 + G 2.5",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 18.3,
+   "fill_lim": 40,
+   "gnd": 2.5,
    "ph": "S",
    "no": 7
   },
@@ -3883,6 +4648,12 @@
    "amp": 21,
    "vd": 0.02,
    "L": 12.0,
+   "cable_type": "THW 2 x 2.5 + G 2.5",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 18.3,
+   "fill_lim": 40,
+   "gnd": 2.5,
    "ph": "R",
    "no": 8
   },
@@ -3954,6 +4725,12 @@
    "amp": 21,
    "vd": 0.09,
    "L": 14.0,
+   "cable_type": "THW 2 x 2.5 + G 2.5",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 18.3,
+   "fill_lim": 40,
+   "gnd": 2.5,
    "ph": "T",
    "no": 9
   },
@@ -4029,6 +4806,12 @@
    "amp": 21,
    "vd": 0.16,
    "L": 23.0,
+   "cable_type": "THW 2 x 2.5 + G 2.5",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 18.3,
+   "fill_lim": 40,
+   "gnd": 2.5,
    "ph": "S",
    "no": 10
   },
@@ -4092,6 +4875,12 @@
    "amp": 21,
    "vd": 0.15,
    "L": 31.0,
+   "cable_type": "THW 2 x 2.5 + G 2.5",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 18.3,
+   "fill_lim": 40,
+   "gnd": 2.5,
    "ph": "R",
    "no": 11
   },
@@ -4179,6 +4968,12 @@
    "amp": 21,
    "vd": 1.81,
    "L": 37.0,
+   "cable_type": "THW 2 x 2.5 + G 2.5",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 18.3,
+   "fill_lim": 40,
+   "gnd": 2.5,
    "ph": "R",
    "no": 1
   },
@@ -4213,6 +5008,12 @@
    "amp": 21,
    "vd": 0.05,
    "L": 37.0,
+   "cable_type": "THW 2 x 2.5 + G 2.5",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 18.3,
+   "fill_lim": 40,
+   "gnd": 2.5,
    "ph": "T",
    "no": 12
   },
@@ -4308,6 +5109,12 @@
    "amp": 21,
    "vd": 0.6,
    "L": 26.0,
+   "cable_type": "THW 2 x 2.5 + G 2.5",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 18.3,
+   "fill_lim": 40,
+   "gnd": 2.5,
    "ph": "T",
    "no": 13
   },
@@ -4359,6 +5166,12 @@
    "amp": 21,
    "vd": 0.6,
    "L": 43.0,
+   "cable_type": "THW 2 x 2.5 + G 2.5",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 18.3,
+   "fill_lim": 40,
+   "gnd": 2.5,
    "ph": "S",
    "no": 7
   },
@@ -4416,6 +5229,12 @@
    "amp": 28,
    "vd": 1.88,
    "L": 27.0,
+   "cable_type": "THW 2 x 4 + G 4",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 23.3,
+   "fill_lim": 40,
+   "gnd": 4,
    "ph": "T",
    "no": 8
   },
@@ -4457,6 +5276,12 @@
    "amp": 28,
    "vd": 1.46,
    "L": 21.0,
+   "cable_type": "THW 2 x 4 + G 4",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 23.3,
+   "fill_lim": 40,
+   "gnd": 4,
    "ph": "S",
    "no": 14
   },
@@ -4490,6 +5315,12 @@
    "amp": 28,
    "vd": 0.84,
    "L": 12.0,
+   "cable_type": "THW 2 x 4 + G 4",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 23.3,
+   "fill_lim": 40,
+   "gnd": 4,
    "ph": "T",
    "no": 15
   },
@@ -4519,6 +5350,12 @@
    "amp": 28,
    "vd": 0.7,
    "L": 10.0,
+   "cable_type": "THW 2 x 4 + G 4",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 23.3,
+   "fill_lim": 40,
+   "gnd": 4,
    "ph": "S",
    "no": 16
   },
@@ -4548,6 +5385,12 @@
    "amp": 28,
    "vd": 0.7,
    "L": 10.0,
+   "cable_type": "THW 2 x 4 + G 4",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 23.3,
+   "fill_lim": 40,
+   "gnd": 4,
    "ph": "T",
    "no": 17
   },
@@ -4589,6 +5432,12 @@
    "amp": 28,
    "vd": 0.9,
    "L": 13.0,
+   "cable_type": "THW 2 x 4 + G 4",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 23.3,
+   "fill_lim": 40,
+   "gnd": 4,
    "ph": "T",
    "no": 18
   },
@@ -4646,6 +5495,12 @@
    "amp": 28,
    "vd": 2.44,
    "L": 35.0,
+   "cable_type": "THW 2 x 4 + G 4",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 23.3,
+   "fill_lim": 40,
+   "gnd": 4,
    "ph": "S",
    "no": 2
   },
@@ -4687,6 +5542,12 @@
    "amp": 28,
    "vd": 2.23,
    "L": 32.0,
+   "cable_type": "THW 2 x 4 + G 4",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 23.3,
+   "fill_lim": 40,
+   "gnd": 4,
    "ph": "T",
    "no": 3
   },
@@ -4736,6 +5597,12 @@
    "amp": 28,
    "vd": 2.16,
    "L": 31.0,
+   "cable_type": "THW 2 x 4 + G 4",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 23.3,
+   "fill_lim": 40,
+   "gnd": 4,
    "ph": "R",
    "no": 19
   },
@@ -4765,6 +5632,12 @@
    "amp": 28,
    "vd": 0.75,
    "L": 24.0,
+   "cable_type": "THW 2 x 4 + G 4",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 23.3,
+   "fill_lim": 40,
+   "gnd": 4,
    "ph": "S",
    "no": 9
   },
@@ -4818,6 +5691,12 @@
    "amp": 28,
    "vd": 0.34,
    "L": 36.0,
+   "cable_type": "THW 2 x 4 + G 4",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 23.3,
+   "fill_lim": 40,
+   "gnd": 4,
    "ph": "T",
    "no": 4
   },
@@ -4831,28 +5710,28 @@
    "kind": "M",
    "pts": [
     [
-     7.6,
-     92.9
+     8.1,
+     91.3
     ],
     [
-     14.0,
-     91.7
+     16.71,
+     90.95
     ],
     [
-     15.5,
-     93.6
+     16.71,
+     94.3
     ],
     [
-     15.5,
-     96.4
+     16.71,
+     96.2
     ],
     [
-     14.0,
-     98.6
+     16.71,
+     99.8
     ],
     [
-     14.7,
-     105.2
+     16.71,
+     106.3
     ]
    ],
    "rise": 4.0,
@@ -4866,8 +5745,14 @@
    "rcd_type": "A",
    "cable": 4,
    "amp": 28,
-   "vd": 0.23,
-   "L": 30.0,
+   "vd": 0.27,
+   "L": 34.0,
+   "cable_type": "THW 2 x 4 + G 4",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 23.3,
+   "fill_lim": 40,
+   "gnd": 4,
    "ph": "S",
    "no": 20
   },
@@ -4916,6 +5801,12 @@
    "amp": 24,
    "vd": 0.29,
    "L": 19.0,
+   "cable_type": "NYY 4C x 4 + G 4",
+   "conduit": "1",
+   "conduit_kind": "IMC",
+   "fill": 29.1,
+   "fill_lim": 31,
+   "gnd": 4,
    "ph": "RST",
    "no": 21
   },
@@ -4954,19 +5845,19 @@
     ],
     [
      16.96,
-     104.7
+     105.14999999999999
     ],
     [
-     23.15,
-     104.7
+     22.3,
+     105.14999999999999
     ],
     [
-     23.15,
-     99.5
+     22.3,
+     99.35
     ],
     [
      21.849999999999998,
-     99.5
+     99.35
     ]
    ],
    "outdoor": true,
@@ -4980,6 +5871,12 @@
    "amp": 28,
    "vd": 0.36,
    "L": 44.0,
+   "cable_type": "NYY 2C x 4 + G 4",
+   "conduit": "1",
+   "conduit_kind": "IMC",
+   "fill": 22.2,
+   "fill_lim": 31,
+   "gnd": 4,
    "ph": "S",
    "no": 22
   },
@@ -4993,8 +5890,8 @@
    "kind": "M",
    "pts": [
     [
-     22.2,
-     97.3
+     21.6,
+     103.65
     ]
    ],
    "rise": 4.0,
@@ -5018,19 +5915,15 @@
     ],
     [
      16.96,
-     104.85000000000001
+     104.85
     ],
     [
-     23.299999999999997,
-     104.85000000000001
+     21.450000000000003,
+     104.85
     ],
     [
-     23.299999999999997,
-     97.3
-    ],
-    [
-     22.5,
-     97.3
+     21.450000000000003,
+     103.95
     ]
    ],
    "outdoor": true,
@@ -5042,8 +5935,14 @@
    "rcd_type": "A",
    "cable": 4,
    "amp": 28,
-   "vd": 0.37,
-   "L": 47.0,
+   "vd": 0.29,
+   "L": 37.0,
+   "cable_type": "NYY 2C x 4 + G 4",
+   "conduit": "1",
+   "conduit_kind": "IMC",
+   "fill": 22.2,
+   "fill_lim": 31,
+   "gnd": 4,
    "ph": "R",
    "no": 23
   },
@@ -5073,6 +5972,12 @@
    "amp": 28,
    "vd": 0.93,
    "L": 22.0,
+   "cable_type": "THW 2 x 4 + G 4",
+   "conduit": "1/2",
+   "conduit_kind": "EMT",
+   "fill": 23.3,
+   "fill_lim": 40,
+   "gnd": 4,
    "ph": "R",
    "no": 10
   },
@@ -5086,7 +5991,7 @@
    "kind": "AC",
    "pts": [
     [
-     18.0,
+     18.15,
      69.6
     ]
    ],
@@ -5102,8 +6007,15 @@
    "amp": 24,
    "vd": 0.37,
    "L": 19.0,
+   "cable_type": "NYY 4C x 4 + G 4",
+   "conduit": "1",
+   "conduit_kind": "IMC",
+   "fill": 29.1,
+   "fill_lim": 31,
+   "gnd": 4,
    "ph": "RST",
-   "no": 1
+   "no": 1,
+   "sleeve_y": 69.6
   },
   {
    "db": "DB-ACG",
@@ -5115,7 +6027,7 @@
    "kind": "AC",
    "pts": [
     [
-     18.0,
+     18.15,
      71.82
     ]
    ],
@@ -5129,10 +6041,17 @@
    "rcd_type": "B",
    "cable": 4,
    "amp": 24,
-   "vd": 0.31,
-   "L": 16.0,
+   "vd": 0.33,
+   "L": 17.0,
+   "cable_type": "NYY 4C x 4 + G 4",
+   "conduit": "1",
+   "conduit_kind": "IMC",
+   "fill": 29.1,
+   "fill_lim": 31,
+   "gnd": 4,
    "ph": "RST",
-   "no": 2
+   "no": 2,
+   "sleeve_y": 71.82
   },
   {
    "db": "DB-ACG",
@@ -5144,7 +6063,7 @@
    "kind": "AC",
    "pts": [
     [
-     18.0,
+     18.15,
      74.04
     ]
    ],
@@ -5160,8 +6079,15 @@
    "amp": 24,
    "vd": 0.27,
    "L": 14.0,
+   "cable_type": "NYY 4C x 4 + G 4",
+   "conduit": "1",
+   "conduit_kind": "IMC",
+   "fill": 29.1,
+   "fill_lim": 31,
+   "gnd": 4,
    "ph": "RST",
-   "no": 3
+   "no": 3,
+   "sleeve_y": 73.78
   },
   {
    "db": "DB-ACG",
@@ -5173,7 +6099,7 @@
    "kind": "AC",
    "pts": [
     [
-     18.0,
+     18.15,
      76.27
     ]
    ],
@@ -5189,8 +6115,15 @@
    "amp": 24,
    "vd": 0.23,
    "L": 12.0,
+   "cable_type": "NYY 4C x 4 + G 4",
+   "conduit": "1",
+   "conduit_kind": "IMC",
+   "fill": 29.1,
+   "fill_lim": 31,
+   "gnd": 4,
    "ph": "RST",
-   "no": 4
+   "no": 4,
+   "sleeve_y": 76.27
   },
   {
    "db": "DB-ACG",
@@ -5202,7 +6135,7 @@
    "kind": "AC",
    "pts": [
     [
-     18.0,
+     18.15,
      78.49
     ]
    ],
@@ -5218,8 +6151,15 @@
    "amp": 24,
    "vd": 0.19,
    "L": 10.0,
+   "cable_type": "NYY 4C x 4 + G 4",
+   "conduit": "1",
+   "conduit_kind": "IMC",
+   "fill": 29.1,
+   "fill_lim": 31,
+   "gnd": 4,
    "ph": "RST",
-   "no": 5
+   "no": 5,
+   "sleeve_y": 78.49
   },
   {
    "db": "DB-ACG",
@@ -5231,7 +6171,7 @@
    "kind": "AC",
    "pts": [
     [
-     18.0,
+     18.15,
      80.71
     ]
    ],
@@ -5247,8 +6187,15 @@
    "amp": 24,
    "vd": 0.19,
    "L": 10.0,
+   "cable_type": "NYY 4C x 4 + G 4",
+   "conduit": "1",
+   "conduit_kind": "IMC",
+   "fill": 29.1,
+   "fill_lim": 31,
+   "gnd": 4,
    "ph": "RST",
-   "no": 6
+   "no": 6,
+   "sleeve_y": 80.68
   },
   {
    "db": "DB-ACG",
@@ -5260,7 +6207,7 @@
    "kind": "AC",
    "pts": [
     [
-     18.0,
+     18.15,
      82.93
     ]
    ],
@@ -5276,8 +6223,15 @@
    "amp": 24,
    "vd": 0.21,
    "L": 11.0,
+   "cable_type": "NYY 4C x 4 + G 4",
+   "conduit": "1",
+   "conduit_kind": "IMC",
+   "fill": 29.1,
+   "fill_lim": 31,
+   "gnd": 4,
    "ph": "RST",
-   "no": 7
+   "no": 7,
+   "sleeve_y": 82.93
   },
   {
    "db": "DB-ACG",
@@ -5289,7 +6243,7 @@
    "kind": "AC",
    "pts": [
     [
-     18.0,
+     18.15,
      85.16
     ]
    ],
@@ -5305,8 +6259,15 @@
    "amp": 24,
    "vd": 0.25,
    "L": 13.0,
+   "cable_type": "NYY 4C x 4 + G 4",
+   "conduit": "1",
+   "conduit_kind": "IMC",
+   "fill": 29.1,
+   "fill_lim": 31,
+   "gnd": 4,
    "ph": "RST",
-   "no": 8
+   "no": 8,
+   "sleeve_y": 85.16
   },
   {
    "db": "DB-ACG",
@@ -5318,7 +6279,7 @@
    "kind": "AC",
    "pts": [
     [
-     18.0,
+     18.15,
      87.38
     ]
    ],
@@ -5334,8 +6295,15 @@
    "amp": 24,
    "vd": 0.31,
    "L": 16.0,
+   "cable_type": "NYY 4C x 4 + G 4",
+   "conduit": "1",
+   "conduit_kind": "IMC",
+   "fill": 29.1,
+   "fill_lim": 31,
+   "gnd": 4,
    "ph": "RST",
-   "no": 9
+   "no": 9,
+   "sleeve_y": 87.38
   },
   {
    "db": "DB-ACG",
@@ -5347,7 +6315,7 @@
    "kind": "AC",
    "pts": [
     [
-     18.0,
+     18.15,
      89.6
     ]
    ],
@@ -5363,8 +6331,15 @@
    "amp": 24,
    "vd": 0.35,
    "L": 18.0,
+   "cable_type": "NYY 4C x 4 + G 4",
+   "conduit": "1",
+   "conduit_kind": "IMC",
+   "fill": 29.1,
+   "fill_lim": 31,
+   "gnd": 4,
    "ph": "RST",
-   "no": 10
+   "no": 10,
+   "sleeve_y": 89.6
   },
   {
    "db": "DB-ACE",
@@ -5376,8 +6351,8 @@
    "kind": "AC",
    "pts": [
     [
-     18.0,
-     103.8
+     18.15,
+     103.9
     ]
    ],
    "rise": 4.0,
@@ -5392,8 +6367,15 @@
    "amp": 24,
    "vd": 0.37,
    "L": 19.0,
+   "cable_type": "NYY 4C x 4 + G 4",
+   "conduit": "1",
+   "conduit_kind": "IMC",
+   "fill": 29.1,
+   "fill_lim": 31,
+   "gnd": 4,
    "ph": "RST",
-   "no": 1
+   "no": 1,
+   "sleeve_y": 103.58
   },
   {
    "db": "DB-ACE",
@@ -5405,8 +6387,8 @@
    "kind": "AC",
    "pts": [
     [
-     18.0,
-     106.32
+     18.15,
+     106.4
     ]
    ],
    "rise": 4.0,
@@ -5421,8 +6403,15 @@
    "amp": 24,
    "vd": 0.31,
    "L": 16.0,
+   "cable_type": "NYY 4C x 4 + G 4",
+   "conduit": "1",
+   "conduit_kind": "IMC",
+   "fill": 29.1,
+   "fill_lim": 31,
+   "gnd": 4,
    "ph": "RST",
-   "no": 2
+   "no": 2,
+   "sleeve_y": 106.4
   },
   {
    "db": "DB-ACE",
@@ -5434,8 +6423,8 @@
    "kind": "AC",
    "pts": [
     [
-     18.0,
-     108.84
+     18.15,
+     108.9
     ]
    ],
    "rise": 4.0,
@@ -5450,8 +6439,15 @@
    "amp": 24,
    "vd": 0.27,
    "L": 14.0,
+   "cable_type": "NYY 4C x 4 + G 4",
+   "conduit": "1",
+   "conduit_kind": "IMC",
+   "fill": 29.1,
+   "fill_lim": 31,
+   "gnd": 4,
    "ph": "RST",
-   "no": 3
+   "no": 3,
+   "sleeve_y": 108.9
   },
   {
    "db": "DB-ACE",
@@ -5463,8 +6459,8 @@
    "kind": "AC",
    "pts": [
     [
-     18.0,
-     111.36
+     18.15,
+     111.4
     ]
    ],
    "rise": 4.0,
@@ -5479,8 +6475,15 @@
    "amp": 24,
    "vd": 0.21,
    "L": 11.0,
+   "cable_type": "NYY 4C x 4 + G 4",
+   "conduit": "1",
+   "conduit_kind": "IMC",
+   "fill": 29.1,
+   "fill_lim": 31,
+   "gnd": 4,
    "ph": "RST",
-   "no": 4
+   "no": 4,
+   "sleeve_y": 111.4
   },
   {
    "db": "DB-ACE",
@@ -5492,8 +6495,8 @@
    "kind": "AC",
    "pts": [
     [
-     18.0,
-     113.88
+     18.15,
+     113.9
     ]
    ],
    "rise": 4.0,
@@ -5508,8 +6511,15 @@
    "amp": 24,
    "vd": 0.19,
    "L": 10.0,
+   "cable_type": "NYY 4C x 4 + G 4",
+   "conduit": "1",
+   "conduit_kind": "IMC",
+   "fill": 29.1,
+   "fill_lim": 31,
+   "gnd": 4,
    "ph": "RST",
-   "no": 5
+   "no": 5,
+   "sleeve_y": 113.9
   },
   {
    "db": "DB-ACE",
@@ -5521,7 +6531,7 @@
    "kind": "AC",
    "pts": [
     [
-     18.0,
+     18.15,
      116.4
     ]
    ],
@@ -5537,8 +6547,15 @@
    "amp": 24,
    "vd": 0.19,
    "L": 10.0,
+   "cable_type": "NYY 4C x 4 + G 4",
+   "conduit": "1",
+   "conduit_kind": "IMC",
+   "fill": 29.1,
+   "fill_lim": 31,
+   "gnd": 4,
    "ph": "RST",
-   "no": 6
+   "no": 6,
+   "sleeve_y": 116.4
   }
  ],
  "feeders": [
@@ -5567,6 +6584,9 @@
    "vd": 0.08,
    "ways": 36,
    "n": 23,
+   "conduit": "1 1/2",
+   "fill": 22.9,
+   "fill_lim": 31,
    "af": 100,
    "icu": 25
   },
@@ -5595,6 +6615,9 @@
    "vd": 0.44,
    "ways": 18,
    "n": 10,
+   "conduit": "1 1/2",
+   "fill": 22.9,
+   "fill_lim": 31,
    "af": 100,
    "icu": 25
   },
@@ -5623,6 +6646,9 @@
    "vd": 1.08,
    "ways": 12,
    "n": 4,
+   "conduit": "1 1/2",
+   "fill": 22.9,
+   "fill_lim": 31,
    "af": 100,
    "icu": 25
   },
@@ -5651,6 +6677,9 @@
    "vd": 0.47,
    "ways": 42,
    "n": 10,
+   "conduit": "3",
+   "fill": 20.6,
+   "fill_lim": 31,
    "af": 160,
    "icu": 25
   },
@@ -5679,6 +6708,9 @@
    "vd": 0.93,
    "ways": 24,
    "n": 6,
+   "conduit": "2",
+   "fill": 31.0,
+   "fill_lim": 31,
    "af": 100,
    "icu": 25
   }
@@ -5750,28 +6782,28 @@
    ],
    "pts": [
     [
-     7.6,
-     92.9
+     8.1,
+     91.3
     ],
     [
-     14.0,
-     91.7
+     16.71,
+     90.95
     ],
     [
-     15.5,
-     93.6
+     16.71,
+     94.3
     ],
     [
-     15.5,
-     96.4
+     16.71,
+     96.2
     ],
     [
-     14.0,
-     98.6
+     16.71,
+     99.8
     ],
     [
-     14.7,
-     105.2
+     16.71,
+     106.3
     ]
    ],
    "ckt": 33
@@ -5807,8 +6839,8 @@
    "phase": 1,
    "owner": "L",
    "at": [
-    22.2,
-    97.3
+    21.6,
+    103.65
    ],
    "ckt": 36
   },
@@ -5835,6 +6867,9 @@
   "gnd": 35,
   "vd": 0.46,
   "L": 33.0,
+  "conduit": "4",
+  "fill": 24.6,
+  "fill_lim": 40,
   "meter": "มิเตอร์ กฟภ. 3 เฟส 4 สาย แรงต่ำ CT 250/5 A",
   "kA": 25,
   "transformer": "หม้อแปลงในระบบ กฟภ. (ขอใช้ไฟแรงต่ำ) ขนาดโหลด 121 kVA [ASSUMED: ถ้าหม้อแปลงในพื้นที่ไม่พอ กฟภ. จะกำหนดให้ติดหม้อแปลงลูกค้า 160 kVA]",
@@ -5998,7 +7033,7 @@
     115.06
    ]
   ],
-  "rod_clear": 1.2,
+  "rod_clear": 1.05,
   "pad": [
    0.6,
    1.2
@@ -6015,14 +7050,14 @@
    "kw_each": 5.6,
    "phase": 3,
    "at": [
-    18.0,
+    18.15,
     80.0
    ],
    "span": [
     69.6,
     89.6
    ],
-   "note": "แอร์โซนผา + ส่วนกลาง 10 x 60,000 BTU (งานบริษัทยิม)"
+   "note": "แอร์โซนผา + ส่วนกลาง 10 x 60,000 BTU (งานบริษัทยิม) แท่น x 17.85-18.45 พ้นรางยู x 17.75 ≥ 0.10 ม. (R10-E07)"
   },
   {
    "id": "AC-E1",
@@ -6033,14 +7068,14 @@
    "kw_each": 5.6,
    "phase": 3,
    "at": [
-    18.0,
+    18.15,
     114.0
    ],
    "span": [
-    103.8,
+    103.9,
     116.4
    ],
-   "note": "แอร์ Edge 6 x 60,000 BTU (เจ้าของอาคาร) แท่นแรกพ้นขอบเขตขุดถังบำบัด (y >= 103.1 E calc)"
+   "note": "แอร์ Edge 6 x 60,000 BTU (เจ้าของอาคาร) แท่นแรก y 103.30-104.50 พ้นขอบเขตขุดถังบำบัด y 103.10 ≥ 0.20 ม. (R10-E07)"
   }
  ],
  "mdb": {

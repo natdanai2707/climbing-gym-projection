@@ -476,6 +476,157 @@ def foundations(P, f4res):
                           note='พื้นทางเดินหน้า หนา 0.12 ม. วางบน GB2 สองแนว ช่วง 0.84 ม. L 4 kPa + วัสดุผิว 1.0 kPa')
     return out
 
+# ------------------------------------------------------------------ round-10 additions (members / details not in structure/out_eco)
+def r10(P):
+    """R10 checks: roof purlins as built (Z lapped / PUR9 simple span + 2 bridging rows), court wall WC head girt, W2 head beams, CW4 foot loads on the slab,
+    RP1 retaining edge + GR1-R post base. Every item carries ur <= 1.0."""
+    import re, steel
+    out = dict(items=[])
+    def add(**k): out['items'].append(k); return k
+    g9 = 9.81e-3; Fcf = 245.0
+    # ---- S1 purlins. PUR: bays 1-4 (3 x 6.90, high roof) and 5-8 (3 x 6.60, low roof) = two 3-span chains of the SAME Z section lapped over the
+    # rafters -> end-span moment wL2/10 and deflection 0.55 x simple used in structure/sizing.py hold. The 9.0 m bay 4-5 (PUR9) sits between
+    # the two chains and cannot lap with them (different depth) -> designed here as a SIMPLE span.
+    pu = P['ur']['PUR']; zsec = pu['sec'].replace('C', 'Z', 1); pc = steel.LIB[pu['sec']]
+    up = abs(float(re.search(r'uplift (-?[\d.]+) kPa', pu['note']).group(1)))     # service uplift kPa (zone 2 + internal)
+    sp = 1.5; wD = 0.35 * sp; wLr = 0.30 * sp; wW = up * sp
+    Ls = 6.9; sw = pc['kgm'] * g9; wu = 1.2 * (wD + sw) + 1.6 * wLr
+    Ms = 0.10 * wu * Ls ** 2; Vs = 0.60 * wu * Ls                                  # interior support of a 3-span chain
+    lap = math.ceil(0.10 * Ls * 20) / 20                                            # each side of the rafter
+    Fb = Ms / (2 * lap) + Vs / 4                                                    # lap-end bolt pair: couple over the lap + share of shear
+    phiVb = 0.75 * 0.45 * 800 * 113.1 / 1000                                        # M12 8.8 single shear (threads incl.)
+    phiBr = 0.60 * 3.0 * 0.75 * 12 * pc['tw'] * 400 / 1000                         # AISI E3.3.1 bearing, 3.2 mm web, single shear
+    ub = Fb / (2 * min(phiVb, phiBr))
+    add(id='PUR', sec=zsec, ur=round(max(pu['ur'], ub), 3), n=0, what=f'แป Z ต่อทาบต่อเนื่อง 3 ช่วง (ช่วง 1-4 / 5-8) ทาบเหนือจันทัน ข้างละ {lap:.2f} ม.',
+        note=f"หน้าตัด {zsec} (Ix ≥ {pc['Ix'] / 1e4:.0f} ซม.4 Sx ≥ {pc['Sx'] / 1e3:.1f} ซม.3 = ค่าที่ใช้ในรายการคำนวณ) / ช่วงปลาย wL²/10 แอ่นตัว 0.55 เท่าช่วงเดี่ยว: UR {pu['ur']:.3f} ({pu['checks'][1][2]}) / "
+             f"สลักทาบ 2-M12 8.8 ที่ปลายทาบแต่ละข้าง แรง {Fb:.1f} kN (Mu ที่จันทัน {Ms:.2f} kNm / ทาบ {2 * lap:.2f} ม. + V/4) / กำลังต่อ 2 ตัว {2 * min(phiVb, phiBr):.1f} kN UR {ub:.2f}",
+        lap=lap, Ms=round(Ms, 2), Fb=round(Fb, 1))
+    # PUR9 (R10 follow-up, minimum fix): keep the model section C200x75x25x4.5 as a SIMPLE span and replace the single mid-span sag row by
+    # TWO bridging rows at the third points (y 91.45 / 94.45, rods through the web 50 mm above the bottom flange) -> bottom flange braced at
+    # Lb = 3.00 m in uplift. Uplift checked by AISI S100 F2.1.1 (lateral-torsional, Cb 1.0, sheeting restraint ignored); the R-factor
+    # method (I6.2.1, sheeting only) gives 1.016 and is not relied on. Options compared below (lightest passing chosen).
+    L9 = 9.0; Lb9 = 3.0
+    def ltb_C(p, Lb, Cb=1.0):
+        tt = p['tw']; a = p['h'] - tt; b = p['b'] - tt; c = p['c'] - tt / 2
+        m = b * tt / (12 * p['Ix']) * (6 * c * a ** 2 + 3 * b * a ** 2 - 8 * c ** 3); xo = m + p['xc']
+        Cw = a ** 2 * b ** 2 * tt / 12 * (2 * a ** 3 * b + 3 * a ** 2 * b ** 2 + 48 * c ** 4 + 112 * b * c ** 3 + 8 * a * c ** 3 + 48 * a * b * c ** 2 + 12 * a ** 2 * c ** 2
+                                          + 12 * a ** 2 * b * c + 6 * a ** 3 * c) / (6 * a ** 2 * b + (a + 2 * c) ** 3 - 24 * a * c ** 2)
+        r0 = math.sqrt(p['rx'] ** 2 + p['ry'] ** 2 + xo ** 2); sey = math.pi ** 2 * E / (Lb / p['ry']) ** 2
+        st = (77200.0 * p['J'] + math.pi ** 2 * E * Cw / Lb ** 2) / (p['A'] * r0 ** 2); Fe = Cb * r0 * p['A'] / p['Sx'] * math.sqrt(sey * st)
+        Fc = Fcf if Fe >= 2.78 * Fcf else (10 / 9 * Fcf * (1 - 10 * Fcf / (36 * Fe)) if Fe > 0.56 * Fcf else Fe)
+        return 0.9 * p['Se'] * Fc / 1e6, Fe
+    def chk9(p, Lb):
+        sw_ = p['kgm'] * g9; Mg_ = (1.2 * (wD + sw_) + 1.6 * wLr) * L9 ** 2 / 8; Mu_ = (1.6 * wW - 0.9 * (wD + sw_)) * L9 ** 2 / 8
+        EI_ = E * p['Ix'] * 1e-9; d_ = 5 * (wLr + wD + sw_) * L9 ** 4 / (384 * EI_); dW_ = 5 * (wW - wD - sw_) * L9 ** 4 / (384 * EI_)
+        cu_ = ltb_C(p, Lb * 1000)[0] if Lb else steel.flex_C(p, Fcf, False)
+        return dict(Mg=Mg_, cg=steel.flex_C(p, Fcf, True), Mu=Mu_, cu=cu_, d=d_, dW=dW_, ur=max(Mg_ / steel.flex_C(p, Fcf, True), Mu_ / cu_, d_ / (L9 / 180), dW_ / (L9 / 180)))
+    pr9 = P['ur']['PUR9']; po = steel.LIB[pr9['sec']]; uo = chk9(po, None)['Mu'] / steel.flex_C(po, Fcf, False)
+    opts = [('a', f"{pr9['sec']} + bridging 2 แถว Lb 3.0", po, Lb9), ('b', 'C200x75x25x5.0 [ASSUMED]', steel.props_C(200, 75, 25, 5.0), None),
+            ('b2', 'C250x75x25x4.5', steel.LIB['C250x75x25x4.5'], None), ('c', 'H200x100x5.5x8', steel.LIB['H200x100x5.5x8'], None)]
+    res9 = []
+    for k_, nm, p_, lb_ in opts:
+        if p_['t'] == 'H':
+            sw_ = p_['kgm'] * g9; u_ = max((1.6 * wW - 0.9 * (wD + sw_)) * L9 ** 2 / 8 / steel.flex_I(p_, 245, L9 / 2 * 1000, 1.0), (1.2 * (wD + sw_) + 1.6 * wLr) * L9 ** 2 / 8 / steel.flex_I(p_, 245, 0.0))
+        else: u_ = chk9(p_, lb_)['ur']
+        res9.append((k_, nm, round(u_, 3), round(p_['kgm'], 2)))
+    sec9 = pr9['sec']; c9 = chk9(po, Lb9)
+    V9 = (1.2 * (wD + po['kgm'] * g9) + 1.6 * wLr) * L9 / 2; cl9 = 2 * phiVb
+    ch9 = [('gravity (sheeting braced)', c9['Mg'] / c9['cg']), (f'uplift LTB Lb {Lb9:.1f} (F2.1.1)', c9['Mu'] / c9['cu']), ('deflection D+Lr L/180', c9['d'] / (L9 / 180)),
+           ('deflection W', c9['dW'] / (L9 / 180)), ('cleat 2-M12', V9 / cl9)]
+    add(id='PUR9', sec=sec9, ur=round(max(u for _, u in ch9), 3), n=0, was=pr9['sec'], Lb=Lb9, rows=[91.45, 94.45], opts=res9, kgm=round(po['kgm'], 2),
+        what='แปช่วง 9.0 ม. (bay 4-5) ช่วงเดี่ยว ไม่ต่อทาบ (คนละขนาดกับแป Z ช่วงข้างเคียง) + bridging 2 แถวที่ 1/3 ช่วง',
+        note=f"คงหน้าตัด {sec9} คิดช่วงเดี่ยว: วิธี R-factor (ยึดแผ่นหลังคาอย่างเดียว) แรงยก UR {uo:.3f} ไม่ใช้ → bridging 2 แถวที่ y 91.45 / 94.45 (แทนแถวกลาง y 92.95) "
+             f"ยึดปีกล่าง Lb {Lb9:.1f} ม.: แรงยก Mu {c9['Mu']:.2f} / φMn {c9['cu']:.2f} kNm (AISI F2.1.1 Cb 1.0) / ดัด Mu {c9['Mg']:.2f} / φMn {c9['cg']:.2f} / "
+             f"แอ่น {c9['d'] * 1000:.0f} มม. ≤ L/180 {L9 / 0.180:.0f} มม. / cleat PL8 + 2-M12 Vu {V9:.1f} / {cl9:.0f} kN / เทียบทางเลือก: "
+             + ' / '.join(f"{nm} UR {u:.3f} {kg:.2f} กก./ม." for _, nm, u, kg in res9),
+        checks=[[k, round(u, 3)] for k, u in ch9])
+    # ---- S2 court wall WC head girt +7.30 (third CY_G between the back posts x -2.32, y 90.30 / 95.60), wall +4.23 .. +7.47
+    cy = P['ur']['CY_G']; pg = steel.LIB[cy['sec']]
+    bk = [c for c in cy['checks'] if c[0] == 'back flexure 1.6W'][0]
+    wb = float(re.search(r'w ([\d.]+) kN/m', bk[2]).group(1)); pb = wb / 1.56       # panel pressure kPa (edge zone) used for the back girts
+    Lg = float(re.search(r'L ([\d.]+) m', bk[2]).group(1)); Mcs = steel.flex_C(pg, Fcf, False); EIg = E * pg['Ix'] * 1e-9
+    zs = [4.30, 5.80, 7.30]; z0w, z1w = 4.23, 7.47
+    tr = [((zs[1] - zs[0]) / 2 + (zs[0] - z0w)), (zs[2] - zs[0]) / 2, (z1w - zs[2]) + (zs[2] - zs[1]) / 2]
+    gi = []
+    for z, t in zip(zs, tr):
+        w = pb * t; Mu = 1.6 * w * Lg ** 2 / 8; d = 5 * w * Lg ** 4 / (384 * EIg)
+        gi.append(dict(z=z, trib=round(t, 2), w=round(w, 2), Mu=round(Mu, 2), ur=round(max(Mu / Mcs, d / (Lg / 150)), 3)))
+    R73 = 1.6 * pb * tr[2] * Lg / 2; phiCl = min(2 * phiVb, 2 * 0.75 * 2.4 * 12 * 8 * 400 / 1000)
+    add(id='CY_G7', sec=cy['sec'], ur=round(max(max(g['ur'] for g in gi), R73 / phiCl), 3), n=1, length=round(Lg, 2), kgm=round(pg['kgm'], 2),
+        what='girt หัวผนัง WC +7.30 (เพิ่ม) ระหว่างเสาคอร์ตหลัง x -2.32 y 90.30 / 95.60 ยึด cleat PL8 + 2-M12 ที่หน้าเสา',
+        note=' / '.join(f"+{g['z']:.2f}: trib {g['trib']:.2f} ม. w {g['w']:.2f} kN/m Mu {g['Mu']:.2f} / φMn {Mcs:.2f} kNm UR {g['ur']:.2f}" for g in gi) + f" / cleat R {R73:.1f} / {phiCl:.0f} kN",
+        girts=gi, p=round(pb, 3))
+    # ---- S5 W2 free-standing partition heads (R02 +4.30, R13 +3.60): horizontal head beams C100x50x20x2.3 laid flat (strong axis horizontal)
+    # W2-01 (x 12.91, 4.00 m) spans corner W2-02 -> grid-4 beam CM_E; W2-02 (y 84.45, 3.90 m) spans corner -> line-B girts (axial into the girts);
+    # W2-03 (x 14.81, 4.00 m) spans W1-17 -> corner; W2-04 (y 112.5, 2.00 m) spans corner -> girt +3.70 line B
+    ph = steel.LIB['C100x50x20x2.3']; qp = 0.25                                       # interior partition lateral load kPa
+    hw = {'R02': 4.30 - 1.00, 'R13': 3.60 - 1.00}
+    hb = []
+    for wid, rm, L_ in (('W2-01', 'R02', 4.00), ('W2-02', 'R02', 3.90), ('W2-03', 'R13', 4.00), ('W2-04', 'R13', 2.00)):
+        w = qp * hw[rm] / 2; Mu = 1.6 * w * L_ ** 2 / 8; d = 5 * w * L_ ** 4 / (384 * E * ph['Ix'] * 1e-9)
+        hb.append(dict(wall=wid, L=L_, w=round(w, 3), Mu=round(Mu, 2), R=round(1.6 * w * L_ / 2, 2), ur=round(max(Mu / steel.flex_C(ph, Fcf, False), d / (L_ / 240)), 3)))
+    add(id='W2-HB', sec='C100x50x20x2.3', ur=max(h['ur'] for h in hb), n=4, length=round(sum(h['L'] for h in hb) / 4, 2), kgm=round(ph['kgm'], 2),
+        what='คานหัวผนัง W2 วางนอน (ปีกตั้ง) บนรางบน C75: W2-01 W2-02 (R02 +4.30) W2-03 W2-04 (R13 +3.60) ช่วงระหว่างมุมผนังกับโครงสร้าง',
+        note=' / '.join(f"{h['wall']} ช่วง {h['L']:.2f} ม. Mu {h['Mu']:.2f} kNm UR {h['ur']:.2f}" for h in hb) + f" (แรงด้านข้างผนัง {qp} kPa, φMn {steel.flex_C(ph, Fcf, False):.2f} kNm)", beams=hb)
+    # W2-02 head reaction at line B (x 16.81, y 84.45, +4.30): vertical C75 post between girts +3.70 / +5.20, force along the girt axis (y)
+    R2 = [h for h in hb if h['wall'] == 'W2-02'][0]['R']; Pv = steel.LIB['C100x50x20x2.3']
+    Mpost = R2 * (4.30 - 3.70) * (5.20 - 4.30) / 1.5
+    gr = P['ur']['GIRT']; pgr = steel.LIB[gr['sec']]
+    Ms_g = float(re.search(r'Mu ([\d.]+)', [c for c in gr['checks'] if c[0].startswith('suction')][0][2]).group(1))
+    Pn_g, kl_g = steel.comp_C(pgr, Fcf, 6880, 6880 / 2)
+    R37 = R2 * (5.20 - 4.30) / 1.5
+    ug = R37 / Pn_g + 8 / 9 * Ms_g / steel.flex_C(pgr, Fcf, False) if R37 / Pn_g >= 0.2 else R37 / (2 * Pn_g) + Ms_g / steel.flex_C(pgr, Fcf, False)
+    add(id='W2-HP', sec='C100x50x20x2.3', ur=round(max(Mpost / steel.flex_C(Pv, Fcf, False), ug), 3), n=1, length=1.50, kgm=round(Pv['kgm'], 2),
+        what='เสาสั้นรับหัวผนัง W2-02 ที่แนว B (x 16.81 y 84.45) ยึด girt +3.70 / +5.20 (G050 / G051) ด้วย cleat 2-M12',
+        note=f"แรงหัวผนัง {R2:.2f} kN (แนวแกน girt) Mu เสา {Mpost:.2f} kNm / girt +3.70 รับแรงตามแกน {R37:.2f} kN + ลมดูด Mu {Ms_g:.2f} kNm: φPn {Pn_g:.1f} kN (KL/r {kl_g:.0f}) H1 UR {ug:.3f}")
+    # ---- S4 CW4 free-standing boulder block on slab S1 (150 mm, DB12@0.20 mid-depth): allowable foot loads + anchors
+    t = 150.0; d_ = t / 2; bp = 200.0
+    phiVp = 0.75 * 0.33 * math.sqrt(FC) * 4 * (bp + d_) * d_ / 1000
+    Nfoot = 20.0; Nu_f = 1.6 * Nfoot; qfoot = Nfoot / (1.0 * 1.0)                   # service foot load spread over 1.0 x 1.0 m of slab on fill
+    hef = 100.0; Nb = 7 * math.sqrt(FC) * hef ** 1.5 / 1000; phiNcb = 0.65 * Nb; Tall = 2.5
+    Wsl = GAMMA_C * 0.15 * 1.0 * 1.0
+    add(id='CW4-S1', sec='slab 150', n=0, ur=round(max(Nu_f / phiVp, qfoot / QA_SOIL, 1.6 * Tall / phiNcb, Tall / (0.9 * Wsl)), 3),
+        what='CW4 บล็อกโบลเดอร์อิสระ (งานบริษัทยิม) บนพื้น S1 หนา 0.15 ม.: แรงที่ขาที่ยอมให้',
+        note=f"ขาละ ≤ {Nfoot:.0f} kN ใช้งาน แผ่นรองขา ≥ {bp:.0f}x{bp:.0f}x10 มม. ระยะขา ≥ 1.0 ม.: เฉือนทะลุ Vu {Nu_f:.0f} / φVc {phiVp:.0f} kN / ดินใต้พื้น {qfoot:.0f} / {QA_SOIL:.0f} kPa / "
+             f"แรงถอนต่อพุก ≤ {Tall:.1f} kN ใช้งาน (พุกเคมี M12 ฝัง {hef:.0f} มม. φNcb {phiNcb:.1f} kN, น้ำหนักพื้นรอบพุก 1 x 1 ม. {Wsl:.1f} kN) แรงราบต่อพุก ≤ 3.0 kN",
+        N_all=Nfoot, T_all=Tall, plate=bp)
+    # ---- A1 RP1 retaining edge (outer edge x -6.84, ramp +1.00 .. +0.20, ground +0.20): cantilever L-wall, toe outward to x -7.04
+    ka, gs, mu, kp = 0.33, 18.0, 0.45, 3.0
+    zt, zg, zft, tf_, ts = 1.00, 0.20, -0.10, 0.25, 0.15
+    qs = 4.0 + GAMMA_C * 0.15                                                       # ramp live 4 kPa + ramp slab 0.15
+    H = zt - (zft - tf_); hs = zt - zft; toe = 0.20; xo = -6.84
+    for B in (0.70, 0.80, 0.90, 1.00, 1.10, 1.20):
+        heel = B - toe - ts
+        Ws = GAMMA_C * ts * (zt + 0.10 - zft); Wf = GAMMA_C * B * tf_; Wh = gs * heel * (zt - 0.15 - zft); Wq = GAMMA_C * 0.15 * heel
+        xs = toe + ts / 2; xf = B / 2; xh = toe + ts + heel / 2
+        Pa1 = 0.5 * ka * gs * H ** 2; Pa2 = ka * qs * H
+        Mo = Pa1 * H / 3 + Pa2 * H / 2; Mr = Ws * xs + Wf * xf + (Wh + Wq) * xh; W = Ws + Wf + Wh + Wq
+        Pp = 0.5 * kp * gs * (zg - (zft - tf_)) ** 2
+        fs_o = Mr / Mo; fs_s = (mu * W + 0.5 * Pp) / (Pa1 + Pa2)
+        e = B / 2 - (Mr - Mo) / W; qmax = W / B * (1 + 6 * abs(e) / B) if abs(e) <= B / 6 else 2 * W / (3 * (B / 2 - e))
+        if fs_o >= 1.5 and fs_s >= 1.5 and qmax <= QA_SOIL: break
+    Mst = 1.6 * (ka * gs * hs ** 3 / 6 + ka * qs * hs ** 2 / 2); ds = ts * 1000 - 40 - 6
+    As = 1000 / 200 * 113.1; a_ = As * FYR / (0.85 * FC * 1000); phiMs = 0.9 * As * FYR * (ds - a_ / 2) / 1e6
+    Vst = 1.6 * (0.5 * ka * gs * hs ** 2 + ka * qs * hs); phiVs = 0.75 * 0.17 * math.sqrt(FC) * 1000 * ds / 1000
+    Mhe = 1.2 * (Wh + Wq) * heel / 2 + 1.2 * GAMMA_C * tf_ * heel ** 2 / 2; dh = tf_ * 1000 - 50 - 6; phiMh = 0.9 * As * FYR * (dh - a_ / 2) / 1e6
+    # GR1-R post on the cast-in plate on the edge kerb: 0.75 kN/m at 1.10 above the ramp, posts <= 1.20, kerb +0.10
+    Mpo = 1.6 * 0.75 * 1.20 * 1.00; Zp = (50 ** 3 - (50 - 2 * 3.2) ** 3) / 4; phiMpo = 0.9 * FY * Zp / 1e6
+    Tbar = Mpo / 0.09 / 2; phiTbar = 0.9 * 113.1 * FYR / 1000
+    ch_rp = [('พลิกคว่ำ FS ≥ 1.5', 1.5 / fs_o), ('เลื่อนไถล FS ≥ 1.5', 1.5 / fs_s), ('แรงแบกดิน', qmax / QA_SOIL), ('ดัดผนัง', Mst / phiMs), ('เฉือนผนัง', Vst / phiVs),
+             ('ดัดส้นฐาน', Mhe / phiMh), ('เสา GR1-R SHS50', Mpo / phiMpo), ('เหล็กยึดแผ่นฝัง DB12', Tbar / phiTbar)]
+    out['rp1_edge'] = dict(x_face=xo, x_in=round(xo + ts, 2), toe_x=round(xo - toe, 2), heel_x=round(xo - toe + B, 2), B=B, tf=tf_, ts=ts, z_ftop=zft, z_fbot=round(zft - tf_, 2),
+                           kerb=round(zt + 0.10, 2), H=round(H, 2), hs=round(hs, 2), fs_o=round(fs_o, 2), fs_s=round(fs_s, 2), q=round(qmax, 1),
+                           bars_stem='DB12@0.20 แนวตั้งด้านดินถม + DB12@0.20 นอน', bars_fdn='DB12@0.20 บน-ล่าง ตามขวาง + 4-DB12 ตามยาว', plate='PL10x120x120 + 4-DB12 งอฉาก ยาว 300 มม. หล่อในขอบ')
+    add(id='RP1-EW', sec='ค.ส.ล.', n=0, ur=round(max(u for _, u in ch_rp), 3), what=f'ผนังกันดินขอบทางลาด RP1 (x {xo:.2f}, y 103.60-116.60 และขอบเหนือชานพักบน y 103.60) สูงกันดินสูงสุด {zt - zg:.2f} ม.',
+        note=f"ผนัง {ts * 1000:.0f} มม. x {xo:.2f}..{xo + ts:.2f} หลังขอบกันล้อ +{zt + 0.10:.2f} / ฐาน {B:.2f} x {tf_:.2f} ม. หลังฐาน {zft:+.2f} x {xo - toe:.2f}..{xo - toe + B:.2f} (นอกสุด {xo - toe:.2f}) / "
+             f"Ka {ka} γ {gs:.0f} q {qs:.1f} kPa: FS พลิก {fs_o:.2f} เลื่อน {fs_s:.2f} (μ {mu} + ½ แรงต้านด้านหน้า) แรงแบก {qmax:.0f} / {QA_SOIL:.0f} kPa / ผนัง Mu {Mst:.2f} / φMn {phiMs:.1f} kNm/ม. / "
+             f"เสา GR1-R Mu {Mpo:.2f} / φMp {phiMpo:.2f} kNm แผ่นฝัง PL10x120x120 + 4-DB12 แรงดึง {Tbar:.1f} / {phiTbar:.1f} kN",
+        checks=[[k, round(u, 3)] for k, u in ch_rp])
+    for it in out['items']:                                        # drawings carry no phi glyph
+        for kk in ('note', 'what'):
+            if isinstance(it.get(kk), str): it[kk] = it[kk].replace('φ', 'กำลัง ')
+    return out
+
 def run():
     P = proj.load()
     f = f4(P)
@@ -488,7 +639,7 @@ def run():
     W = Ws + 0.30 * 1090 + (4.6 + 0.25 * 5.0) * P['areas_boq']['mezz'] + 1.5 * P['areas_boq']['deck']
     Vw_t = 0.469 * 1.3 * 1.6 * 49.5 * 11.5; Vw_l = 0.469 * 1.3 * 1.6 * 21.7 * 12.0
     out_seis = dict(W=round(W), V=round(0.05 * W), Vw_t=round(Vw_t), Vw_l=round(Vw_l))
-    out = dict(steel=steel, f4=f, fdn=fd, seismic=out_seis)
+    out = dict(steel=steel, f4=f, fdn=fd, seismic=out_seis, r10=r10(P))
     # anchor / base plate list
     out['bases'] = [dict(id=c['id'], at=c['at'], note=c['note'], plate=c.get('spec', {}).get('plate'), anchors=c.get('spec', {}).get('anchors'),
                          ur=max(x[1] for x in c['checks'])) for c in P['conn']['connections'] if c['type'] in ('BPF', 'BPP')]
@@ -526,6 +677,9 @@ def write_md(o):
     L += ['', '| คานคอดิน | b×h | เหล็ก | Mu/φMn | Vu/φVc | UR |', '|---|---|---|---|---|---|']
     for g in fd['grade_beams']: L.append(f"| {g['id']} | {g['b']}×{g['h']} | {g['bars']} {g['stirrups']} | {g['Mu']}/{g['phiMn']} | {g['Vu']}/{g['phiVc']} | {g['ur']:.3f} |")
     s = fd['slab']; L += ['', f"พื้น slab on grade {s['t']} ม. {s['mesh']} UR {s['ur']:.3f} ({s['note']})", '']
+    L += ['## 4. รายการเพิ่มรอบ R10 (ชิ้นส่วน / รายละเอียดนอกโมเดล)', '', '| รหัส | รายการ | หน้าตัด | UR | หมายเหตุ |', '|---|---|---|---|---|']
+    for i in o['r10']['items']: L.append(f"| {i['id']} | {i['what']} | {i['sec']} | {i['ur']:.3f} | {i.get('note', '')} |")
+    L.append('')
     open(os.path.join(proj.CD, 'calc', 'S_calc.md'), 'w').write('\n'.join(L))
 
 if __name__ == '__main__':
@@ -537,3 +691,5 @@ if __name__ == '__main__':
     for g in o['fdn']['grade_beams']: print(g['id'], g['bars'], g['ur'])
     print('slab', o['fdn']['slab']['ur'])
     print('max steel UR', max(s['ur'] for s in o['steel']))
+    for i in o['r10']['items']: print('R10', i['id'], i['sec'], i['ur'])
+    print('RP1', o['r10']['rp1_edge'])

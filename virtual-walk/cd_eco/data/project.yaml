@@ -208,8 +208,8 @@ electrical:
     EM:  {name: 'ไฟฉุกเฉิน LED 2 x 3W แบตเตอรี่ 2 ชม.', W: 6, lm: 0, mount: 'ผนัง +2.50 จากพื้นที่ให้แสง (ตาราง E-001)', boq: '15.16'}
     EX:  {name: 'ป้ายทางออก LED มีแบตเตอรี่ 2 ชม. ตัวอักษร/สัญลักษณ์ สูง >= 10 ซม.', W: 3, lm: 0, mount: 'เหนือวงกบประตูทางออก 0.15 ม. / ป้ายลูกศร +2.40 จากพื้น (ตาราง E-001)', boq: '15.16'}
   ac_points:    # tenant prep only (no AC design): isolator + breaker + cable to point
-    - {id: AC-G1, zone: climb, owner: G, units: 10, btu_each: 60000, kw_each: 5.6, phase: 3, at: [18.0, 80.0], span: [69.6, 89.6], note: 'แอร์โซนผา + ส่วนกลาง 10 x 60,000 BTU (งานบริษัทยิม)'}
-    - {id: AC-E1, zone: edge, owner: L, units: 6, btu_each: 60000, kw_each: 5.6, phase: 3, at: [18.0, 114.0], span: [103.8, 116.4], note: 'แอร์ Edge 6 x 60,000 BTU (เจ้าของอาคาร) แท่นแรกพ้นขอบเขตขุดถังบำบัด (y >= 103.1 E calc)'}
+    - {id: AC-G1, zone: climb, owner: G, units: 10, btu_each: 60000, kw_each: 5.6, phase: 3, at: [18.15, 80.0], span: [69.6, 89.6], note: 'แอร์โซนผา + ส่วนกลาง 10 x 60,000 BTU (งานบริษัทยิม) แท่น x 17.85-18.45 พ้นรางยู x 17.75 ≥ 0.10 ม. (R10-E07)'}
+    - {id: AC-E1, zone: edge, owner: L, units: 6, btu_each: 60000, kw_each: 5.6, phase: 3, at: [18.15, 114.0], span: [103.9, 116.4], note: 'แอร์ Edge 6 x 60,000 BTU (เจ้าของอาคาร) แท่นแรก y 103.30-104.50 พ้นขอบเขตขุดถังบำบัด y 103.10 ≥ 0.20 ม. (R10-E07)'}
   other_loads:
     - {id: HVLS, desc: 'พัดลม HVLS 5.5 ม. โถงผา', kw: 1.5, phase: 1, owner: G, at: [4.3, 78.25]}
     - {id: CF, desc: 'พัดลมเพดาน Edge 6 ตัว', kw: 0.45, phase: 1, owner: L, at: [6.0, 107.0]}
@@ -240,6 +240,7 @@ tenant:
     - {id: CW3, name: ผนังปีนผาเหนือลาน bouldering, a: [-1.45, 69.10], b: [12.25, 70.50], z: [6.7, 10.0], anchors: 'girt หน้าจั่ว grid 1 + wind post WP_G1'}
   climb_loads: {protection_kN: 8, top_anchor_kN: 12, autobelay_kN: 12, climber_kN: 1, wall_DL_kPa: 0.5, standard: 'EN 12572-1 [ASSUMED]'}
   counter: {box: [2.40, 89.40, 3.40, 93.40], name: เคาน์เตอร์ต้อนรับ (งานบริษัทยิม)}
+  boulder_block: {id: CW4, name: บล็อกโบลเดอร์อิสระ, box: [1.88, 78.19, 11.75, 82.79], z: [1.0, 5.35], anchors: 'ตั้งอิสระบนพื้น S1 (ไม่ยึดโครงอาคาร): ขาละ ≤ 20 kN แผ่นรอง ≥ 200x200x10 ระยะขา ≥ 1.0 ม. / ถ่วงน้ำหนักตัวเอง หรือพุกเคมี M12 ฝัง 100 มม. แรงถอน ≤ 2.5 kN ต่อพุก (S_calc CW4-S1)'}   # R10: separate key (not in climbing_walls: those are drawn as lines)
 
 roof:
   pitch_deg: 5
