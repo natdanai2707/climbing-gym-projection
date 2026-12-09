@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461384.0902199075
+2461384.12994213
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461384.0902199075
+2461384.12994213
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{7CF6B096-690F-4743-ACC8-63FA8644F271}
+{72423DD0-01FE-4A89-9C79-B712C30F1BB2}
   9
 $VERSIONGUID
   2
-{C6D1FE0A-0118-4A65-AD2B-8D327B099FA6}
+{33AFE8B4-28BA-49C7-9EF2-277A644D1185}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -10341,7 +10341,7 @@ AcDbText
  40
 2.0
   1
-4. จุดยึด auto-belay ที่พื้น (งานบริษัทยิม) ใช้ chemical anchor ฝังไม่เกิน 100 มม. ห้ามตัดเหล็กเสริม / บล็อก CW4: ขาละ ≤ 20 kN แผ่นรอง 200x200x10 ห่าง ≥ 1.0 ม. ถอน ≤ 2.5
+4. จุดยึด auto-belay ที่พื้น (งานบริษัทยิม) ใช้ chemical anchor ฝังไม่เกิน 100 มม. ห้ามตัดเหล็กเสริม / บล็อก CW4: ขาละ ≤ 12 kN แผ่นรอง 300x300x10 ห่าง ≥ 1.0 ม. ถอน ≤ 2.5
   7
 SARABUN
  11
@@ -15511,7 +15511,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-09T02:09:55.561732+00:00
+1.4.5 @ 2026-12-09T03:07:07.085109+00:00
   0
 VISUALSTYLE
   5
@@ -22073,7 +22073,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-09T02:09:55.570801+00:00
+1.4.5 @ 2026-12-09T03:07:07.093326+00:00
   0
 ENDSEC
   0
