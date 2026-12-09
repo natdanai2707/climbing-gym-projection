@@ -23,6 +23,8 @@ def sym(s, q, t, r=1.4, d=None):
     elif t == 'DLX': s.rect(x - r * 0.85, y - r * 0.85, 1.7 * r, 1.7 * r, 'MED'); s.circle(q, r * 0.6, 'THIN')
     elif t in ('RP', 'TR'): s.rect(x - r, y - 0.6, 2 * r, 1.2, 'MED')
     elif t == 'EM': s.rect(x - 1.6, y - 0.8, 3.2, 1.6, 'MED'); s.fill([(x - 1.6, y - 0.8), (x, y - 0.8), (x, y + 0.8), (x - 1.6, y + 0.8)], 0.0)
+    elif t == 'EMH': s.circle(q, 2.4, 'THIN'); sym(s, q, 'EM')
+    elif t == 'EMP': s.line((x, y + 0.8), (x, y + 2.4), 'MED'); s.circle((x, y + 2.4), 0.45, 'THIN', fillc='#000'); sym(s, q, 'EM')
     elif t == 'EX':
         s.rect(x - 2.0, y - 1.0, 4.0, 2.0, 'MED'); u = np.array(d if d is not None else (-1.0, 0.0), float); u = u / max(np.linalg.norm(u), 1e-9); v = np.array([-u[1], u[0]])
         if abs(u[0]) < 0.5: u, v = u * 0.6, v                      # vertical arrow: shorter inside the box
@@ -42,10 +44,11 @@ def sym(s, q, t, r=1.4, d=None):
     elif t == 'AP': s.rect(x - 1.8, y - 1.1, 3.6, 2.2, 'MED'); s.fill([(x - 1.8, y + 1.1), (x + 1.8, y + 1.1), (x, y - 0.3)], 0.0)
     elif t == 'LW': s.line((x - 2.5, y), (x + 2.5, y), 'WIRE')
     elif t == 'LS': s.line((x - 2.5, y), (x + 2.5, y), 'VENT')
+    elif t == 'LR': s.line((x - 2.5, y), (x + 2.5, y), 'HIDDEN')
     elif t == 'GR': s.circle(q, 1.4, 'MED'); s.line((x, y - 1.4), (x, y - 3.0), 'MED'); [s.line((x - w, y - 3.0 - i * 0.6), (x + w, y - 3.0 - i * 0.6), 'MED') for i, w in enumerate((1.4, 0.9, 0.4))]
 
 LEG = [('HB', 'โคม high bay LED 200W'), ('PD', 'โคมแขวน LED 60W'), ('SF', 'โคมติดลอยแนบท้องพื้นลาน 70W IK10 (ไม่แขวน)'), ('FL', 'โคมสาดผนัง LED 150W IK10 ส่องผนัง CW1 (ติดผนัง)'), ('SW', 'สวิตช์ไฟ +1.20 ข้างประตู (ด้านมือจับ)'), ('DL', 'ดาวน์ไลท์ LED 18W'), ('DLX', 'ดาวน์ไลท์ LED 15W IP65 ภายนอก (กรอบเหลี่ยม)'), ('RP', 'โคมแขวนเคาน์เตอร์ (งานบริษัทยิม)'),
-       ('EM', 'ไฟฉุกเฉิน 2 x 3W แบตเตอรี่ 2 ชม.'), ('EX', 'ป้ายทางออก LED แบตเตอรี่ 2 ชม.'), ('FE', 'ถังดับเพลิง ABC 4 กก.'), ('OUT', 'เต้ารับคู่ มีสายดิน 16A +0.30 (ห้องน้ำ +1.20)'),
+       ('EM', 'ไฟฉุกเฉินติดผนัง/เสา 2 x 3W low-profile 2 ชม.'), ('EMH', 'ไฟฉุกเฉินแขวนสูงข้าง high bay 3,000 lm 2 ชม.'), ('EMP', 'ไฟฉุกเฉินแขวนก้านจากแป 1,000 lm 2 ชม.'), ('EX', 'ป้ายทางออก LED แบตเตอรี่ 2 ชม.'), ('FE', 'ถังดับเพลิง ABC 4 กก.'), ('LR', 'เส้นกึ่งกลางทางหนีไฟ จุดตรวจความส่องสว่าง'), ('OUT', 'เต้ารับคู่ มีสายดิน 16A +0.30 (ห้องน้ำ +1.20)'),
        ('AC', 'จุดต่อแอร์ + isolator (งานเครื่อง: ผู้เช่า)'), ('DB', 'ตู้ไฟย่อย DB'), ('GR', 'หลักดิน'),
        ('EF', 'พัดลมระบายอากาศห้องน้ำ (ผนัง B / R07 ฝ้า) L20'), ('CF', 'พัดลมเพดาน Edge E4'), ('RG', 'ตัวปรับรอบพัดลม +1.20'),
        ('CB', 'สายดึง/ปุ่มเรียกฉุกเฉิน ห้องน้ำผู้พิการ (+ ปุ่มยกเลิก)'), ('CL', 'ไฟกะพริบ + เสียงเตือน เหนือประตู D05'), ('CR', 'ไฟเตือนซ้ำ ที่เคาน์เตอร์ R03'),
@@ -133,12 +136,17 @@ def e001(P):
     yy = notes(s, 26, yy - 4, ['4. ขอบเขตงาน', 'L = เจ้าของอาคาร (งานนี้) / G = บริษัทยิม E = Edge: งานนี้เดินสายถึงจุดต่อ + เบรกเกอร์ในตู้ เท่านั้น ตัวเครื่องแอร์ โคมตกแต่ง อุปกรณ์ผู้เช่า ไม่อยู่ในงานนี้ (เส้นประ)',
         'แอร์: ทำเฉพาะจุดจ่ายไฟ isolator 3 เฟส + เบรกเกอร์ ที่ตำแหน่ง AC (E-301) ไม่ออกแบบระบบปรับอากาศ'], w=150)
     hv = E['hvls']; cr = E['cw_rule']
-    yy = notes(s, 26, yy - 4, ['5. ระดับติดตั้งโคม (ตารางขวา: ระดับ = ใต้ตัวโคม / ป้ายทางออก = กึ่งกลางป้าย)',
-        f"high bay ใต้หลังคาสูงแขวนจากแป ใต้ตัวโคม +{E['mounts'][0]['z']:.2f} (ต่ำกว่าท้องจันทัน ≥ 0.10 ม.) / ใต้หลังคาต่ำ ≤ +6.50 / โคมแขวนชั้นลอยสูงจากพื้นชั้นลอย ≥ 2.40 ม. แขวนจากแประหว่างจันทัน / ไฟฉุกเฉินติดผนังสูงจากพื้นที่ให้แสง 2.50 ม. แต่ไม่สูงกว่าฝ้าห้อง - {E['em_rule']['em']:.2f} ม. / ป้ายทางออกเหนือวงกบประตู 0.15 ม. กึ่งกลางป้ายไม่สูงกว่าฝ้า - {E['em_rule']['ex']:.2f} ม. (D01 แขวนใต้ฝ้า R03) ตามตารางขวา",
-        f"ระยะห่างผนังปีน: ห้ามโคมภายในระยะราบ {cr['clear']:.1f} ม. จากหน้าผนัง CW1 CW2 CW3 เมื่อโคมอยู่ในช่วงความสูงตั้งแต่ฐานผนัง - 0.50 ถึงยอดผนัง + {cr['reach']:.1f} ม. (ผู้ปีน + เชือกแกว่ง) [ASSUMED]",
+    er = E['em_rule']; exc = sorted(e['room'] for e in E['EX'] if e['mount'] == 'ceiling' and not e['door'])
+    yy = notes(s, 26, yy - 4, ['5. ระดับติดตั้งโคม (ตารางขวา: ระดับ = ใต้ตัวโคม / ป้ายทางออก = ใต้ป้าย)',
+        f"high bay ใต้หลังคาสูงแขวนจากแป ใต้ตัวโคม +{E['mounts'][0]['z']:.2f} (ต่ำกว่าท้องจันทัน ≥ 0.10 ม.) / ใต้หลังคาต่ำ ≤ +6.50 / โคมแขวนชั้นลอยสูงจากพื้นชั้นลอย ≥ 2.40 ม. แขวนจากแประหว่างจันทัน",
+        f"ไฟฉุกเฉินติดผนัง/เสา (EM): ใต้โคม 2.50 ม. จากพื้น ตัวโคม low-profile ติดลอย สูง ≤ {er['body']:.2f} ม. / ห้องมีฝ้า: บนโคม ≤ ฝ้า - {er['top']:.2f} ใต้โคม ≥ พื้น + {er['head']:.2f} / ชั้นลอยแนวผนัง B: บนโคมต่ำกว่าท้องจันทัน ≥ 0.10 ม. / พื้นที่โล่งไม่มีผนัง (โถงผา Edge ลาน): EMH แขวนแปข้าง high bay ระดับเดียวกับ high bay / ชั้นลอย: EMP แขวนก้านจากแป ใต้โคม 2.40 ม. จากพื้น",
+        f"ป้ายทางออก: ระดับ = ใต้ป้าย ≥ {er['head']:.2f} ม. จากพื้น / เหนือวงกบ: ใต้ป้าย = หัวประตู + 0.05 ป้ายสูง {er['ex_h']['wall']:.2f} / หัวประตูชนฝ้า (D01) และทางเดิน {' '.join(exc)}: ป้ายแนบฝ้าสองหน้า สูง ≤ {er['ex_h']['ceiling']:.2f} ม. ใต้ป้าย = ฝ้า - {er['ex_h']['ceiling']:.2f} / ป้ายติดผนังในห้องมีฝ้า: บนป้าย ≤ ฝ้า - {er['ex_top']:.2f}",
+        f"ไฟฉุกเฉิน ป้ายทางออก ถังดับเพลิง ที่ติดผนัง: ห่างผิวผนัง เสา กรอบกระจก หรือราวกันตก ≤ {er['tol']:.2f} ม. ทุกจุด (ตรวจใน calc_e) ห้ามติดลอยกลางพื้นที่",
+        f"ระยะห่างผนังปีน: ห้ามโคม ไฟฉุกเฉิน ป้ายทางออก และถังดับเพลิง ภายในระยะราบ {cr['clear']:.1f} ม. จากหน้าผนัง CW1 CW2 CW3 เมื่ออยู่ในช่วงความสูงตั้งแต่ฐานผนัง - 0.50 ถึงยอดผนัง + {cr['reach']:.1f} ม. (ผู้ปีน + เชือกแกว่ง / บนลานไม่นับ CW2 ใต้พื้นลาน) [ASSUMED]",
         f"พัดลม HVLS Ø {2 * hv['r']:.1f} ม. (งานบริษัทยิม) ใบพัด +{hv['z']:.2f} [ASSUMED]: high bay ใกล้สุดห่างแกนพัดลม {hv['hb_min']:.2f} ม. ≥ รัศมี + 1.0 = {hv['hb_req']:.2f} ม. (ไม่เกิดเงากะพริบ / ใบพัดไม่ชนโคม) / ใบพัดสูงกว่าพื้นลาน bouldering {hv['above_deck']:.2f} ม. ห่างขอบลาน {hv['deck_gap']:.2f} ม. / ใต้จันทัน +{hv['roof_under']:.2f} / พัดลมเพดาน Edge: ใบพัดต่ำกว่าใต้ high bay ≥ 0.60 ม. และห่างโคมในแนวราบ ≥ 1.0 ม. (ตำแหน่งตามผู้เช่า)"], w=150)
-    ly = legend(s, 200, 274.5, dy=4.4)
-    TN = {'HB': 'high bay', 'PD': 'โคมแขวน', 'SF': 'ติดท้องลาน', 'FL': 'โคมสาดผนัง', 'DL': 'ดาวน์ไลท์', 'DLX': 'ดาวน์ไลท์ภายนอก', 'RP': 'แขวนเคาน์เตอร์', 'EM': 'ไฟฉุกเฉิน', 'EX': 'ป้ายทางออก'}
+    ks = [k for k, _ in LEG]; h_ = (len(ks) + 1) // 2                 # R12: two legend columns so the mounting table fits the sheet
+    ly = min(legend(s, 200, 274.5, keys=ks[:h_], dy=4.4), legend(s, 274, 274.5, keys=ks[h_:], title=False, dy=4.4))
+    TN = {'HB': 'high bay', 'PD': 'โคมแขวน', 'SF': 'ติดท้องลาน', 'FL': 'โคมสาดผนัง', 'DL': 'ดาวน์ไลท์', 'DLX': 'ดาวน์ไลท์ภายนอก', 'RP': 'แขวนเคาน์เตอร์', 'EM': 'ไฟฉุกเฉินผนัง', 'EMH': 'ไฟฉุกเฉินแขวนสูง', 'EMP': 'ไฟฉุกเฉินแขวนก้าน', 'EX': 'ป้ายทางออก'}
     LV = {'ffl': 'ชั้นล่าง', 'mezz': 'ชั้นลอย', 'deck': 'ลาน'}
     MG = []                                            # ceiling downlights of several rooms at one level: one row, rooms in the last column
     for m in E['mounts']:
@@ -148,8 +156,7 @@ def e001(P):
             MG.append(dict(m, grp=True, room='ffl', where=('ฝ้า ' if m['room'] != 'R01' else 'ใต้ลาน ') + m['room'])); continue
         MG.append(dict(m))
     rows = [[f"{m['type']}", TN.get(m['type'], ''), LV.get(m['room'], m['room']), f"{m['z']:+.2f}", f"{m['above']:.2f}", f"{m['roof_under']:+.2f}" if m['roof_under'] else '-', f"{m['n']}", m.get('where', '')] for m in MG]
-    er = E['em_rule']                                  # R11-E01: the rule row (checked in calc_e for every EM / EX)
-    rows.append(['กฎ', 'EM / EX', 'ห้องมีฝ้า', '-', f"≥ {er['head']:.2f}", '-', '-', f"EM ≤ ฝ้า - {er['em']:.2f} / EX ≤ ฝ้า - {er['ex']:.2f}"])
+    rows.append(['กฎ', 'EM / EX', 'ทุกจุด', '-', f"≥ {er['head']:.2f}", '-', '-', f"ใต้โคม/ใต้ป้าย ≥ พื้น + {er['head']:.2f} / EM บน ≤ ฝ้า - {er['top']:.2f} ตัว ≤ {er['body']:.2f} / ป้ายแนบฝ้า ≤ {er['ex_h']['ceiling']:.2f}"])   # R12-E03/E04: checked in calc_e
     s.text(200, ly - 3, 'ตารางระดับติดตั้งโคม (ระดับอ้างอิงถนน ±0.00 / FFL +1.00)', 2.2, bold=True, kind='title')
     s.table(200, ly - 6, [('ชนิด', 11, 'c'), ('โคม', 25, 'l'), ('ห้อง / จุด', 16, 'c'), ('ระดับ', 13, 'c'), ('สูงจากพื้น', 17, 'c'), ('ใต้จันทัน', 16, 'c'), ('ชุด', 8, 'c'), ('ตำแหน่ง / ฝ้า', 38, 'l')], rows, h=2.0, wrap=True)
     s.ref('E-301')
@@ -301,6 +308,17 @@ def upper_views(s, P, items_fn, title):
     s.north(176, 70, ang=-90, r=6.0); s.north(334, 104, ang=-90, r=5.0)
     return out
 
+def cw3_overlay(s, V, P, placed, what='โคม'):
+    """Deck plan: CW3 face (tenant line) + the CW_CLEAR offset line inside the deck (no luminaire / EM / EX / FE on the wall side)."""
+    from shapely.geometry import LineString as _LS, Polygon as _PG
+    c3 = [c for c in P['tenant']['climbing_walls'] if c['id'] == 'CW3'][0]; cr = P['E']['cw_rule']['clear']
+    V.line(tuple(c3['a']), tuple(c3['b']), 'BYOWNER')
+    off = _LS([c3['a'], c3['b']]).buffer(cr, cap_style=1).exterior.intersection(_PG(proj.room(P, 'R31')['poly']).buffer(-0.05))
+    for g in (getattr(off, 'geoms', None) or [off]):
+        if g.length > 0.5: V.pline([tuple(p) for p in g.coords], 'CENTER')
+    q = V.P((3.0, 71.2)); place(s, q, f"CW3 +{c3['z'][0]:.2f}..+{c3['z'][1]:.2f}", 2.0, placed, [(0, 0), (0, 3), (0, -3)], kind='note')
+    q = V.P((9.0, 71.75)); place(s, q, f"ระยะ {cr:.1f} ม. ห้าม {what}", 2.0, placed, [(0, 0), (0, 3), (0, -3)], kind='note')
+
 def e202(P):
     s = Sheet('E-202', 'ผังแสงสว่าง ชั้นลอย และลาน bouldering', 'E', '1:100')
     def items(s, V, lvl):
@@ -308,20 +326,12 @@ def e202(P):
         for l in L: q = V.P(tuple(l['at'])); sym(s, q, l['type'], r=2.0); placed.append((q[0] - 2.5, q[1] - 2.5, q[0] + 2.5, q[1] + 2.5))
         for sw in P['E']['switches']:
             if sw['level'] == lvl: q = V.P(tuple(sw['at'])); sym(s, q, 'SW'); placed.append((q[0] - 1.0, q[1] - 1.0, q[0] + 1.8, q[1] + 1.8))
-        if lvl == 'deck':
-            from shapely.geometry import LineString as _LS, Polygon as _PG
-            c3 = [c for c in P['tenant']['climbing_walls'] if c['id'] == 'CW3'][0]; cr = P['E']['cw_rule']['clear']
-            V.line(tuple(c3['a']), tuple(c3['b']), 'BYOWNER')
-            off = _LS([c3['a'], c3['b']]).buffer(cr, cap_style=1).exterior.intersection(_PG(proj.room(P, 'R31')['poly']).buffer(-0.05))
-            for g in (getattr(off, 'geoms', None) or [off]):
-                if g.length > 0.5: V.pline([tuple(p) for p in g.coords], 'CENTER')
-            q = V.P((3.0, 71.2)); place(s, q, f"CW3 +{c3['z'][0]:.2f}..+{c3['z'][1]:.2f}", 2.0, placed, [(0, 0), (0, 3), (0, -3)], kind='note')
-            q = V.P((9.0, 71.75)); place(s, q, f"ระยะ {cr:.1f} ม. ห้ามโคม", 2.0, placed, [(0, 0), (0, 3), (0, -3)], kind='note')
+        if lvl == 'deck': cw3_overlay(s, V, P, placed)
         ckt_labels(s, V, P, L, placed)
     upper_views(s, P, items, 'ผังแสงสว่าง')
     yy = legend(s, 222, 92, keys=('HB', 'PD', 'SW'))
     mt = {(m['type'], m['room']): m for m in P['E']['mounts']}; hb = [l for l in P['E']['lights'] if l['room'] == 'R31']
-    s.para(282, 92, f"ชั้นลอย R21: โคมแขวน ใต้โคม {mt[('PD', 'R21')]['z']:+.2f} ({mt[('PD', 'R21')]['above']:.2f} ม. เหนือพื้น) สวิตช์ที่หัวบันได SP2 / ลาน R31: high bay ใต้โคม {mt[('HB', 'R31')]['z']:+.2f} แนว y {hb[0]['at'][1]:.2f} ห่างหน้า CW3 ≥ {P['E']['cw_rule']['clear']:.1f} ม. คอนแทคเตอร์ + time switch ในตู้ DB-G (CT) / ไฟฉุกเฉินต่อไฟถาวรก่อนสวิตช์ (E-001 ข้อ 3a)", 56, 2.0, kind='note')
+    s.para(282, 92, f"ชั้นลอย R21: โคมแขวน ใต้โคม {mt[('PD', 'R21')]['z']:+.2f} ({mt[('PD', 'R21')]['above']:.2f} ม. เหนือพื้น) สวิตช์ที่หัวบันได SP2 / ลาน R31: high bay ใต้โคม {mt[('HB', 'R31')]['z']:+.2f} แนว y {hb[0]['at'][1]:.2f} ห่างหน้า CW3 ≥ {P['E']['cw_rule']['clear']:.1f} ม. คอนแทคเตอร์ + time switch ในตู้ DB-G (CT) / ไฟฉุกเฉินต่อไฟถาวรก่อนสวิตช์ (E-001 ข้อ 3a) / ไฟฉุกเฉินลาน EMH {sum(1 for e in P['E']['EM'] if e['level'] == 'deck')} ชุด แขวนแปข้าง high bay ห่างหน้า CW3 ≥ {P['E']['cw_rule']['clear']:.1f} ม. ตาม E-402", 56, 2.0, kind='note')
     rows = [[r['room'], r['name'], f"{r['area']:.0f}", r['type'], f"{r['n']}", f"{r['lux']}", f"{r['E']}", r['owner']] for r in P['E']['lighting'] if r['level'] in ('mezz', 'deck')]
     s.table(222, 60, [('ห้อง', 12, 'c'), ('ชื่อ', 38, 'l'), ('ตร.ม.', 12, 'c'), ('โคม', 10, 'c'), ('ชุด', 10, 'c'), ('เป้า lux', 14, 'c'), ('ได้ lux', 14, 'c'), ('งบ', 8, 'c')], rows, h=2.0, wrap=True)
     return s
@@ -454,40 +464,67 @@ def e401(P):
     s, V = plan_sheet('E-401', 'ผังไฟฉุกเฉิน ป้ายทางออก ถังดับเพลิง')
     E = P['E']
     placed = base(s, V, P, occupy=[it['at'] for k in ('EM', 'EX', 'FE') for it in E[k] if it['level'] == 'ffl'])
-    for k in ('EM', 'EX', 'FE'):
-        for it in E[k]:
-            if it['level'] != 'ffl': continue
-            q = V.P(tuple(it['at'])); sym(s, q, k, d=tuple(np.subtract(V.P(tuple(it['to'])), q)) if 'to' in it else None); placed.append((q[0] - 2.2, q[1] - 2.2, q[0] + 2.2, q[1] + 2.2))
+    emergency_items(s, V, P, 'ffl', placed, ext=2.2)
     for it in E['FE']:
         if it['kind'].startswith('CO2'): place(s, V.P(tuple(it['at'])), 'CO2', 2.0, placed, [(0, -4), (4.5, 0), (-4.5, 0), (0, 4)], bold=True, kind='tag')
     ckt_labels(s, V, P, [dict(it, room=None) for k in ('EM', 'EX') for it in E[k] if it['level'] == 'ffl'], placed)
     for o in P['openings']:
         if o['tag'] in ('D01', 'D02'):
             q = V.P(tuple(o['at'])); place(s, q, f"ทางออก {o['tag']}", 2.0, placed, [(13, 4.5), (-13, 4.5), (0, 7.5), (0, 10.5)], bold=True, kind='note')
-    s.view_title(26, 104, 'ผังไฟฉุกเฉิน ป้ายทางออก ถังดับเพลิง ชั้นล่าง', '1:200', num='1'); s.north(120, 72, ang=-90); s.scale_bar(26, 92, 200)
-    legend(s, 140, 104, keys=('EM', 'EX', 'FE'))
-    cnt = {k: collections.Counter(i['level'] for i in E[k]) for k in ('EM', 'EX', 'FE')}
-    notes(s, 226, 104, ['หมายเหตุ (กฎกระทรวงฉบับที่ 39)', f"1. ไฟฉุกเฉิน {len(E['EM'])} ชุด (ชั้นล่าง {cnt['EM']['ffl']} ชั้นลอย {cnt['EM']['mezz']} ลาน {cnt['EM']['deck']}) สำรอง 2 ชม. ความสว่างทางหนีไม่น้อยกว่า 10 lux ชาร์จจากไฟถาวรของวงจรแสงสว่างในพื้นที่ ต่อก่อนสวิตช์ / คอนแทคเตอร์ (ปิดสวิตช์ไม่ติด / เบรกเกอร์ตัดหรือไฟดับ = ติด) รหัสวงจรกำกับที่ตัวโคม / ติดผนังสูง 2.50 ม. จากพื้น ห้องมีฝ้าไม่สูงกว่าฝ้า - {E['em_rule']['em']:.2f} (ฝ้า +3.20: ใต้โคม +{min(e['z'] for e in E['EM'] if e['level'] == 'ffl'):.2f}) ตามตาราง E-001 แนวหน้าอาคารติดเสากรอบผนังกระจก x {min(e['at'][0] for e in E['EM']):.2f}",
-        f"2. ป้ายทางออก {len(E['EX'])} ชุด เหนือประตูทางออกและทางเปลี่ยนทิศ", f"3. ถังดับเพลิง ABC 4 กก. {sum(1 for f in E['FE'] if f['kind'].startswith('ABC'))} ถัง + CO2 5 ปอนด์ 1 ถังหน้าห้องไฟฟ้า ระยะห่างสูงสุดถึงถัง ABC ใกล้สุด {E['fe_max_dist']} ม. (เกณฑ์ ≤ 45 ม.) ติดสูง 1.50 ม. ถึงหัวถัง",
-        '4. พื้นที่รวมไม่เกิน 2,000 ตร.ม. ไม่บังคับระบบสัญญาณเตือนเพลิงไหม้ (ใส่ detector ได้ตามผู้เช่า)', '5. ชั้นลอย / ลาน: EM EX FE ตำแหน่งตาม E-402'], w=118)
+    s.view_title(26, 104, 'ผังไฟฉุกเฉิน ป้ายทางออก ถังดับเพลิง ชั้นล่าง', '1:200', num='1'); s.north(212, 52, ang=-90); s.scale_bar(26, 92, 200)
+    legend(s, 140, 104, keys=('EM', 'EMH', 'EX', 'FE', 'LR'))
+    cnt = {k: collections.Counter(i['level'] for i in E[k]) for k in ('EM', 'EX', 'FE')}; kc = collections.Counter(e['kind'] for e in E['EM'])
+    er = E['em_rule']; lx = E['em_lux']; d_ = lx['data']; cr_ = lx['crit']
+    exc = sorted(e['room'] for e in E['EX'] if e['mount'] == 'ceiling' and not e['door'])
+    notes(s, 226, 104, ['หมายเหตุ (กฎกระทรวงฉบับที่ 39)', f"1. ไฟฉุกเฉิน {len(E['EM'])} ชุด (ชั้นล่าง {cnt['EM']['ffl']} ชั้นลอย {cnt['EM']['mezz']} ลาน {cnt['EM']['deck']}) สำรอง 2 ชม. ชาร์จจากไฟถาวรของวงจรแสงสว่างในพื้นที่ ต่อก่อนสวิตช์ / คอนแทคเตอร์ รหัสวงจรกำกับที่ตัวโคม / "
+        f"EM {kc['EM']} ชุด ติดผนัง เสา เสากรอบกระจก ใต้โคม 2.50 ม. จากพื้น ตัวโคม ≤ {er['body']:.2f} ม. ห้องมีฝ้า บนโคม ≤ ฝ้า - {er['top']:.2f} / พื้นที่โล่ง: EMH {kc['EMH']} ชุด แขวนแปข้าง high bay / ชั้นลอย: EMP {kc['EMP']} ชุด แขวนก้าน ตามตาราง E-001",
+        f"2. ป้ายทางออก {len(E['EX'])} ชุด / ใต้ป้าย ≥ {er['head']:.2f} ม. จากพื้น / D01 และทางเดิน {' '.join(exc)}: แนบฝ้าสองหน้าสูง ≤ {er['ex_h']['ceiling']:.2f} ม. / ลูกศรโถงผาบนผนัง W1-18 Edge บนผนังหน้าจั่ว",
+        f"3. ถังดับเพลิง ABC 4 กก. {sum(1 for f in E['FE'] if f['kind'].startswith('ABC'))} ถัง + CO2 5 ปอนด์ 1 ถังหน้าห้องไฟฟ้า ระยะไกลสุดถึงถัง ABC {E['fe_max_dist']} ม. (เกณฑ์ ≤ 45 ม.) หัวถังสูง 1.50 ม.",
+        f"4. EM EX FE ทุกจุด: ติดผิวผนัง เสา หรือราว ห่าง ≤ {er['tol']:.2f} ม. / ห่างหน้าผนังปีน ≥ {E['cw_rule']['clear']:.1f} ม. (E-001 ข้อ 5) / ชั้นลอย ลาน ตาม E-402",
+        '5. พื้นที่รวมไม่เกิน 2,000 ตร.ม. ไม่บังคับระบบสัญญาณเตือนเพลิงไหม้',
+        f"6. ตรวจความส่องสว่างทางหนีไฟแบบจุด (EN 1838) ทุก {cr_['step']:.1f} ม. บนเส้นกึ่งกลาง ท1-ท9 ที่พื้น ไฟฉุกเฉินเท่านั้น MF {lx['mf']:.2f} บังด้วยผนัง ฝ้า พื้นชั้นลอย พื้นลาน: เฉลี่ย ≥ {cr_['avg']:.0f} lux ทุกจุด ≥ {cr_['min']:.0f} lux สูง/ต่ำ ≤ {cr_['ratio']:.0f} (ตารางซ้าย)"], w=118)
+    rows = [[r['id'], r['name'], {'ffl': 'ชั้นล่าง', 'mezz': 'ชั้นลอย', 'deck': 'ลาน'}[r['level']], f"{r['L']:.1f}", f"{r['n']}", f"{r['min']:.1f}", f"{r['avg']:.1f}", f"{r['ratio']:.1f}",
+             'ผ่าน' if r['avg'] >= cr_['avg'] and r['min'] >= cr_['min'] and r['ratio'] <= cr_['ratio'] else 'ไม่ผ่าน'] for r in lx['routes']]
+    s.text(26, 79, 'ตารางตรวจความส่องสว่างไฟฉุกเฉินบนทางหนีไฟ (lux ที่พื้น วิธีจุด)', 2.2, bold=True, kind='title')
+    yb = s.table(26, 76, [('ทาง', 9, 'c'), ('เส้นทาง', 64, 'l'), ('ชั้น', 14, 'c'), ('ยาว ม.', 13, 'c'), ('จุด', 9, 'c'), ('ต่ำสุด', 13, 'c'), ('เฉลี่ย', 13, 'c'), ('สูง/ต่ำ', 14, 'c'), ('ผล', 12, 'c')], rows, h=2.0)
+    s.para(26, yb - 2.5, f"ข้อมูลโคมที่ใช้คำนวณ [ASSUMED ผู้รับจ้างส่งไฟล์โฟโตเมตริกยืนยันก่อนสั่งซื้อ ค่าโหมดฉุกเฉินปลาย 2 ชม.]: EM {d_['EM']['lm']} lm กระจายกว้าง I คงที่ 0-{d_['EM']['g'][0]}° ลดถึง 0 ที่ {d_['EM']['g'][1]}° แสงออกด้านหน้าผนัง / "
+           f"EMH {d_['EMH']['lm']:,} lm I คงที่ 0-{d_['EMH']['g'][0]}° ถึง 0 ที่ {d_['EMH']['g'][1]}° / EMP {d_['EMP']['lm']:,} lm I คงที่ 0-{d_['EMP']['g'][0]}° ถึง 0 ที่ {d_['EMP']['g'][1]}°", 170, 2.0, kind='note')
     s.ref('E-402')
     return s
+
+def emergency_items(s, V, P, lvl, placed, ext=None):
+    """EM (by kind) / EX / FE symbols of one level + the escape-route centre lines of the illuminance check (dashed, labelled E1..)."""
+    E = P['E']
+    for r in E['em_lux']['routes']:
+        if r['level'] != lvl: continue
+        V.pline([tuple(p) for p in r['pts']], 'HIDDEN')
+        q = V.P(tuple(r['pts'][0])); place(s, q, r['id'], 2.0, placed, [(0, 3.2), (0, -3.2), (3.5, 0), (-3.5, 0), (3.5, 3.2), (-3.5, 3.2), (3.5, -3.2), (-3.5, -3.2)], bold=True, kind='tag')
+    for k in ('EM', 'EX', 'FE'):
+        for it in E[k]:
+            if it['level'] != lvl: continue
+            q = V.P(tuple(it['at'])); sym(s, q, it['kind'] if k == 'EM' else k, d=tuple(np.subtract(V.P(tuple(it['to'])), q)) if 'to' in it else None)
+            if ext: placed.append((q[0] - ext, q[1] - ext, q[0] + ext, q[1] + ext))
 
 def e402(P):
     s = Sheet('E-402', 'ผังเต้ารับ ไฟฉุกเฉิน ชั้นลอยและลาน bouldering', 'E', '1:100')
     E = P['E']
     def items(s, V, lvl):
         placed = stair_boxes(V, P)
-        for k in ('EM', 'EX', 'FE'):
-            for it in E[k]:
-                if it['level'] == lvl: q = V.P(tuple(it['at'])); sym(s, q, k, d=tuple(np.subtract(V.P(tuple(it['to'])), q)) if 'to' in it else None)
+        if lvl == 'deck': cw3_overlay(s, V, P, placed, what='EM EX FE')
+        emergency_items(s, V, P, lvl, placed)
         ckt_labels(s, V, P, [dict(it, room=None) for k in ('EM', 'EX') for it in E[k] if it['level'] == lvl], placed)
         O = [o for o in E['outlets'] if o['level'] == lvl]
         for o in O: q = V.P(tuple(o['at'])); sym(s, q, 'OUT'); placed.append((q[0] - 1.5, q[1] - 1.5, q[0] + 1.5, q[1] + 1.5))
         ckt_labels(s, V, P, O, placed)
     upper_views(s, P, items, 'ผังไฟฟ้า')
-    legend(s, 222, 92, keys=('OUT', 'EM', 'EX', 'FE'))
-    s.para(222, 58, 'ป้ายวงจรแสดงที่จุดแรกของวงจร จุดอื่นในห้องเดียวกันต่อวงจรเดียวกัน (เต้ารับ R21 6 จุด วงจรเดียว ตาม E-102) / ไฟฉุกเฉิน ป้ายทางออก ชาร์จจากไฟถาวรของวงจรแสงสว่างในพื้นที่ ต่อก่อนสวิตช์ / คอนแทคเตอร์ (รหัสที่ตัวโคม)', 112, 2.0, kind='note')
+    yy = legend(s, 222, 92, keys=('OUT', 'EM', 'EMH', 'EMP', 'EX', 'FE', 'LR'))
+    mt = {(m['type'], m['level']): m for m in E['mounts'] if m['type'] in ('EM', 'EMH', 'EMP')}; dk = [e for e in E['EM'] if e['level'] == 'deck']
+    xd = next(e for e in E['EX'] if e['level'] == 'deck'); xm = next(e for e in E['EX'] if e['level'] == 'mezz')
+    c3 = min(e['cw']['CW3'] for e in dk + [xd] + [f for f in E['FE'] if f['level'] == 'deck'])
+    s.para(222, yy - 1, f"ป้ายวงจรแสดงที่จุดแรกของวงจร จุดอื่นในห้องเดียวกันต่อวงจรเดียวกัน (เต้ารับ R21 6 จุด วงจรเดียว ตาม E-102) / ไฟฉุกเฉิน ป้ายทางออก ชาร์จจากไฟถาวรของวงจรแสงสว่างในพื้นที่ ต่อก่อนสวิตช์ / คอนแทคเตอร์ (รหัสที่ตัวโคม) / "
+           f"ลาน: EMH {len(dk)} ชุด แขวนแปข้าง high bay ใต้โคม {mt[('EMH', 'deck')]['z']:+.2f} ป้ายลูกศรบนเสาต่อจากเสาราวกันตก ใต้ป้าย {xd['zb']:+.2f} ถังดับเพลิงแขวนเสาราว ห่างหน้า CW3 ≥ {c3:.2f} ม. (เกณฑ์ {E['cw_rule']['clear']:.1f}) / "
+           f"ชั้นลอย: EM ผนัง B ใต้โคม {mt[('EM', 'mezz')]['z']:+.2f} EMP แขวนก้าน ใต้โคม {mt[('EMP', 'mezz')]['z']:+.2f} ป้ายลูกศรแขวนก้าน ใต้ป้าย {xm['zb']:+.2f} / ผลตรวจความส่องสว่าง ท7-ท9 ตาราง E-401", 112, 2.0, kind='note')
+    s.ref('E-401')
     return s
 
 def e501(P):

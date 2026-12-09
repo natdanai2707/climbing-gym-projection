@@ -30,7 +30,6 @@ HB_HI = 12.50        # high bay under the high roof (rafter underside about +14.
 HB_LO = 6.50         # high bay under the low roof (rafter BH550 underside at the eave about +6.5)
 PD_ABOVE = 2.40      # pendant underside above the floor it serves
 EM_ABOVE = 2.50      # emergency luminaire on wall, above the floor it serves
-EX_ABOVE_HEAD = 0.15 # exit sign centre above the exit door head
 EX_DIR = 2.40        # directional sign above the floor
 RP_ABOVE = 2.00      # counter pendants above the floor
 FL_Z = 4.50          # CW1 floodlight on the grid-1 gable girts (below the deck level, outside the deck)
@@ -118,8 +117,102 @@ def perim_points(poly, n, skip_x=None, off=0.15, avoid=()):
         acc -= Ls
     return out[:n]
 
-EM_CEIL_GAP = 0.10   # R11-E01: emergency light underside <= room ceiling - 0.10 (body 0.08 below the ceiling)
-EX_CEIL_GAP = 0.15   # exit sign centre <= room ceiling - 0.15 (sign 0.20 high, top 0.05 below the ceiling)
+EM_TOP_GAP = 0.05   # R12-E03: wall EM in a room with a ceiling: top of the unit <= ceiling - 0.05; level in tables = unit underside
+EM_BODY = 0.10      # wall EM: low-profile body height <= 0.10 m (underside = top - 0.10)
+EX_TOP_GAP = 0.05   # R12-E04: wall exit sign in a room with a ceiling: top <= ceiling - 0.05 (ceiling-flush signs: top = ceiling)
+EX_H = {'wall': 0.20, 'ceiling': 0.15}    # sign body height: wall / over-door / post / pendant 0.20, ceiling-flush double-sided 0.15
+EX_ABOVE_HEAD = 0.05  # over-door sign underside above the door head
+HEAD_EM = 2.00      # EM / EX underside >= 2.00 above the floor it serves
+MOUNT_TOL = 0.30    # wall / post units: within 0.30 m (plan) of a real mounting face
+# emergency luminaire data [ASSUMED, to be confirmed by the supplier: photometric file per unit]: emergency-mode lumens after 2 h (end of duration), body height,
+# charger W; distribution I(g) constant to g1, linear to 0 at g2 (deg from nadir), rotationally symmetric; wall units emit all flux into the front half space
+EMF = {'EM': dict(lm=400, body=EM_BODY, W=6, g=(60, 90), name='ไฟฉุกเฉินติดผนัง LED 2 x 3W (low-profile สูง ≤ 0.10 ม.)'),
+       'EMH': dict(lm=3000, body=0.30, W=12, g=(45, 70), name='ไฟฉุกเฉินแขวนสูง LED 25W 3,000 lm (โหมดฉุกเฉิน) แบตเตอรี่ LiFePO4 2 ชม. IP65 แขวนแปข้าง high bay'),
+       'EMP': dict(lm=1000, body=0.15, W=8, g=(60, 90), name='ไฟฉุกเฉินแขวนก้าน LED 10W 1,000 lm (โหมดฉุกเฉิน) แบตเตอรี่ 2 ชม.')}
+EM_MF = 0.80        # maintenance factor on the emergency lumens
+ROUTE_LUX = dict(avg=10.0, min=1.0, ratio=40.0, step=0.5)    # MR 39 / วสท. 2004 avg >= 10 lux on the escape route floor, any point >= 1 lux, Emax/Emin <= 40 (EN 1838)
+
+def _sec_dims(sec):
+    import re
+    m_ = re.match(r'[A-Z]+(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)', sec)
+    if not m_: return 0.10, 0.10
+    a, b = float(m_.group(1)) / 1000, float(m_.group(2)) / 1000
+    return (a, a) if sec.startswith('CHS') else (a, b)
+
+def mount_face(P, level, p, z):
+    """Nearest real mounting face (plan distance, m) for a wall / post unit at plan p whose top is at z: GF partitions + front glass line (yaml walls), envelope
+    inner faces (back wall x 16.81, gables), columns that reach z (layout.json, footprint = inscribed circle of the section), guard rails of the level."""
+    fz = LEVEL_Z[level]; cands = []; q = Point(p)
+    rooms = [r for r in P['rooms'] if r['level'] == level]
+    xb = max(max(c[0] for c in r['poly']) for r in P['rooms'] if r['level'] == 'ffl')
+    for r in rooms:                      # envelope inner faces: back wall + gables (room edges on the envelope)
+        ring = r['poly'] + [r['poly'][0]]
+        for a, b in zip(ring[:-1], ring[1:]):
+            on_back = abs(a[0] - xb) < 0.01 and abs(b[0] - xb) < 0.01
+            on_gable = level == 'ffl' and abs(a[1] - b[1]) < 0.01 and (abs(a[1] - 68.10) < 0.01 or abs(a[1] - 117.08) < 0.01)
+            if on_back or on_gable: cands.append((LineString([a, b]).distance(q), f"ผนังเปลือก {r['id']}"))
+    if level == 'ffl':
+        for w in P['walls']: cands.append((LineString([w['a'], w['b']]).distance(q), 'ผนัง ' + w['id']))
+    for m in P['layout']['members']:
+        (x0, y0, z0), (x1, y1, z1) = m['p0'], m['p1']
+        if abs(x0 - x1) < 0.05 and abs(y0 - y1) < 0.05 and min(z0, z1) <= max(fz, z - 0.30) and max(z0, z1) >= z:
+            d_ = q.distance(Point(x0, y0).buffer(min(_sec_dims(m['sec'])) / 2)); cands.append((d_, f"เสา {m.get('grp', '')} ({x0:.2f}, {y0:.2f})"))
+        if m.get('grp') == 'MISC_HR' and abs(z0 - z1) < 0.01 and fz <= z0 <= fz + 1.3:
+            cands.append((LineString([(x0, y0), (x1, y1)]).distance(q), 'ราวกันตก'))
+    return min(cands) if cands else (99.0, '-')
+
+def escape_lux(P, EM, routes):
+    """Point method (EN 1838 style) on the escape-route centre lines at floor level, 0.5 m steps: E = I(g) cos(g) / d^2 x MF summed over the emergency units
+    with line of sight. Occluders: GF partitions to +3.66 (W1 / W2 / G2 to the mezz beam), grid-4 step wall +7.00..+16.40, room ceilings, mezz and deck slabs."""
+    rooms = {r['id']: r for r in P['rooms']}
+    walls = [(LineString([w['a'], w['b']]), LEVEL_Z['ffl'], 3.66) for w in P['walls'] if w['type'] != 'G1'] + [(LineString([(-5.0, 88.45), (17.0, 88.45)]), 7.0, 16.4)]
+    slabs = [(Polygon(r['poly']), room_ceil(r)) for r in P['rooms'] if room_ceil(r)] + [(Polygon(rooms['R21']['poly']), 3.90), (Polygon(rooms['R31']['poly']), 6.00)]
+    I0 = {}
+    for k_, f in EMF.items():                # normalise: flux of the lower hemisphere = lm
+        g1, g2 = map(math.radians, f['g']); gs = np.linspace(0, math.pi / 2, 2001); sh = np.where(gs <= g1, 1.0, np.clip((g2 - gs) / (g2 - g1), 0, 1))
+        I0[k_] = f['lm'] / (2 * math.pi * np.trapezoid(sh * np.sin(gs), gs))
+    def I(k_, g):
+        g1, g2 = EMF[k_]['g']; gd = math.degrees(g)
+        return I0[k_] * (1.0 if gd <= g1 else max(0.0, (g2 - gd) / (g2 - g1)))
+    def seen(L, Q):
+        for ls, zb, zt in walls:
+            x_ = ls.intersection(LineString([L[:2], Q[:2]]))
+            if x_.is_empty or x_.geom_type != 'Point': continue
+            t = math.hypot(x_.x - L[0], x_.y - L[1]) / max(math.hypot(Q[0] - L[0], Q[1] - L[1]), 1e-9); zz = L[2] + t * (Q[2] - L[2])
+            if zb < zz < zt and 0.02 < t < 0.98: return False
+        for pg, zs in slabs:
+            if (L[2] - zs) * (Q[2] - zs) >= 0: continue
+            t = (L[2] - zs) / (L[2] - Q[2])
+            if pg.contains(Point(L[0] + t * (Q[0] - L[0]), L[1] + t * (Q[1] - L[1]))): return False
+        return True
+    out = []
+    for rt in routes:
+        fz = LEVEL_Z[rt['level']]; ls = LineString(rt['pts']); n_ = max(2, int(ls.length / ROUTE_LUX['step']) + 1)
+        pts = [ls.interpolate(i * ls.length / (n_ - 1)) for i in range(n_)]
+        Es = []
+        for q in pts:
+            Q = (q.x, q.y, fz); e_ = 0.0
+            for u in EM:
+                L = (u['at'][0], u['at'][1], u['z']); d = np.subtract(Q, L); dist = float(np.linalg.norm(d))
+                if d[2] >= 0 or not seen(L, Q): continue
+                g = math.acos(-d[2] / dist); e_ += I(u['kind'], g) * (2.0 if u['mount'] == 'wall' else 1.0) * math.cos(g) / dist ** 2 * EM_MF
+            Es.append(e_)
+        Es = np.array(Es)
+        out.append(dict(id=rt['id'], name=rt['name'], level=rt['level'], pts=[list(p_) for p_ in rt['pts']], n=len(Es), L=round(ls.length, 1),
+                        min=round(float(Es.min()), 1), avg=round(float(Es.mean()), 1), max=round(float(Es.max()), 1), ratio=round(float(Es.max() / max(Es.min(), 1e-6)), 1),
+                        at_min=[round(pts[int(Es.argmin())].x, 2), round(pts[int(Es.argmin())].y, 2)]))
+    return out
+
+# escape routes (centre lines, floor level): to D01 / D02 from the climbing hall, deck, mezz, corridor and Edge
+ROUTES = [dict(id='ท1', name='CW1 → ช่องหน้าผา → R03 → D01', level='ffl', pts=[(14.0, 70.5), (14.0, 79.0), (12.3, 83.6), (0.3, 85.8), (-0.8, 88.4), (-0.8, 94.6), (-1.9, 94.6)]),
+          dict(id='ท2', name='ใต้ลาน / CW2 → แนวกระจกหน้า', level='ffl', pts=[(5.0, 73.6), (5.0, 76.4), (12.0, 76.4)]),
+          dict(id='ท3', name='เชิงบันได SP1 → แนวกระจกหน้า → R03', level='ffl', pts=[(5.0, 76.4), (1.3, 77.6), (-1.0, 78.6), (-1.0, 88.4)]),
+          dict(id='ท4', name='เชิงบันได SP2 → D01', level='ffl', pts=[(4.3, 96.9), (4.3, 93.6), (-0.8, 93.6), (-0.8, 94.6)]),
+          dict(id='ท5', name='ทางเดิน R04 → R12 → D02', level='ffl', pts=[(9.6, 88.9), (9.6, 99.2), (0.2, 101.5), (0.2, 111.75), (-1.9, 111.75)]),
+          dict(id='ท6', name='ท้าย Edge → D02', level='ffl', pts=[(15.8, 114.8), (8.0, 113.0), (0.2, 111.75)]),
+          dict(id='ท7', name='ชั้นลอย R21 → หัวบันได SP2', level='mezz', pts=[(15.8, 89.3), (15.8, 96.5), (3.2, 96.5)]),
+          dict(id='ท8', name='ชั้นลอย ปีกใต้ / ปีกเหนือ → แกนกลาง', level='mezz', pts=[(7.0, 89.3), (7.0, 96.5), (13.2, 96.5), (13.2, 101.2)]),
+          dict(id='ท9', name='ลาน bouldering → หัวบันได SP1', level='deck', pts=[(11.6, 73.4), (1.2, 73.6), (0.2, 74.0)])]
 
 def room_ceil(r):
     """Ceiling level of a room with a ceiling (A master): FFL (wet rooms F2 -0.02) + h; None when the room is open to the roof / deck."""
@@ -347,37 +440,96 @@ def run():
                      E=round(n * FX[t]['lm'] * UF[t] * MF / A), W=n * FX[t]['W'], owner='L', level='ffl'))
     # tenant reception pendants / track (G): counter is tenant work, show 3 RP points at the counter zone + 4 TR in lobby retail
     for i in range(3): lights.append(dict(type='RP', at=[3.0, round(91.2 + i * 1.0, 2)], room='R03', level='ffl', owner='G', z=mount_z('RP', 'R03', 'ffl', None)))
-    # emergency lights (2 h battery, MR 39 ข้อ 7/17): egress path <= 12 m spacing + each toilet room + EE + stairs
-    em = [(-1.85, 72.0), (-1.85, 80.0), (-1.85, 87.5), (-1.85, 93.0), (-1.85, 100.5), (-1.85, 108.0), (-1.85, 115.5),     # front wall: glass line x -1.97, unit on the mullion
-          (6.0, 76.0), (12.0, 80.0), (16.2, 79.0), (9.6, 90.0), (9.6, 96.5), (7.4, 89.1), (11.2, 92.0), (11.2, 98.5), (13.8, 105.0),
-          (6.0, 105.0), (6.0, 112.0), (12.0, 115.5), (3.8, 95.0)]
-    em_m = [(7.0, 90.0), (14.0, 90.0), (12.0, 96.0), (14.0, 100.8), (4.0, 96.5)]
-    em_d = [(0.5, 72.0), (6.0, 71.0), (11.0, 71.0)]
-    EM = [dict(at=list(p), level='ffl') for p in em] + [dict(at=list(p), level='mezz') for p in em_m] + [dict(at=list(p), level='deck') for p in em_d]
-    for e in EM:                                  # R11-E01: wall +2.50 above the floor, capped under the room ceiling (rooms with a ceiling: ceiling - 0.10)
-        r_ = room_at(P, e['at'], e['level']); c_ = room_ceil(r_) if r_ else None
-        e['room'] = r_['id'] if r_ else ''; e['ceil'] = c_; z_ = round(LEVEL_Z[e['level']] + EM_ABOVE, 2)
-        e['z'] = min(z_, round(c_ - EM_CEIL_GAP, 2)) if c_ else z_; e['mount'] = 'wall'
-    # exit signs: above the two exits + directional at the corridor / mezz / deck stair heads
+    # emergency lights (2 h battery, MR 39 ข้อ 7/17) R12-E01/E02: every unit on a real mounting face (wall / glass mullion / column / guard post) or hung at
+    # high level (EMH beside a high bay / EMP pendant) where the floor is open; climbing-wall clearance as for luminaires; route illuminance by the point method
+    def emh(rid, near, dy, level='ffl'):                 # EMH hung on the purlins beside the nearest high bay (dy along the purlin line)
+        h_ = min((l for l in lights if l['type'] == 'HB' and l['room'] == rid), key=lambda l: math.hypot(l['at'][0] - near[0], l['at'][1] - near[1]))
+        return dict(at=[h_['at'][0], round(h_['at'][1] + dy, 2)], level=level, kind='EMH', mount='hb', hb=list(h_['at']))
+    EM = [dict(at=list(p), level='ffl', kind='EM', mount='wall') for p in (
+              (-1.85, 73.6), (-1.85, 80.0), (-1.85, 87.5), (-1.85, 93.0), (-1.85, 100.5), (-1.85, 108.0), (-1.85, 115.5),   # front glass line x -1.97: unit on the mullion
+              (16.40, 81.55),                                   # R01: inner flange of frame column B/3, 4.25 m past the CW1 end (auto-belay lanes y 70.1-76.5)
+              (10.53, 90.0), (10.53, 96.6),                     # R04: corridor face of W1-01
+              (7.40, 89.68), (10.80, 90.5), (10.80, 98.5), (14.70, 108.35),   # R05 on W1-06 / R09 R10 on W1-01 / R11 on W1-17
+              (4.40, 97.42), (12.0, 116.95), (8.0, 116.95))]   # R03 on W2-05 / R12 on the grid-8 gable
+    EM += [emh('R01', (7.42, 75.71), -0.60), emh('R01', (13.68, 80.79), 0.60), emh('R01', (1.16, 85.86), 0.60),
+           emh('R12', (7.42, 107.34), -0.60), emh('R12', (7.42, 113.83), -0.60), emh('R12', (1.16, 113.83), -0.60)]
+    EM += [dict(at=[16.66, 90.0], level='mezz', kind='EM', mount='wall'), dict(at=[16.66, 100.8], level='mezz', kind='EM', mount='wall'),   # mezz: back wall girts
+           dict(at=[7.0, 90.0], level='mezz', kind='EMP', mount='pd'), dict(at=[12.0, 96.0], level='mezz', kind='EMP', mount='pd'), dict(at=[4.8, 96.5], level='mezz', kind='EMP', mount='pd')]
+    EM += [emh('R31', (2.0, 73.35), 0.60, 'deck'), emh('R31', (8.8, 73.35), 0.60, 'deck'), dict(emh('R31', (2.0, 73.35), 0.0, 'deck'), at=[0.0, 73.35])]
+    for e in EM:                                  # R12-E03: wall unit = low-profile body <= EM_BODY, level = unit underside; in a room with a ceiling top <= ceiling - EM_TOP_GAP
+        r_ = room_at(P, e['at'], e['level']); c_ = room_ceil(r_) if r_ else None; fz = LEVEL_Z[e['level']]
+        e['room'] = r_['id'] if r_ else ''; e['ceil'] = c_
+        if e['mount'] == 'hb': e['z'] = HB_HI if e['at'][1] < P['levels']['zone_split_y'] - 4.5 else HB_LO
+        elif e['mount'] == 'pd': e['z'] = round(fz + PD_ABOVE, 2)
+        else:
+            z_ = round(fz + EM_ABOVE, 2); e['z'] = min(z_, round(c_ - EM_TOP_GAP - EM_BODY, 2)) if c_ else min(z_, round(roof_under(P, *e['at']) - 0.10 - EM_BODY, 2))
+        e['zt'] = round(e['z'] + EMF[e['kind']]['body'], 2)
+    # exit signs: above the two exits + directional at the corridor / mezz / deck stair heads. R12-E04: level = sign underside (headroom), sign 0.20 high
+    # (0.15 ceiling-flush double-sided); directional signs on walls / guard posts / ceiling / pendant rods, never free-standing
     EX = [dict(at=[-1.37, 94.6], level='ffl', kind='ทางออก', dir='-'), dict(at=[-1.85, 111.75], level='ffl', kind='ทางออก', dir='-'),
-          dict(at=[9.6, 93.5], level='ffl', kind='ลูกศร', dir='ไป D01', to=[9.6, 96.0]), dict(at=[6.0, 80.0], level='ffl', kind='ลูกศร', dir='ไป D01', to=[6.0, 94.6]),
-          dict(at=[8.0, 112.0], level='ffl', kind='ลูกศร', dir='ไป D02', to=[-1.85, 112.0]), dict(at=[4.3, 97.0], level='mezz', kind='ลูกศร', dir='ลง SP2', to=[2.0, 96.8]),
-          dict(at=[0.8, 73.0], level='deck', kind='ลูกศร', dir='ลง SP1', to=[0.0, 74.3]), dict(at=[13.8, 103.5], level='ffl', kind='ลูกศร', dir='ไป D11 → R10', to=[13.8, 100.0])]
+          dict(at=[9.6, 93.5], level='ffl', kind='ลูกศร', dir='ไป R12 → D02', to=[9.6, 96.0], mount='ceiling'),
+          dict(at=[7.4, 88.33], level='ffl', kind='ลูกศร', dir='ไป D01', to=[3.0, 88.33], mount='wall'),
+          dict(at=[5.0, 116.95], level='ffl', kind='ลูกศร', dir='ไป D02', to=[1.0, 116.95], mount='wall'),
+          dict(at=[5.4, 97.0], level='mezz', kind='ลูกศร', dir='ลง SP2', to=[2.0, 96.8], mount='pd'),
+          dict(at=[0.9, 74.0], level='deck', kind='ลูกศร', dir='ลง SP1', to=[0.0, 74.3], mount='post'),
+          dict(at=[14.735, 103.6], level='ffl', kind='ลูกศร', dir='ไป D11 → R10', to=[14.735, 101.95], mount='ceiling')]
     OP = {o['tag']: o for o in P['openings']}
-    for e in EX:          # R11-E01: above the door head (+0.15) or +2.40 directional; in a room with a ceiling never above ceiling - 0.15: where the
-                          # door head is at / above that (D01 head +3.60 = R03 ceiling) the sign hangs under the ceiling 0.60 m inside the door
-        dr = [o for o in ('D01', 'D02') if e['kind'] == 'ทางออก' and abs(OP[o]['at'][1] - e['at'][1]) < 0.3]
-        z_ = round(LEVEL_Z['ffl'] + OP[dr[0]]['h'] + EX_ABOVE_HEAD, 2) if dr else round(LEVEL_Z[e['level']] + EX_DIR, 2); e['door'] = dr[0] if dr else ''
-        r_ = room_at(P, e['at'], e['level']); c_ = room_ceil(r_) if r_ else None; e['room'] = r_['id'] if r_ else ''; e['ceil'] = c_
-        e['mount'] = 'wall'
-        if c_ and z_ > c_ - EX_CEIL_GAP:
-            z_ = round(c_ - EX_CEIL_GAP, 2)
-            if dr and LEVEL_Z['ffl'] + OP[dr[0]]['h'] >= z_ - 0.10:
-                e['mount'] = 'ceiling'; assert abs(e['at'][0] - OP[dr[0]]['at'][0]) >= 0.50, e      # hung under the ceiling inside the door, not over the head
-        e['z'] = z_
-    for e in EM + EX:
-        assert e['ceil'] is None or (e['z'] <= e['ceil'] - (EM_CEIL_GAP if e in EM else EX_CEIL_GAP) + 1e-6), ('EM/EX above the ceiling', e)
-        assert e['z'] - LEVEL_Z[e['level']] >= 2.00, ('EM/EX headroom', e)
+    for e in EX:
+        dr = [o for o in ('D01', 'D02') if e['kind'] == 'ทางออก' and abs(OP[o]['at'][1] - e['at'][1]) < 0.3]; e['door'] = dr[0] if dr else ''
+        r_ = room_at(P, e['at'], e['level']); c_ = room_ceil(r_) if r_ else None; e['room'] = r_['id'] if r_ else ''; e['ceil'] = c_; fz = LEVEL_Z[e['level']]
+        if dr:            # over the door head; where that is above ceiling - gap (D01 head +3.60 = R03 ceiling) the sign is ceiling-flush 0.60 m inside the door
+            e['mount'] = 'wall'; e['h'] = EX_H['wall']; zb = round(LEVEL_Z['ffl'] + OP[dr[0]]['h'] + EX_ABOVE_HEAD, 2)
+            if c_ and zb + e['h'] > c_ - EX_TOP_GAP:
+                e['mount'] = 'ceiling'; assert abs(e['at'][0] - OP[dr[0]]['at'][0]) >= 0.50, e
+        if e['mount'] == 'ceiling':
+            assert c_, ('ceiling-flush sign in a room without a ceiling', e); e['h'] = EX_H['ceiling']; zb = round(c_ - e['h'], 2)
+        elif not dr:
+            e['h'] = EX_H['wall']; zb = round(fz + EX_DIR - e['h'] / 2, 2)
+            if c_: zb = min(zb, round(c_ - EX_TOP_GAP - e['h'], 2))
+        e['zb'] = zb; e['zt'] = round(zb + e['h'], 2); e['z'] = round(zb + e['h'] / 2, 2)
+    # extinguishers: 4 kg dry chemical (ABC) <= 45 m apart, >= 1 per floor, top <= 1.50 m (MR 39 ข้อ 3); CO2 5 lb outside the electrical room.
+    # R12-E01: on walls / mullions / guard posts, clear of the climbing walls
+    FE = [dict(at=[-1.75, 92.95], level='ffl', kind='ABC 4 กก.'), dict(at=[-1.75, 110.65], level='ffl', kind='ABC 4 กก.'),
+          dict(at=[-1.75, 81.55], level='ffl', kind='ABC 4 กก.'), dict(at=[16.66, 82.4], level='ffl', kind='ABC 4 กก.'),
+          dict(at=[9.6, 88.6], level='ffl', kind='CO2 5 ปอนด์ (หน้าห้องไฟฟ้า)'), dict(at=[16.66, 115.0], level='ffl', kind='ABC 4 กก.'),
+          dict(at=[5.8, 95.62], level='mezz', kind='ABC 4 กก.'), dict(at=[-1.25, 73.6], level='deck', kind='ABC 4 กก.')]
+    for f in FE: f['mount'] = 'post' if f['level'] in ('mezz', 'deck') else 'wall'; f['z'] = round(LEVEL_Z[f['level']] + 1.50, 2)
+    # ---- checks: mounting face, ceiling caps, headroom, climbing-wall clearance, roof / HVLS for the hung units
+    deck_pg = Polygon(rooms['R31']['poly'])
+    def cw_item(p, z0, z1, level):
+        """Climbing-wall clearance for an item occupying z0..z1 at plan p; a wall on the other side of the deck slab cannot be reached."""
+        bad = []
+        for c in CW.values():
+            if level == 'deck' and c['z'][1] <= LEVEL_Z['deck'] + 0.05: continue
+            if level == 'ffl' and deck_pg.contains(Point(p)) and c['z'][0] >= LEVEL_Z['deck'] - 0.05: continue
+            if z1 < c['z'][0] - 0.5 or z0 > c['z'][1] + CW_REACH: continue
+            d_ = LineString([c['a'], c['b']]).distance(Point(p))
+            if d_ < CW_CLEAR: bad.append((c['id'], round(d_, 2)))
+        return bad
+    hv_ = next(o for o in E['other_loads'] if o['id'] == 'HVLS')
+    for k_, items in (('EM', EM), ('EX', EX), ('FE', FE)):
+        for e in items:
+            fz = LEVEL_Z[e['level']]; z0, z1 = (fz + 0.8, e['z']) if k_ == 'FE' else (e.get('zb', e['z']), e['zt'])
+            if k_ != 'FE': assert z0 - fz >= HEAD_EM - 1e-6, ('EM/EX headroom (underside)', e)
+            if e.get('ceil') and e['mount'] not in ('hb', 'pd'):
+                cap = e['ceil'] if e['mount'] == 'ceiling' else e['ceil'] - (EM_TOP_GAP if k_ == 'EM' else EX_TOP_GAP)
+                assert z1 <= cap + 1e-6, ('EM/EX above the ceiling cap', e)
+            e['cw'] = {c['id']: round(LineString([c['a'], c['b']]).distance(Point(e['at'])), 2) for c in CW.values()}
+            if e['mount'] in ('wall', 'post') and not e.get('ceil'): assert z1 <= roof_under(P, *e['at']) - 0.10 + 1e-6, ('wall unit into the rafter / haunch', e)
+            bad = cw_item(e['at'], z0, z1, e['level']); assert not bad, ('climbing-wall clearance', k_, e, bad)
+            if e['mount'] in ('wall', 'post'):
+                d_, what = mount_face(P, e['level'], e['at'], z1); e['face'] = what; e['face_d'] = round(d_, 3)
+                assert d_ <= MOUNT_TOL, ('no mounting face within', MOUNT_TOL, k_, e, what, round(d_, 2))
+            elif e['mount'] == 'ceiling': assert e['ceil'], e; e['face'] = 'ฝ้า ' + e['room']
+            elif e['mount'] == 'hb':
+                assert e['zt'] <= roof_under(P, *e['at']) - 0.10, e; e['face'] = 'แปหลังคา ข้าง high bay'
+                assert math.hypot(e['at'][0] - hv_['at'][0], e['at'][1] - hv_['at'][1]) >= HVLS['r'] + HVLS['clear'], ('EMH in the HVLS strobe / strike zone', e)
+            elif e['mount'] == 'pd':
+                assert e['zt'] <= roof_under(P, *e['at'], top=True) - 0.40, e; e['face'] = 'แขวนจากแป (ก้านแขวน)'
+            if e['mount'] in ('hb', 'pd'):
+                assert all(math.hypot(e['at'][0] - l['at'][0], e['at'][1] - l['at'][1]) >= 0.50 for l in lights if l['type'] in ('HB', 'PD')), ('hung unit on a luminaire', e)
+    em_routes = escape_lux(P, EM, ROUTES)
+    for r_ in em_routes: assert r_['avg'] >= ROUTE_LUX['avg'] and r_['min'] >= ROUTE_LUX['min'] and r_['ratio'] <= ROUTE_LUX['ratio'], ('escape route lux', r_)
     # mounting-height table (E-001) + checks: high bays / pendants under the rafters, pendants >= 2.40 above the floor, HVLS strobe / strike clearance
     mtab = {}
     for l in lights:
@@ -399,23 +551,23 @@ def run():
     assert hvls['hb_min'] >= hvls['hb_req'] and hvls['above_deck'] >= 3.05 and HVLS['z'] < hvls['roof_under'] - 1.0, hvls
     ORD = ['HB', 'PD', 'SF', 'FL', 'DL', 'DLX', 'RP']
     mounts = sorted(mtab.values(), key=lambda v: (ORD.index(v['type']) if v['type'] in ORD else 9, v['room']))
-    for lv in ('ffl', 'mezz', 'deck'):            # EM / EX rows grouped by level + ceiling cap (R11-E01)
-        for z_ in sorted({e['z'] for e in EM if e['level'] == lv}, reverse=True):
-            g_ = [e for e in EM if e['level'] == lv and e['z'] == z_]; rms = sorted({e['room'] for e in g_ if e['ceil']})
-            op_ = any(not e['ceil'] for e in g_)
-            mounts.append(dict(type='EM', room=lv, level=lv, z=z_, above=round(z_ - LEVEL_Z[lv], 2), n=len(g_), roof_under=None,
-                               where=' / '.join((['ไม่มีฝ้า'] if op_ else []) + ([('ใต้ฝ้า ' + ' '.join(rms))] if rms else []))))
+    MW = {'EM': 'ผนัง/เสา', 'EMP': 'แขวนก้านจากแป', 'EMH': 'ข้าง high bay'}
+    for lv in ('ffl', 'mezz', 'deck'):            # EM rows grouped by level / kind / underside (R12-E03: level = unit underside, top shown in 'where')
+        for kd in ('EM', 'EMP', 'EMH'):
+            for z_ in sorted({e['z'] for e in EM if e['level'] == lv and e['kind'] == kd}, reverse=True):
+                g_ = [e for e in EM if e['level'] == lv and e['kind'] == kd and e['z'] == z_]; rms = sorted({e['room'] for e in g_ if e['ceil']})
+                op_ = any(not e['ceil'] for e in g_)
+                mounts.append(dict(type=kd, room=lv, level=lv, z=z_, above=round(z_ - LEVEL_Z[lv], 2), n=len(g_), roof_under=None, top=max(e['zt'] for e in g_),
+                                   where=MW[kd] + ' บน ' + f"{max(e['zt'] for e in g_):+.2f}" + (' ' + ' / '.join((['ไม่มีฝ้า'] if op_ else []) + ([('ใต้ฝ้า ' + ' '.join(rms))] if rms else [])) if kd == 'EM' else '')))
+    MX = {'wall': 'ติดผนัง', 'ceiling': 'แนบฝ้า', 'post': 'เสาบนราวกันตก', 'pd': 'แขวนก้านจากแป'}
     for e in EX:
-        if e['door']: mounts.append(dict(type='EX', room=e['door'], level='ffl', z=e['z'], above=round(e['z'] - 1.0, 2), n=1, roof_under=None, where=('แขวนใต้ฝ้า ' + e['room']) if e['mount'] == 'ceiling' else 'เหนือวงกบ'))
+        if e['door']: mounts.append(dict(type='EX', room=e['door'], level='ffl', z=e['zb'], above=round(e['zb'] - 1.0, 2), n=1, roof_under=None, top=e['zt'],
+                                         where=(f"แนบฝ้า {e['room']} สูง {e['h']:.2f}") if e['mount'] == 'ceiling' else f"เหนือวงกบ สูง {e['h']:.2f}"))
     for lv in ('ffl', 'mezz', 'deck'):
-        for z_ in sorted({e['z'] for e in EX if not e['door'] and e['level'] == lv}, reverse=True):
-            g_ = [e for e in EX if not e['door'] and e['level'] == lv and e['z'] == z_]; rms = sorted({e['room'] for e in g_ if e['ceil']})
-            mounts.append(dict(type='EX', room='ลูกศร', level=lv, z=z_, above=round(z_ - LEVEL_Z[lv], 2), n=len(g_), roof_under=None, where=('ใต้ฝ้า ' + ' '.join(rms)) if rms else 'ไม่มีฝ้า'))
-    # extinguishers: 4 kg dry chemical (ABC) <= 45 m apart, >= 1 per floor, top <= 1.50 m (MR 39 ข้อ 3); CO2 5 lb outside the electrical room
-    FE = [dict(at=[-1.6, 92.2], level='ffl', kind='ABC 4 กก.'), dict(at=[-1.6, 110.5], level='ffl', kind='ABC 4 กก.'),
-          dict(at=[-1.6, 70.0], level='ffl', kind='ABC 4 กก.'), dict(at=[16.5, 78.0], level='ffl', kind='ABC 4 กก.'),
-          dict(at=[9.0, 89.0], level='ffl', kind='CO2 5 ปอนด์ (หน้าห้องไฟฟ้า)'), dict(at=[16.5, 115.0], level='ffl', kind='ABC 4 กก.'),
-          dict(at=[6.6, 96.8], level='mezz', kind='ABC 4 กก.'), dict(at=[-1.0, 73.6], level='deck', kind='ABC 4 กก.')]
+        for z_, mt_ in sorted({(e['zb'], e['mount']) for e in EX if not e['door'] and e['level'] == lv}, reverse=True):
+            g_ = [e for e in EX if not e['door'] and e['level'] == lv and e['zb'] == z_ and e['mount'] == mt_]; rms = sorted({e['room'] for e in g_ if e['ceil']})
+            mounts.append(dict(type='EX', room='ลูกศร', level=lv, z=z_, above=round(z_ - LEVEL_Z[lv], 2), n=len(g_), roof_under=None, top=max(e['zt'] for e in g_),
+                               where=f"{MX[mt_]} {' '.join(rms) if mt_ == 'ceiling' else ''} สูง {g_[0]['h']:.2f}".replace('  ', ' ')))
     # max distance check: every point of the GF to the nearest extinguisher (straight line, conservative proxy)
     gf = [Polygon(rooms[r]['poly']) for r in rooms if rooms[r]['level'] == 'ffl']
     from shapely.ops import unary_union
@@ -486,7 +638,7 @@ def run():
         cand = [l for l in lights if l.get('ckt') and l['room'] in inroom and l['room'] != 'EXT'] or \
                [l for l in lights if l['level'] == e['level'] and l.get('ckt') and l['room'] != 'EXT']      # never the exterior (photocell) circuit
         l = min(cand, key=lambda l: abs(l['at'][0] - e['at'][0]) + abs(l['at'][1] - e['at'][1]))
-        c = circuits[l['ckt'] - 1]; c['kw'] = round(c['kw'] + (0.006 if e in EM else 0.003), 3); c['pts'].append(list(e['at'])); e['ckt'] = l['ckt']
+        c = circuits[l['ckt'] - 1]; c['kw'] = round(c['kw'] + (EMF[e['kind']]['W'] / 1000 if e['kind'] in EMF else 0.003), 3); c['pts'].append(list(e['at'])); e['ckt'] = l['ckt']
         c['em'] = c.get('em', 0) + 1
     ob = {}
     for o in outlets: ob.setdefault((o['owner'], o['room']), []).append(o)
@@ -815,7 +967,7 @@ def run():
             [dict(what=f['db'], kind='EMT', conduit=f['conduit'], fill=f['fill'], lim=f['fill_lim']) for f in feeders] + \
             [dict(what='service', kind='IMC', conduit=svc['conduit'], fill=svc['fill'], lim=svc['fill_lim']), dict(what='AP-1 signal', kind='IMC', conduit='1', fill=sig_fill[0], lim=sig_fill[1])]
     assert all(f_['fill'] <= f_['lim'] for f_ in fills)
-    out = dict(em_rule=dict(em=EM_CEIL_GAP, ex=EX_CEIL_GAP, head=2.00), clash=clash, lighting=rows, spd=spd, ud_sleeve=ud_sleeve, fills=fills, dl_water=dl_water, ef=ef, cf=[list(c_) for c_ in cf], cf_sw=cf_sw, acall=acall, alarm=al, lights=lights, switches=switches, sf_row=sf_row, cw1_ev=cw1_ev, mounts=mounts, hvls=hvls, cw_rule=dict(clear=CW_CLEAR, reach=CW_REACH), EM=EM, EX=EX, FE=FE, fe_max_dist=round(worst, 1), outlets=outlets, circuits=circuits, feeders=feeders, loads=loads,
+    out = dict(em_rule=dict(top=EM_TOP_GAP, body=EM_BODY, ex_top=EX_TOP_GAP, ex_h=EX_H, head=HEAD_EM, tol=MOUNT_TOL), em_lux=dict(routes=em_routes, crit=ROUTE_LUX, data=EMF, mf=EM_MF), clash=clash, lighting=rows, spd=spd, ud_sleeve=ud_sleeve, fills=fills, dl_water=dl_water, ef=ef, cf=[list(c_) for c_ in cf], cf_sw=cf_sw, acall=acall, alarm=al, lights=lights, switches=switches, sf_row=sf_row, cw1_ev=cw1_ev, mounts=mounts, hvls=hvls, cw_rule=dict(clear=CW_CLEAR, reach=CW_REACH), EM=EM, EX=EX, FE=FE, fe_max_dist=round(worst, 1), outlets=outlets, circuits=circuits, feeders=feeders, loads=loads,
                service=svc, vd_total=round(vd_tot, 2), grounding=grounding, lps=lps, ac=E['ac_points'],
                mdb=dict(at=[6.6, 89.1], name='MDB', desc='ตู้ควบคุมไฟฟ้าหลัก + มิเตอร์ย่อย M-L / M-G / M-E'))
     os.makedirs(os.path.join(proj.CD, 'calc'), exist_ok=True)
@@ -827,6 +979,12 @@ def md(o):
     L = ['# รายการคำนวณไฟฟ้า Active Space Hat Yai eco lean', '', 'มาตรฐาน: มาตรฐานการติดตั้งทางไฟฟ้าสำหรับประเทศไทย วสท. 2564, ข้อกำหนด กฟภ., กฎกระทรวงฉบับที่ 39 (ไฟฉุกเฉิน ป้ายทางออก ถังดับเพลิง)', '',
          '## แสงสว่าง (lumen method, MF 0.8)', '', '| ห้อง | ชื่อ | พื้นที่ | โคม | ลักซ์เป้า | จำนวน | ลักซ์ได้ | W |', '|---|---|---|---|---|---|---|---|']
     for r in o['lighting']: L.append(f"| {r['room']} | {r['name']} | {r['area']} | {r['type']} | {r['lux']} | {r['n']} | {r['E']} | {r['W']} |")
+    cr_ = o['em_lux']['crit']
+    L += ['', f"## ไฟฉุกเฉินบนทางหนีไฟ (วิธีจุด ทุก {cr_['step']} ม. MF {o['em_lux']['mf']}: เฉลี่ย ≥ {cr_['avg']} lux ทุกจุด ≥ {cr_['min']} lux สูง/ต่ำ ≤ {cr_['ratio']})", '',
+          '| ทาง | เส้นทาง | ชั้น | ยาว ม. | จุด | ต่ำสุด | เฉลี่ย | สูงสุด | สูง/ต่ำ |', '|---|---|---|---|---|---|---|---|---|']
+    for r in o['em_lux']['routes']: L.append(f"| {r['id']} | {r['name']} | {r['level']} | {r['L']} | {r['n']} | {r['min']} | {r['avg']} | {r['max']} | {r['ratio']} |")
+    L += ['', '| ชนิด | lm (ฉุกเฉิน) | I คงที่ถึง / ศูนย์ที่ (องศา) | สูงตัวโคม ม. |', '|---|---|---|---|']
+    for k_, d_ in o['em_lux']['data'].items(): L.append(f"| {k_} | {d_['lm']} | {d_['g'][0]} / {d_['g'][1]} | {d_['body']} |")
     L += ['', f"ถังดับเพลิง {len(o['FE'])} ถัง ระยะไกลสุดจากจุดใดในชั้นล่างถึงถัง {o['fe_max_dist']} ม. (เกณฑ์ ≤ 45 ม.)", '',
           '## ตู้ไฟฟ้าย่อย', '', '| ตู้ | ต่อ kW | demand kW | I (A) | เบรกเกอร์ | สาย (มม.²) | ดิน | VD % | ช่อง |', '|---|---|---|---|---|---|---|---|---|']
     for f in o['feeders']: L.append(f"| {f['db']} | {f['connected_kw']} | {f['demand_kw']} | {f['I']} | {f['brk']} AT 3P | 4x{f['cable']} | {f['gnd']} | {f['vd']} | {f['ways']} |")
