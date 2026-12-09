@@ -114,26 +114,37 @@ def f4(P):
     mc = P['ur']['MF_LO_MEZZ_COL']
     out['items'].append(dict(id='MF_LO_MEZZ_COL+', what='เสาโครงหลัก B/5 ไม่รับแรงจากส่วนขยาย F4 (CM_N4 วางบนเสา CM_C5 ยึดปีกเสา B/5 ด้วยรูสล็อตแนวดิ่ง)', sec=mc['sec'], ur=round(mc['ur'], 3),
                              note='UR ตามโมเดลเดิม / แรงจากส่วนขยายลงเสา CM_C5 และฐาน F3 ของ B/5', n=0))
-    # post CM_C5 at (16.22, 97.45): base on the B/5 F3 cap at -0.20 beside the main base plate (x 16.35-17.05), cap plate +3.925 carries CM_N4 + CM_J4
+    # levels: top of mezz steel = CM_K (BH375, model centre 3.8725) top flange; F4 beams keep the same TOS, so each post cap = TOS - beam depth
+    mk = [m for m in P['members'] if m['grp'] == 'CM_K'][0]; dK = float(re.match(r'BH(\d+)', mk['sec']).group(1)) / 1000
+    TOS = round(mk['p0'][2] + dK / 2, 3)
+    TCAP = 0.012                                                           # cap plates PL12
+    lev = dict(tos=TOS, c5_cap=round(TOS - s5['d'] / 1000, 3), c5_base=-0.20, c39_cap=round(TOS - s5['d'] / 1000, 3), c39_pack=round(max(0.0, s5['d'] / 1000 - dK), 3),
+               ck_bot=round(TOS - dK, 3))
+    out['lev'] = lev
+    # post CM_C5 at (16.22, 97.45): base plate on the B/5 F3 cap at -0.20 inside the combined pedestal PED-B5 (with BPP-002), cap plate top = CM_N4 underside, carries CM_N4 + CM_J4
     Nc5 = Rb5_ + R16_u
-    colc5 = shs(100, 6); Lc5 = 3.925 + 0.20
+    colc5 = shs(100, 6); Lc5 = round(lev['c5_cap'] - TCAP - lev['c5_base'], 3)      # true post length; KL = full length (encasement to +0.85 ignored, conservative)
     Fe5 = math.pi ** 2 * E / (Lc5 * 1000 / colc5['r']) ** 2; Fcr5 = (0.658 ** (FY / Fe5)) * FY if FY / Fe5 <= 2.25 else 0.877 * Fe5
     phiP5 = 0.9 * Fcr5 * colc5['A'] / 1000
-    out['items'].append(dict(id='CM_C5', what='เสาส่วนขยาย SHS ที่ (16.22, 97.45) รับปลายคาน CM_N4 + ตงขอบ CM_J4 x 16.30 แผ่นฐานบนฐาน F3 ของ B/5 ที่ -0.20', sec=colc5['name'], Nu=round(Nc5, 1), phiPn=round(phiP5, 1),
-                             ur=round(Nc5 / phiP5 + 0.05, 3), n=1, length=round(Lc5, 2), kgm=round(colc5['kgm'], 1), note=f'KL {Lc5:.2f} ม. / +0.05 เยื้องศูนย์ / หุ้มคอนกรีตใต้พื้นถึง +1.00'))
+    out['items'].append(dict(id='CM_C5', what='เสาส่วนขยาย SHS ที่ (16.22, 97.45) รับปลายคาน CM_N4 + ตงขอบ CM_J4 x 16.30 ฐานในตอม่อ PED-B5', sec=colc5['name'], Nu=round(Nc5, 1), phiPn=round(phiP5, 1),
+                             ur=round(Nc5 / phiP5 + 0.05, 3), n=1, length=round(Lc5, 2), kgm=round(colc5['kgm'], 1),
+                             note=f"ยาว {Lc5:.2f} ม. (แผ่นฐาน {lev['c5_base']:+.2f} ถึงหัวเสา {lev['c5_cap'] - TCAP:+.3f} + แผ่นหัวเสา PL12 หลังแผ่น {lev['c5_cap']:+.2f} = ใต้ CM_N4) KL {Lc5:.2f} ม. / +0.05 เยื้องศูนย์ / หุ้มในตอม่อ PED-B5 ถึง +0.85"))
     bp2 = [c for c in P['conn']['connections'] if c['id'] == 'BPP-002'][0]
     xp = (16.70 - 0.35, 16.70 + 0.35)                          # 2 piles pitch 0.70 along x under the B/5 cap
     Pw = (bp2['forces']['Pu_max'] / 1.45) / 2 + (Nc5 / 1.45) * (xp[1] - 16.22) / (xp[1] - xp[0]) + GAMMA_C * 1.4 * 0.6 * 0.6 / 2
     out['pile_B5'] = round(Pw, 1)
-    out['items'].append(dict(id='F3-B5', what='ฐาน F3 เสา B/5 รับเสา CM_C5 เพิ่ม (เยื้อง 0.48 ม. จากศูนย์ฐาน)', sec='F3 2 เข็ม', Nu=round(Nc5, 1), ur=round(Pw / QA, 3), n=0,
-                             note=f'เข็มต้นตะวันตก ใช้งาน {Pw:.0f} / {QA:.0f} kN (B/5 {bp2["forces"]["Pu_max"] / 1.45 / 2:.0f} + CM_C5 {Nc5 / 1.45 * (xp[1] - 16.22) / (xp[1] - xp[0]):.0f} + ฐาน)'))
+    out['c5_cant'] = dict(Pu=round(Nc5, 1), arm=round(xp[0] - 16.22 + 0.075, 3), x=16.22, xp=xp[0])     # CM_C5 bears 0.13 m outside the west pile line (+ 75 mm pile tolerance)
+    out['items'].append(dict(id='F3-B5', what='ฐาน F3 เสา B/5 รับเสา CM_C5 เพิ่ม (เยื้อง 0.48 ม. จากศูนย์ฐาน) ตอม่อรวม PED-B5', sec='F3 2 เข็ม', Nu=round(Nc5, 1), ur=round(Pw / QA, 3), n=0,
+                             note=f'เข็มต้นตะวันตก ใช้งาน {Pw:.0f} / {QA:.0f} kN (B/5 {bp2["forces"]["Pu_max"] / 1.45 / 2:.0f} + CM_C5 {Nc5 / 1.45 * (xp[1] - 16.22) / (xp[1] - xp[0]):.0f} + ฐาน) / ยื่นนอกแนวเข็มตรวจใน S_calc ฐาน F3'))
     # columns of the edge beam
     Nu_c = Ra + max(R_edge_u, R16_u)
-    col = shs(100, 6); Lc = 4.2 - 1.0 - 0.0
+    lev['c4_cap'] = round(TOS - se['d'] / 1000, 3); lev['c4_base'] = 1.00
+    col = shs(100, 6); Lc = round(lev['c4_cap'] - TCAP - lev['c4_base'], 3)             # base plate +1.00 (BPP-C4) to the cap plate under CM_E4
     Fe = math.pi ** 2 * E / (Lc * 1000 / col['r']) ** 2; Fcr = (0.658 ** (FY / Fe)) * FY if FY / Fe <= 2.25 else 0.877 * Fe
     phiPn = 0.9 * Fcr * col['A'] / 1000
     out['items'].append(dict(id='CM_C4', what='เสาส่วนขยาย SHS ที่ (10.66, 101.95) และ (16.30, 101.95)', sec=col['name'], Nu=round(Nu_c, 1), phiPn=round(phiPn, 1),
-                             ur=round(Nu_c / phiPn + 0.05, 3), n=2, length=round(Lc, 2), kgm=round(col['kgm'], 1), note='+0.05 สำหรับ eccentricity ของจุดต่อคาน (shear tab 100 มม.)'))
+                             ur=round(Nu_c / phiPn + 0.05, 3), n=2, length=round(Lc, 2), kgm=round(col['kgm'], 1),
+                             note=f"ยาว {Lc:.2f} ม. (แผ่นฐาน +1.00 ถึงหัวเสา {lev['c4_cap'] - TCAP:+.3f} + แผ่นหัวเสา PL12 หลังแผ่น {lev['c4_cap']:+.2f} = ใต้ CM_E4) / แรงอัด Nu/กำลัง {Nu_c / phiPn:.2f} + 0.05 เยื้องศูนย์ (คานวางบนแผ่นหัวเสา)"))
     out['col_service_kN'] = round((Ra + R_edge_u) / 1.45, 1)
     # added guards (not in the model). GR1-5: open mezz / bridge edge along grid 5, x 2.10 - 10.70. Posts are set ONLY on the joist lines
     # (x 2.10 B064, 3.60 J026, 5.20 J027, 6.27 J020, 8.56 J021, 10.66 J022) so the post base moment goes into the joist end through a top tie plate
@@ -147,7 +158,7 @@ def f4(P):
     out['items'].append(dict(id='GR1-5', what='ราวกันตกเพิ่ม ขอบชั้นลอย/สะพาน กริด 5 x 2.10-10.70: เสา SHS75x75x3.2 เฉพาะแนวตง (x 2.10 3.60 5.20 6.27 8.56 10.66) ราวบน/ล่าง CHS48.6x3.2 ซี่ RB16 @ ≤ 110',
                              sec='SHS75x75x3.2', Mu=round(Mp, 2), phiMn=round(phiMp, 2), ur=round(max(Mp / phiMp, Mr / phiMr), 3), n=len(xs), length=hpost,
                              note=f'ระยะเสาสูงสุด {sp:.2f} ม. / เสา Mu {Mp:.2f} / φMn {phiMp:.2f} kNm / ราวบน Mu {Mr:.2f} / φMn {phiMr:.2f} kNm'))
-    lev = (150 - 6) / 1000; Tt = Mp / lev                                          # tie force at the top flange = bearing at the bottom stiffener
+    arm_t = (150 - 6) / 1000; Tt = Mp / arm_t                                          # tie force at the top flange = bearing at the bottom stiffener
     phiTt = 0.9 * FY * 60 * 8 / 1000
     wl1 = 0.75 * 0.6 * 490 * 0.707 * 6 / 1000                                      # FW6 kN/mm
     Lwt = 2 * 120; phiW = wl1 * Lwt                                                # tie plate welded 120 mm each side of the splice (2 fillets per side -> 2 x 120)
@@ -159,7 +170,7 @@ def f4(P):
     urj = max(Mp / phiM for g, phiM, ur0 in jm)
     out['items'].append(dict(id='GR1-5J', what='จุดต่อเสา GR1-5 / GR1-F4 กับปลายตง: แผ่นยึดบน PL60x8 ยาว 300 มม. เชื่อมข้ามปีกคานขอบถึงปีกบนตง + แผ่นค้ำปีกล่าง 2-PL8x45 (โมเมนต์ปลายตงเป็นลบ ไม่เพิ่มโมเมนต์บวกกลางช่วง)',
                              sec='PL60x8', Tu=round(Tt, 1), phiTn=round(phiTt, 1), ur=round(max(Tt / phiTt, Tt / phiW, Tt / phiSt, urj), 3), n=len(xs) + 2, length=0.30,
-                             note=f'แขนโมเมนต์ {lev * 1000:.0f} มม. (BR_J BH150) T {Tt:.1f} kN: แผ่น {Tt / phiTt:.2f} / FW6 2x120 มม. {Tt / phiW:.2f} / แผ่นค้ำ {Tt / phiSt:.2f} / ตง ' + ' / '.join(f'{g} Mu ปลาย {Mp:.2f} / φMn {phiM:.1f}' for g, phiM, ur0 in jm)))
+                             note=f'แขนโมเมนต์ {arm_t * 1000:.0f} มม. (BR_J BH150) T {Tt:.1f} kN: แผ่น {Tt / phiTt:.2f} / FW6 2x120 มม. {Tt / phiW:.2f} / แผ่นค้ำ {Tt / phiSt:.2f} / ตง ' + ' / '.join(f'{g} Mu ปลาย {Mp:.2f} / φMn {phiM:.1f}' for g, phiM, ur0 in jm)))
     # vertical self-weight of the guard (0.30 kN/m D) on the grid-5 edge beams
     for g, L_, how in (('BR_B', 4.17, 'simple'), ('CM_K', 2.34, 'cant')):
         u = P['ur'][g]; ms = re.findall(r'Mu ([\d.]+) / φMn ([\d.]+)', ' '.join(str(c[2]) for c in u.get('checks', [])))
@@ -176,6 +187,9 @@ def f4(P):
     out['items'].append(dict(id='GR1-F4', what='ราวกันตกขอบส่วนขยาย F4 แนว y 101.95 x 10.70-16.81 ทั้งแนว: เสา SHS75x75x3.2 เฉพาะแนวตง/เสา (x 10.70 12.57 14.49 16.30) แทนเสาโมเดล HP047-HP050 ราวยื่นถึงผนัง 0.51 ม.',
                              sec='SHS75x75x3.2', Mu=round(Mf, 2), phiMn=round(phiMp, 2), ur=round(max(Mf / phiMp, urc), 3), n=len(xf), length=hpost,
                              note=f'ระยะเสาสูงสุด {spf:.2f} ม. / เสา x 12.57 14.49 ยึดปลายตง CM_J4 ด้วย GR1-5J / เสา x 10.70 16.30 บนปีกบน CM_E4 ตรงหัวเสา CM_C4: SHS100x6 รับ N+M Pr/Pc {pr:.2f} + M {Mf:.2f}/{phiMc:.1f} → UR {urc:.2f}'))
+    # CM_C4 governing UR = N + M from the guard post on its cap (AISC H1-1), not the axial check alone
+    ci['ur_axial'] = ci['ur']; ci['ur'] = round(max(ci['ur'], urc), 3)
+    ci['note'] += f' / ควบคุม: แรงอัด + โมเมนต์ราว GR1-F4 (H1-1) Pr/Pc {pr:.2f} + M {Mf:.2f}/{phiMc:.1f} kNm → UR {urc:.3f}'
     Lr_ = (10.70 - 2.10) + (16.76 - 10.70)
     out['items'].append(dict(id='GR1-R', what='ราวบน + ราวล่าง GR1-5 / GR1-F4 CHS48.6x3.2 (ราวบน +1.10 จากผิวพื้น)', sec='CHS48.6x3.2', Mu=round(hl * max(sp, spf) ** 2 / 8, 2), phiMn=round(phiMr, 2),
                              ur=round(hl * max(sp, spf) ** 2 / 8 / phiMr, 3), n=2, length=round(Lr_, 2), kgm=3.6))
@@ -188,23 +202,37 @@ def f4(P):
     def wld(L_mm, a_mm=6, n=2): return 0.75 * 0.6 * 490 * 0.707 * a_mm * L_mm * n / 1000
     def brg(d, t_): return 0.75 * 2.4 * d * t_ * 400 / 1000
     it_ = {i['id']: i for i in out['items']}
+    def seat(sec_, Vu, ns=2, ts=8, bs=None, lb=150.0):
+        """Beam end bearing on a column cap plate (AISC J10.2 web local yielding at the end + J10.8 bearing stiffeners) and cap-to-post weld FW6 all round (4 x 100, single)."""
+        k = sec_['tf'] + 6; bs = bs or min(80.0, (sec_['b'] - sec_['tw']) / 2 - 5)
+        Rw = 1.0 * FY * sec_['tw'] * (2.5 * k + lb) / 1000; Rs = 0.75 * 1.8 * FY * ns * ts * (bs - 15) / 1000; Rwd = wld(4 * 100, 6, 1)
+        return min(Rw + Rs, Rwd), f'เอว+แผ่นค้ำ {Rw + Rs:.0f} / รอยเชื่อมหัวเสา {Rwd:.0f} kN', bs
+    secs = {s_['name']: s_ for s_ in CAT}
     cs = []
-    for cid, what, Vu, nb, d, tp, Lw in (('F4C-1', 'CM_N4 → แผ่นหัวเสา CM_C5 PL12x200x200 (วางบนหัวเสา 4-M20 ปีกล่าง + แผ่นค้ำเอว 2-PL8) / ยึดปีกเสา B/5 ด้วยแผ่น PL10 รูสล็อตแนวดิ่ง 2-M16 กันเซ (ไม่รับแรงดิ่ง)', it_['CM_N4']['Vu'], 3, 20, 10, 230),
-                                       ('F4C-2', 'CM_E4 → CM_C4 (แผ่นตั้ง PL10 เชื่อมบนแผ่นหัวเสา)', it_['CM_E4']['Vu'], 2, 16, 10, 160),
-                                       ('F4C-3', 'CM_J4 → CM_N4 / CM_E4 (แผ่นตั้ง PL8 เชื่อมเอวคาน + แผ่นค้ำ)', it_['CM_J4']['Vu'], 2, 16, 8, 160)):
-        cap_ = min(nb * vb(d), nb * brg(d, tp), wld(Lw))
-        cs.append(dict(id=cid, n={'F4C-1': 1, 'F4C-2': 2, 'F4C-3': 8}[cid], what=what, Vu=Vu, spec=f'{nb}-M{d} 8.8 / PL{tp} / FW6 สองข้าง ยาว {Lw} มม.', phiRn=round(cap_, 1), ur=round(Vu / cap_, 3)))
     Nc = it_['CM_C4']['Nu']
-    cs.append(dict(id='F4C-4', n=2, what='แผ่นหัวเสา CM_C4 PL12x200x200 รับคาน CM_E4 (เสาราว GR1-F4 เชื่อมบนปีกบนคานตรงหัวเสา)', Vu=Nc, spec='PL12x200x200 เชื่อมรอบหัวเสา FW6 / 4-M16 8.8 ยึดปีกล่างคาน / แผ่นค้ำเอวคานตรงหัวเสา 2-PL8',
-               phiRn=round(wld(4 * 100, 6, 1), 1), ur=round(Nc / wld(4 * 100, 6, 1), 3)))
+    r1, t1, b1 = seat(secs[it_['CM_N4']['sec']], Nc5)
+    cs.append(dict(id='F4C-1', n=1, what=f"CM_N4 วางบนแผ่นหัวเสา CM_C5 (หลังแผ่น {lev['c5_cap']:+.2f}) รับแรงดิ่งด้วยการแบก / ยึดปีกเสา B/5 ด้วยแผ่น PL10 รูสล็อตแนวดิ่ง 2-M16 กันเซ ไม่รับแรงดิ่ง", Vu=round(Nc5, 1),
+                   spec=f"แผ่นหัวเสา PL12x200x200 เชื่อมรอบ FW6 / แผ่นค้ำเอวคาน 2-PL8x{b1:.0f} ตรงหัวเสา / 4-M20 8.8 ยึดปีกล่าง (ยึดตำแหน่ง แรงราบ ไม่รับแรงเฉือนแนวดิ่ง) / {t1}", phiRn=round(r1, 1), ur=round(Nc5 / r1, 3)))
+    r2, t2, b2 = seat(secs[it_['CM_E4']['sec']], Nc)
+    cs.append(dict(id='F4C-2', n=2, what=f"CM_E4 วางบนแผ่นหัวเสา CM_C4 (หลังแผ่น {lev['c4_cap']:+.2f}) รับแรงดิ่งด้วยการแบก / เสาราว GR1-F4 เชื่อมบนปีกบนคานตรงหัวเสา", Vu=round(Nc, 1),
+                   spec=f"แผ่นหัวเสา PL12x200x200 เชื่อมรอบ FW6 / แผ่นค้ำเอวคาน 2-PL8x{b2:.0f} ตรงหัวเสา / 4-M16 8.8 ยึดปีกล่าง (ไม่รับแรงเฉือนแนวดิ่ง) / {t2}", phiRn=round(r2, 1), ur=round(Nc / r2, 3)))
+    Vj = it_['CM_J4']['Vu']; nb, d, tp, Lw = 2, 16, 8, 160; cap_ = min(nb * vb(d), nb * brg(d, tp), wld(Lw))
+    cs.append(dict(id='F4C-3', n=8, what='CM_J4 → CM_N4 / CM_E4 แผ่นตั้ง PL8 เชื่อมเอวคาน (fin plate) แรงเฉือนแนวดิ่งผ่านสลัก 2-M16', Vu=Vj,
+                   spec=f'สลัก 2-M16 8.8 รับแรงเฉือนแนวดิ่ง (เฉือนเดี่ยว) / PL8 / FW6 สองข้าง ยาว {Lw} มม. / สลัก {nb * vb(d):.0f} แบกทาน {nb * brg(d, tp):.0f} รอยเชื่อม {wld(Lw):.0f} kN', phiRn=round(cap_, 1), ur=round(Vj / cap_, 3)))
     # C039: mezz column at (10.66, 97.45) now also carries the CM_N4 west end + the CM_J4 edge joist
     bp = [c for c in P['conn']['connections'] if c['id'] == 'BPP-039'][0]; dR5 = pmax([(R_int_u, a1), (R_int_u, a2)], 0.0, L5)[1]; Nu39 = bp['forces']['Pu_max'] + dR5 + R_edge_u
-    ci = it_['CM_C4']; ur39 = Nu39 / ci['phiPn'] + 0.05
+    ci = it_['CM_C4']
+    cp39 = [c for c in P['conn']['connections'] if c['id'] == 'CP-014'][0]['spec']['cap'].split()[0]; tc39 = float(re.match(r'PL(\d+)', cp39).group(1)) / 1000
+    L39 = round(lev['c39_cap'] - tc39 - 1.00, 3); lev['c39_top'] = round(lev['c39_cap'] - tc39, 3); lev['c39_cap_pl'] = cp39
+    Fe39 = math.pi ** 2 * E / (L39 * 1000 / col['r']) ** 2; phiP39 = 0.9 * ((0.658 ** (FY / Fe39)) * FY if FY / Fe39 <= 2.25 else 0.877 * Fe39) * col['A'] / 1000
+    ur39 = Nu39 / phiP39 + 0.05
     Ns39 = (Nu39 / 1.45 + GAMMA_C * 1.40 * 0.6 * 0.6) / 2          # 2-pile cap F3 (proj.footings)
-    out['items'].append(dict(id='C039+', what='เสาชั้นลอย C039 (10.66, 97.45) รับปลายคาน CM_N4 + ตงขอบ CM_J4 เพิ่ม', sec=ci['sec'], Nu=round(Nu39, 1), phiPn=ci['phiPn'], ur=round(max(ur39, Ns39 / QA), 3), n=0,
-                             note=f'Nu เดิม {bp["forces"]["Pu_max"]:.0f} + CM_N4 ส่วนเพิ่ม F4 {dR5:.0f} + CM_J4 {R_edge_u:.0f} kN / +0.05 เยื้องศูนย์ / ฐาน F3 เข็ม 2 ต้น ใช้งาน {Ns39:.0f} / {QA:.0f} kN ต่อต้น'))
-    cs.append(dict(id='F4C-5', n=1, what='แผ่นหัวเสา C039 PL12x200x200 รับคาน CM_N4 BH400', Vu=round(Nu39, 1), spec='PL12x200x200 เชื่อมรอบหัวเสา FW6 / 4-M16 8.8 ยึดปีกล่างคาน / แผ่นค้ำเอวคาน 2-PL8',
-               phiRn=round(wld(4 * 100, 6, 1), 1), ur=round(Nu39 / wld(4 * 100, 6, 1), 3)))
+    out['items'].append(dict(id='C039+', what='เสาชั้นลอย C039 (10.66, 97.45) รับปลายคาน CM_N4 + ตงขอบ CM_J4 เพิ่ม', sec=ci['sec'], Nu=round(Nu39, 1), phiPn=round(phiP39, 1), ur=round(max(ur39, Ns39 / QA), 3), n=0,
+                             note=f'Nu เดิม {bp["forces"]["Pu_max"]:.0f} + CM_N4 ส่วนเพิ่ม F4 {dR5:.0f} + CM_J4 {R_edge_u:.0f} kN / ยาว {L39:.3f} ม. (ตัดหัวเสาลงถึง {lev["c39_top"]:+.3f}) / +0.05 เยื้องศูนย์ / ฐาน F3 เข็ม 2 ต้น ใช้งาน {Ns39:.0f} / {QA:.0f} kN ต่อต้น'))
+    r4, t4, b4 = seat(secs[it_['CM_N4']['sec']], Nu39)
+    cs.append(dict(id='F4C-4', n=1, what=f"แผ่นหัวเสา C039 ขั้นระดับ: CM_N4 BH{s5['d']} วางตรงบนแผ่นหัวเสา (หลังแผ่น {lev['c39_cap']:+.2f}) / CM_K BH{dK * 1000:.0f} วางบนแผ่นรอง {lev['c39_pack'] * 1000:.0f} มม. (ใต้คาน {lev['ck_bot']:+.3f}) หลังเหล็กทั้งสองคาน {TOS:+.2f}", Vu=round(Nu39, 1),
+                   spec=f"แผ่นหัวเสา {cp39} (CP-014) หลังแผ่น {lev['c39_cap']:+.2f}: ตัดหัวเสา C039 ลงถึง {lev['c39_top']:+.3f} / แผ่นรอง PL{lev['c39_pack'] * 1000:.0f}x150x200 เชื่อม FW6 บนแผ่นหัวเสาใต้ปลาย CM_K / 4-M16 8.8 ยึดปีกล่างแต่ละคาน (ไม่รับแรงเฉือนแนวดิ่ง) / แผ่นค้ำเอวคาน 2-PL8x{b4:.0f} / {t4}",
+                   phiRn=round(r4, 1), ur=round(Nu39 / r4, 3)))
     Mp5 = max(it_['GR1-5']['Mu'], it_['GR1-F4']['Mu']); Sw = 75 * 75 + 75 ** 2 / 3; fw = Mp5 * 1e6 / Sw; phiw = 0.75 * 0.6 * 490 * 0.707 * 6
     cs.append(dict(id='GRB-1', what='ฐานเสาราว GR1-5 / GR1-F4: เสาเชื่อมรอบบนปีกบนคาน/ตงโดยตรง (ไม่มีแผ่นฐาน ไม่ใช้สลัก ปีกกว้าง ≥ 100 มม.) + แผ่นค้ำเอวใต้เสา 2-PL8', Vu=round(fw, 1),
                spec='SHS75 เชื่อมรอบ FW6 บนปีกบน / แผ่นค้ำ 2-PL8x45 ใต้ปีกตรงเสา', phiRn=round(phiw, 1), ur=round(fw / phiw, 3), n=len(xs) + len(xf)))
@@ -253,7 +281,7 @@ def pile_loads(P):
                                 ur=round(max(worst[0] / QA, -worst[1] / QT), 3)))
     return res
 
-def cap_design(n, L, B, D, arm, Pu_pile, col_b, col_h):
+def cap_design(n, L, B, D, arm, Pu_pile, col_b, col_h, cant=None):
     """Pile cap: flexure at the column face, punching at d/2, one-way shear at d from the face. Bars DB16 both ways bottom."""
     d = D * 1000 - 75 - 16
     if n == 1:
@@ -286,8 +314,15 @@ def cap_design(n, L, B, D, arm, Pu_pile, col_b, col_h):
     checks = [['ดัด ที่ผิวเสา', round(Mu / phiMn, 3), f'Mu {Mu:.0f} / φMn {phiMn:.0f} kNm'],
               ['เฉือนทะลุ (d/2)', round(Vp / phiVc, 3), f'Vu {Vp:.0f} / φVc {phiVc:.0f} kN'],
               ['เฉือนทางเดียว (d)', round(V1 / phiV1, 3) if V1 else 0.0, f'Vu {V1:.0f} / φVc {phiV1:.0f} kN']]
-    return dict(d=round(d), bars=f'{nb}-DB16 ทางยาว ล่าง, DB16@0.20 ทางสั้น ล่าง ({nt} เส้น), DB12@0.20 บน 2 ทาง',
-                ur=max(c[1] for c in checks), checks=checks, nb=nb, nt=nt)
+    out = dict(d=round(d), bars=f'{nb}-DB16 ทางยาว ล่าง, DB16@0.20 ทางสั้น ล่าง ({nt} เส้น), DB12@0.20 บน 2 ทาง', checks=checks, nb=nb, nt=nt)
+    if cant:   # a post bearing outside the pile line (B/5: CM_C5): hogging cantilever about the pile centre, top bars DB12@0.20 (+75 mm pile tolerance in the arm)
+        ntop = math.ceil((B * 1000 - 150) / 200) + 1; At = ntop * 113.1; dt = D * 1000 - 50 - 16 - 6
+        at = At * FYR / (0.85 * FC * B * 1000); phiMt = 0.9 * At * FYR * (dt - at / 2) / 1e6; Mc = cant['Pu'] * cant['arm']
+        checks.append(['ยื่นนอกแนวเข็ม (B/5 เสา CM_C5) เหล็กบน', round(Mc / phiMt, 3), f"Mu {Mc:.1f} / φMn {phiMt:.1f} kNm ({ntop}-DB12 บน)"])
+        out['cant'] = dict(Mu=round(Mc, 1), phiMn=round(phiMt, 1), ur=round(Mc / phiMt, 3), ntop=ntop,
+                           note=f"F3 ที่ B/5: เสา CM_C5 แบกที่ x {cant['x']:.2f} นอกแนวเข็ม x {cant['xp']:.2f} → โมเมนต์ยื่น Mu {Mc:.1f} kNm (Pu {cant['Pu']:.0f} kN x {cant['arm']:.3f} ม. รวมเข็มคลาด 75 มม.) / กำลังเหล็กบน {ntop}-DB12 {phiMt:.1f} kNm UR {Mc / phiMt:.2f}: เหล็กบนทางยาวต่อเนื่องเต็มฐาน งอฉากลง 12db ที่ปลายตะวันตก")
+    out['ur'] = max(c[1] for c in checks)
+    return out
 
 GB1_F4 = [((8.56, 88.45), (8.56, 97.45)), ((10.66, 88.45), (10.66, 104.05)), ((8.56, 91.67), (16.86, 91.67)), ((8.56, 94.85), (16.86, 94.85)), ((10.66, 101.95), (16.86, 101.95))]
 GB1_DK = [((x, 67.75), (x, 74.65)) for x in (0.05, 6.08, 12.10)]          # y ties of the 2-pile deck-post caps BPP-026/027/028 (y 74.05) to GB2 grid 1 and GB1 grid 2
@@ -322,7 +357,7 @@ def foundations(P, f4res):
             if t['mark'] and n == 1: Pu = max(Pu, f4res['col_service_kN'] * 1.45)
             pm = (Pu / 1.45 + GAMMA_C * L * B * D) / n; pmin = 0.0
             colh = colb = 200
-        cd = cap_design(n, L, B, D, arm, pm * 1.5, colb, colh)
+        cd = cap_design(n, L, B, D, arm, pm * 1.5, colb, colh, cant=f4res.get('c5_cant') if (n == 2 and any(f['base'] == 'BPP-002' for f in fs)) else None)
         out['types'].append(dict(mark=t['mark'], piles=n, cap=[L, B, D], count=len(fs), pile_max=round(pm, 1), pile_min=round(pmin, 1),
                                  ur_pile=round(max(pm / QA, -pmin / QT), 3), design=cd))
     # pads on soil (no pile): size by bearing and uplift (pad + 3 m of grade beam >= 1.5 x uplift)
@@ -340,19 +375,33 @@ def foundations(P, f4res):
             upl = (W + GAMMA_C * 0.25 * 0.5 * 3.0) / (1.5 * Tu) if Tu > 0 else 9
             if q <= QA_SOIL and upl >= 1.0: break
         key = (s, Dp); pads.setdefault(key, []).append(dict(base=c['id'], note=c['note'], N=round(Ns, 1), q=round(q, 1), ur=round(q / QA_SOIL, 3)))
-    # CF1: combined pad 1.40 x 0.80 x 0.70 (uplift of brace VB019) under BPP-009 (x -1.40) + BPP-017 (x -2.10) on grid 1, centre x -1.70
+    # CF1: combined pad under BPP-009 (x -1.40) + BPP-017 (x -2.10) on grid 1, centre x -1.70; B widened so the merged pedestal VB019-PED (y to 68.25) sits fully on it
     cc = [c for c in P['conn']['connections'] if c['id'] in ('BPP-009', 'BPP-017')]
-    L1, B1, D1 = 1.40, 0.80, 0.70; W1 = GAMMA_C * L1 * B1 * D1
+    c9 = [c for c in cc if c['id'] == 'BPP-009'][0]; gu = [c for c in P['conn']['connections'] if c['id'] == 'GU-017'][0]
+    # merged pedestal VB019-PED: wind post BPP-009 encasement (plate + 100 mm, to +0.85) and the brace VB019 bottom (GU-017 at (-1.30, 68.05, +1.20)) upstand 0.40 x 0.40 to +1.15
+    d9 = [float(v) for v in c9['spec']['plate'].split('PL')[1].split('x')[1:3]]
+    px9 = max(400, math.ceil((d9[0] + 200) / 100) * 100) / 1000; py9 = max(400, math.ceil((d9[1] + 200) / 100) * 100) / 1000
+    ub = 0.40; gx_, gy_ = gu['at'][0], gu['at'][1]
+    X0, X1 = min(c9['at'][0] - px9 / 2, gx_ - ub / 2), max(c9['at'][0] + px9 / 2, gx_ + ub / 2)
+    Y0, Y1 = min(c9['at'][1] - py9 / 2, gy_ - ub / 2), max(c9['at'][1] + py9 / 2, gy_ + ub / 2)
+    pxm, pym = round(X1 - X0, 2), round(Y1 - Y0, 2)
+    L1, D1 = 1.40, 0.70; B1 = round(2 * max(Y1 - P['gy']['1'], P['gy']['1'] - Y0) + 0.20, 2)     # 100 mm of pad beyond the pedestal face, symmetric about grid 1
+    W1 = GAMMA_C * L1 * B1 * D1; Wp = GAMMA_C * (pxm * pym * (0.85 + 0.25) + ub * ub * (1.15 - 0.85))
     Ns1 = sum(c['forces']['Pu_max'] for c in cc) / 1.45; Nu1 = sum(c['forces']['Pu_max'] for c in cc)
     Tu1 = max(-c['forces'].get('Pu_min', 0) for c in cc)
-    # deck brace VB019 (x -1.30) bottom gusset GU-017 at (-1.30, 68.05, +1.20) lies over CF1 (x -2.40..-1.00, y 67.35..68.15): own RC stub pedestal 0.40 x 0.40 off CF1 to +1.15, NOT on wind post WP_G1
-    gu = [c for c in P['conn']['connections'] if c['id'] == 'GU-017'][0]; Nb = float(gu['checks'][0][2].split('Nu ')[1].split(' ')[0])
+    Nb = float(gu['checks'][0][2].split('Nu ')[1].split(' ')[0])
     Tb, Hb = Nb * 4.585 / 7.393, Nb * 5.80 / 7.393
     Tu1 = Tu1 + Tb
-    Mp_ = Hb * (1.15 + 0.25); dp = 400 - 40 - 9 - 8; Asp = 2 * 201; phiMp_ = 0.9 * Asp * FYR * (dp - Asp * FYR / (0.85 * FC * 400) / 2) / 1e6
-    out['brace_ped'] = dict(id='VB019-PED', at=[-1.30, 68.05], top=1.15, size=[0.40, 0.40], bars='8-DB16 ปลอก RB9@0.10', T=round(Tb, 1), H=round(Hb, 1), Mu=round(Mp_, 1), phiMn=round(phiMp_, 1),
-                            ur=round(Mp_ / phiMp_, 3), note=f'แรงค้ำยัน Nu {Nb:.0f} kN (GU-017): ถอน {Tb:.1f} kN แนวราบ {Hb:.1f} kN ที่ +1.20 / ตอม่อ ค.ส.ล. 0.40 x 0.40 จากหลัง CF1 -0.25 ถึง +1.15 แผ่นฐานเสียบ PL12 4-M16 / Mu {Mp_:.1f} / {phiMp_:.1f} kNm / แรงราบเข้า CF1 → GB2 กริด 1')
-    q1 = (Ns1 + W1) / (L1 * B1); upl1 = (0.9 * (W1 + GAMMA_C * 0.25 * 0.5 * 3.0)) / Tu1 if Tu1 > 0 else 9
+    Mp_ = Hb * (gu['at'][2] - 0.85); dp = 400 - 40 - 9 - 8; Asp = 3 * 201; phiMp_ = 0.9 * Asp * FYR * (dp - Asp * FYR / (0.85 * FC * 400) / 2) / 1e6      # upstand at +0.85, 3-DB16 per face
+    As_m = 0.01 * pxm * pym * 1e6; nbm = max(4, math.ceil(As_m / 201) // 2 * 2)
+    Mb_ = Hb * (gu['at'][2] + 0.25); db_ = pym * 1000 - 40 - 9 - 8; Asb = 4 * 201; phiMb_ = 0.9 * Asb * FYR * (db_ - Asb * FYR / (0.85 * FC * pxm * 1000) / 2) / 1e6   # body at -0.25, 4-DB16 per face (brace force along y)
+    phiTb = 0.9 * 8 * 201 * FYR / 1000
+    out['brace_ped'] = dict(id='VB019-PED', at=[round((X0 + X1) / 2, 3), round((Y0 + Y1) / 2, 3)], box=[round(X0, 3), round(Y0, 3), round(X1, 3), round(Y1, 3)], size=[pxm, pym], top=0.85,
+                            up=dict(at=[gx_, gy_], size=[ub, ub], top=1.15, bars='8-DB16 ปลอก RB9@0.10 ฝังลงตอม่อล่าง 40d', plate='PL12 4-M16'),
+                            bars=f'{nbm}-DB16 ปลอก RB9@0.10', bases=['BPP-009', 'VB019'], T=round(Tb, 1), H=round(Hb, 1), Mu=round(Mp_, 1), phiMn=round(phiMp_, 1), Mu_body=round(Mb_, 1), phiMn_body=round(phiMb_, 1),
+                            ur=round(max(Mp_ / phiMp_, Mb_ / phiMb_, Tb / phiTb), 3),
+                            note=f'แรงค้ำยัน Nu {Nb:.0f} kN (GU-017): ถอน {Tb:.1f} kN แนวราบ {Hb:.1f} kN ที่ +{gu["at"][2]:.2f} / ตอม่อรวม {pxm:.2f} x {pym:.2f} ม. (BPP-009 + VB019) จากหลัง CF1 -0.25 ถึง +0.85 + ตอม่อยื่น {ub:.2f} x {ub:.2f} ที่ ({gx_:.2f}, {gy_:.2f}) ถึง +1.15 แผ่นฐานเสียบ PL12 4-M16 / ส่วนยื่น Mu {Mp_:.1f} / {phiMp_:.1f} kNm / ตอม่อล่าง Mu {Mb_:.1f} / {phiMb_:.1f} kNm / แรงราบเข้า CF1 → GB2 กริด 1')
+    q1 = (Ns1 + W1 + Wp) / (L1 * B1); upl1 = (0.9 * (W1 + Wp + GAMMA_C * 0.25 * 0.5 * 3.0)) / Tu1 if Tu1 > 0 else 9
     Mu1 = max(c['forces']['Pu_max'] for c in cc) * 0.35        # worst post load at 0.35 m from the centre, cantilever to the face (conservative)
     As1 = (B1 / 0.15 + 1) * 113.1; d1 = D1 * 1000 - 75 - 12; a_ = As1 * FYR / (0.85 * FC * B1 * 1000); phiM1 = 0.9 * As1 * FYR * (d1 - a_ / 2) / 1e6
     out['cf1'] = dict(mark='CF1', size=[L1, B1, D1], bases=['BPP-009 x -1.40', 'BPP-017 x -2.10'], N_service=round(Ns1, 1), q=round(q1, 1), ur_bearing=round(q1 / QA_SOIL, 3),
@@ -369,6 +418,7 @@ def foundations(P, f4res):
         except Exception: pLx, pBx = 200.0, 200.0
         a = max(400, math.ceil((pLx + 200) / 100) * 100); b = max(400, math.ceil((pBx + 200) / 100) * 100)
         z = f.get('z', -0.2)
+        if f['base'] in ('BPP-002', 'BPP-009'): continue          # combined pedestals PED-B5 / VB019-PED below
         k = (a, b)
         peds.setdefault(k, []).append(f['base'])
         f['ped'] = [a, b]
@@ -376,6 +426,17 @@ def foundations(P, f4res):
         As = 0.01 * k[0] * k[1]; nb = max(4, math.ceil(As / 201) // 2 * 2)
         out['pedestals'].append(dict(size=list(k), count=len(v), bars=f'{nb}-DB16 ปลอก RB9@0.15', bases=v,
                                      note='ตอม่อหุ้มแผ่นฐาน 100 มม. ทุกด้าน + หุ้มเสาเหล็กถึงใต้พื้น (กันสนิมในดิน), As 1 %'))
+    # PED-B5: one pedestal for the B/5 column (BPP-002, PL x 16.35-17.05) and the F4 post CM_C5 (BPP-C5, PL200 at x 16.22) on the same F3 cap, -0.25 to +0.85
+    f2 = [f for f in P['footings'] if f['base'] == 'BPP-002'][0]; d2 = [float(v) for v in f2['plate'].split('PL')[1].split('x')[1:3]]
+    capx0 = f2['x'] - CAPS[2][0] / 2
+    X0 = max(capx0, math.floor((f4res['c5_cant']['x'] - 0.10 - 0.10) * 20) / 20); X1 = f2['x'] + max(400, math.ceil((d2[0] + 200) / 100) * 100) / 2000
+    Yh = max(400, math.ceil((d2[1] + 200) / 100) * 100) / 2000
+    a_, b_ = round((X1 - X0) * 1000), round(2 * Yh * 1000); nb = max(4, math.ceil(0.01 * a_ * b_ / 201) // 2 * 2)
+    out['ped_b5'] = dict(id='PED-B5', x5=f4res['c5_cant']['x'], cant=[t['design']['cant'] for t in out['types'] if t['design'].get('cant')][0], box=[round(X0, 3), round(f2['y'] - Yh, 3), round(X1, 3), round(f2['y'] + Yh, 3)], size=[a_, b_], top=0.85, bars=f'{nb}-DB16 ปลอก RB9@0.15', bases=['BPP-002', 'BPP-C5'],
+                         note=f'ตอม่อรวมเสา B/5 (BPP-002) + เสา CM_C5 (BPP-C5) บนฐาน F3 เดียวกัน x {X0:.2f}-{X1:.2f} ผิวตะวันตกตรงขอบฐาน F3 / แผ่นฐานทั้งสอง -0.20 หุ้มถึง +0.85')
+    out['pedestals'].append(dict(id='PED-B5', size=[a_, b_], count=1, bars=f'{nb}-DB16 ปลอก RB9@0.15', bases=['BPP-002', 'BPP-C5'], note=out['ped_b5']['note']))
+    bpd = out['brace_ped']
+    out['pedestals'].append(dict(id='VB019-PED', size=[round(bpd['size'][0] * 1000), round(bpd['size'][1] * 1000)], count=1, bars=bpd['bars'], bases=['BPP-009', 'VB019'], note=bpd['note'], up=bpd['up']))
     # grade beams: GB1 0.25x0.50 ties / slab edge (span 6.9 on caps), GB2 perimeter retaining the fill 0.80 m
     for gid, b_, h_, span, wD, wL, lat in (('GB1', 0.25, 0.50, 6.9, 3.6 + 0.5 * 4.6, 0.5 * 5.0, 0.0), ('GB2', 0.25, 0.80, 6.9, 1.5 + 0.5 * 4.6, 0.5 * 5.0, 0.33 * 18 * 0.8 ** 2 / 2)):
         sw = GAMMA_C * b_ * h_
@@ -433,7 +494,7 @@ def run():
                          ur=max(x[1] for x in c['checks'])) for c in P['conn']['connections'] if c['type'] in ('BPF', 'BPP')]
     c5 = [i for i in f['items'] if i['id'] == 'CM_C5'][0]; c39m = [c for c in P['conn']['connections'] if c['id'] == 'BPP-039'][0]
     pl39 = {x[0]: x[1] for x in c39m['checks']}['plate']
-    out['bases'].append(dict(id='BPP-C5', at=[16.22, 97.45, -0.2], note='base F4 post CM_C5 (SHS100x100x6) on the B/5 F3 cap beside BPP-002', plate='PL16x200x200', anchors='4-M20 SS400, embed 300 mm',
+    out['bases'].append(dict(id='BPP-C5', at=[16.22, 97.45, -0.2], note='base F4 post CM_C5 (SHS100x100x6) on the B/5 F3 cap beside BPP-002, inside the combined pedestal PED-B5', plate='PL16x200x200', anchors='4-M20 SS400, embed 300 mm',
                              ur=round(pl39 * c5['Nu'] / c39m['forces']['Pu_max'], 3)))
     # BPP-039 (C039) carries the F4 extension too: Pu 214 -> f4_col_Nu_max. Plate bending ~ P/t^2, bearing ~ P -> PL20x200x200
     for b in out['bases']:
