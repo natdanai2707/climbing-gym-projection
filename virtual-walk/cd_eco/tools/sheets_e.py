@@ -365,7 +365,7 @@ def e301(P):
         q = V.P(tuple(f['at'])); sym(s, q, 'DB'); place(s, q, f['db'], 2.0, placed, [(0, 4.2), (7, 4.2), (-7, 4.2), (0, 7.5), (0, -3.6), (8, 0), (-8, 0)], bold=True, kind='tag'); s.tag('db', f['db'])
     m = E['mdb']; q = V.P(tuple(m['at'])); sym(s, q, 'DB'); place(s, q, 'MDB', 2.0, placed, [(0, -3.6), (0, 3.6), (-7, 0), (7, 0)], bold=True, kind='tag')
     # R11-E02: main feeder routes MDB -> DB as computed (calc_e 3D routes, clash-checked): R05 -> R01 / R02 lanes y 87.48-88.18 +3.25, F2 along
-    # wall B +3.25, F3 / F4 up to +5.80 at grid 4 and north on the wall-B side of the mezz; none in a toilet ceiling void
+    # wall B +3.25, F3 / F4 (R11-A17) up to +6.40 at x 13.90 / 13.80 over the mezz (headroom >= 2.10), back to wall B +5.80 past the mezz; none in a toilet ceiling void
     FD = {f['db']: f for f in E['feeders']}
     FROUTE = ('DB-G', 'DB-ACG', 'DB-E', 'DB-ACE'); ftxt = []
     for i, db in enumerate(FROUTE):
@@ -438,8 +438,10 @@ def e301(P):
     s.text(x0, y0 - 5, f"ขยาย 1: สายลอดรางระบายน้ำหลังอาคาร (x {us['x'][0]:.2f}-{us['x'][1]:.2f})", 2.0, bold=True, kind='note')
     s.para(x0, y0 - 9, f"IMC Ø 1\" 1 ท่อ/วงจร {us['n']} ท่อ ยาว {us['L']:.2f} ม. หลังท่อ {us['crown']:+.2f} ใต้พื้นราง ≥ 0.15 ทรายหุ้ม 0.10 บุชชิ่ง + อุดกันน้ำ / ห้ามวางบนฐานราก: y ตามตาราง 2 ห่างขอบฐานราก ≥ {us['cap_clr']:.2f} (ต่ำสุด {us['clr_min']:.2f})", 108, 2.0, kind='note')
     efd = next(f_ for f_ in E['ef'] if f_.get('duct')); efw = [f_ for f_ in E['ef'] if f_['mount'] == 'wall']; ie = al_['in_exc']; h_ = ac_['h']; st_ = al_['strut']
+    _fr = {f_['db']: f_['route3'] for f_ in E['feeders'] if f_.get('route3')}                 # R11-A17: F3 / F4 riser x, run over the mezz, jog to wall B
+    f3r, f4r = _fr['DB-E'][6], _fr['DB-ACE'][6]; f3j, f4j = _fr['DB-E'][7], _fr['DB-ACE'][7]; f3z = _fr['DB-E'][9][2]
     notes(s, 226, 96, ['หมายเหตุ', '1. จุดแอร์: isolator 3 เฟส IP65 ข้างคอยล์ร้อน (E-103) / 2. จุดดำ = จุดต่อโหลดอื่น',
-        f"3. สายป้อน F1-F4 (เส้นยาว-จุด) NYY ใน EMT ไม่ผ่านฝ้าห้องน้ำ: ออก R05 +3.25 → R01 / R02 y 87.48-88.18 +4.10 / F2 เลียบผนัง B x 16.30 / F3 F4 ขึ้น +5.80 ที่ x 16.20 / 16.10 เลียบผนัง B ด้านชั้นลอย / ตรวจชน 3 มิติ ว่างต่ำสุด {E['clash']['worst']['member']:.2f} ม. (E-101)",
+        f"3. สายป้อน F1-F4 (เส้นยาว-จุด) NYY ใน EMT ไม่ผ่านฝ้าห้องน้ำ: ออก R05 +3.25 → R01 / R02 y 87.48-88.18 +4.10 / F2 เลียบผนัง B x 16.30 / F3 F4 x {f3r[0]:.2f} / {f4r[0]:.2f} +{f3r[2]:.2f} เหนือชั้นลอย (ใต้ท่อ {E['clash']['head']['mezz']['min']:.2f} ม. ≥ {E['clash']['head']['rule']:.2f}) → ผนัง B +{f3z:.2f} / ตรวจชน 3 มิติ ว่าง ≥ {E['clash']['worst']['member']:.2f} ม. (E-101)",
         f"4. ลอดรางหลัง: ปลอก IMC 1\" {us['n']} ท่อ (ขยาย 1 ตาราง 2) / สายภายนอก NYY + G ใน IMC 1\" (E-102)",
         f"5. EF {len(E['ef'])} ตัว (L20) 10 ACH ลบ.ม./ชม.: " + ' / '.join(f"{f_['room']} {f_['q']:.0f}" for f_ in E['ef']) + f" / R09-R11 ผนัง B +{efw[0]['z']:.2f} / R07 ติดฝ้า + ท่อลม Ø 100 {efd['duct']['L']:.1f} ม. +{efd['duct']['z'][0]:.2f} ({efd['duct']['dp']:.0f} Pa SN-101) / time switch DB-L / CF 6 ตัว",
         f"6. เรียกฉุกเฉิน R07 สูงจากพื้น: ปุ่มกดข้างโถ {h_['button']:.2f} / ปลายสายดึง {h_['pull']:.2f} / ปุ่มยกเลิก {h_['reset']:.2f} ม. / ไฟ+เสียงเหนือ D05 + เคาน์เตอร์ / 24 V จาก {code(ckt_of(P, ac_['ckt']))} สาย 2C 1.0 EMT 1/2\" {ac_['L']:.0f} ม.",

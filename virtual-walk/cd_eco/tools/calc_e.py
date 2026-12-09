@@ -138,12 +138,17 @@ OD_EMT = {'1/2': 17.9, '3/4': 23.4, '1': 29.5, '1 1/4': 38.4, '1 1/2': 44.2, '2'
 OD_IMC = {'1/2': 20.7, '3/4': 26.1, '1': 32.8, '1 1/4': 41.6, '1 1/2': 47.8, '2': 60.0, '2 1/2': 72.6, '3': 88.3}
 TOILETS = ('R06', 'R07', 'R09', 'R10', 'R11')
 
+HEAD = 2.10                 # R11-A17: min clear height under a conduit above any walkable floor along the route
+
 def clash3d(P, SNc, routes, step=0.05, gap=0.01):
     """R11-E02 / E03: 3D check of the conduit routes (feeders, outdoor circuits, AP-1). Each route is sampled every 0.05 m and must keep >= 0.01
     clear of: every layout member (oriented box h x b about its axis; CM_ beams: axis = top of steel; MF haunch plates: solid web up to the rafter),
     the SN ceiling services (water / vent / duct tubes), the EF wall openings (0.30 x 0.30, x 16.75-17.15), the VTR (x 17.11 y 93.60 +3.40-8.70),
     the R07 duct exit, high-bay / pendant lights (0.6 x 0.6 x 0.4 box), and every other route (except within 0.40 of a shared end point at a board).
-    No route may run below +4.00 inside a toilet room (R06 R07 R09-R11 ceiling voids are for the SN services). Returns the summary dict."""
+    No route may run below +4.00 inside a toilet room (R06 R07 R09-R11 ceiling voids are for the SN services).
+    R11-A17 headroom rule: every horizontal run (vertical risers / drops on walls and at boards exempt, and the 0.40 at each end) over a walkable
+    floor (room polygons, GF +1.00 / mezz +4.20 / deck +6.30: the highest floor below the point) keeps its underside >= HEAD (2.10) above it.
+    Returns the summary dict."""
     L = P['layout']; S = L['sections']; boxes = []
     for m in L['members']:
         sec = S.get(m['sec']) or {}; g = m.get('grp', '') or ''
@@ -177,13 +182,25 @@ def clash3d(P, SNc, routes, step=0.05, gap=0.01):
         if l_.get('z'): aabb.append((l_['type'], l_['at'][0] - 0.30, l_['at'][1] - 0.30, l_['z'] - 0.40, l_['at'][0] + 0.30, l_['at'][1] + 0.30, l_['z'] + 0.05))
     A = np.array([a_[1:] for a_ in aabb]) if aabb else np.zeros((0, 6))
     toil = [(r['id'], Polygon(r['poly'])) for r in P['rooms'] if r['id'] in TOILETS]
-    samp = {}
+    samp = {}; flr = [(r['id'], Polygon(r['poly']), LEVEL_Z[r['level']]) for r in P['rooms'] if r['level'] in LEVEL_Z]
+    head = dict(min=9.0, at=None, room=None, n=0); hfails = []
     for nm, r3, od in routes:
-        pts = []
+        pts = []; hz = []
         for a_, b_ in zip(r3[:-1], r3[1:]):
             a_, b_ = np.array(a_, float), np.array(b_, float); n = max(1, int(np.ceil(np.linalg.norm(b_ - a_) / step)))
-            pts += [a_ + (b_ - a_) * t for t in np.linspace(0, 1, n + 1)]
-        samp[nm] = (np.array(pts), od / 2, np.array(r3[0], float), np.array(r3[-1], float))
+            seg = [a_ + (b_ - a_) * t for t in np.linspace(0, 1, n + 1)]; pts += seg
+            if math.hypot(b_[0] - a_[0], b_[1] - a_[1]) > 1e-6: hz += seg            # horizontal / sloping run (risers exempt)
+        e0_, e1_ = np.array(r3[0], float), np.array(r3[-1], float)
+        for p_ in hz:
+            if min(np.linalg.norm(p_ - e0_), np.linalg.norm(p_ - e1_)) < 0.40: continue
+            fz = [(z_, rid) for rid, pg, z_ in flr if z_ <= p_[2] and pg.contains(Point(p_[0], p_[1]))]
+            if not fz: continue
+            z_, rid = max(fz); h_ = float(p_[2]) - od / 2 - z_; head['n'] += 1
+            if h_ < head['min']: head.update(min=round(h_, 3), at=[round(x, 2) for x in p_], room=rid, route=nm)
+            if rid == 'R21' and h_ < head.setdefault('mezz', dict(min=9.0))['min']: head['mezz'] = dict(min=round(h_, 3), at=[round(x, 2) for x in p_], route=nm)
+            if h_ < HEAD - 1e-6: hfails.append((nm, 'headroom', rid, round(h_, 3), [round(x, 2) for x in p_]))
+        samp[nm] = (np.array(pts), od / 2, e0_, e1_)
+    assert not hfails, hfails[:6]
     worst = dict(member=9.0, other=9.0, route=9.0); fails = []; nm_worst = {}
     for nm, (pts, r, e0, e1) in samp.items():
         D = pts[:, None, :] - O[None, :, :]
@@ -221,7 +238,7 @@ def clash3d(P, SNc, routes, step=0.05, gap=0.01):
             if mn < gap: k = np.unravel_index(np.argmin(d), d.shape); fails.append((a, b, 'route', round(mn, 3), [round(x, 2) for x in pa[k[0]]]))
     assert not fails, fails
     return dict(n_routes=len(samp), n_pairs=npair, n_members=len(boxes), n_other=len(aabb), step=step, gap=gap,
-                worst={k_: round(v_, 3) for k_, v_ in worst.items()}, per_route=nm_worst, toilet_rule='ไม่มีท่อสายป้อน / สายภายนอก / AP-1 ต่ำกว่า +4.00 ในห้อง ' + ' '.join(TOILETS))
+                worst={k_: round(v_, 3) for k_, v_ in worst.items()}, per_route=nm_worst, head=dict(head, rule=HEAD), toilet_rule='ไม่มีท่อสายป้อน / สายภายนอก / AP-1 ต่ำกว่า +4.00 ในห้อง ' + ' '.join(TOILETS))
 
 def plan2(r3):
     out = []
@@ -558,13 +575,14 @@ def run():
     yB = 90.45; xB = P['gx']['B']; ud_x = SNc['storm']['ud_x'] if SNc else 17.50
     pu_ = SNc['pump']['at'] if SNc else [20.4, 89.65]
     # R11-E02 / E03: no MDB / DB-L run passes a toilet ceiling. Indoor bundle: from R05 south through the grid-4 wall into R01 / R02 at +3.00
-    # (outdoor circuits) / +3.25 (feeders) / +3.45 (AP-1), east along y 87.5-88.3 (R01 face of the core, then inside store R02 under its ceiling
+    # (outdoor circuits; +3.15 R11-A17) / +3.25 (feeders) / +3.45 (AP-1), east along y 87.5-88.3 (R01 face of the core, then inside store R02 under its ceiling
     # +3.60), out through wall B between the girts +2.20 / +3.70; outside on a strut on the cladding at x XO, one conduit per level +2.30 / +2.40 /
     # +2.50 / +2.60 (below the EF openings +2.80-3.10, the R07 duct / VTR exits +3.40-3.51), each dropping to -0.50 at its own y beyond the
     # grid-6 cap (y >= 104.85) into the U-drain sleeves; the pump circuit drops at y 90.45. Routes are 3D (x, y, z); plan = projection.
-    # levels absolute (FFL +1.00): boards top +2.90; R05 wall crossing (below CM_K1 soffit +3.46) outdoor +3.00 / feeders +3.25; in R01 / R02 the
+    # levels absolute (FFL +1.00): boards top +2.90; R05 wall crossing (below CM_K1 soffit +3.46) outdoor +3.15 / feeders +3.25; in R01 / R02 the
     # lanes rise above the R02 ceiling (+3.60): outdoor +3.85 / feeders +4.10 / AP-1 +4.35, and leave wall B between the girts +3.70 / +5.20
-    XO, ZB, ZO, ZA = round(P['grid']['envelope']['x1'] + 0.09, 2), -0.50, 3.00, 4.35      # strut line x 17.10 (cladding face 17.01 + strut)
+    XO, ZB, ZO, ZA = round(P['grid']['envelope']['x1'] + 0.09, 2), -0.50, 3.15, 4.35      # strut line x 17.10 (cladding face 17.01 + strut)
+    # R11-A17 headroom rule: outdoor lanes R05 -> R01 at +3.15 (was +3.00: underside 1.98 above FFL in R05 / R01 < 2.10)
     ZOL = 3.85
     LN = dict(EFP=87.98, AL=87.88, BLW=87.78, PUMP=87.68)                       # lane y in R01 / R02 (north -> south); AP-1 joins its lane at x 16.45
     JX = dict(PUMP=8.00, BLW=8.10, EFP=8.20)                                    # jogs from DB-L (8.10, 89.60): southern lanes start furthest west (no crossings)
@@ -645,10 +663,15 @@ def run():
     # through the grid-4 wall into R01 / R02 on their own lanes (west jog -> south lane, no crossings), then
     #   F1 DB-G  : east on y 87.48 to x 12.70, south to the DB (R01 face of R02);
     #   F2 DB-ACG: east on y 87.58 to x 16.30 (inside R02 under its ceiling +3.60), south along wall B through W2-02 above the door head, to y 80.00;
-    #   F3 DB-E / F4 DB-ACE: east on y 88.18 / 88.08 to x 16.20 / 16.10 (R02), up to +FZ in R01 (south of the grid-4 rafter / mezz edge), north on
-    #   the wall-B side of the mezz / R11 / R13 (clear of the column flanges x >= 16.40 and below the rafter haunches), then east and down to the DB.
-    FZ = 5.80                                           # haunch plates at x 16.20: y 97.45 +6.01, 104.05 / 110.65 +6.29; mezz floor +4.20 (1.60 above)
+    #   F3 DB-E / F4 DB-ACE (R11-A17 headroom): east on y 88.18 / 88.08 to x 13.90 / 13.80 (R02), up to +FH in R01 / R02 (south of grid 4),
+    #   north over the mezz R21 at +FH (underside >= +4.20 + 2.10) on x 13.90 / 13.80: west of the grid-5 haunch (plate x 14.20-16.40, +5.94 at
+    #   the column, +6.01 at x 16.20) and under the grid-4 / grid-5 rafters (soffit +6.81 / +6.72 at x 13.8); past the mezz edge y 101.95 east
+    #   on y 102.40 / 102.50 over R11 to x 16.20 / 16.10, down to +FZ and north on the wall-B side of R11 / R13 (clear of the column flanges
+    #   x >= 16.40 and below the rafter haunches y 104.05 / 110.65 +6.29), then east and down to the DB.
+    FZ = 5.80                                           # wall-B run north of the mezz (over R11 / R13 / R12 only: GF +1.00, 4.8 m clear)
+    FH = 6.40                                           # run over the mezz R21 (+4.20): conduit underside >= +6.30 (HEAD 2.10)
     FLANE = {'DB-G': (6.45, 87.48, None), 'DB-ACG': (6.55, 87.58, 16.30), 'DB-ACE': (6.65, 88.08, 16.10), 'DB-E': (6.75, 88.18, 16.20)}
+    FMZ = {'DB-ACE': (13.80, 102.50), 'DB-E': (13.90, 102.40)}      # x of the run over the mezz, y of the jog back to wall B (past R21 y 101.95)
     ZF, ZD, ZL = 3.25, 2.90, 4.10
     def froute(db):
         jx, ly, xr_ = FLANE[db]; at = list(DB_INFO[db]['at']); m0 = (MDB_AT[0], MDB_AT[1], ZD)
@@ -656,7 +679,9 @@ def run():
         r = [m0, (jx, MDB_AT[1], ZD), (jx, MDB_AT[1], ZF), (jx, ly, ZF), (jx, ly, ZL)]
         if db == 'DB-G': r += [(12.70, ly, ZL), (12.70, at[1], ZL), (at[0], at[1], ZL), (at[0], at[1], ZD)]
         elif db == 'DB-ACG': r += [(xr_, ly, ZL), (xr_, at[1], ZL), (at[0], at[1], ZL), (at[0], at[1], ZD)]
-        else: r += [(xr_, ly, ZL), (xr_, ly, FZ), (xr_, at[1], FZ), (at[0], at[1], FZ), (at[0], at[1], ZD)]
+        else:
+            xm_, yj_ = FMZ[db]
+            r += [(xm_, ly, ZL), (xm_, ly, FH), (xm_, yj_, FH), (xr_, yj_, FH), (xr_, yj_, FZ), (xr_, at[1], FZ), (at[0], at[1], FZ), (at[0], at[1], ZD)]
         return r
     for k, v in DB_INFO.items():   # feeder length = drawn 3D route x 1.05 + 2 m tails (DB-L next to the MDB: 3 m)
         if k != 'DB-L': v['route3'] = [list(p_) for p_ in froute(k)]; v['route'] = plan2(v['route3']); v['L'] = round(len3(v['route3']) * 1.05 + 2.0, 0)
