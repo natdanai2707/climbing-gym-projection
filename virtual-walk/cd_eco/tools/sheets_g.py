@@ -110,7 +110,7 @@ def g002(P):
 # ------------------------------------------------------------------ G-003 site plan
 def rect_m(V, b, lay='THIN'): V.pline([(b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])], lay, True)
 
-FENCE = dict(x=23.05, yS=67.58, yN=117.63, xp0=17.95, gap=0.05)   # R11-A10: x 23.05 = septic excavation edge 22.75 + 0.30
+FENCE = dict(x=23.05, yS=67.58, yN=117.63, gap=0.05)   # R11-A10: x 23.05 = septic excavation edge 22.75 + 0.30; end post x from S_calc FN-EP (R12-S4)
 
 def g003(P):
     s = Sheet('G-003', 'ผังบริเวณ', 'G', '1:250')
@@ -141,7 +141,7 @@ def g003(P):
     s.dim(V.P((14.0, y0 - ws)), V.P((14.0, y0)), 6.0, value=round(ws, 2), chain='g3side', h=2.0)
     s.dim(V.P((14.0, y1)), V.P((14.0, y1 + ws)), 6.0, value=round(ws, 2), chain='g3side2', h=2.0)
     s.dim(V.P((x1, 70.0)), V.P((x1 + wr, 70.0)), -6.0, value=round(wr, 2), chain='g3rear', h=2.0)
-    place(s, V.P((21.0, 80.0)), 'ลานบริการหลังอาคาร: แอร์ ถังน้ำ ปั๊ม ถังบำบัด ถึง x 23.05 (SN-101 SN-102 E-301)', 2.0, pl, [(0, 0), (0, 4), (0, -4)], kind='note')
+    place(s, V.P((21.0, 80.0)), f"ลานบริการหลัง หินคลุกบดอัด x {x1 + wr:.2f}-{FENCE['x']:.2f}: แอร์ ถังน้ำ ปั๊ม ถังบำบัด (SN-101 SN-102 E-301)", 2.0, pl, [(0, 0), (0, 4), (0, -4)], kind='note')
     # street + utilities
     xs = -13.2
     V.line((xs, y0 - 3.0), (xs, y1 + 3.0), 'HIDDEN')
@@ -156,8 +156,8 @@ def g003(P):
     s.text(q[0] + 2.6, q[1] - 2.2, f'BM ±0.00 หลังคันหินถนน x {bm[0]:.2f} (นอกแนวเขตทาง x {xs:.2f}) y {bm[1]:.2f} (แนวกริด 3)', 2.0, ha='l', va='t', mask=True, kind='note')
     # rear service yard fence + 3.00 m double gate for the septic truck (note 6, R9-A10)
     # fence line (R10-A03/A04): x 23.05 (R11-A10, set after the septic excavation is backfilled), sides on the building side-face lines y 67.58 / 117.63
-    # (side U-drains y 66.70 / 118.38 stay outside), first post x 17.95 (0.30 clear of the rear U-drain x 17.35-17.65), panel spans the drain to a wall end-post at the corner
-    xf = FENCE['x']; yS, yN = FENCE['yS'], FENCE['yN']; g0, g1 = 19.4, 22.4; sep = P['SN']['septic']['at']; xp0 = FENCE['xp0']
+    # (side U-drains y 66.70 / 118.38 stay outside), end post x from S_calc FN-EP (footing 0.30 clear of the U-drain outer face, R12-S4), panel spans the drain to a wall end-post at the corner
+    xf = FENCE['x']; yS, yN = FENCE['yS'], FENCE['yN']; g0, g1 = 19.4, 22.4; sep = P['SN']['septic']['at']; EP = fn_item('FN-EP'); TP = fn_item('FN-P'); xp0 = EP['x']
     xg = x1 + FENCE['gap']                                                # R11-A10: panel stops 50 mm short of the cladding, no wall post
     for a, b in (((xg, yS), (xf, yS)), ((xf, yS), (xf, yN)), ((xf, yN), (g1, yN)), ((g0, yN), (xg, yN))):
         V.line(a, b, 'MED')
@@ -165,7 +165,7 @@ def g003(P):
         for i in range(1, n + 1):
             pm = (a[0] + (b[0] - a[0]) * i / (n + 1), a[1] + (b[1] - a[1]) * i / (n + 1)); qm = V.P(pm)
             s.line((qm[0] - 0.7, qm[1] - 0.7), (qm[0] + 0.7, qm[1] + 0.7), 'THIN'); s.line((qm[0] - 0.7, qm[1] + 0.7), (qm[0] + 0.7, qm[1] - 0.7), 'THIN')
-    for yy_ in (yS, yN):                                                  # free-standing end post x 17.95 (FN-EP), nothing fixed to the wall
+    for yy_ in (yS, yN):                                                  # free-standing end post (FN-EP), nothing fixed to the wall
         for xx_ in (xp0,):
             q = V.P((xx_, yy_)); s.rect(q[0] - 0.5, q[1] - 0.5, 1.0, 1.0, 'MED', fillc='#000')
     s.dim(V.P((xg, yS)), V.P((xp0, yS)), -19.0, value=round(xp0 - xg, 2), chain='g3fx', h=2.0)
@@ -185,39 +185,42 @@ def g003(P):
     s.ref('SN-102')
     s.view_title(26, 104, 'ผังบริเวณ', '1:250', num='1'); s.north(330, 98, ang=-90); s.scale_bar(26, 92, 250)
     sb = S['setbacks_min']
-    FNUR = fn_ep_ur()
     notes(s, 120, 104, ['หมายเหตุ', f"1. {S['boundary_note']}",
         f"2. ระยะร่นต่ำสุดที่ต้องตรวจ: ด้านถนน {sb['front_road_m']:.1f} ม. วัดถึงส่วนที่ยื่นออกมากที่สุด = ขอบทางลาด RP1 x {xo:.2f} (บันได ST1 ST2 / ราว GR1-W / กระบะ PL1 x -5.59 ผนังอาคาร x -4.99) แนวเขตทาง x {xs:.2f} เป็นค่าที่ต้องตรวจในสนาม / ด้านข้าง {sb['side_m']:.1f} ม. / ด้านหลัง {sb['rear_m']:.1f} ม. (ผู้ควบคุมงานยืนยันกับโฉนดก่อนวางผัง)",
         '3. ทิศเหนือตามแกนโมเดล ยังไม่ยืนยันกับผังรังวัด ผู้ควบคุมงานตรวจกับโฉนดก่อนวางผัง / ที่จอดรถตามกฎกระทรวงฉบับที่ 7 ตรวจกับผังที่ยื่นขออนุญาต',
-        '4. ทางลาด ทางเดิน บันไดหน้า ดู A-502 (บันไดวน A-501) / แถบทึบที่ขอบคอร์ตและปลายทางเดินหน้า = ราวกันตก GR1-W สูง 1.10 ม. (ต่างระดับ 0.80 ม.) / ระบายน้ำรอบอาคาร SN-103 / ฐานรากใต้ลาน S-101', '5. เขตที่ดินด้านหลังต้องอยู่ที่ x ≥ 23.05 + ระยะร่นด้านหลัง (ลานบริการ F14 F26) ตรวจกับโฉนดก่อนวางผัง', '6. ลานบริการหลัง: พื้น ค.ส.ล. หนา 0.10 ม. wire mesh 4 มม.@0.20 บนทรายบดอัด ระดับ +0.20 ลาด 1:100 ลงรางระบายน้ำหลัง x 17.50 / รั้วตาข่ายเหล็กสูง 1.80 ม. (เส้น + กากบาท) แนว x 23.05 (ห่างขอบขุดถังบำบัด x 22.75 0.30 ม.: ตั้งรั้วหลังถมกลับบดอัดบ่อถังแล้วเท่านั้น / ท่อร้อยสายไฟฟ้าลานหลังเดินในรั้ว x ≤ 22.60) และด้านข้างแนวผนังข้างอาคาร y 67.58 / 117.63 (ราง U ข้างอาคาร y 66.70 / 118.38 อยู่นอกรั้ว) เสาต้นแรก x 17.95 (ห่างขอบรางหลัง x 17.65 0.30 ม.) เสาปลายตั้งอิสระ (FN-EP ฐาน 0.40 x 0.40 ลึก 0.80 ม. UR ' + FNUR + ') แผงรั้วยื่นข้ามรางหลัง 0.89 ม. หยุดห่างผนังอาคาร 50 มม. ไม่ยึดผนัง / เสา SHS50x50x2.3 @ ≤ 2.50 ม. ฐานคอนกรีต 0.30 x 0.30 ลึก 0.60 ม. หลังฐาน +0.15 เสาฝัง 0.50 ม. ห่างขอบราง / ฐานรากอื่น ≥ 0.30 ม. + ประตูบานคู่กว้าง 3.00 ม. (x 19.40-22.40 ที่ y 117.63) รถดูดส้วมจอดหน้าประตู สายดูดถึงฝาถังบำบัด (เส้นศูนย์) / ทางรถด้านทิศเหนือกว้าง ≥ 3.00 ม. ตรวจกับเขตที่ดิน ถ้าไม่พอ ใช้รถสายยาวจอดถนนด้านข้าง [ตรวจยืนยัน] / ทางเดินข้างอาคาร 1.30 ม. ผิวเดียวกัน',
+        '4. ทางลาด ทางเดิน บันไดหน้า ดู A-502 (บันไดวน A-501) / แถบทึบที่ขอบคอร์ตและปลายทางเดินหน้า = ราวกันตก GR1-W สูง 1.10 ม. (ต่างระดับ 0.80 ม.) / ระบายน้ำรอบอาคาร SN-103 / ฐานรากใต้ลาน S-101', '5. เขตที่ดินด้านหลังต้องอยู่ที่ x ≥ 23.05 + ระยะร่นด้านหลัง (ลานบริการ F14 F26) ตรวจกับโฉนดก่อนวางผัง', f"6. ลานบริการหลัง: เฉพาะแถบลานคอนกรีตกว้าง {wr:.2f} ม. (x {x1:.2f}-{x1 + wr:.2f} 87.4 ตร.ม.) เป็นพื้น ค.ส.ล. หนา 0.10 ม. wire mesh 4 มม.@0.20 บนทรายบดอัด ระดับ +0.20 ลาด 1:100 ลงรางระบายน้ำหลัง x 17.50 "
+        f"/ ส่วนที่เหลือถึงรั้ว x {FENCE['x']:.2f} เป็นหินคลุกบดอัดหนา 0.10 ม. ระดับ +0.20 "
+        '/ รั้วตาข่ายเหล็กสูง 1.80 ม. (เส้น + กากบาท) แนว x 23.05 (ห่างขอบขุดถังบำบัด x 22.75 0.30 ม.: ตั้งรั้วหลังถมกลับบดอัดบ่อถังแล้วเท่านั้น / ท่อร้อยสายไฟฟ้าลานหลังเดินในรั้ว x ≤ 22.60) และด้านข้างแนวผนังข้างอาคาร y 67.58 / 117.63 (ราง U ข้างอาคาร y 66.70 / 118.38 อยู่นอกรั้ว) ' f"เสาปลายตั้งอิสระ x {EP['x']:.2f} (FN-EP ฐาน {EP['ftg'][0]:.2f}x{EP['ftg'][1]:.2f}x{EP['ftg'][2]:.2f} ห่างผนังนอกรางหลัง x {EP['ud_out']:.2f} {EP['clr']:.2f} ม. UR {EP['ur']:.2f}) "
+        f"แผงรั้วยื่นข้ามรางหลัง {EP['Lc']:.2f} ม. หยุดห่างผนังอาคาร 50 มม. ไม่ยึดผนัง / เสา SHS50x50x2.3 @ ≤ {TP['spacing']:.2f} ม. ฐาน {TP['ftg'][0]:.2f}x{TP['ftg'][1]:.2f}x{TP['ftg'][2]:.2f} หลังฐาน {TP['ftg_top']:+.2f} (FN-P UR {TP['ur']:.2f} รูป 2) ห่างขอบราง / ฐานรากอื่น ≥ 0.30 ม. " '+ ประตูบานคู่กว้าง 3.00 ม. (x 19.40-22.40 ที่ y 117.63) รถดูดส้วมจอดหน้าประตู สายดูดถึงฝาถังบำบัด (เส้นศูนย์) / ทางรถด้านทิศเหนือกว้าง ≥ 3.00 ม. ตรวจกับเขตที่ดิน ถ้าไม่พอ ใช้รถสายยาวจอดถนนด้านข้าง [ตรวจยืนยัน] / ทางเดินข้างอาคาร 1.30 ม. ผิวเดียวกัน',
         '7. หมุดระดับ BM ±0.00 = หลังคันหินถนนกาญจนวนิช ตรงแนวกริด 3 (สัญลักษณ์วงกลมแบ่ง 4) ผู้รับจ้างตั้งหมุด BM ถาวร (หมุดทองเหลืองฝังแท่งคอนกรีต) และหมุดสำรอง BM2 นอกเขตก่อสร้าง ก่อนวางผัง ป้องกันไม่ให้ถูกรื้อ / ทับตลอดงาน ตรวจสอบระหว่าง BM-BM2 ทุกเดือน / ระดับทั้งหมดในชุดแบบ (ลาน +0.20 FFL +1.00 ฯลฯ) อ้างอิง BM นี้ ถ้าหลังคันหินไม่สม่ำเสมอ ผู้ควบคุมงานกำหนดค่าและบันทึกก่อนเริ่มงาน'], w=200)
     s.ref('SN-101')
     for r in ('A-501', 'A-502', 'S-101'): s.ref(r)
     fence_post_detail(s)
     return s
 
-def fn_ep_ur():
+def fn_item(i):
     import json, os
     c = json.load(open(os.path.join(os.path.dirname(__file__), '..', 'calc', 'S_calc.json')))
-    return f"{[it for it in c['r10']['items'] if it['id'] == 'FN-EP'][0]['ur']:.3f}"
+    return [it for it in c['r10']['items'] if it['id'] == i][0]
 
 def fence_post_detail(s):
-    """R10-A03: fence post footing (G-003 note 6), elevation 1:25."""
-    k = 20.0; cx = 52.0; Z = lambda z: 38.0 + (z + 0.45) * k
-    s.rect(cx - 0.15 * k, Z(-0.45), 0.30 * k, 0.60 * k, 'THICK')                       # footing 0.30 x 0.30 x 0.60, top +0.15
-    s.line((cx - 14, Z(0.20)), (cx - 0.15 * k, Z(0.20)), 'MED'); s.line((cx + 0.15 * k, Z(0.20)), (cx + 14, Z(0.20)), 'MED')   # yard slab / ground +0.20
-    s.rect(cx - 0.025 * k, Z(-0.35), 0.05 * k, (1.00 + 0.35) * k, 'MED')               # SHS50 post, embedded 0.50 (to -0.35), drawn to the break at +1.00
+    """R10-A03 / R12-S4: typical fence post footing (G-003 note 6, S_calc FN-P), elevation 1:50; end post FN-EP in the label."""
+    TP = fn_item('FN-P'); EP = fn_item('FN-EP'); b, d, zt, em = TP['ftg'][0], TP['ftg'][2], TP['ftg_top'], TP['embed']; zb = zt - d
+    k = 20.0; cx = 52.0; Z = lambda z: 38.0 + (z - zb + 0.05) * k
+    s.rect(cx - b / 2 * k, Z(zb), b * k, d * k, 'THICK')                                  # footing, top flush with the yard +0.20
+    s.line((cx - 14, Z(0.20)), (cx - b / 2 * k, Z(0.20)), 'MED'); s.line((cx + b / 2 * k, Z(0.20)), (cx + 14, Z(0.20)), 'MED')   # yard / ground +0.20
+    s.rect(cx - 0.025 * k, Z(zt - em), 0.05 * k, (1.00 - zt + em) * k, 'MED')              # SHS50 post, embedded, drawn to the break at +1.00
     s.line((cx - 3, Z(1.00)), (cx + 3, Z(1.05)), 'THIN')
     for z in (0.35, 0.95): s.line((cx + 0.025 * k, Z(z)), (cx + 12, Z(z)), 'THIN')           # mesh rails (fence 1.80 high, cut)
-    s.dim((cx - 0.15 * k, Z(-0.45)), (cx + 0.15 * k, Z(-0.45)), -3.0, value=0.30, chain='fpd1', h=2.0)
-    s.dim((cx - 0.15 * k, Z(-0.45)), (cx - 0.15 * k, Z(0.15)), -4.0, value=0.60, chain='fpd2', h=2.0)
-    s.dim((cx - 0.15 * k, Z(-0.35)), (cx - 0.15 * k, Z(0.15)), -10.0, value=0.50, chain='fpd3', h=2.0)
-    for z, tx in ((0.20, '+0.20'), (-0.45, '-0.45')):
-        s.text(cx - 15, Z(z), tx, 2.0, ha='r', va='m', kind='level')
-    labels(s, [((cx, Z(0.70)), 'เสา SHS50x50x2.3 @ ≤ 2.50 รั้วตาข่ายสูง 1.80'),
-               ((cx + 0.10 * k, Z(-0.10)), 'ฐาน ค. 0.30 x 0.30 x 0.60 หลังฐาน +0.15 เสาฝัง 0.50'),
-               ((cx + 0.10 * k, Z(-0.40)), 'ห่างขอบราง / ฐานรากอื่น ≥ 0.30'),
-               ((cx + 0.10 * k, Z(-0.30)), f'เสาปลาย x 17.95 (FN-EP UR {fn_ep_ur()}): ฐาน 0.40 x 0.40 x 0.80')], 70, 76, 34, w=44)
+    s.dim((cx - b / 2 * k, Z(zb)), (cx + b / 2 * k, Z(zb)), -3.0, value=b, chain='fpd1', h=2.0)
+    s.dim((cx - b / 2 * k, Z(zb)), (cx - b / 2 * k, Z(zt)), -10.0, value=d, chain='fpd2', h=2.0)
+    s.dim((cx - b / 2 * k, Z(zt - em)), (cx - b / 2 * k, Z(zt)), -4.0, value=em, chain='fpd3', h=2.0)
+    for z in (zt, zb):
+        s.text(cx - 17, Z(z), f'{z:+.2f}', 2.0, ha='r', va='m', kind='level')
+    labels(s, [((cx, Z(0.70)), f"เสา SHS50x50x2.3 @ ≤ {TP['spacing']:.2f} รั้วตาข่ายสูง 1.80"),
+               ((cx + 0.10 * k, Z(zt - 0.25)), f"ฐาน ค. {b:.2f} x {b:.2f} x {d:.2f} หลังฐาน {zt:+.2f} เสมอลาน เสาฝัง {em:.2f} (FN-P UR {TP['ur']:.2f})"),
+               ((cx + 0.10 * k, Z(zb + 0.05)), 'ห่างขอบราง / ฐานรากอื่น ≥ 0.30'),
+               ((cx + 0.10 * k, Z(zb + 0.30)), f"เสาปลาย x {EP['x']:.2f} (FN-EP UR {EP['ur']:.2f}): ฐาน {EP['ftg'][0]:.2f} x {EP['ftg'][1]:.2f} x {EP['ftg'][2]:.2f} เสาฝัง {EP['embed']:.2f}")], 70, 76, 34, w=44)
     s.view_title(26, 20, 'ฐานเสารั้ว (หมายเหตุ 6)', '1:50', num='2')
 
 def plan():

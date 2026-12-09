@@ -329,6 +329,25 @@ GB1_DK = [((x, 67.75), (x, 74.65)) for x in (0.05, 6.08, 12.10)]          # y ti
 GB1_DK_LEN = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in GB1_DK)
 GB1_F4_LEN = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in GB1_F4)
 
+def court_trimmers(P, clr=0.15, bw=0.25, xw=-4.00):
+    """R12-A1: GB2 x -4.00 (walkway edge) is broken round the court tree pit (circle yaml site.court tree / tree_d) and its two ends are
+    framed by trimmer beams TB-C (GB2 section) west to GB2 grid A. Ends = first 0.05 m step whose beam faces are >= clr off the pit circle.
+    Returns the GB2 x -4.00 segments, the trimmer centre lines and the clearances (used by calc_sn, sheets_s, sheets_a)."""
+    from shapely.geometry import Point, box as sbox
+    C = P['site']['court']; tc = C['tree']; r = C['tree_d'] / 2; gxA = P['gx']['A']; ys = list(P['gy'].values())
+    circ = Point(tc[0], tc[1]).buffer(r, 256)
+    def clear(y, sg):
+        b1 = sbox(xw - bw / 2, y - 1.0, xw + bw / 2, y + bw / 2) if sg < 0 else sbox(xw - bw / 2, y - bw / 2, xw + bw / 2, y + 1.0)
+        b2 = sbox(gxA, y - bw / 2, xw, y + bw / 2)
+        return min(circ.distance(b1), circ.distance(b2))
+    ya = math.floor((tc[1] - r) * 20) / 20
+    while clear(ya, -1) < clr - 1e-9: ya = round(ya - 0.05, 2)
+    yb = math.ceil((tc[1] + r) * 20) / 20
+    while clear(yb, 1) < clr - 1e-9: yb = round(yb + 0.05, 2)
+    cA = round(circ.distance(sbox(gxA - bw / 2, ys[0], gxA + bw / 2, ys[-1])), 3)
+    return dict(y=[ya, yb], gb2=[((xw, ys[0]), (xw, ya)), ((xw, yb), (xw, ys[-1]))], tb=[((gxA, ya), (xw, ya)), ((gxA, yb), (xw, yb))],
+                clr=[round(clear(ya, -1), 3), round(clear(yb, 1), 3)], clr_A=cA, r=r, c=list(tc), x=xw)
+
 def foundations(P, f4res):
     import fdn
     pl = size_caps(P)
@@ -463,6 +482,27 @@ def foundations(P, f4res):
     out['grade_beams'].append(dict(id='GB1-DK', b=0.25, h=0.50, span=6.3, top=0.85, bars=gb['bars'], stirrups=gb['stirrups'], Mu=round(Mk, 1), phiMn=gb['phiMn'], Vu=round(Mk / 6.3 + Vk, 1), phiVc=gb['phiVc'],
                                    ur=round(Mk / gb['phiMn'], 3), Me=round(Vk * hp_ + Nk * 0.075, 1),
                                    use=f'คานยึดฐาน F3 เสาลาน BPP-026/027/028 (y 74.05) ทิศ y: x 0.05 6.08 12.10 จาก GB2 กริด 1 ถึง GB1 กริด 2 ยาวรวม {GB1_DK_LEN:.1f} ม. / Mu = Vu {Vk:.0f} x ตอม่อ {hp_} + Nu {Nk:.0f} x 0.075 + น้ำหนักคาน = {Mk:.1f} kNm (หน้าตัดเดียวกับ GB1)'))
+    # R12-A1 court tree pit: GB2 x -4.00 broken round the pit, each end framed by a trimmer TB-C (GB2 section 0.25 x 0.80, top +0.85) to GB2 grid A.
+    # Fill support ignored: GB2 x -4.00 end segment simply supported GB1 grid 4 / 5 -> trimmer; trimmer = cantilever from GB2 grid A carrying that end
+    # reaction; its fixed-end moment is torsion in GB2 grid A, shared both ways (ACI 318-19 22.7: closed ties RB9@0.15 + 4-DB12 side bars over 1.50 m each side).
+    CT = court_trimmers(P); g2 = [g for g in out['grade_beams'] if g['id'] == 'GB2'][0]; gy_ = P['gy']
+    wD2, wL2 = 1.5 + 0.5 * 4.6, 0.5 * 5.0; sw2 = GAMMA_C * 0.25 * 0.80; wu2 = 1.2 * (wD2 + sw2) + 1.6 * wL2
+    Ls = max(CT['y'][0] - gy_['4'], gy_['5'] - CT['y'][1]); Ms = wu2 * Ls ** 2 / 8; Rs = wu2 * Ls / 2
+    Lc = CT['x'] - P['gx']['A']; Mt = Rs * Lc + 1.2 * sw2 * Lc ** 2 / 2; Vt = Rs + 1.2 * sw2 * Lc
+    bw_, h_, cv, dbs, sT = 250.0, 800.0, 40.0, 9.0, 150.0; AtT = 63.6
+    x1_, y1_ = bw_ - 2 * (cv + dbs / 2), h_ - 2 * (cv + dbs / 2); Aoh = x1_ * y1_; ph = 2 * (x1_ + y1_); Ao = 0.85 * Aoh; Acp = bw_ * h_; pcp = 2 * (bw_ + h_)
+    Tu = Mt / 2; phiTth = 0.75 * 0.083 * math.sqrt(FC) * Acp ** 2 / pcp / 1e6
+    phiTn = 0.75 * 2 * Ao * AtT * FYT / sT / 1e6                                                 # theta 45 deg
+    dT = h_ - cv - dbs - 8; vcomb = math.sqrt((Vt * 1e3 / (bw_ * dT)) ** 2 + (Tu * 1e6 * ph / (1.7 * Aoh ** 2)) ** 2); vlim = 0.75 * (0.17 + 0.66) * math.sqrt(FC)
+    Al = AtT / sT * ph * FYT / FYR; Almin = max(0.0, 0.42 * math.sqrt(FC) * Acp / FYR - max(AtT / sT, 0.175 * bw_ / FYT) * ph * FYT / FYR)
+    Alp = 2 * 113 + 4 * 113                                                                      # 2-DB12 mid (GB2) + 4-DB12 added side bars, top/bottom bars kept for flexure
+    ch_tb = [('GB2 x -4.00 end segment flexure', Ms / g2['phiMn']), ('TB-C cantilever flexure', Mt / g2['phiMn']), ('TB-C shear', Vt / g2['phiVc']),
+             ('GB2 grid A torsion Tu / phiTn', Tu / phiTn), ('GB2 grid A shear + torsion stress', vcomb / vlim), ('GB2 grid A torsion long. bars', max(Al, Almin) / Alp)]
+    out['court_tb'] = dict(y=CT['y'], x=CT['x'], xA=P['gx']['A'], clr=CT['clr'], clr_A=CT['clr_A'], tree=CT['c'], d=2 * CT['r'], Ls=round(Ls, 2), Rs=round(Rs, 1), Lc=round(Lc, 2),
+                           Mt=round(Mt, 1), Vt=round(Vt, 1), Tu=round(Tu, 1), phiTn=round(phiTn, 1), phiTth=round(phiTth, 1), checks=[[k, round(u, 3)] for k, u in ch_tb])
+    out['grade_beams'].append(dict(id='TB-C', b=0.25, h=0.80, span=round(Lc, 2), top=0.85, bars=g2['bars'], stirrups='RB9@0.15',
+                                   Mu=round(Mt, 1), phiMn=g2['phiMn'], Vu=round(Vt, 1), phiVc=g2['phiVc'], ur=round(max(u for _, u in ch_tb), 3),
+                                   use=f"รับปลาย GB2 x {CT['x']:.2f} รอบหลุมต้นไม้คอร์ต y {CT['y'][0]:.2f} / {CT['y'][1]:.2f} ยื่นจาก GB2 แนว A {Lc:.2f} ม. (S-101 ข้อ 10)"))
     # slab on grade 150 with DB12@0.20 at mid depth: shrinkage + 5 kPa on compacted fill (k 30 MPa/m) - check As >= 0.0018 bh and point load 12 kN (auto-belay base)
     As = 565; Asmin = 0.0018 * 1000 * 150
     t = 150; P_ = 1.6 * 12.0; Rad = 0.10
@@ -712,17 +752,31 @@ def r10(P):
         n_bolt_lap=n_lap * 2 * 2, Se=round(pc['Se'] / 1e3, 1))
     sag_m = [m for m in P['members'] if m['grp'] == 'SAG' and abs(m['p0'][1] - 92.95) < 0.05]
     out['sag'] = dict(row_L=round(sum(m['L'] for m in sag_m), 2), n_add=len(sag_m), rows=len({round(m['p0'][1], 2) for m in P['members'] if m['grp'] == 'SAG'}) + 1, L_add=round(sum(m['L'] for m in sag_m), 2))
-    # ---- R11-A10 rear fence end post x 17.95 (panel cantilevers 0.89 m over the U-drain to 50 mm short of the cladding, nothing fixed to the wall)
-    qw = 0.60; sol = 0.30; hf = 1.80; Lc_ = 17.95 - 17.06; Lp = 2.50
-    Ff_ = 1.6 * qw * sol * hf * (Lc_ + Lp / 2); Mf_ = Ff_ * hf / 2 + 1.6 * qw * sol * hf * Lc_ * Lc_ / 2 * 0.0
+    # ---- R11-A10 / R12-S4 rear fence end post: free-standing, panel cantilevers over the rear U-drain to 50 mm short of the cladding (nothing fixed to the wall).
+    # R12-S4: post moved so its footing face is >= 0.30 off the U-drain OUTER wall face (SN_calc storm ud_x, drain 0.30 + 2 x 0.10 walls);
+    # footing top = yard slab top +0.20 (isolation joint), footing depth 0.80 below the yard; Broms short rigid free-head pile in sand:
+    # Hu = 0.5 gamma b L^3 Kp / (e + L), e = load height above ground (wind resultant at fence mid-height), FS 1.5 on the factored load.
+    snp = os.path.join(proj.CD, 'calc', 'SN_calc.json'); udx = json.load(open(snp))['storm']['ud_x'] if os.path.exists(snp) else 17.50
+    bf, df = 0.40, 0.80; ud_out = udx + 0.15 + 0.10; xp_ = math.ceil((ud_out + 0.30 + bf / 2) * 20 - 1e-9) / 20
+    qw = 0.60; sol = 0.30; hf = 1.80; xg_ = P['grid']['envelope']['x1'] + 0.05; Lc_ = xp_ - xg_; Lp = 2.50
+    Ff_ = 1.6 * qw * sol * hf * (Lc_ + Lp / 2); Mf_ = Ff_ * hf / 2
     Tf_ = 1.6 * qw * sol * hf * Lc_ * (Lc_ / 2)                                                  # torsion from the cantilever panel
     Zp5 = (50 ** 3 - (50 - 2 * 2.3) ** 3) / 4; phiMf = 0.9 * FY * Zp5 / 1e6; phiTf = 0.9 * 0.6 * FY * 2 * (50 - 2.3) ** 2 * 2.3 / 1e6
-    bf, df = 0.40, 0.80; Mult = 0.5 * gs * df ** 3 * 3.0 * bf                                    # short rigid pile in sand (Broms, Kp 3.0)
-    ch_f = [('post SHS50x2.3 M + T', Mf_ / phiMf + Tf_ / phiTf), ('footing 0.40x0.40x0.80 overturning', Mf_ * 1.0 / (Mult / 1.5))]
-    add(id='FN-EP', sec='SHS50x50x2.3', ur=round(max(u for _, u in ch_f), 3), n=0,
-        what='เสาปลายรั้วหลัง x 17.95 (2 ต้น y 67.58 / 117.63) แผงยื่นข้ามรางยู 0.89 ม. หยุดห่างผนัง 50 มม. ไม่ยึดผนังอาคาร',
-        note=f"ลม {qw} kPa x ความทึบ {sol} สูง {hf} ม.: Mu {Mf_:.2f} / φMp {phiMf:.2f} kNm + บิด {Tf_:.2f} / {phiTf:.2f} kNm / ฐาน {bf:.2f} x {bf:.2f} x {df:.2f} ม. ต้านพลิก (Broms) {Mult:.2f} kNm / FS 1.5",
+    Kp = 3.0; ef = hf / 2; Hu = 0.5 * gs * bf * df ** 3 * Kp / (ef + df)                          # Broms short pile, cohesionless, free head
+    ch_f = [('post SHS50x2.3 M + T', Mf_ / phiMf + Tf_ / phiTf), (f'footing {bf:.2f}x{bf:.2f}x{df:.2f} Broms lateral (FS 1.5)', Ff_ / (Hu / 1.5))]
+    add(id='FN-EP', sec='SHS50x50x2.3', ur=round(max(u for _, u in ch_f), 3), n=0, x=xp_, Lc=round(Lc_, 2), ud_out=round(ud_out, 2), ftg=[bf, bf, df], ftg_top=0.20, embed=0.60, clr=round(xp_ - bf / 2 - ud_out, 2), Hu=round(Hu, 2),
+        what=f'เสาปลายรั้วหลัง x {xp_:.2f} (2 ต้น y 67.58 / 117.63) แผงยื่นข้ามรางยู {Lc_:.2f} ม. หยุดห่างผนัง 50 มม. ไม่ยึดผนังอาคาร',
+        note=f"ลม {qw} kPa x ความทึบ {sol} สูง {hf} ม. แผงยื่น {Lc_:.2f} + ครึ่งช่วง {Lp / 2:.2f} ม.: Fu {Ff_:.2f} kN Mu {Mf_:.2f} / φMp {phiMf:.2f} kNm + บิด {Tf_:.2f} / {phiTf:.2f} kNm / "
+             f"ฐาน {bf:.2f} x {bf:.2f} ลึก {df:.2f} ม. หลังฐาน +0.20 (ขอบห่างผนังนอกรางยู x {ud_out:.2f} = {xp_ - bf / 2 - ud_out:.2f} ม.) Broms Hu = 0.5γbL³Kp/(e+L) = {Hu:.2f} kN (e {ef:.2f} Kp {Kp}) / FS 1.5",
         checks=[[k, round(u, 3)] for k, u in ch_f])
+    # R12-S4: typical fence post (same method): SHS50 @ 2.50, wind on one 2.50 bay; footing 0.30 x 0.30 deepened 0.60 -> 0.80 (Broms with FS 1.5 needs it)
+    bt, dt = 0.30, 0.80; Ft_ = 1.6 * qw * sol * hf * Lp; Mt_ = Ft_ * hf / 2; Hut = 0.5 * gs * bt * dt ** 3 * Kp / (ef + dt)
+    ch_t = [('post SHS50x2.3 M', Mt_ / phiMf), (f'footing {bt:.2f}x{bt:.2f}x{dt:.2f} Broms lateral (FS 1.5)', Ft_ / (Hut / 1.5))]
+    add(id='FN-P', sec='SHS50x50x2.3', ur=round(max(u for _, u in ch_t), 3), n=0, spacing=Lp, ftg=[bt, bt, dt], ftg_top=0.20, embed=0.50, Hu=round(Hut, 2),
+        what=f'เสารั้วทั่วไป @ ≤ {Lp:.2f} ม. ฐาน {bt:.2f} x {bt:.2f} ลึก {dt:.2f} ม. หลังฐาน +0.20 เสาฝัง 0.50 ม.',
+        note=f"ลม {qw} kPa x ความทึบ {sol} สูง {hf} ม. ช่วง {Lp:.2f} ม.: Fu {Ft_:.2f} kN Mu {Mt_:.2f} / φMp {phiMf:.2f} kNm / Broms Hu {Hut:.2f} kN (e {ef:.2f} Kp {Kp}) / FS 1.5 (ฐานลึก 0.60 ไม่ผ่าน: UR "
+             f"{Ft_ / (0.5 * gs * bt * 0.60 ** 3 * Kp / (ef + 0.60) / 1.5):.2f})",
+        checks=[[k, round(u, 3)] for k, u in ch_t])
     for it in out['items']:                                        # drawings carry no phi glyph
         for kk in ('note', 'what'):
             if isinstance(it.get(kk), str): it[kk] = it[kk].replace('φ', 'กำลัง ')
@@ -777,6 +831,8 @@ def write_md(o):
     for p in fd['pedestals']: L.append(f"| {p['size'][0]}×{p['size'][1]} | {p['count']} | {p['bars']} |")
     L += ['', '| คานคอดิน | b×h | เหล็ก | Mu/φMn | Vu/φVc | UR |', '|---|---|---|---|---|---|']
     for g in fd['grade_beams']: L.append(f"| {g['id']} | {g['b']}×{g['h']} | {g['bars']} {g['stirrups']} | {g['Mu']}/{g['phiMn']} | {g['Vu']}/{g['phiVc']} | {g['ur']:.3f} |")
+    tb_ = fd['court_tb']; L += ['', f"TB-C (R12-A1 หลุมต้นไม้คอร์ต Ø {tb_['d']:.2f} ศก. {tuple(tb_['tree'])}): GB2 x {tb_['x']:.2f} ตัดที่ y {tb_['y'][0]:.2f} / {tb_['y'][1]:.2f} ห่างหลุม {min(tb_['clr']):.3f} / GB2 แนว A ห่างหลุม {tb_['clr_A']:.3f} ม. / "
+                                + ' / '.join(f'{k} {u:.3f}' for k, u in tb_['checks'])]
     s = fd['slab']; L += ['', f"พื้น slab on grade {s['t']} ม. {s['mesh']} UR {s['ur']:.3f} ({s['note']})", '']
     L += ['## 4. รายการเพิ่มรอบ R10 (ชิ้นส่วน / รายละเอียดนอกโมเดล)', '', '| รหัส | รายการ | หน้าตัด | UR | หมายเหตุ |', '|---|---|---|---|---|']
     for i in o['r10']['items']: L.append(f"| {i['id']} | {i['what']} | {i['sec']} | {i['ur']:.3f} | {i.get('note', '')} |")

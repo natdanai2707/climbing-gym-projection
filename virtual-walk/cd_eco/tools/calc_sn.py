@@ -15,8 +15,13 @@ PVC = [(15, 0.0167), (20, 0.0218), (25, 0.0274), (32, 0.0351), (40, 0.0408), (50
 DRAIN_DFU = {(100, 50): 216, (150, 50): 720, (100, 100): 180, (150, 100): 700}
 
 FRONT_X = -7.50                     # front storm collector centre line (R10: moved from -7.10; RP1 retaining edge footing outer face <= RP_FTG, S-101)
-RP_FTG = -7.04                       # RP1 retaining edge footing x -7.04..-6.14, bottom RP_FTG_BOT (S agent R10)
-RP_FTG_BOT = -0.35
+def _rp1_edge():
+    """R12-S1: RP1 retaining edge footing extent / underside from S_calc r10.rp1_edge (toe x, heel x, footing bottom); lean concrete 50 under it."""
+    sp = os.path.join(proj.CD, 'calc', 'S_calc.json')
+    e = json.load(open(sp))['r10']['rp1_edge'] if os.path.exists(sp) else dict(toe_x=-7.04, heel_x=-5.79, z_fbot=-0.35)
+    return e['toe_x'], e['heel_x'], e['z_fbot']
+RP_FTG, RP_HEEL, RP_FTG_BOT = _rp1_edge()   # RP1 retaining edge footing x toe..heel, bottom (S_calc / A-502 detail 3)
+LEAN = 0.05                          # lean concrete under the RP1 edge footing: 1:1 influence line taken from its underside (A-502 detail 3)
 OD_SOIL, OD_WASTE = 0.114, 0.089   # PVC 100 (4") / 75 (3") outside diameters (m)
 CLR = 0.05                          # crown >= 0.05 below a grade-beam soffit
 WASTE_IL = 0.70                     # waste start invert: crown +0.79 under the slab soffit +0.85 (- 0.05)
@@ -27,9 +32,41 @@ def grade_beam_lines(P):
     """GB1 (bottom +0.35) / GB2 (bottom +0.05) centre lines, same set as S-101 (sheets_s.grade_beams / calc_s GB1_F4 GB1_DK)."""
     import calc_s
     gx, gy = P['gx'], P['gy']; ys = list(gy.values())
-    gb2 = [((gx['A'], ys[0]), (gx['A'], ys[-1])), ((gx['B'], ys[0]), (gx['B'], ys[-1])), ((gx['A'], ys[0]), (gx['B'], ys[0])), ((gx['A'], ys[-1]), (gx['B'], ys[-1])), ((-4.00, ys[0]), (-4.00, ys[-1]))]
+    CT = calc_s.court_trimmers(P)                     # R12-A1: GB2 x -4.00 broken round the court tree pit + trimmers TB-C (GB2 section) to grid A
+    gb2 = [((gx['A'], ys[0]), (gx['A'], ys[-1])), ((gx['B'], ys[0]), (gx['B'], ys[-1])), ((gx['A'], ys[0]), (gx['B'], ys[0])), ((gx['A'], ys[-1]), (gx['B'], ys[-1]))] + CT['gb2'] + CT['tb']
     gb1 = [((gx['A'], y), (gx['B'], y)) for y in ys[1:-1]] + [((-1.97, ys[0]), (-1.97, ys[-1]))] + list(calc_s.GB1_F4) + list(calc_s.GB1_DK)
     return [dict(id='GB1', a=a, b=b, bottom=0.85 - 0.50) for a, b in gb1] + [dict(id='GB2', a=a, b=b, bottom=0.85 - 0.80) for a, b in gb2]
+
+def calc_s_tb(P):
+    import calc_s
+    c = calc_s.court_trimmers(P)
+    return dict(y=c['y'], x=c['x'], clr=c['clr'], clr_A=c['clr_A'], tb=[[list(a), list(b)] for a, b in c['tb']])
+
+def gb_clash(P, items, min_box=0.10, gap=0.05):
+    """R12-A2: plan clash check against every grade-beam footprint (GB1 / GB2 / TB-C, width BW).
+    items: (name, 'box', (x0, y0, x1, y1)) for pits / boxes / channels sitting inside the beam depth -> clear distance >= min_box;
+    (name, 'circle', (x, y, r)) for the tree pit -> >= min_box; (name, 'route', pts, r) for buried pipes -> a pipe may CROSS a beam
+    (levels checked separately) but must not run along it: no segment parallel to a beam within BW / 2 + r + gap of its centre line.
+    Returns {name: min clearance (m)}."""
+    from shapely.geometry import LineString, Point, box as sbox
+    gbs = grade_beam_lines(P); out = {}
+    fps = [LineString([g['a'], g['b']]).buffer(BW / 2, cap_style=2) for g in gbs]
+    for it in items:
+        nm, kind = it[0], it[1]
+        if kind in ('box', 'circle'):
+            geo = sbox(*it[2]) if kind == 'box' else Point(it[2][0], it[2][1]).buffer(it[2][2], 256)
+            d = min(f.distance(geo) for f in fps); out[nm] = round(d, 3)
+            assert d >= min_box - 1e-6, ('R12 grade beam clash', nm, round(d, 3))
+        else:
+            pts, r = it[2], it[3]; dmin = 9.0
+            for a, b in zip(pts[:-1], pts[1:]):
+                for g in gbs:
+                    u = (b[0] - a[0], b[1] - a[1]); v = (g['b'][0] - g['a'][0], g['b'][1] - g['a'][1])
+                    if abs(u[0] * v[1] - u[1] * v[0]) > 1e-6 * math.hypot(*u) * math.hypot(*v): continue     # crossing / oblique: level check elsewhere
+                    d = LineString([a, b]).distance(LineString([g['a'], g['b']])); dmin = min(dmin, d)
+                    assert d >= BW / 2 + r + gap - 1e-6, ('R12 pipe runs along a grade beam', nm, g, round(d, 3))
+            out[nm] = round(dmin, 3)
+    return out
 
 def pedestal_boxes(P):
     """Pedestals (to +0.85) of the footings inside the building, plan boxes; size from S_calc (default 0.50)."""
@@ -375,53 +412,67 @@ def run():
     d100 = 0.094; A1 = math.pi * d100 ** 2 / 4; cap100 = A1 * (d100 / 4) ** (2 / 3) * (1 / 100) ** 0.5 / 0.010 * 1000
     hO, dO = 0.075, 0.100; cap_o = min(1.6 * math.pi * dO * hO ** 1.5, 0.6 * math.pi * dO ** 2 / 4 * math.sqrt(2 * 9.81 * hO)) * 1000
     # court gutter x -2.30..-2.45 hung on the court face of wall WC; DP-C under it on the WC court face (A-601 D8)
-    # R11-A03 (S/A): CP-C at the yaml set-out (-2.35, 93.00) rim +0.96, outlet invert -0.10; channel x -2.03 y 95.35 -> 93.00 -> pit face
+    # R12-A3: CP-C set-out from yaml (inside cp_in, walls cp_wall) rim +0.96, outlet invert -0.15 (crown under the GB2 soffits it crosses)
     CT = P['site']['court']; cp_ = list(CT['cp'])
     court = dict(gutter='รางน้ำ COLORBOND 0.47 มม. 150 x 100 มม. ขอบคอร์ต x -2.30..-2.45 (หน้าผนัง WC ด้านคอร์ต) ลาด 1:200 ไปมุม y 90.40', A_roof=round(Ag, 1), Q_roof=round(Qg, 2), cap_gutter=round(capg, 2),
                  gx=[-2.45, -2.30], dp=[-2.38, round(rb[1] + 0.35, 2)],      # R11-A15: DP-C y 90.55 -> 90.75 (foot clear of pedestal BPP-044 y <= 90.55)
                  dp_nom=100, cap_out=round(cap_o, 2), ur_dp=round(Qg / min(6.0, cap_o), 3), ur_gutter=round(Qg / capg, 3),
-                 pit=cp_, pit_size=0.40, pit_il=-0.10, rim=CT['cp_rim'], A_floor=round(Af_, 1), Q_floor=round(Qf_, 2), Q=round(Qg + Qf_, 2),
+                 pit=cp_, pit_size=CT['cp_in'], pit_out=round(CT['cp_in'] + 2 * CT['cp_wall'], 3), pit_il=-0.15, rim=CT['cp_rim'], A_floor=round(Af_, 1), Q_floor=round(Qf_, 2), Q=round(Qg + Qf_, 2),
                  lat=dict(nom=100, slope='1:100', cap=round(cap100, 2), ur=round((Qg + Qf_) / cap100, 3)))
-    # lateral CP-C -> front collector (R11-A15): the tree pit is the circle Ø 2.40 (r 1.20) centred CT['tree'] (A-101 / draw_common.site_front),
-    # x -5.00..-2.60 y 91.80..94.20. The lateral leaves the CP-C SOUTH face (outlet 0.05 east of the pit centre line, x -2.30), runs south to y 91.40,
-    # then west to the collector; centre line >= 0.30 off the pit circle (asserted). DP-C no longer runs north to CP-C (it would lie on the new
-    # south leg): it drops below the court floor and joins the lateral with a 45 deg Ø 100 branch (Y junction, cleanout at the DP foot).
-    # Crossings of GB2 (x -4.00 / grid A) checked: crown <= soffit +0.05 - 0.05; pedestal plan clearance checked.
-    TP = CT['tree']; TPR = 1.20; TP_CLR = 0.30; ylat = 91.40; hwp = 0.20; xo_ = round(cp_[0] + 0.05, 2)
-    lr = [[xo_, round(cp_[1] - hwp, 2)], [xo_, ylat], [FRONT_X, ylat]]
-    from shapely.geometry import LineString as _LS, Point as _Pt
+    # R12-A1/A3: tree pit circle Ø tree_d at CT['tree'] (moved off the grid-A GB2, GB2 x -4.00 broken round it: calc_s.court_trimmers);
+    # CP-C moved south of the pit to (-2.50, 91.30): 0.40 inside / 0.55 outside (75 walls), lateral straight west from the CP-C WEST face at
+    # y = cp y to the front collector (crosses GB2 x -4.00 / grid A south of trimmer TB-C), DP-C drops into the CP-C south face (short Ø 100 leg),
+    # the grated channel (moved off the glass-line GB1 to x -2.35) runs D01 -> CP-C north face. Clearances to the pit / beams / pads asserted.
+    from shapely.geometry import LineString as _LS, Point as _Pt, box as _bx
+    TP = CT['tree']; TPR = CT['tree_d'] / 2; TP_CLR = 0.30; hwi = CT['cp_in'] / 2; hwo = hwi + CT['cp_wall']; ylat = cp_[1]
+    cpb = (cp_[0] - hwo, cp_[1] - hwo, cp_[0] + hwo, cp_[1] + hwo)
+    lr = [[round(cp_[0] - hwo, 3), ylat], [FRONT_X, ylat]]
     _circ = _Pt(TP[0], TP[1]).buffer(TPR, 256)
-    tp_clr = round(_LS(lr).distance(_circ), 3); assert tp_clr >= TP_CLR - 1e-6, ('R11-A15 lateral vs tree pit', tp_clr)
-    pit_clr = round(_circ.distance(_LS([(cp_[0] - hwp, cp_[1] - hwp), (cp_[0] - hwp, cp_[1] + hwp)])), 3)     # CP-C box west face to the pit (A to note)
-    assert (xo_ - cp_[0]) + OD_SOIL / 2 <= hwp - 0.075 + 1e-6, xo_                   # Ø 100 outlet (OD 0.114) inside the 0.40 pit (75 mm walls)
+    tp_clr = round(_LS(lr).distance(_circ), 3); assert tp_clr >= TP_CLR - 1e-6, ('R12 lateral vs tree pit', tp_clr)
+    pit_clr = round(_circ.distance(_bx(*cpb)), 3); assert pit_clr >= 0.30 - 1e-6, ('R12 CP-C vs tree pit', pit_clr)
+    pads_ = [f for f in proj.footings(P) if f.get('kind') == 'pad']
+    pad_c = min((round(_bx(*cpb).distance(_bx(f['x'] - f['cap'][0] / 2, f['y'] - f['cap'][1] / 2, f['x'] + f['cap'][0] / 2, f['y'] + f['cap'][1] / 2)), 3), f['base']) for f in pads_)
+    assert pad_c[0] >= 0.30 - 1e-6, ('R12 CP-C vs pad footing', pad_c)
     Ll = route_len(lr); crl = crossings(lr, grade_beam_lines(P))
-    for c in crl: c['inv'] = round(-0.10 - (c['d'] - BW / 2) / 100, 3); c['crown'] = round(c['inv'] + OD_SOIL, 3); c['lim'] = round(c['bottom'] - CLR, 3)
+    for c in crl: c['inv'] = round(court['pit_il'] - (c['d'] - BW / 2) / 100, 3); c['crown'] = round(c['inv'] + OD_SOIL, 3); c['lim'] = round(c['bottom'] - CLR, 3)
     assert all(c['crown'] <= c['lim'] + 1e-6 for c in crl), crl
     PED_ = pedestal_boxes(P); ped_clear(lr, PED_, OD_SOIL / 2, None, 'CP-C lateral')
     il_col = round(-0.35 - abs(ylat - (P['grid']['envelope']['y0'] + P['grid']['envelope']['y1']) / 2) / 200, 3)
-    court['lat'].update(route=lr, L=round(Ll, 2), inv_end=round(-0.10 - Ll / 100, 3), col_inv=il_col, cross=crl, tp_clr=tp_clr, tp_r=TPR, tp_c=list(TP), tp_min=TP_CLR, y=ylat,
-                        out='south', drop=round(-0.10 - Ll / 100 - il_col, 3), pit_clr=pit_clr)
+    court['lat'].update(route=lr, L=round(Ll, 2), inv_end=round(court['pit_il'] - Ll / 100, 3), col_inv=il_col, cross=crl, tp_clr=tp_clr, tp_r=TPR, tp_c=list(TP), tp_min=TP_CLR, y=ylat,
+                        out='west', drop=round(court['pit_il'] - Ll / 100 - il_col, 3), pit_clr=pit_clr, pad_clr=pad_c[0], pad=pad_c[1])
     assert court['lat']['inv_end'] > il_col + 0.05, court['lat']
-    # DP-C branch: DP foot (x -2.38 y 90.75, moved 0.20 north of 90.55 so the drop below the court floor clears pedestal BPP-044 box y <= 90.55
-    # by >= 0.10 + r) -> 45 deg north-west -> Y into the lateral west leg (y 91.40)
-    dpf = list(court['dp']); dyb = round(ylat - dpf[1], 2); yj = [round(dpf[0] - dyb, 2), ylat]
-    br = [dpf, yj]; Lb = route_len(br); dj = route_len(lr[:2]) + (lr[1][0] - yj[0])
-    inv_j = round(-0.10 - dj / 100, 3); inv_dpf = round(inv_j + Lb / 100 + 0.01, 3)
-    assert lr[1][0] - yj[0] >= 0.50 and yj[0] > -4.00 + BW / 2 + 0.30, yj                  # Y >= 0.50 past the bend, clear of GB2 x -4.00
+    # DP-C: foot at (dp x, dp y) on the WC court face -> Ø 100 north into the CP-C south wall, invert 0.10 above the CP-C outlet
+    dpf = list(court['dp']); assert cp_[0] - hwi + OD_SOIL / 2 <= dpf[0] <= cp_[0] + hwi - OD_SOIL / 2, dpf
+    br = [dpf, [dpf[0], round(cp_[1] - hwo, 3)]]; Lb = route_len(br)
+    inv_j = round(court['pit_il'] + 0.10, 3); inv_dpf = round(inv_j + Lb / 100 + 0.01, 3)
     b_clr = round(_LS(br).distance(_circ), 3); assert b_clr >= TP_CLR - 1e-6, b_clr
     assert not crossings(br, grade_beam_lines(P)); ped_clear(br, PED_, OD_SOIL / 2, None, 'DP-C branch')
-    court['dp_branch'] = dict(route=br, L=round(Lb, 2), junction=yj, d_j=round(dj, 2), inv_j=inv_j, inv_dp=inv_dpf, tp_clr=b_clr, nom=100)
-    court['dp_pit'] = court['dp_branch']['L']          # R11-A15: DP-C -> lateral Y (no longer into CP-C)
-    # R10 (S/A agent): 100 mm grated channel along the glass line (x -1.97) from D01 to CP-C takes the court floor; court +0.98 at D01 falls 1:100
+    court['dp_branch'] = dict(route=br, L=round(Lb, 2), junction=br[-1], d_j=0.0, inv_j=inv_j, inv_dp=inv_dpf, tp_clr=b_clr, nom=100, into='CP-C')
+    court['dp_pit'] = court['dp_branch']['L']
+    # grated channel D01 -> CP-C north face, x off the glass-line GB1 (R12-A2)
     d01 = next(d for d in P['openings'] if isinstance(d, dict) and d.get('tag') == 'D01')
-    ch_r = [list(p_) for p_ in CT['ch']]; y_top = ch_r[0][1]          # R11-A03: (-2.03, 95.35) -> (-2.03, 93.00) -> (-2.15, 93.00) = CP-C east face
-    assert abs(ch_r[-1][0] - (cp_[0] + 0.20)) < 0.01 and abs(ch_r[-1][1] - cp_[1]) < 0.01, ch_r
+    ch_r = [list(p_) for p_ in CT['ch']]; y_top = ch_r[0][1]
+    bc, hc = 0.10, 0.075; bco = bc + 0.05                                                                       # channel 100 inside, body 150 outside
+    assert abs(ch_r[-1][1] - (cp_[1] + hwo)) < 0.01 and abs(ch_r[-1][0] - cp_[0]) + bc / 2 <= hwi + 1e-6, ch_r     # enters the CP-C north wall inside the pit width
+    assert y_top >= d01['at'][1] + d01['w'] / 2 - 1e-6                                                          # covers the whole D01 width
+    ch_clr = round(_circ.distance(_LS(ch_r).buffer(bco / 2, cap_style=2)), 3); assert ch_clr >= 0.10 - 1e-6, ('R12 channel vs tree pit', ch_clr)
     Lch = round(sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(ch_r[:-1], ch_r[1:])), 2)
-    bc, hc = 0.10, 0.075; Ac = bc * hc; Rc = Ac / (bc + 2 * hc); capc = Ac * Rc ** (2 / 3) * (1 / 100) ** 0.5 / 0.013 * 1000   # polymer channel n 0.013, water 75 mm
+    Ac = bc * hc; Rc = Ac / (bc + 2 * hc); capc = Ac * Rc ** (2 / 3) * (1 / 100) ** 0.5 / 0.013 * 1000   # polymer channel n 0.013, water 75 mm
     z_d01 = CT['z_d01']; z_cp = CT['cp_rim']
     assert abs((CT['ch_il'][0] - CT['ch_il'][1]) - Lch / 100) <= 0.01 and CT['ch_il'][1] > court['pit_il'] + 0.30, (CT['ch_il'], Lch)
-    court['channel'] = dict(route=ch_r, L=Lch, w=bc, depth=0.10, slope='1:100', cap=round(capc, 2), Q=round(Qf_, 2), ur=round(Qf_ / capc, 3), z_d01=z_d01, z_cp=z_cp, z_edge=CT['z_edge'],
-                            inv_top=CT['ch_il'][0], inv_cp=CT['ch_il'][1], grate='ตะแกรงเหล็กหล่อ / สเตนเลส กันส้นรองเท้า (heel-safe) รับน้ำหนักคนเดิน A15')
+    court['channel'] = dict(route=ch_r, L=Lch, w=bc, w_out=bco, depth=0.10, slope='1:100', cap=round(capc, 2), Q=round(Qf_, 2), ur=round(Qf_ / capc, 3), z_d01=z_d01, z_cp=z_cp, z_edge=CT['z_edge'],
+                            inv_top=CT['ch_il'][0], inv_cp=CT['ch_il'][1], tp_clr=ch_clr, grate='ตะแกรงเหล็กหล่อ / สเตนเลส กันส้นรองเท้า (heel-safe) รับน้ำหนักคนเดิน A15')
+    court['tree'] = dict(c=list(TP), d=CT['tree_d'], soil=CT['tree_soil'], tb=calc_s_tb(P))
+    # R12-A1: tree-pit sub-drain (perforated PVC Ø 50 ring in 100 gravel under the soil) -> solid PVC Ø 50 1:50 straight to the CP-C north face
+    TS = P['site']['court']; zg = TS['z_d01'] if 'z_grate' not in TS else TS['z_grate']
+    ux, uy = cp_[0] - TP[0], cp_[1] - TP[1]; dl = math.hypot(ux, uy); ux, uy = ux / dl, uy / dl
+    p0 = (TP[0] + TPR * ux, TP[1] + TPR * uy); tN = (TP[1] - (cp_[1] + hwo)) / -uy; p1 = (TP[0] + tN * ux, cp_[1] + hwo)
+    assert cp_[0] - hwo <= p1[0] <= cp_[0] + hwo, ('R12 sub-drain does not meet the CP-C north face', p1)
+    Lsd = math.hypot(p1[0] - p0[0], p1[1] - p0[1]); soil_b = round(zg - CT['tree_soil'], 3); gr_b = round(soil_b - 0.10, 3)
+    inv0 = round(gr_b + 0.02, 3); inv1 = round(inv0 - Lsd / 50, 3)
+    assert inv1 >= court['pit_il'] - 1e-6, ('R12 sub-drain below the CP-C outlet', inv1)
+    court['tree'].update(z_grate=zg, soil_b=soil_b, gravel_b=gr_b, kerb=[0.10, 0.30],
+                         subdrain=dict(nom=50, slope='1:50', route=[[round(p0[0], 3), round(p0[1], 3)], [round(p1[0], 3), round(p1[1], 3)]], L=round(Lsd, 2), inv_pit=inv0, inv_cp=inv1))
     court['inlets'] = dict(dp=round(Qg, 2), channel=round(Qf_, 2))      # lateral total Q = DP-C (Y junction, R11-A15) + CP-C (channel / court floor); lateral check uses the sum
     assert court['channel']['ur'] <= 1.0 and abs(court['Q'] - (Qg + Qf_)) < 0.02
     assert court['gx'][0] <= court['dp'][0] <= court['gx'][1]
@@ -443,39 +494,52 @@ def run():
     # R11-S01 / A-502 detail 3 (S/A agent): lateral sleeves through the RP1 edge footing (x -7.04 toe .. -5.79 heel, thickened to -0.65 over 0.80 m
     # at each lateral): pipe inverts at the toe face / sleeve centres toe + heel / collector junction. Invert at the DP = toe + (x_dp - toe) / 100.
     RLV = {106.80: dict(col=-0.421, toe=-0.39, c_toe=-0.34, c_heel=-0.33, thick=[106.40, 107.20]), 113.80: dict(col=-0.456, toe=-0.43, c_toe=-0.38, c_heel=-0.37, thick=[113.40, 114.20])}
-    X_TOE, X_HEEL = RP_FTG, -5.79
+    X_TOE, X_HEEL = RP_FTG, RP_HEEL
     for rl in front['ramp_laterals']:
         v = RLV[round(rl['y'], 2)]; rl.update(v, x_toe=X_TOE, x_heel=X_HEEL, inv_heel=round(v['toe'] + (X_HEEL - X_TOE) / 100, 3), inv_dp=round(v['toe'] + (rl['x_dp'] - X_TOE) / 100, 3), ftg_bot=-0.65)
         il_c = -0.35 - abs(rl['y'] - ymid) / 200; assert v['col'] < v['toe'] < rl['inv_heel'] < rl['inv_dp'] and abs(v['col'] - il_c) <= 0.002, (rl, il_c)   # collector invert matches the 1:200 line
         rl['cover_bot'] = round(min(v['c_toe'], v['c_heel']) - 0.084 + 0.65, 3)                      # Ø 150 sleeve (OD 0.168) to the thickened soffit -0.65
         assert rl['inv_dp'] - v['toe'] >= (rl['x_dp'] - X_TOE) / 100 - 0.001 and rl['cover_bot'] >= 0.15, rl
-    # R11-A05: D02 threshold slot drain -> box (-2.05, 112.50) inv +0.45 -> PVC 100 1:100 west, Ø 150 sleeve in GB2 x -4.00 -> DP (-4.60, 113.80) at +0.42
-    # (Y into the DP leg below the planter, then the y 113.80 ramp lateral). Catchment: walkway strip in front of D02 (door width x walkway depth) [ASSUMED full rain]
-    wk_ = P['site']['walkway']['box']; d02 = next(d for d in P['openings'] if isinstance(d, dict) and d.get('tag') == 'D02')
+    # R11-A05 / R12-A2: D02 threshold slot drain (yaml site.d02, x clear of the glass-line GB1) -> trap box (0.30 outside, >= 0.10 off the GB1 face)
+    # inv +0.45 -> PVC 100 1:100 west, Ø 150 sleeve in GB2 x -4.00 -> DP (-4.60, 113.80) at the ramp lateral (Y into the DP leg below the planter).
+    # The slot drain + box are wholly west of GB1, so GB1 is not crossed (no GB1 sleeve). Catchment: walkway strip in front of D02 [ASSUMED full rain]
+    wk_ = P['site']['walkway']['box']; d02 = next(d for d in P['openings'] if isinstance(d, dict) and d.get('tag') == 'D02'); DD = P['site']['d02']
     A02 = d02['w'] * (wk_[2] - wk_[0]); Q02 = i / 1000 * A02 / 3600 * 1000
-    dr = [[-2.05, 112.50], [-4.00, 112.50], [-4.60, 113.80]]; L02 = route_len(dr); xs_ = -4.00
-    inv_s = round(0.45 - (abs(-2.05 - xs_)) / 100, 3); inv_dp2 = round(0.45 - L02 / 100, 3)
-    gbx = [g for g in grade_beam_lines(P) if g['id'] == 'GB2' and abs(g['a'][0] - xs_) < 1e-6 and abs(g['b'][0] - xs_) < 1e-6][0]
-    sl_c = round(0.45 - abs(-2.05 - xs_) / 100 + 0.094 / 2, 2); assert gbx['bottom'] + 0.10 <= sl_c - 0.084 and sl_c + 0.084 <= 0.85 - 0.10, sl_c     # Ø 150 sleeve (OD 0.168) >= 0.10 inside the GB2 faces
+    bx0 = list(DD['box']); hb = DD['box_out'] / 2; xs_ = -4.00
+    dr = [bx0, [xs_, bx0[1]], [-4.60, 113.80]]; L02 = route_len(dr)
+    inv_s = round(DD['inv'] - (abs(bx0[0] - xs_)) / 100, 3); inv_dp2 = round(DD['inv'] - L02 / 100, 3)
+    gbx = [g for g in grade_beam_lines(P) if g['id'] == 'GB2' and abs(g['a'][0] - xs_) < 1e-6 and abs(g['b'][0] - xs_) < 1e-6 and min(g['a'][1], g['b'][1]) <= bx0[1] <= max(g['a'][1], g['b'][1])][0]
+    sl_c = round(DD['inv'] - abs(bx0[0] - xs_) / 100 + 0.094 / 2, 2); assert gbx['bottom'] + 0.10 <= sl_c - 0.084 and sl_c + 0.084 <= 0.85 - 0.10, sl_c     # Ø 150 sleeve (OD 0.168) >= 0.10 inside the GB2 faces
+    slot = [list(p_) for p_ in DD['slot']]; assert slot[0][1] <= d02['at'][1] - d02['w'] / 2 + 0.01 and abs(slot[-1][1] - (bx0[1] - hb)) < 0.01, slot
+    assert abs(slot[0][0] - bx0[0]) < 0.01 and DD['slot_w'] / 2 <= hb - 0.05
     rl13 = next(r_ for r_ in front['ramp_laterals'] if abs(r_['y'] - 113.80) < 0.01)
     assert abs(dr[-1][1] - rl13['y']) < 0.01 and abs(dr[-1][0] - rl13['x_dp']) < 0.01 and inv_dp2 > rl13['inv_dp'] + 0.30
     rl13['q_d02'] = round(Q02, 2); rl13['q'] = round(rl13['q'] + Q02, 2)
-    front['d02'] = dict(box=dr[0], route=dr, L=round(L02, 2), inv0=0.45, inv_sleeve=inv_s, sleeve_c=sl_c, sleeve_x=xs_, inv_dp=inv_dp2, A=round(A02, 2), Q=round(Q02, 2), ur=round(Q02 / cap100, 3), nom=100, sleeve=150)
+    front['d02'] = dict(box=dr[0], box_out=DD['box_out'], slot=slot, slot_w=DD['slot_w'], route=dr, L=round(L02, 2), inv0=DD['inv'], inv_sleeve=inv_s, sleeve_c=sl_c, sleeve_x=xs_, inv_dp=inv_dp2, A=round(A02, 2), Q=round(Q02, 2), ur=round(Q02 / cap100, 3), nom=100, sleeve=150)
     for rl in front['ramp_laterals']: rl['ur'] = round(rl['q'] / cap100, 3); assert rl['ur'] <= 1.0, rl
+    # R12-A2: grade-beam clash check (plan) for every pit / box / channel / buried route of the front + court drainage
+    ch_ = court['channel']; cx_ = ch_['route'][0][0]; po_ = court['pit_out'] / 2; pc_ = court['pit']
+    front['gb_clash'] = gb_clash(P, [('CP-C', 'box', (pc_[0] - po_, pc_[1] - po_, pc_[0] + po_, pc_[1] + po_)), ('tree pit', 'circle', (*court['tree']['c'], court['tree']['d'] / 2)),
+                                     ('D01 channel', 'box', (cx_ - ch_['w_out'] / 2, ch_['route'][-1][1], cx_ + ch_['w_out'] / 2, ch_['route'][0][1])),
+                                     ('D02 box', 'box', (bx0[0] - hb, bx0[1] - hb, bx0[0] + hb, bx0[1] + hb)),
+                                     ('D02 slot drain', 'box', (slot[0][0] - DD['slot_w'] / 2, slot[0][1], slot[0][0] + DD['slot_w'] / 2, slot[-1][1])),
+                                     ('CP-C lateral', 'route', court['lat']['route'], OD_SOIL / 2), ('DP-C leg', 'route', court['dp_branch']['route'], OD_SOIL / 2), ('tree sub-drain', 'route', court['tree']['subdrain']['route'], 0.03),
+                                     ('D02 pipe', 'route', dr, OD_SOIL / 2)] + [(f"ramp lateral y {rl['y']:.2f}", 'route', [[rl['x_dp'], rl['y']], [FRONT_X, rl['y']]], 0.084) for rl in front['ramp_laterals']]
+                                 + [(f"soil {r_['run']}", 'route', r_['route'], OD_SOIL / 2) for r_ in soil])
     # corner catch pits 0.60 x 0.60 on the collector line at the drain ends, clear of the RP1 bottom landing and its retaining edge footing
     front['corner_pits'] = [[FRONT_X, round(67.58 - 0.88, 2)], [FRONT_X, round(117.63 + 0.75, 2)]]; front['corner_pit_size'] = 0.60
     front['corner_clear'] = round(RP_FTG - (FRONT_X + 0.30), 2); assert front['corner_clear'] >= 0.10, front['corner_clear']
-    # R10 (S agent): RP1 edge footing x -7.04..-6.14 bottom -0.35. The collector trench (0.50 wide, bedding 0.10 under the pipe) must stay outside
-    # the 1:1 line down from the footing toe; where its bottom goes below that line the gap under the footing is filled with lean concrete to the
-    # trench bottom. The pipe is laid before the footing is cast.
+    # R10 / R12-S1: RP1 edge footing x toe..heel (S_calc r10.rp1_edge) bottom z_fbot on lean concrete 50. ONE basis with A-502 detail 3: the 1:1
+    # line is taken down from the toe corner of the LEAN CONCRETE UNDERSIDE (z_fbot - 0.05); the collector trench (0.50 wide, bedding 0.10) must
+    # stay above it, otherwise the gap under the footing is filled with lean concrete to the trench bottom. The pipe is laid before the footing is cast.
     TW, BED, WALL = 0.50, 0.10, 0.0045
     il_y = lambda y: -0.35 - abs(y - ymid) / 200
-    tr_edge = FRONT_X + TW / 2; line_z = RP_FTG_BOT - (RP_FTG - tr_edge)          # 1:1 line level at the trench's near wall
+    tr_edge = FRONT_X + TW / 2; line_z = RP_FTG_BOT - LEAN - (RP_FTG - tr_edge)   # 1:1 line from the lean-concrete underside at the toe, level at the trench's near wall
     fy = [rp_['top_landing'][1], rp_['box'][3]]                                   # footing length along the ramp outer edge
     tb = [round(il_y(y) - WALL - BED, 3) for y in fy]
     lean = [y for y, t in zip(fy, tb) if t < line_z - 1e-6]
-    front['ftg'] = dict(x=[RP_FTG, -6.14], bot=RP_FTG_BOT, y=fy, trench_w=TW, tr_edge=round(tr_edge, 2), line_z=round(line_z, 3), tb=tb, tb_min=min(tb),
-                        il=[round(il_y(y), 3) for y in fy], lean=bool(lean), lean_to=round(min(tb), 2) if lean else None, pipe_edge=round(FRONT_X + 0.11, 2))
+    front['ftg'] = dict(x=[RP_FTG, RP_HEEL], bot=RP_FTG_BOT, lean=LEAN, lean_bot=round(RP_FTG_BOT - LEAN, 3), y=fy, trench_w=TW, tr_edge=round(tr_edge, 2), line_z=round(line_z, 3), tb=tb, tb_min=min(tb),
+                        il=[round(il_y(y), 3) for y in fy], lean_extra=bool(lean), lean_to=round(min(tb), 2) if lean else None, pipe_edge=round(FRONT_X + 0.11, 2))
     storm = dict(ud_x=ud_x, ud_il=[round(P['levels']['site']['z'] - 0.25, 2), round(P['levels']['site']['z'] - 0.25 - ((117.63 - 67.58) / 2 + 0.88) / 300, 2)],   # rear drain invert: high point / corners (SN-103)
                  front=front, court=court, pipe='รางระบายน้ำ ค.ส.ล. รูปตัวยู กว้าง 0.30 ม. ลึก 0.25-0.45 ม. ฝาตะแกรงเหล็ก ลาด 1:300 (ช่วงข้ามฐานราก: พื้นรางหล่อชนหลังฐานราก -0.25 โดยตรง ไม่มีคอนกรีตหยาบ) รอบด้านข้างและด้านหลัง (ด้านหลัง แนว x 17.50 พ้นตอม่อกริด B) ต่อท่อ PVC Ø 200 มม. ลอดทางเดินหน้า 2 จุด',
                  cap_ls=round(cap, 1), Q_total=round(Qt, 1), outfall=P['site']['utilities']['drain'], ur=round(Qt / cap, 3))
@@ -549,7 +613,8 @@ def md(o):
           '| หลังคา | พื้นที่ | Q (ล./วินาที) | ท่อลง 100 มม. | q สูงสุดต่อท่อ | UR |', '|---|---|---|---|---|---|']
     for r in o['rain']: L.append(f"| {r['face']} | {r['A']} | {r['Q']} | {r['dp']} | {r['q_dp']} | {r['ur']} |")
     c = o['storm']['court']
-    L += ['', f"คอร์ตทางเข้า: หลังคาลาดเข้าคอร์ต {c['A_roof']} ตร.ม. Q {c['Q_roof']} ล./วินาที รางขอบคอร์ต UR {c['ur_gutter']} ท่อลง Ø 100 UR {c['ur_dp']} / พื้นคอร์ต {c['A_floor']} ตร.ม. Q {c['Q_floor']} → บ่อพัก CP-C / DP-C ต่อ Y เข้าท่อแยก รวม {c['Q']} ล./วินาที ท่อ Ø 100 1:100 UR {c['lat']['ur']}", f"ท่อแยก CP-C (R11-A15): ออกด้านใต้บ่อ " + ' → '.join(f'({a:.2f}, {b:.2f})' for a, b in c['lat']['route']) + f" ยาว {c['lat']['L']} ม. ห่างหลุมต้นไม้ (วงกลม r {c['lat']['tp_r']:.2f} ศก. {tuple(c['lat']['tp_c'])}) {c['lat']['tp_clr']:.2f} ม. ≥ {c['lat']['tp_min']:.2f} / DP-C {tuple(c['dp'])} → Y 45° ที่ {tuple(c['dp_branch']['junction'])} ยาว {c['dp_branch']['L']} ม."]
+    L += ['', f"คอร์ตทางเข้า: หลังคาลาดเข้าคอร์ต {c['A_roof']} ตร.ม. Q {c['Q_roof']} ล./วินาที รางขอบคอร์ต UR {c['ur_gutter']} ท่อลง Ø 100 UR {c['ur_dp']} / พื้นคอร์ต {c['A_floor']} ตร.ม. Q {c['Q_floor']} → บ่อพัก CP-C ใน {c['pit_size']:.2f} / นอก {c['pit_out']:.2f} ม. ท่อออก {c['pit_il']:+.2f} / DP-C ลงบ่อ CP-C รวม {c['Q']} ล./วินาที ท่อ Ø 100 1:100 UR {c['lat']['ur']}", f"ท่อแยก CP-C (R12-A3): ออกด้านตะวันตกบ่อ " + ' → '.join(f'({a:.2f}, {b:.2f})' for a, b in c['lat']['route']) + f" ยาว {c['lat']['L']} ม. ห่างหลุมต้นไม้ (วงกลม r {c['lat']['tp_r']:.2f} ศก. {tuple(c['lat']['tp_c'])}) {c['lat']['tp_clr']:.2f} ม. ≥ {c['lat']['tp_min']:.2f} / บ่อห่างหลุม {c['lat']['pit_clr']:.2f} ฐาน {c['lat']['pad']} {c['lat']['pad_clr']:.2f} ม. / DP-C {tuple(c['dp'])} → ผนังใต้ CP-C ยาว {c['dp_branch']['L']} ม. / หลุมต้นไม้ Ø {c['tree']['d']:.2f} ศก. {tuple(c['tree']['c'])} TB-C y {c['tree']['tb']['y']}",
+          'ตรวจชนคานคอดิน (ระยะในผัง ม.): ' + ' / '.join(f'{k} {v:.2f}' for k, v in o['storm']['front']['gb_clash'].items())]
     L += ['', f"ท่อระบายน้ำฝนรอบอาคาร {o['storm']['pipe']} UR {o['storm']['ur']} / ท่อรวมหน้า Ø 200 UR {o['storm']['front']['ur']}", '']
     open(os.path.join(proj.CD, 'calc', 'SN_calc.md'), 'w').write('\n'.join(L))
 

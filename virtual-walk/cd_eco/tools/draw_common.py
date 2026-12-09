@@ -316,7 +316,7 @@ def site_front(s, V, P=None, labels=True):
         V.pline([(b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])], 'THIN', True)
         V.line((b[0], b[1]), (b[2], b[3]), 'XTHIN')
     c = S['court']['box']; V.pline([(c[0], c[1]), (c[2], c[1]), (c[2], c[3]), (c[0], c[3])], 'THIN', True)
-    V.circle(tuple(S['court']['tree']), 1.2, 'THIN'); V.circle(tuple(S['court']['tree']), 0.15, 'THIN')
+    V.circle(tuple(S['court']['tree']), S['court']['tree_d'] / 2, 'THIN'); V.circle(tuple(S['court']['tree']), 0.15, 'THIN')   # R12-A1 tree pit Ø tree_d (off the grid-A GB2)
 
 def tenant(s, V, P=None, level='ffl'):
     P = P or proj.load(); T = P['tenant']
