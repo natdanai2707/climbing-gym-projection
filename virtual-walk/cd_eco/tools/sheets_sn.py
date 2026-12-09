@@ -51,6 +51,7 @@ def sn001(P):
         f"ปั๊ม {SN['pump']['q_lpm']} ล./นาที ที่ {SN['pump']['H']} ม. มอเตอร์ {SN['pump']['motor']} kW: {SN['pump']['type']}", f"ท่อเมน {SN['supply']['main']} ความเร็ว {SN['supply']['v']} ม./วินาที",
         'ท่อน้ำดีในอาคาร PVC ชั้น 13.5 (ขนาดคำนวณจากรูในของ PVC 13.5) เดินลอยยึดผนังทุก 1.50 ม. ทดสอบแรงดัน 1.5 เท่าของแรงดันใช้งาน 2 ชม. ไม่รั่ว'], w=150)
     yy = notes(s, 192, yy - 4, ['3. ระบบน้ำเสีย', f"แยกท่อส้วม (โสโครก) และท่อน้ำทิ้ง / ท่อส้วม PVC 8.5 Ø 100 มม. ลาด 1:10 (ไม่น้อยกว่ากฎกระทรวง) ท่อน้ำทิ้ง Ø 75 มม. ลาด 1:50 / DFU ส้วม {SN['dfu']['soil']} น้ำทิ้ง {SN['dfu']['waste']}",
+        f"ท่อน้ำทิ้ง Ø 75: IL ต้น ≤ {D.fmt_lv(SN['waste'][0]['il_start'])} (หลังท่อต่ำกว่าท้องพื้น +0.85 ≥ 0.05 ม.) ลาด 1:50 ต่อเข้าท่อส้วมภายในช่องคานคอดินเดียวกัน ไม่ลอดคาน / ท่อส้วมลอดคานคอดิน: หลังท่อ ≤ ท้องคาน - 0.05 (GB1 ≤ {D.fmt_lv(SN['gb_check']['gb1_lim'])} GB2 ≤ {D.fmt_lv(SN['gb_check']['gb2_lim'])}) ระดับตาม SN-102",
         f"{SN['vent']} / บ่อตรวจ (cleanout) ทุกจุดเลี้ยว และทุก 15 ม.", f"{SN['septic']['type']} {SN['septic']['n']} ถัง x {SN['septic']['each']:.0f} ลบ.ม. รับ {SN['septic']['Q']:.0f} ลบ.ม./วัน {SN['septic']['effluent']}",
         f"น้ำทิ้ง: {SN['septic']['outlet']}"], w=150)
     yy = notes(s, 192, yy - 4, ['4. ระบบระบายน้ำฝน', f"ความเข้มฝนออกแบบ {P['sanitary']['rain']['intensity_mm_h']} มม./ชม. ({P['sanitary']['rain']['note']}) / รางน้ำหลังคา + ช่องรับน้ำ + ท่อลง PVC Ø 100 มม. UR ≤ 1.0 (SN-103) / ช่องน้ำล้นทะลุ parapet รับ Q เต็ม (A-601) / {SN['storm']['pipe']}",
@@ -119,32 +120,29 @@ def sn102(P):
     s.mtext(q1[0], q1[1], [f"ถังบำบัด aerobic {st['n']} x {st['each']:.0f} ลบ.ม. + IC-1", 'บ่อแบ่งน้ำ + บ่อสูบรวม (ผังขยาย 2)'], 2.0, lh=2.6, bold=False, kind='tag'); pl.append((q1[0] - 1, q1[1] - 4, q1[0] + 62, q1[1] + 2.5))
     vs = SN['vent_stack']; q = V.P(tuple(vs['at'])); s.circle(q, 1.0, 'MED'); s.circle(q, 0.4, 'THIN', fillc='#000')
     place(s, q, f"VTR Ø {vs['nom']} ↑ {D.fmt_lv(vs['top'])}", 2.0, pl, [(0, -4.0), (12, -4.0), (-12, -4.0)], kind='tag')
-    R = runs(P); lanes = sorted(range(len(R)), key=lambda i: R[i][1][1])
-    for k, (r, (x, y)) in enumerate(R):
-        ly = iy + (lanes.index(k) - (len(R) - 1) / 2) * 0.35
-        pts = [(x, y), (15.6 - 0.25 * lanes.index(k), y), (15.6 - 0.25 * lanes.index(k), ly), (ix - 0.3, ly)]
-        pipe(s, V, pts, 'THICK')
+    R = runs(P)
+    for k, (r, (x, y)) in enumerate(R):          # soil routes from SN calc (clear of GB1 / GB2 soffits and pedestals: calc_sn gb_check)
+        pipe(s, V, [tuple(p_) for p_ in r['route']], 'THICK')
         q = V.P((x, y)); s.circle(q, 1.2, 'MED'); s.circle(q, 0.6, 'THIN', fillc='#000')
         place(s, q, f"S{k + 1}", 2.0, pl, [(-3.5, 2.5), (3.5, 2.5), (-3.5, -2.5), (3.5, -2.5)], bold=True, kind='tag')
-    # waste (grey) Ø 75 1:50: each fixture -> nearest soil run start, orthogonal
-    first = True
-    for g in WASTE:
-        for k, pts_ in P['sanitary_fixtures'].get(g, {}).items():
-            if not isinstance(pts_, list): continue
-            for p_ in pts_:
-                r = min(R, key=lambda rr: abs(rr[1][0] - p_[0]) + abs(rr[1][1] - p_[1]))[1]
-                V.pline([tuple(p_), (p_[0], r[1]), r], 'HIDDEN')
-                if g == 'FD': q = V.P(tuple(p_)); s.circle(q, 1.0, 'THIN'); s.line((q[0] - 0.7, q[1]), (q[0] + 0.7, q[1]), 'THIN')
+    # waste (grey) Ø 75 1:50: each fixture -> soil route inside the same grade-beam bay (SN calc 'waste')
+    for w in SN['waste']:
+        V.pline([tuple(p_) for p_ in w['path']], 'HIDDEN')
+        if w['fx'] == 'FD': q = V.P(tuple(w['at'])); s.circle(q, 1.0, 'THIN'); s.line((q[0] - 0.7, q[1]), (q[0] + 0.7, q[1]), 'THIN')
     q = V.P(((sx + 1.5 + SN['storm']['ud_x']) / 2, 103.6)); place(s, q, 'PE Ø 50 ลงรางหลัง', 2.0, pl, [(0, 3.0), (0, -3.0), (8, 3.0)], kind='tag')
     s.view_title(26, 104, 'ผังระบบน้ำเสีย', '1:200', num='1'); s.north(110, 114, ang=-90); s.scale_bar(26, 92, 200)
-    rows = [[f"S{i + 1} {r['run']}", f"{r['L']}", r['slope'], D.fmt_lv(r['inv_start']), D.fmt_lv(r['inv_tank']), f"{r['depth_below_site']:.2f}"] for i, r in enumerate(SN['soil'])]
-    rows.append([f"{ic['id']} → ถังบำบัด", f"{sx - 1.0 - ix:.1f}", '1:10', D.fmt_lv(ic['out_inv']), D.fmt_lv(st['inlet_inv']), f"{0.2 - st['inlet_inv']:.2f}"])
-    yy = s.table(140, 104, [('แนวท่อส้วม', 50, 'l'), ('ยาว ม.', 14, 'c'), ('ลาด', 12, 'c'), ('IL ต้น', 16, 'c'), ('IL ปลาย', 16, 'c'), ('ลึกจากลาน', 18, 'c')], rows, h=2.0, wrap=True)
-    notes(s, 140, yy - 6, ['หมายเหตุ', '1. เส้นหนา = ท่อส้วม PVC 8.5 Ø 100 มม. ลาด 1:10 ฝังใต้พื้น แยก 4 แนวลงบ่อ IC-1 (ท่อที่สูงกว่าต่อแบบ drop) / วงกลม = ต้นท่อ + ท่ออากาศ VTR Ø 50 / S1-S4 ดูตาราง',
+    def xc(r):
+        if not r['cross']: return '-'
+        c = max(r['cross'], key=lambda c: c['crown'] - c['lim']); return f"{len(r['cross'])} จุด {D.fmt_lv(c['crown'])} ≤ {D.fmt_lv(c['lim'])}"
+    rows = [[f"S{i + 1} {r['run']}", f"{r['L']}", r['slope'], D.fmt_lv(r['inv_start']), D.fmt_lv(r['inv_tank']), f"{r['depth_below_site']:.2f}", xc(r)] for i, r in enumerate(SN['soil'])]
+    rows.append([f"{ic['id']} → ถังบำบัด", f"{sx - 1.0 - ix:.1f}", '1:10', D.fmt_lv(ic['out_inv']), D.fmt_lv(st['inlet_inv']), f"{0.2 - st['inlet_inv']:.2f}", '-'])
+    yy = s.table(140, 104, [('แนวท่อส้วม', 46, 'l'), ('ยาว ม.', 13, 'c'), ('ลาด', 11, 'c'), ('IL ต้น', 14, 'c'), ('IL ปลาย', 14, 'c'), ('ลึกจากลาน', 17, 'c'), ('ลอดคานคอดิน: หลังท่อสูงสุด ≤ เกณฑ์', 52, 'c')], rows, h=2.0, wrap=True)
+    gc = SN['gb_check']
+    notes(s, 140, yy - 6, ['หมายเหตุ', f"1. เส้นหนา = ท่อส้วม PVC 8.5 Ø 100 มม. ลาด 1:10 ฝังใต้พื้น แยก 4 แนวลง IC-1 (ท่อที่สูงกว่าต่อแบบ drop) / วงกลม = ต้นท่อ + VTR Ø 50 / ลอดคานคอดิน {gc['n']} จุด: หลังท่อที่ขอบคานด้านต้นน้ำ ≤ ท้องคาน - {gc['clr']:.2f} (GB1 ≤ {D.fmt_lv(gc['gb1_lim'])} GB2 ≤ {D.fmt_lv(gc['gb2_lim'])}) ห่างตอม่อ ≥ 0.10 ม. (ตรวจใน SN calc ห้ามยกท่อ/ย้ายแนวโดยไม่ตรวจใหม่)",
         f"1a. ท่ออากาศ VTR Ø 50 ขึ้นในผนัง W1 ถึงใต้พื้นชั้นลอย / เหนือฝ้า (ห้ามเจาะพื้นชั้นลอย) {SN['vent'].replace('ท่ออากาศ PVC Ø 50 มม. ทุกกลุ่มส้วม (≥ 25 มม. ตามกฎกระทรวง) ', '')}",
-        '2. เส้นประ = ท่อน้ำทิ้ง PVC Ø 75 มม. ลาด 1:50 จากอ่าง โถปัสสาวะ ฝักบัว floor drain (วงกลมขีด) ต่อเข้าท่อส้วมที่ต้นท่อ ผ่านดักกลิ่น',
-        f"3. ถังบำบัดฝังดินหลังอาคาร ท่อเข้า IL {D.fmt_lv(st['inlet_inv'])} ท่อออก IL {D.fmt_lv(st['outlet_inv'])} ต่ำกว่ารางระบายน้ำ: ถังต่อขนาน: บ่อแบ่งน้ำ 2 ทาง (ฝายเท่ากัน) → ถัง 2 ใบ → บ่อสูบน้ำทิ้งรวม ปั๊ม 0.4 kW 1 ชุด (L22) + ลูกลอยเตือนระดับสูง ไฟ+เสียงที่ R08 / blower {st['blower']['q_total']} ล./นาที ({st['blower']['q_tank']} ล./นาที/ถัง) {st['blower']['kw']} kW บนฐาน ค.ส.ล. แยก (x 22.2 y 97.3 ห้ามวางบนฝาถัง) ท่อลมแยก 2 ถัง (L23) / ถังห่างกัน 0.50 ม. ทรายถมรอบ / ฝาเปิดดูดตะกอนเข้าถึงได้ / กันลอย: แผ่นฐาน ค.ส.ล. {st['flotation']['slab']['t']:.2f} ม. ยื่นรอบ {st['flotation']['slab']['proj']:.2f} ม. + สายรัด FS {st['flotation']['FS']} (SN-301 D1) / ผัง 2: เส้นประ = ฐานราก B/5 ห่าง ≥ 0.50 ม.",
-        '4. ลำดับงาน: ขุดวางถังบำบัดก่อน แล้วจึงหล่อฐานถังน้ำดี / ขุดลึกเกิน 1.50 ม. ต้องค้ำยันชั่วคราว (sheet pile เหล็ก) ด้านฐานราก B/5 และด้านถังน้ำ ห้ามขุดต่ำกว่าระดับใต้ฐานราก -0.85 ภายในระยะ 1.0 ม. จากขอบฐาน'], w=200)
+        f"2. เส้นประ = ท่อน้ำทิ้ง PVC Ø 75 ลาด 1:50 ({gc['n_waste']} จุด อ่าง โถปัสสาวะ ฝักบัว floor drain วงกลมขีด) ผ่านดักกลิ่น: IL ต้น ≤ {D.fmt_lv(SN['waste'][0]['il_start'])} (หลังท่อต่ำกว่าท้องพื้น +0.85 ≥ 0.05) ต่อเข้าท่อส้วมในช่องคานคอดินเดียวกัน ไม่ลอดคาน ไม่ผ่านตอม่อ ยาว ≤ {gc['waste_L_max']:.1f} ม. IL ปลาย ≥ {D.fmt_lv(gc['waste_il_min'])} สูงกว่าท้องท่อส้วมที่จุดต่อ ≥ {gc['waste_drop_min']:.2f} (Y 45° / drop)",
+        f"3. ถังบำบัด: เข้า IL {D.fmt_lv(st['inlet_inv'])} ออก IL {D.fmt_lv(st['outlet_inv'])} ต่อขนาน บ่อแบ่งน้ำ 2 ทาง (ฝายเท่ากัน) → ถัง 2 ใบ → บ่อสูบรวม ปั๊ม 0.4 kW (L22) ลูกลอยเตือนระดับสูง + blower {st['blower']['q_total']} ล./นาที {st['blower']['kw']} kW (L23) สวิตช์แรงดันลมต่ำ → แผงเตือน AP-1 ที่ R08 (E-301) / blower บนฐาน ค.ส.ล. แยก x 22.2 y 97.3 / ถังห่าง 0.50 ม. ทรายถมรอบ / กันลอย: แผ่นฐาน {st['flotation']['slab']['t']:.2f} ม. ยื่น {st['flotation']['slab']['proj']:.2f} ม. + สายรัด FS {st['flotation']['FS']} (SN-301 D1) / ผัง 2: เส้นประ = ฐานราก B/5 ห่าง ≥ 0.50 ม.",
+        '4. ลำดับงาน: วางถังบำบัดก่อนหล่อฐานถังน้ำดี / ขุดลึกเกิน 1.50 ม. ค้ำยัน sheet pile ด้านฐานราก B/5 และถังน้ำ ห้ามขุดต่ำกว่า -0.85 ภายใน 1.0 ม. จากขอบฐาน'], w=200)
     septic_inset(s, P)
     s.ref('SN-201'); s.ref('SN-103')
     return s

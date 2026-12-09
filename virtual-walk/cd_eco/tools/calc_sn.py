@@ -14,6 +14,61 @@ PVC = [(15, 0.0167), (20, 0.0218), (25, 0.0274), (32, 0.0351), (40, 0.0408), (50
 # building drain capacity (DFU) at 1:50 (IPC 710.1(1) 1/4"/ft): 100 mm 216, 150 mm 720; horizontal branch 100 mm 160
 DRAIN_DFU = {(100, 50): 216, (150, 50): 720, (100, 100): 180, (150, 100): 700}
 
+OD_SOIL, OD_WASTE = 0.114, 0.089    # PVC 100 (4") / 75 (3") outside diameters (m)
+CLR = 0.05                          # crown >= 0.05 below a grade-beam soffit
+WASTE_IL = 0.70                     # waste start invert: crown +0.79 under the slab soffit +0.85 (- 0.05)
+SLAB_SOFFIT = 0.85
+BW = 0.25                           # grade beam width GB1 / GB2
+
+def grade_beam_lines(P):
+    """GB1 (bottom +0.35) / GB2 (bottom +0.05) centre lines, same set as S-101 (sheets_s.grade_beams / calc_s GB1_F4 GB1_DK)."""
+    import calc_s
+    gx, gy = P['gx'], P['gy']; ys = list(gy.values())
+    gb2 = [((gx['A'], ys[0]), (gx['A'], ys[-1])), ((gx['B'], ys[0]), (gx['B'], ys[-1])), ((gx['A'], ys[0]), (gx['B'], ys[0])), ((gx['A'], ys[-1]), (gx['B'], ys[-1])), ((-4.00, ys[0]), (-4.00, ys[-1]))]
+    gb1 = [((gx['A'], y), (gx['B'], y)) for y in ys[1:-1]] + [((-1.97, ys[0]), (-1.97, ys[-1]))] + list(calc_s.GB1_F4) + list(calc_s.GB1_DK)
+    return [dict(id='GB1', a=a, b=b, bottom=0.85 - 0.50) for a, b in gb1] + [dict(id='GB2', a=a, b=b, bottom=0.85 - 0.80) for a, b in gb2]
+
+def pedestal_boxes(P):
+    """Pedestals (to +0.85) of the footings inside the building, plan boxes; size from S_calc (default 0.50)."""
+    sp = os.path.join(proj.CD, 'calc', 'S_calc.json'); ped = {}
+    if os.path.exists(sp):
+        for p in json.load(open(sp))['fdn']['pedestals']:
+            for b in p['bases']: ped[b] = (p['size'][0] / 1000, p['size'][1] / 1000)
+    out = []
+    for f in proj.footings(P):
+        w, h = ped.get(f.get('base'), (0.5, 0.5)); w, h = max(w, h), max(w, h)       # orientation not tracked: square envelope
+        out.append(dict(base=f.get('base'), at=(f['x'], f['y']), box=(f['x'] - w / 2, f['y'] - h / 2, f['x'] + w / 2, f['y'] + h / 2)))
+    return out
+
+def route_len(r):
+    return sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(r[:-1], r[1:]))
+
+def crossings(route, gbs):
+    """Orthogonal route vs beam centre lines: list of crossings with distance d along the route from its start (levels are checked at the
+    upstream beam face d - BW/2, the highest point of the pipe under the beam)."""
+    out = []; acc = 0.0
+    for a, b in zip(route[:-1], route[1:]):
+        sl = math.hypot(b[0] - a[0], b[1] - a[1])
+        for g in gbs:
+            (p, q) = g['a'], g['b']
+            d1 = (b[0] - a[0], b[1] - a[1]); d2 = (q[0] - p[0], q[1] - p[1]); den = d1[0] * d2[1] - d1[1] * d2[0]
+            if abs(den) < 1e-9: continue
+            t = ((p[0] - a[0]) * d2[1] - (p[1] - a[1]) * d2[0]) / den; u = ((p[0] - a[0]) * d1[1] - (p[1] - a[1]) * d1[0]) / den
+            if 1e-6 < t < 1 - 1e-6 and -1e-6 <= u <= 1 + 1e-6:
+                out.append(dict(beam=g['id'], at=[round(a[0] + t * d1[0], 2), round(a[1] + t * d1[1], 2)], d=round(acc + t * sl, 3), bottom=g['bottom']))
+        acc += sl
+    return sorted(out, key=lambda c: c['d'])
+
+def ped_clear(route, peds, r, inv_at, name, check=True, gap=0.10):
+    """Route keeps >= gap + pipe radius from every pedestal box (plan)."""
+    from shapely.geometry import LineString, box as sbox
+    ls = LineString(route)
+    for pd in peds:
+        if ls.distance(sbox(*pd['box'])) < gap + r - 1e-6:
+            if check: raise AssertionError((name, 'pedestal', pd))
+            return False
+    return True
+
 def gpm(w, fv=True):
     H = HUNTER_FV if fv else HUNTER
     for (a, qa), (b, qb) in zip(H[:-1], H[1:]):
@@ -73,10 +128,58 @@ def run():
     ic = [18.2, septic_at[1]]          # inspection / junction chamber IC-1 (x 17.90-18.50) clear of the rear U-drain (x 17.25-17.75); LPS ring is in GB2 on grid B (x 16.86), rods at x 19.50 (E calc); 4 soil runs drop in separately
     ic_max = -0.45                     # soil runs pass under the U-drain (invert about -0.12, base -0.22): crown <= -0.25 at the crossing
     runs = [('ส้วมผู้พิการ R07', (6.79, 92.87)), ('ส้วมชาย R09', (12.64, 91.24)), ('ส้วมหญิง R10', (12.64, 98.06)), ('ส้วมหญิงส่วนต่อ R11', (13.11, 108.0))]
+    # ---- routes under the slab, clear of the grade beams (GB1 0.25 x 0.50 top +0.85 bottom +0.35, GB2 0.25 x 0.80 bottom +0.05) and pedestals
+    GBX = grade_beam_lines(P); PED = pedestal_boxes(P)
+    # runs west of the F4 tie x 8.56 (R07) go y-first (cross the frame GB1 at grid 5 only, 4.6 m from the start); the others x-first to a lane
+    # x 15.60 / 15.35 / 15.10 then along y; IC-1 entries 0.15 apart inside its 0.60 face, y-first runs between the north and south x-first runs
+    yfirst = [x < 8.56 for _, (x, y) in runs]
+    xf = [i for i in range(len(runs)) if not yfirst[i]]
+    order = sorted([i for i in xf if runs[i][1][1] < ic[1]], key=lambda i: runs[i][1][1]) + [i for i in range(len(runs)) if yfirst[i]] + \
+        sorted([i for i in xf if runs[i][1][1] >= ic[1]], key=lambda i: runs[i][1][1])
     soil = []
-    for k, (x, y) in runs:
-        L = abs(ic[0] - x) + abs(ic[1] - y); inv = min(inv0 - L / 10, ic_max); i0 = inv + L / 10
-        soil.append(dict(run=k, at=[x, y], L=round(L, 1), slope='1:10', inv_start=round(i0, 2), inv_tank=round(inv, 2), depth_below_site=round(P['levels']['site']['z'] - inv, 2)))
+    for k, (name, (x, y)) in enumerate(runs):
+        ly = round(ic[1] + (order.index(k) - (len(runs) - 1) / 2) * 0.15, 3)
+        if yfirst[k]: route = [(x, y), (x, ly), (ic[0] - 0.3, ly)]
+        else: lx = round(15.6 - 0.25 * xf.index(k), 2); route = [(x, y), (lx, y), (lx, ly), (ic[0] - 0.3, ly)]
+        L = route_len(route) + 0.3
+        cr = crossings(route, GBX)
+        i0 = min([inv0] + [c['bottom'] - CLR - OD_SOIL + (c['d'] - BW / 2) / 10 for c in cr]); i0 = math.floor(i0 * 100 + 1e-6) / 100
+        inv = min(i0 - L / 10, ic_max); i0 = round(inv + L / 10, 2)
+        for c in cr: c['inv'] = round(i0 - (c['d'] - BW / 2) / 10, 3); c['crown'] = round(c['inv'] + OD_SOIL, 3); c['lim'] = round(c['bottom'] - CLR, 2) + 0.0
+        assert all(c['crown'] <= c['lim'] + 1e-6 for c in cr), (name, cr)
+        ped_clear(route, PED, OD_SOIL / 2, lambda d_: i0 - d_ / 10, name)
+        soil.append(dict(run=name, at=[x, y], route=[list(p) for p in route], L=round(L, 1), slope='1:10', inv_start=round(i0, 2), inv_tank=round(inv, 2),
+                         depth_below_site=round(P['levels']['site']['z'] - inv, 2), cross=cr))
+    # ---- waste Ø 75 1:50: each fixture to the nearest point of a soil route reachable without crossing a grade beam or a pedestal
+    waste = []
+    for g in ('LAV', 'UR', 'SH', 'MS', 'FD'):
+        for kk, pts_ in F.get(g, {}).items():
+            if not isinstance(pts_, list): continue
+            for p_ in pts_:
+                best = None
+                for si, s_ in enumerate(soil):
+                    rt = s_['route']; acc = 0.0
+                    for a, b in zip(rt[:-1], rt[1:]):
+                        sl = math.hypot(b[0] - a[0], b[1] - a[1])
+                        t0 = max(0.0, min(1.0, ((p_[0] - a[0]) * (b[0] - a[0]) + (p_[1] - a[1]) * (b[1] - a[1])) / sl ** 2))
+                        for t in sorted({t0} | {min(1.0, k_ * 0.25 / sl) for k_ in range(int(sl / 0.25) + 1)}):     # projection + every 0.25 m (junction low enough)
+                            j = (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])); dj = acc + t * sl
+                            for path in ([tuple(p_), (p_[0], j[1]), j], [tuple(p_), (j[0], p_[1]), j]):
+                                path = [q for i_, q in enumerate(path) if i_ == 0 or math.hypot(q[0] - path[i_ - 1][0], q[1] - path[i_ - 1][1]) > 1e-6]
+                                Lw = route_len(path)
+                                if WASTE_IL - Lw / 50 < s_['inv_start'] - dj / 10 + 0.02: continue          # waste enters >= 0.02 above the soil invert
+                                if crossings(path, GBX) or not ped_clear(path, PED, OD_WASTE / 2, None, None, check=False, gap=0.05): continue
+                                if best is None or Lw < best[0] - 1e-6: best = (Lw, si, path, dj)
+                        acc += sl
+                assert best, (g, p_)
+                Lw, si, path, dj = best; s_ = soil[si]
+                wj = round(WASTE_IL - Lw / 50, 3); sj = round(s_['inv_start'] - dj / 10, 3)
+                assert wj >= sj and WASTE_IL + OD_WASTE <= SLAB_SOFFIT - CLR, (g, p_, wj, sj)
+                waste.append(dict(fx=g, at=list(p_), path=[[round(q[0], 3), round(q[1], 3)] for q in path], L=round(Lw, 2), run=f"S{si + 1}", il_start=WASTE_IL, il_end=wj, soil_il=sj))
+    allc = [c for s_ in soil for c in s_['cross']]
+    gb_check = dict(n=len(allc), worst=round(max(c['crown'] - c['lim'] for c in allc), 3), gb1_lim=round(0.85 - 0.50 - CLR, 2), gb2_lim=round(0.85 - 0.80 - CLR, 2) + 0.0,
+                    n_waste=len(waste), waste_L_max=round(max(w['L'] for w in waste), 2), waste_il_min=min(w['il_end'] for w in waste),
+                    waste_drop_min=round(min(w['il_end'] - w['soil_il'] for w in waste), 2), od_soil=OD_SOIL, od_waste=OD_WASTE, clr=CLR)
     deepest = min(s['inv_tank'] for s in soil)
     ic_out = round(deepest - 0.05, 2); tank_in = round(ic_out - (septic_at[0] - 1.0 - ic[0]) / 10, 2)
     Qww = 0.8 * Qd
@@ -177,8 +280,9 @@ def run():
     qsd = [sum(q_ for r in rain if r['side'] == 'A' for p, q_ in zip(r['dps'], r['qs']) if (p[1] < ymid) == lo) + (court['Q'] if (court['pit'][1] < ymid) == lo else 0) for lo in (True, False)]
     d200 = 0.192; Af = math.pi * d200 ** 2 / 4; capf = Af * (d200 / 4) ** (2 / 3) * (1 / 200) ** 0.5 / 0.010 * 1000
     front = dict(x=-7.10, nom=200, slope='1:200', Q_side=[round(q_, 2) for q_ in qsd], Q_half=round(max(qsd), 2), cap=round(capf, 1), ur=round(max(qsd) / capf, 3), il_start=-0.35, il_end=round(-0.35 - 25.5 / 200, 2), n_dp=len(fr),
-                 desc='ท่อรวมน้ำฝนหน้าอาคาร PVC 8.5 Ø 200 มม. แนว x -7.10 นอกฐานราก F1 และนอกขอบทางลาด RP1 (x -6.59) ดินกลบ ≥ 0.30 ม. จุดสูงกลางอาคาร ลาด 1:200 ลงบ่อพักมุมอาคาร x -7.10 → ท่อ Ø 200 ลอดลานหน้า')
-    storm = dict(ud_x=ud_x, front=front, court=court, pipe='รางระบายน้ำ ค.ส.ล. รูปตัวยู กว้าง 0.30 ม. ลึก 0.25-0.45 ม. ฝาตะแกรงเหล็ก ลาด 1:300 (ช่วงข้ามฐานราก: พื้นรางหล่อชนหลังฐานราก -0.25 โดยตรง ไม่มีคอนกรีตหยาบ) รอบด้านข้างและด้านหลัง (ด้านหลัง แนว x 17.50 พ้นตอม่อกริด B) ต่อท่อ PVC Ø 200 มม. ลอดทางเดินหน้า 2 จุด',
+                 desc='ท่อรวมน้ำฝนหน้าอาคาร PVC 8.5 Ø 200 มม. แนว x -7.10 นอกฐานราก F1 และนอกขอบทางลาด RP1 (x ' + f"{min(r['box'][0] for r in P['stairs'] if r['id'] == 'RP1'):.2f}" + ' ขอบท่อห่าง ≥ 0.15 ม. บ่อพัก/ช่องล้างท่ออยู่นอกทางลาด) ดินกลบ ≥ 0.30 ม. จุดสูงกลางอาคาร ลาด 1:200 ลงบ่อพักมุมอาคาร x -7.10 → ท่อ Ø 200 ลอดลานหน้า')
+    storm = dict(ud_x=ud_x, ud_il=[round(P['levels']['site']['z'] - 0.25, 2), round(P['levels']['site']['z'] - 0.25 - ((117.63 - 67.58) / 2 + 0.88) / 300, 2)],   # rear drain invert: high point / corners (SN-103)
+                 front=front, court=court, pipe='รางระบายน้ำ ค.ส.ล. รูปตัวยู กว้าง 0.30 ม. ลึก 0.25-0.45 ม. ฝาตะแกรงเหล็ก ลาด 1:300 (ช่วงข้ามฐานราก: พื้นรางหล่อชนหลังฐานราก -0.25 โดยตรง ไม่มีคอนกรีตหยาบ) รอบด้านข้างและด้านหลัง (ด้านหลัง แนว x 17.50 พ้นตอม่อกริด B) ต่อท่อ PVC Ø 200 มม. ลอดทางเดินหน้า 2 จุด',
                  cap_ls=round(cap, 1), Q_total=round(Qt, 1), outfall=P['site']['utilities']['drain'], ur=round(Qt / cap, 3))
     # vent: 4 group vents dia 50 collected under the mezz / above the ceilings into one header dia 100 (= building drain size, conservative),
     # out through wall B at vy, up the wall to >= 0.30 m above the low-roof parapet, >= 3.0 m (plan) from every condenser
@@ -192,7 +296,7 @@ def run():
                 f"ยึดผนังขึ้นถึง {vent['top']:+.2f} (เหนือ parapet หลังคาต่ำ {par_low:+.2f} ≥ 0.30 ม.) ห่างคอยล์ร้อนแอร์ใกล้สุด {vent['d_ac']} ม. (≥ 3.0 ม.) ปลายครอบกันฝน + ตะแกรง")
     out = dict(rain_i=i, units=units, area=round(area, 1), fixture_count=cnt, fixture_check=fixture_check, demand_m3d=Qd, tank=tank, wsfu=W, peak=round(q, 2),
                pump=pump, supply=supply, branches=branches, dfu=dict(soil=dfu_soil, waste=dfu_waste, building_drain_nom=100 if dfu_soil <= 216 else 150),
-               soil=soil, septic=septic, rain=rain, storm=storm, vent=vent_txt, vent_stack=vent,
+               soil=soil, waste=waste, gb_check=gb_check, septic=septic, rain=rain, storm=storm, vent=vent_txt, vent_stack=vent,
                water_heater='ไม่มี (ประหยัด, ไม่ใช่ข้อบังคับ)')
     os.makedirs(os.path.join(proj.CD, 'calc'), exist_ok=True)
     json.dump(out, open(os.path.join(proj.CD, 'calc', 'SN_calc.json'), 'w'), ensure_ascii=False, indent=1)

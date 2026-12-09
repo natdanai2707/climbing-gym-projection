@@ -323,15 +323,85 @@ def run():
     loads = []
     snp = os.path.join(proj.CD, 'calc', 'SN_calc.json')
     SNc = json.load(open(snp)) if os.path.exists(snp) else None
+    # ---- toilet exhaust fans EF (6, one per toilet zone): 10 ACH of the zone volume (h 2.22) [ASSUMED rule, MR 39 opening-less toilets],
+    #      fan size from EF_SIZES (duct <= 3 m to wall B / roof cowl), on the DB-L contactor + time switch (opening hours, CT)
+    EF_AT = [('R07', (7.60, 92.90), 2.20 * 2.25), ('R09', (14.00, 91.70), 6.10 * 3.20), ('R09', (15.50, 93.60), 6.10 * 3.10),
+             ('R10', (15.50, 96.40), 6.10 * 3.00), ('R10', (14.00, 98.60), 6.10 * 4.00), ('R11', (14.70, 105.20), 4.15 * 6.45)]
+    EF_SIZES = [(150, 0.025), (250, 0.035), (350, 0.045), (450, 0.06), (600, 0.08)]     # ceiling / inline fan m3/h at 50 Pa, motor kW [ASSUMED catalogue range]
+    ef = []
+    for rid, p, A_ in EF_AT:
+        assert Polygon(rooms[rid]['poly']).buffer(-0.2).contains(Point(p)), (rid, p)
+        dl = min(math.hypot(l['at'][0] - p[0], l['at'][1] - p[1]) for l in lights if l['room'] == rid)
+        q_req = round(A_ * rooms[rid]['h'] * 10, 0); assert dl >= 0.5, (rid, dl)
+        q_, kw_ = next(f_ for f_ in EF_SIZES if f_[0] >= q_req)
+        ef.append(dict(room=rid, at=list(p), A=round(A_, 1), q_req=q_req, q=q_, kw=kw_, d_light=round(dl, 2)))
+    # ---- Edge ceiling fans CF (6, tenant L): on the R12 floor grid, >= 1.0 m (plan) from every R12 high bay, clear of the stairs; one speed
+    #      regulator each, 6-gang plate inside D02 (+1.20)
+    pg12 = Polygon(rooms['R12']['poly']); hb12 = [l['at'] for l in lights if l['room'] == 'R12']
+    holes12 = [(st['centre'], st['r'] + 0.6) for st in P['stairs'] if 'centre' in st]
+    cand = [(round(x_, 2), round(y_, 2)) for x_ in np.arange(-1.0, 16.0, 0.25) for y_ in np.arange(98.0, 117.0, 0.25)
+            if pg12.buffer(-1.2).contains(Point(x_, y_)) and min(math.hypot(x_ - h[0], y_ - h[1]) for h in hb12) >= 1.0
+            and all(math.hypot(x_ - c[0], y_ - c[1]) > rr for c, rr in holes12)]
+    cf = [min(cand, key=lambda c: math.hypot(c[0] - 4.3, c[1] - 104.0))]
+    while len(cf) < 6: cf.append(max(cand, key=lambda c: min(math.hypot(c[0] - f[0], c[1] - f[1]) for f in cf)))
+    cf_sw = [-1.62, 113.05]
+    # ---- accessible toilet R07 emergency call (A-401): pull cord + reset in R07, light + sounder over D05 (R04 side), repeater at the counter,
+    #      24 V DC control unit with battery above the R07 ceiling, fed from the unswitched live of the R07 lighting circuit (fused 3 A)
+    d05 = next(o for o in P['openings'] if o['tag'] == 'D05')['at']
+    acall = dict(cu=[8.20, 91.30], pull=[6.45, 92.45], reset=[8.30, 92.00], over=[round(d05[0] + 0.45, 2), round(d05[1] - 0.75, 2)], rep=[3.40, 94.20], kw=0.015,
+                 cable='สาย 24 V 2C x 1.0 ตร.มม. ใน EMT 1/2"')
+    acall['routes'] = [[acall['cu'], [6.45, 91.30], acall['pull']], [acall['cu'], [8.30, 91.30], acall['reset']], [acall['cu'], [acall['cu'][0], acall['over'][1]], acall['over']],
+                       [acall['cu'], [acall['cu'][0], 90.95], [5.90, 90.95], [5.90, acall['rep'][1]], acall['rep']]]
+    acall['L'] = round(sum(sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(r[:-1], r[1:])) for r in acall['routes']) + 4 * 2.5, 1)    # + drops 2.5 m each
+    # ---- outdoor services behind wall B (PC-1, effluent pump, blower) + septic alarm panel AP-1 in R08 (battery backed, 24 V):
+    #      clear of the septic excavation (SN slab + 0.60 m working space), the water tanks and the AC pads
+    al = dict(at=[8.25, 94.20], kw=0.02, desc='แผงเตือน AP-1 24 V DC แบตเตอรี่สำรอง 24 ชม. ไฟกะพริบ + เสียง 2 จุด (ระดับสูงบ่อสูบ / ลมต่ำ blower) + ปุ่มรับทราบ')
+    if SNc:
+        st_ = SNc['septic']; sx_, sy_ = st_['at']; pj_ = st_['flotation']['slab']['proj']
+        exc = sbox(sx_ - 1.0 - pj_, sy_ - 2.6 - pj_, sx_ + 1.0 + pj_, sy_ - 0.2 + 2.9 * (st_['n'] - 1) + pj_).union(
+            sbox(sx_ + 1.5 - 0.75, st_['ic']['at'][1] - 0.75, sx_ + 1.5 + 0.75, st_['ic']['at'][1] + 0.75)).buffer(0.60, join_style=2)
+        sump = [sx_ + 1.5 + 0.45, st_['ic']['at'][1]]; blw = [sx_ + 2.3, sy_ - 2.2]
+        tk = SNc['tank']; tanks_w = [Point(tk['at'][0], tk['at'][1] - 1.2 + i * 2.6).buffer(1.15 + 0.30) for i in range(tk['n'])]
+    else:
+        exc = sbox(0, 0, 0, 0); sump = [21.85, 99.5]; blw = [22.2, 97.3]; tanks_w = []
+    ex_x = round(exc.bounds[2] + 0.40, 2)                                                     # trench east of the excavation, crossing south of it
+    PADS = [sbox(a['at'][0] - 0.30, y_ - 0.60, a['at'][0] + 0.30, y_ + 0.60) for a in E['ac_points'] for y_ in
+            [a['span'][0] + (a['span'][1] - a['span'][0]) * i / max(1, a['units'] - 1) for i in range(a['units'])]]       # condenser pads 0.60 x 1.20 [ASSUMED]
+    assert all(not pd_.intersects(exc) for pd_ in PADS), 'AC pad inside the septic excavation'
+    ys_ = round(exc.bounds[3] + 0.50, 2)
+    while any(LineString([(P['gx']['B'], ys_ + d_), (ex_x + 0.3, ys_ + d_)]).distance(pd_) < 0.30 for pd_ in PADS for d_ in (0.0, 0.15, 0.30)): ys_ = round(ys_ + 0.05, 2)
+    yB = 90.45; xB = P['gx']['B']; ud_x = SNc['storm']['ud_x'] if SNc else 17.50
+    pu_ = SNc['pump']['at'] if SNc else [20.4, 89.65]
+    out_r = {'PUMP': [[8.10, 89.60], [8.10, yB], [xB, yB], [pu_[0] - 0.75, yB]],
+             'EFP': [[8.10, 89.60], [8.10, yB], [xB, yB], [xB + 0.10, yB + 0.15], [xB + 0.10, ys_], [ex_x, ys_], [ex_x, sump[1]], sump],
+             'BLW': [[8.10, 89.60], [8.10, yB], [xB, yB], [xB + 0.10, yB + 0.15], [xB + 0.10, ys_ + 0.15], [ex_x + 0.15, ys_ + 0.15], [ex_x + 0.15, blw[1]], [blw[0] + 0.30, blw[1]]]}
+    al_r = [al['at'], [9.60, al['at'][1]], [9.60, yB + 0.30], [xB, yB + 0.30], [xB + 0.10, yB + 0.45], [xB + 0.10, ys_ + 0.30], [ex_x + 0.30, ys_ + 0.30], [ex_x + 0.30, sump[1] + 0.15], sump]
+    def rl(r): return round(sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(r[:-1], r[1:])), 1)
+    for k_, r_ in list(out_r.items()) + [('AL', al_r)]:          # buried legs (x > wall B + 0.20) clear of the septic excavation and the water tank bases
+        for a_, b_ in zip(r_[:-1], r_[1:]):
+            if min(a_[0], b_[0]) <= xB + 0.2: continue
+            seg = LineString([a_, b_]); assert not seg.crosses(exc) and not seg.within(exc) or b_ in (sump, [blw[0] + 0.30, blw[1]]), (k_, a_, b_)
+            assert all(not seg.intersects(t_) for t_ in tanks_w), (k_, 'water tank', a_, b_)
+    al.update(route=al_r, L=rl(al_r), sw_kw=0.0, signal='สายสัญญาณ 2 x (2C x 1.0 ตร.มม.) ใน IMC 3/4" ฝังดิน -0.50 / EMT ในอาคาร (แยกท่อจากสายกำลัง)',
+              exc=[round(v, 2) for v in exc.bounds], trench_x=ex_x, trench_y=ys_)
     for o in E['other_loads']:
         if o['id'] == 'PUMP' and SNc:
             pu = SNc['pump']; o = dict(o, kw=round(pu['motor'] / 0.85, 2), phase=3 if pu['motor'] >= 2.2 else 1, at=pu['at'], desc=f"ปั๊มน้ำดี {pu['motor']} kW x 2 สลับทำงาน ผ่านตู้ควบคุมปั๊ม PC-1 (ประสิทธิภาพมอเตอร์ 0.85)")
         if o['id'] == 'BLW' and SNc:     # own pad beside the tanks (not on a tank lid); motor from SN calc
             bw = SNc['septic']['blower']; o = dict(o, kw=bw['kw'], at=[SNc['septic']['at'][0] + 2.3, SNc['septic']['at'][1] - 2.2], desc=f"เครื่องเติมอากาศ {bw['q_total']} ล./นาที {bw['kw']} kW 24 ชม. ถังบำบัด {SNc['septic']['n']} ถัง")
         if o['id'] == 'EFP' and SNc:
-            o = dict(o, desc=f"ปั๊มน้ำทิ้งบ่อสูบรวม {o['kw']} kW + ลูกลอยเตือนระดับสูง (ไฟ+เสียง สำรองแบตเตอรี่ ที่ R08)")
-        add({'G': 'DB-G', 'L': 'DB-L', 'E': 'DB-E'}[o['owner']] if o['id'] not in ('CF',) else 'DB-E', o['desc'], o['kw'], o['phase'], o['owner'], 1, 'M', [o['at']], 4.0)
+            o = dict(o, desc=f"ปั๊มน้ำทิ้งบ่อสูบรวม {o['kw']} kW + ลูกลอยเตือนระดับสูง → แผงเตือน AP-1 (R08)")
+        if o['id'] == 'EF': o = dict(o, kw=round(sum(f_['kw'] for f_ in ef), 3), desc=f"พัดลมระบายอากาศห้องน้ำ {len(ef)} ตัว 10 ACH (CT ตู้)", pts=[f_['at'] for f_ in ef])
+        if o['id'] == 'CF': o = dict(o, desc=f"พัดลมเพดาน Edge {len(cf)} ตัว + ตัวปรับรอบ {len(cf)} ชุด ข้าง D02", pts=[list(c_) for c_ in cf] + [cf_sw])
+        add({'G': 'DB-G', 'L': 'DB-L', 'E': 'DB-E'}[o['owner']] if o['id'] not in ('CF',) else 'DB-E', o['desc'], o['kw'], o['phase'], o['owner'], 1, 'M', o.get('pts') or [o['at']], 4.0)
+        if o['id'] in out_r: circuits[-1]['route'] = out_r[o['id']]; circuits[-1]['outdoor'] = True
+        if o['id'] == 'EF': circuits[-1]['ctrl'] = 'CT'
         loads.append(dict(o, ckt=len(circuits)))
+    # emergency call (R07 lighting circuit, unswitched) / alarm panel AP-1 (R08 outlet circuit, fused spur 3 A): add their loads + points
+    c7 = next(c for c in circuits if c['kind'] == 'L' and c.get('room') == 'R07'); c7['kw'] = round(c7['kw'] + acall['kw'], 3); c7['pts'] += [acall['cu'], acall['rep']]
+    c7['desc'] += ' + ชุดเรียกฉุกเฉิน 24 V'; acall['ckt'] = circuits.index(c7) + 1
+    c8 = next(c for c in circuits if c['kind'] == 'R' and c.get('room') == 'R08'); c8['kw'] = round(c8['kw'] + al['kw'], 3); c8['pts'].append(al['at'])
+    c8['desc'] += ' + แผงเตือน AP-1'; al['ckt'] = circuits.index(c8) + 1
     for a in E['ac_points']:
         db = 'DB-ACG' if a['owner'] == 'G' else 'DB-ACE'
         y0, y1 = a['span']
@@ -363,6 +433,7 @@ def run():
     for c in circuits:   # route length: DB -> farthest point, orthogonal x 1.10 + rise + 2 m tails (min 10 m)
         d = DB_INFO[c['db']]['at']
         Lr = max(10.0, round(max([(abs(p[0] - d[0]) + abs(p[1] - d[1])) * 1.10 for p in c['pts']] or [20.0]) + c['rise'] + 2.0, 0))
+        if c.get('route'): Lr = max(10.0, round(rl(c['route']) * 1.05 + c['rise'] + 2.0, 0))       # drawn route (E-301) + 5 % + rise + tails
         mn = 2.5 if c['kind'] in ('L', 'EM') else 4
         k = 1.0 if c['kind'] in ('L', 'EM', 'AC', 'M') else 0.8      # VD at design current (outlets: 80 % of breaker, diversity)
         Iv = max(c['I'], k * c['brk'] if c['kind'] == 'R' else c['I'])
@@ -409,6 +480,11 @@ def run():
                meter=f"มิเตอร์ กฟภ. 3 เฟส 4 สาย แรงต่ำ CT {next(c for c in (100, 150, 200, 250, 300, 400, 600) if c >= main_brk)}/5 A", kA=25,
                transformer=f"หม้อแปลงในระบบ กฟภ. (ขอใช้ไฟแรงต่ำ) ขนาดโหลด {S:.0f} kVA [ASSUMED: ถ้าหม้อแปลงในพื้นที่ไม่พอ กฟภ. จะกำหนดให้ติดหม้อแปลงลูกค้า 160 kVA]",
                submeters=[dict(id=k, dbs=v, owner={'M-L': 'L', 'M-G': 'G', 'M-E': 'L (Edge)'}[k], meter=(lambda b: f'kWh 3 เฟส 15(45) A ต่อตรง' if b <= 45 else f'kWh 3 เฟส CT {next(c for c in (100, 150, 200, 250) if c >= b)}/5 A')(sum(x['brk'] for x in feeders if x['db'] in v))) for k, v in meters.items()])
+    # MDB breakers: MCCB 3P, frame (AF) = smallest standard frame >= trip (AT), breaking capacity Icu = the main's 25 kA (selectivity / fault level
+    # at the MDB from the PEA transformer <= 250 kVA Uk 4 %: about 9 kA, E-102)
+    AF = (100, 160, 250, 400, 630)
+    svc['af'] = next(a for a in AF if a >= svc['main_brk'])
+    for f in feeders: f['af'] = next(a for a in AF if a >= f['brk']); f['icu'] = svc['kA']
     vd_tot = max((f['vd'] or 0) + (vd or 0) + max((c['vd'] or 0) for c in dbs[f['db']]) for f in feeders)
     grounding = dict(rod='แท่งหลักดินทองแดง 5/8 นิ้ว ยาว 3.0 ม.', n=2, R_max_ohm=5, main_gnd=gnd, note='ต่อประสานเหล็กโครงสร้าง ท่อน้ำโลหะ และท่อร้อยสาย EMT/IMC ที่ MDB (วสท. หมวด 4)')
     # LPS earth rods: front x -6.20 (>= 0.8 m from the storm collector x -7.10); rear x 19.50, >= 1.0 m clear of every condenser pad
@@ -424,12 +500,16 @@ def run():
     # SPD Type 1+2 at the MDB: backup overcurrent device as the SPD maker's datasheet (typ. gG 125 A for Iimp 12.5 kA/pole) [ASSUMED]
     spd = dict(type='T1+2', iimp=12.5, backup='ฟิวส์ gG 125 A 3P (ฐานฟิวส์ NH00)', backup_A=125, gnd=16, note='ขนาดฟิวส์สำรองตาม datasheet ผู้ผลิต SPD [ASSUMED]')
     assert spd['backup_A'] < main_brk
-    # AC circuits to the isolators at x 18.0 cross the rear U-drain (x ud +-0.25): IMC sleeves under the drain base
+    # AC circuits to the isolators at x 18.0 + the outdoor service circuits (PC-1, effluent pump, blower) + the AP-1 signal cable cross the rear
+    # U-drain (x ud +-0.25): one IMC sleeve each under the drain base; drain invert from SN-103 (high point / corners), base slab 0.10
     ud_x = SNc['storm']['ud_x'] if SNc else 17.50; site = P['levels']['site']['z']
-    ud_base = round(site - 0.45 - 0.10, 2)                  # drain 0.25-0.45 deep + 0.10 base slab (SN calc)
-    acc = [c for c in circuits if c['kind'] == 'AC']
-    ud_sleeve = dict(x=[round(ud_x - 0.25, 2), round(ud_x + 0.25, 2)], base=ud_base, crown=round(ud_base - 0.15, 2), n=len(acc), cable=max(c['cable'] for c in acc), L=round(0.50 + 2 * 0.60, 2))
-    out = dict(lighting=rows, spd=spd, ud_sleeve=ud_sleeve, lights=lights, switches=switches, sf_row=sf_row, cw1_ev=cw1_ev, mounts=mounts, hvls=hvls, cw_rule=dict(clear=CW_CLEAR, reach=CW_REACH), EM=EM, EX=EX, FE=FE, fe_max_dist=round(worst, 1), outlets=outlets, circuits=circuits, feeders=feeders, loads=loads,
+    ud_il = SNc['storm'].get('ud_il', [round(site - 0.25, 2), round(site - 0.45, 2)]) if SNc else [round(site - 0.25, 2), round(site - 0.45, 2)]
+    ud_base = round(min(ud_il) - 0.10, 2)                  # underside of the drain base at its lowest point
+    acc = [c for c in circuits if c['kind'] == 'AC']; occ = [c for c in circuits if c.get('outdoor')]
+    ud_sleeve = dict(x=[round(ud_x - 0.25, 2), round(ud_x + 0.25, 2)], il=ud_il, base=ud_base, crown=round(ud_base - 0.15, 2), n_ac=len(acc), n_out=len(occ), n_sig=1,
+                     n=len(acc) + len(occ) + 1, cable=max(c['cable'] for c in acc + occ), L=round(0.50 + 2 * 0.60, 2),
+                     at_out=[[round(ud_x, 2), round(next(b[1] for a, b in zip(c['route'][:-1], c['route'][1:]) if min(a[0], b[0]) < ud_x < max(a[0], b[0])), 2)] for c in occ])
+    out = dict(lighting=rows, spd=spd, ud_sleeve=ud_sleeve, ef=ef, cf=[list(c_) for c_ in cf], cf_sw=cf_sw, acall=acall, alarm=al, lights=lights, switches=switches, sf_row=sf_row, cw1_ev=cw1_ev, mounts=mounts, hvls=hvls, cw_rule=dict(clear=CW_CLEAR, reach=CW_REACH), EM=EM, EX=EX, FE=FE, fe_max_dist=round(worst, 1), outlets=outlets, circuits=circuits, feeders=feeders, loads=loads,
                service=svc, vd_total=round(vd_tot, 2), grounding=grounding, lps=lps, ac=E['ac_points'],
                mdb=dict(at=[6.6, 89.1], name='MDB', desc='ตู้ควบคุมไฟฟ้าหลัก + มิเตอร์ย่อย M-L / M-G / M-E'))
     os.makedirs(os.path.join(proj.CD, 'calc'), exist_ok=True)
