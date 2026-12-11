@@ -509,7 +509,7 @@ def run():
           dict(at=[-1.75, 81.55], level='ffl', kind='ABC 4 กก.'), dict(at=[16.66, 82.4], level='ffl', kind='ABC 4 กก.'),
           dict(at=[9.6, 88.6], level='ffl', kind='CO2 5 ปอนด์ (หน้าห้องไฟฟ้า)'), dict(at=[16.66, 115.0], level='ffl', kind='ABC 4 กก.'),
           dict(at=[5.8, 95.62], level='mezz', kind='ABC 4 กก.'), dict(at=[-1.25, 73.6], level='deck', kind='ABC 4 กก.')]
-    for f in FE: f['mount'] = 'post' if f['level'] in ('mezz', 'deck') else 'wall'; f['z'] = round(LEVEL_Z[f['level']] + 1.50, 2)
+    for f in FE: f['mount'] = 'post' if f['level'] in ('mezz', 'deck') else 'wall'; f['z'] = round(LEVEL_Z[f['level']] + (1.00 if f['mount'] == 'post' else 1.50), 2)
     # ---- checks: mounting face, ceiling caps, headroom, climbing-wall clearance, roof / HVLS for the hung units
     deck_pg = Polygon(rooms['R31']['poly'])
     def cw_item(p, z0, z1, level):

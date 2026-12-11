@@ -221,6 +221,7 @@ def s102(P):
     leader(s, (x0 - L / 2 * k, y0 - 3), (x0 - L / 2 * k - 6, y0 - 12), 'ทราย 50 + คอนกรีตหยาบ 50 มม.', ha='r')
     s.text(x0 + 1.55 * k, y0 + (H + 0.6) * k, 'ผิวพื้น', 2.0, va='m', kind='note')
     s.ref('S-101')
+    tb_joint(s, P)
     return s
 
 def ped_details(s, P, F):
@@ -268,6 +269,79 @@ def ped_details(s, P, F):
                    f"ถึง +0.85 {bp['bars'].split()[0]} ปลอก RB9@0.10",
                    f"ยื่น {u['size'][0]:.2f}x{u['size'][1]:.2f} ศูนย์ (+) {u['at'][0]:.2f}, {u['at'][1]:.2f} ถึง {lv(u['top'])}",
                    f"8-DB16 {u['plate']} รับ GU-017 / ถอน {bp['T']:.1f} ราบ {bp['H']:.1f} kN FS {F['cf1']['uplift_fs']:.1f}"])
+def tb_joint(s, P):
+    """R13-S2: TB-C -> GB2 grid A and GB2 x -4.00 -> TB-C tip, plan + section A-A 1:20 (S-102 detail 2, south TB-C; north TB-C mirrored).
+    Bars / ties / torsion zone from S_calc court_tb; no sleeve or opening drawn in GB2 / TB-C (pipes pass under the beams, S-101 note 9)."""
+    T = P['S']['fdn']['court_tb']; C = P['site']['court']; k = 50.0                       # 1:20
+    xA, xw, yt = T['xA'], T['x'], T['y'][0]; bw = 0.25; c = 0.05                          # bar centre ~ 50 mm in from the face (cover 40 + tie 10)
+    xa0, xa1 = xA - bw / 2, xA + bw / 2; xe = xw + bw / 2; xw0 = xw - bw / 2; t0, t1 = yt - bw / 2, yt + bw / 2
+    # ---- plan (x right, y up)
+    X0, Y0, wx0, wy0, wy1 = 186.0, 22.0, -5.03, yt - 0.33, yt + 0.40
+    Q = lambda x, y: (X0 + (x - wx0) * k, Y0 + (y - wy0) * k)
+    s.view_title(186, 16, 'รอยต่อ TB-C กับ GB2 แนว A (ผัง)', '1:20', num='2')
+    s.line(Q(xa0, wy0), Q(xa0, wy1), 'THICK'); s.line(Q(xa1, wy0), Q(xa1, t0), 'THICK'); s.line(Q(xa1, t1), Q(xa1, wy1), 'THICK')
+    s.pline([Q(xa1, t1), Q(xe, t1), Q(xe, wy0)], 'THICK'); s.pline([Q(xa1, t0), Q(xw0, t0), Q(xw0, wy0)], 'THICK')
+    for xx0, xx1 in ((xa0, xa1), (xw0, xe)):                                              # break lines at the cut ends
+        a, b = Q(xx0 - 0.03, wy0), Q(xx1 + 0.03, wy0); s.line(a, b, 'THIN')
+    a, b = Q(xa0 - 0.03, wy1), Q(xa1 + 0.03, wy1); s.line(a, b, 'THIN')
+    s.arc(Q(*C['tree']), C['tree_d'] / 2 * k, 238, 255, 'HIDDEN')                        # pit edge (only the arc inside the window)
+    # GB2 A: closed ties DB10@0.15 from the cap face, longitudinal bars
+    y_ = T['zone'][0]
+    while y_ <= wy1 + 1e-6:
+        if y_ >= wy0: s.line(Q(xa0 + c, y_), Q(xa1 - c, y_), 'THIN')
+        y_ += 0.15
+    for xx in (xa0 + c, xa1 - c): s.line(Q(xx, wy0 + 0.02), Q(xx, wy1 - 0.02), 'MED')
+    # TB-C top bars 2-DB12: from the tip (cover 50) to inside the far GB2 A tie, hooks down at both ends (dots)
+    for yy in (yt - 0.065, yt + 0.065):
+        s.line(Q(xe - c, yy), Q(xa0 + c + 0.012, yy), 'MED')
+        for xx in (xe - c, xa0 + c + 0.012): s.circle(Q(xx, yy), 0.7, 'MED', fillc='#000')
+    x_ = xa1 + 0.075
+    while x_ < xw0 - 0.02: s.line(Q(x_, t0 + c), Q(x_, t1 - c), 'THIN'); x_ += 0.15        # TB-C ties RB9@0.15
+    for xx in (xw - 0.065, xw + 0.065):                                                   # GB2 x -4.00 bars into the TB-C end, hooked (dot)
+        s.line(Q(xx, wy0 + 0.02), Q(xx, t1 - c), 'MED'); s.circle(Q(xx, t1 - c), 0.7, 'MED', fillc='#000')
+    a, b = Q(xa0 - 0.10, yt), Q(xe + 0.10, yt); s.line(a, b, 'CENTER')                    # cut A-A
+    for p_, ha in ((a, 'r'), (b, 'l')):
+        s.line((p_[0], p_[1]), (p_[0], p_[1] + 3.0), 'MED'); s.fill([(p_[0] - 0.9, p_[1] + 3.0), (p_[0] + 0.9, p_[1] + 3.0), (p_[0], p_[1] + 4.8)], 0.0)
+        s.text(p_[0] + (-1.2 if ha == 'r' else 1.2), p_[1] + 2.0, 'A', 2.2, ha=ha, va='m', bold=True, kind='sym', mask=True)
+    s.dim(Q(xA, wy1 + 0.02), Q(xw, wy1 + 0.02), 2.0, value=round(xw - xA, 2), chain='tbj1', h=2.0)
+    lx = 252.0
+    leader(s, Q(xa1 - c, wy1 - 0.12), (lx, 53.4), f"GB2 แนว A: ปลอกปิด {T['ties']} + 4-DB12 ข้าง")
+    leader(s, Q(-4.30, yt + 0.065), (lx, 48.8), f"TB-C เหล็กบน 2-DB12 งอฉากลง 12db ในปลอก GB2 A")
+    leader(s, Q(xw + 0.065, t1 - c), (lx, 44.2), f"GB2 x {xw:.2f} บน-ล่าง งอฉาก 12db ใน TB-C")
+    leader(s, Q(xe, yt), (lx, 39.6), f"ปลาย TB-C ยื่นถึงผิวนอก GB2 x {xw:.2f} ({xe:.3f})", mask=True)
+    leader(s, Q(C['tree'][0] + C['tree_d'] / 2 * math.cos(math.radians(247)), C['tree'][1] + C['tree_d'] / 2 * math.sin(math.radians(247))), (lx, 58.0), f"ขอบหลุมต้นไม้ ห่าง TB-C {min(T['clr']):.3f} / GB2 A {T['clr_A']:.3f} ม.")
+    s.text(lx, 31.6, f"ldh DB12 {T['ldh']} ≤ {T['l_av']} มม. (ACI 25.4.3) / ห้ามใช้ DB16 (ldh {T['ldh16']})", 2.0, kind='note')
+    s.text(lx, 27.0, f"ผังแสดง TB-C ใต้ y {yt:.2f} / TB-C เหนือ y {T['y'][1]:.2f} กลับด้าน", 2.0, kind='note')
+    s.text(lx, 22.4, f"ปลอก GB2 A ตลอด y {T['zone'][0]:.2f}-{T['zone'][1]:.2f} Tu {T['Tu']:.1f} / {T['phiTn']:.1f} kNm", 2.0, kind='note')
+    # ---- section A-A (x right, z up) in the right column
+    X1, Z1, sx0 = 284.0, 158.0, xa0 - 0.05
+    R = lambda x, z: (X1 + (x - sx0) * k, Z1 + (z - 0.05) * k)
+    s.view_title(284, 204, 'รูปตัด A-A', '1:20')
+    zt_, zb_ = 0.85, 0.05
+    s.pline([R(xa0, zb_), R(xa0, zt_), R(xe, zt_), R(xe, zb_), R(xa0, zb_)], 'THICK', True)
+    s.line(R(xa1, zb_), R(xa1, zt_), 'THIN')                                              # GB2 A / TB-C construction joint face (cast together)
+    s.rect(*R(xa0 + 0.045, zb_ + 0.045), (bw - 0.09) * k, (0.80 - 0.09) * k, 'MED')        # GB2 A closed tie
+    zs = [zb_ + 0.05 + i * (0.70 / 4) for i in range(5)]
+    for zz in zs:
+        for xx in (xa0 + c, xa1 - c):
+            r_ = 0.8 if zz in (zs[0], zs[-1]) else 0.6
+            s.circle(R(xx, zz), r_, 'MED', fillc='#000')
+    zT, zB = zt_ - c - 0.016 - 0.006, zb_ + c + 0.016 + 0.006                             # TB-C top bars under the GB2 A top DB16
+    s.pline([R(xe - c, zT - 0.144), R(xe - c, zT), R(xa0 + c + 0.012, zT), R(xa0 + c + 0.012, zT - 0.144)], 'MED')
+    s.pline([R(xe - c, zB + 0.144), R(xe - c, zB), R(xa0 + c + 0.012, zB), R(xa0 + c + 0.012, zB + 0.144)], 'MED')
+    x_ = xa1 + 0.075
+    while x_ < xw0 - 0.02: s.line(R(x_, zb_ + 0.04), R(x_, zt_ - 0.04), 'THIN'); x_ += 0.15
+    for zz in (zt_ - c, zb_ + c): s.circle(R(xw, zz), 0.8, 'MED')                           # GB2 x -4.00 bars (hooked, seen end-on)
+    for zz, lab in ((zt_, '+0.85'), (zb_, '+0.05')): s.text(R(xa0, zz)[0] - 1.0, R(xa0, zz)[1], lab, 2.0, ha='r', va='m', kind='level')
+    s.dim(R(xa0, zb_), R(xe, zb_), -3.5, value=round(xe - xa0, 3), chain='tbj3', h=2.0)
+    s.text(284, 151.0, 'ซ้าย GB2 A / ขวา GB2 x -4.00 (o) / 12db = 144', 2.0, kind='note')
+    s.text(R((xa1 + xw0) / 2, 0.45)[0], R(0, 0.45)[1], 'TB-C ปลอก RB9@0.15', 2.0, ha='c', va='m', kind='note', mask=True)
+    notes(s, 284, 144, ['หมายเหตุรูป 2', f"1. TB-C ยื่น {T['Lc']:.2f} ม. Mt {T['Mt']:.1f} kNm = แรงบิดสมดุล GB2 แนว A เต็มค่า ทั้งสองช่วงปลาย (ฐาน A/4 F2 และ A/5 F3 รับบิด)",
+                                     f"2. GB2 A: ปลอกปิด {T['ties']} ({T['tie_n']} ปลอก) + {T['Al_bars']} ยาว {T['Al_L']:.2f} ม.",
+                                     '3. เทคาน GB2 A + TB-C + ปลาย GB2 x -4.00 พร้อมกัน ห้ามหยุดเทที่รอยต่อ',
+                                     '4. ห้ามปลอกท่อ / ช่องเปิดผ่าน GB2 และ TB-C ช่วงนี้ ท่อลอดใต้คาน (S-101 ข้อ 9)'], w=60)
+    s.tag('gbeam', 'TB-C')
+
 # ------------------------------------------------------------------ S-103 slab + grade beams
 def slab_joints(P):
     """R12-S3: S1 saw-cut joint grid (yaml structure.slab joint_x / joint_y0 + n joint_dy) inside grid 1-8."""
@@ -277,8 +351,9 @@ def slab_joints(P):
     return list(sl['joint_x']), JY
 
 def tb_note(P, no):
-    T = P['S']['fdn']['court_tb']; C = P['site']['court']; G = [g for g in P['S']['fdn']['grade_beams'] if g['id'] == 'TB-C'][0]
-    return (f"{no}. หลุมต้นไม้คอร์ต Ø {C['tree_d']:.2f} (เส้นประ): GB2 x {T['x']:.2f} หยุด y {T['y'][0]:.2f} / {T['y'][1]:.2f} ต่อ TB-C (S-102) / GB2 แนว A ที่จุดต่อ ปลอกปิด RB9@0.15 + 4-DB12 ยาว 1.50 ต่อข้าง")
+    T = P['S']['fdn']['court_tb']; C = P['site']['court']
+    return (f"{no}. หลุมต้นไม้ Ø {C['tree_d']:.2f} (เส้นประ): GB2 x {T['x']:.2f} หยุด y {T['y'][0]:.2f} / {T['y'][1]:.2f} ต่อ TB-C / GB2 แนว A บิด Tu {T['Tu']:.1f}/{T['phiTn']:.1f} kNm "
+            f"ปลอกปิด {T['ties'].split()[0]} + 4-DB12 y {T['zone'][0]:.2f}-{T['zone'][1]:.2f} (S-102 รูป 2)")
 
 def s103(P):
     s = Sheet('S-103', 'ผังพื้นชั้นล่างและคานคอดิน', 'S', '1:200')
@@ -300,7 +375,7 @@ def s103(P):
     q = V.P((6.0, 74.65)); s.text(q[0], q[1] + 1.0, 'GB1', 2.0, ha='c', va='b', mask=True, kind='tag'); s.tag('gbeam', 'GB1')
     s.view_title(26, 104, 'ผังพื้นชั้นล่างและคานคอดิน', '1:200', num='1'); s.north(330, 100, ang=-90); s.scale_bar(26, 92, 200)
     sl = P['structure']['slab']
-    notes(s, 140, 104, ['หมายเหตุ', f"1. {sl['joint']} (เส้นประ) แนว x {' / '.join(f'{x:.2f}' for x in JX)} และ y {JY[0]:.2f} + {sl['joint_dy']:.2f}n ตามมิติ (CW4 ดู S-402 ข้อ 7)", f"2. รองพื้น: {sl['base']}", '3. ช่องเปิดพื้นสำหรับท่อ ดู SN-101 / SN-102 ก่อนเท ห้ามเจาะภายหลัง / TB-C รอบหลุมต้นไม้ (เส้นประ) ห่างหลุม ≥ ' + f"{min(P['S']['fdn']['court_tb']['clr']):.2f}" + ' ฝังเหล็ก GB2 แนว A 40d (S-101 ข้อ 10)',
+    notes(s, 140, 104, ['หมายเหตุ', f"1. {sl['joint']} (เส้นประ) แนว x {' / '.join(f'{x:.2f}' for x in JX)} และ y {JY[0]:.2f} + {sl['joint_dy']:.2f}n ตามมิติ (CW4 ดู S-402 ข้อ 7)", f"2. รองพื้น: {sl['base']}", '3. ช่องเปิดพื้นสำหรับท่อ ดู SN-101 / SN-102 ก่อนเท ห้ามเจาะภายหลัง / TB-C รอบหลุมต้นไม้ (เส้นประ) ห่างหลุม ≥ ' + f"{min(P['S']['fdn']['court_tb']['clr']):.2f}" + ' เหล็ก TB-C งอฉากใน GB2 A (S-102 รูป 2)',
                         (lambda c: f"4. จุดยึด auto-belay ที่พื้น (งานบริษัทยิม) ใช้ chemical anchor ฝังไม่เกิน 100 มม. ห้ามตัดเหล็กเสริม / บล็อก CW4 (CW4-S1): ขาละ ≤ {c['N_all']:.0f} kN แผ่นรอง ≥ {c['plate']:.0f}x{c['plate']:.0f}x12 มม. ศูนย์ขาห่างขอบพื้น รอยต่อตัด และรอยต่อเท ≥ {c['edge_min']:.2f} ม. ระยะขา ≥ 1.0 ม. ถอน ≤ {c['T_all']:.1f} kN ต่อพุก M12 ฝัง 100 / พิกัดรอยต่อและแถบห้ามวางขา ดู S-402 ข้อ 7")(next(i for i in P['S']['r10']['items'] if i['id'] == 'CW4-S1')),
                         (lambda q: f"5. S1 UR {P['S']['fdn']['slab']['ur']:.2f} ({P['S']['fdn']['slab']['note']}) / S2 {q['note']} {q['mesh']}: Mu {q['Mu']:.2f} / กำลังออกแบบ {q['phiMn']:.2f} kNm/ม. UR {q['ur']:.2f}")(P['S']['fdn']['slab_s2'])], w=200)
     for r in ('SN-101', 'SN-102', 'S-102'): s.ref(r)
@@ -651,6 +726,63 @@ def cw4_joints(P, ck):
     return (f"(รอยต่อตัด S-103 x {' / '.join(f'{x:.2f}' for x in JX)}, y {JY[0]:.2f} + {P['structure']['slab']['joint_dy']:.2f}n: ห้ามศูนย์ขาในแถบ "
             + ' / '.join(f"x {x - e:.2f}-{x + e:.2f}" for x in jx) + ', ' + ' / '.join(f"y {y - e:.2f}-{y + e:.2f}" for y in jy) + ')')
 
+def sign_post_detail(s, P):
+    """R13-S4: deck exit sign on a guard-post extension (GR1-DS) + FE hook bracket on guard posts (GR1-FE), side elevation 1:20 with breaks.
+    Post, sign level and FE posts come from S_calc (which reads calc/E_calc.json), so a moved sign / FE follows."""
+    it = {i['id']: i for i in P['S']['r10']['items']}; ds = it.get('GR1-DS'); fe = it.get('GR1-FE')
+    if not ds: return
+    k = 50.0; y0 = ds['at'][1]; zl = ds['zr'] - 1.10
+    zb1, zb2 = ds['zr'] - 0.10, ds['zr'] - 0.50
+    seg = [(ds['zbase'] - 0.02, zl + 0.12), (ds['z'][0] - 0.04, ds['zr'] + 0.04), (ds['zb'] - 0.04, ds['zt'] + 0.03)]   # shown bands, broken between
+    base = [16.0]
+    for a, b in seg[:-1]: base.append(base[-1] + (b - a) * k + 5.0)
+    def Z(z):
+        for (a, b), z0 in zip(seg, base):
+            if a - 1e-6 <= z <= b + 1e-6: return z0 + (z - a) * k
+        raise ValueError(z)
+    X = lambda y: 300.0 + (y - y0) * k
+    def V(ya, yb, za, zb, lay):                                   # vertical member drawn band by band
+        for a, b in seg:
+            lo, hi = max(a, za), min(b, zb)
+            if hi > lo: s.rect(X(ya), Z(lo), (yb - ya) * k, Z(hi) - Z(lo), lay)
+    V(y0 - 0.025, y0 + 0.025, ds['zbase'], ds['zr'], 'MED')                                   # guard post
+    V(y0 + 0.025, y0 + 0.075, ds['z'][0], ds['z'][1], 'THICK')                                 # extension on the outer face
+    s.rect(X(y0 + 0.075), Z(ds['zb']), 0.04 * k, Z(ds['zt']) - Z(ds['zb']), 'THICK')           # sign (edge-on)
+    s.rect(X(y0 + 0.075), Z(ds['zt'] - 0.006), 0.04 * k, 0.006 * k, 'MED')                    # PL6 hanger
+    for (a, b), z0 in zip(seg[:-1], base[:-1]):                                                # break marks
+        zt_ = z0 + (b - a) * k
+        for zz in (zt_ + 0.6, zt_ + 4.4): s.line((X(y0 - 0.08), zz), (X(y0 + 0.13), zz), 'XTHIN')
+    s.line((X(y0 - 0.30), Z(zl)), (X(y0 + 0.12), Z(zl)), 'MED'); s.line((X(y0 - 0.30), Z(ds['zbase'])), (X(y0 + 0.10), Z(ds['zbase'])), 'THIN')
+    for zz in (zb1, zb2):
+        s.line((X(y0 - 0.045), Z(zz)), (X(y0 + 0.095), Z(zz)), 'MED'); s.circle((X(y0 - 0.045), Z(zz)), 0.6, 'MED', fillc='#000')
+    s.circle((X(y0), Z(ds['zr'])), 0.0243 * k, 'THIN')                                         # top rail (cut)
+    for a, b in seg:                                                                           # EMT conduit on the extension's side face (hidden behind it)
+        lo, hi = max(a, ds['zbase'] - 0.02), min(b, ds['zb'])
+        if hi > lo: s.line((X(y0 + 0.05), Z(lo)), (X(y0 + 0.05), Z(hi)), 'HIDDEN')
+    for zz in (ds['zt'], ds['zb'], ds['zr'], ds['z'][0], zl):
+        s.line((X(y0 + 0.13), Z(zz)), (X(y0 + 0.17), Z(zz)), 'XTHIN')
+        s.text(X(y0 + 0.18), Z(zz), f'{zz:+.2f}', 2.0, va='m', kind='level')
+    lx = 283.0
+    L = [((X(y0 + 0.075), Z((ds['zb'] + ds['zt']) / 2)), f"ป้ายทางออก ({ds['kind']}) 0.45 x {ds['h']:.2f} สองหน้า แขวน PL6 + 2-M6"),
+         ((X(y0 + 0.025), Z(ds['zb'] - 0.03)), f"เสาต่อ SHS50x50x3.2 ยาว {ds['length']:.2f} ฝาปิด PL3 ผิวนอกเสาราว"),
+         ((X(y0), Z(ds['zr'])), f"ราวบน CHS48.6 {ds['zr']:+.2f} (เดิม) ไม่ตัดราว"),
+         ((X(y0 - 0.045), Z(zb1)), 'สลัก 2-M12 8.8 ทะลุ ห่าง 0.40 + ปลอกกันบี้'),
+         ((X(y0 + 0.05), Z(zb2 - 0.10)), f"ท่อ EMT 1/2\" รัด @ 0.50 ลงใต้ลาน (วงจร {ds['ckt']} E)"),
+         ((X(y0 - 0.025), Z(zl + 0.10)), f"เสาราว {ds['post']} SHS50x50x3.2 (เดิม) ที่ ({ds['at'][0]:.2f}, {ds['at'][1]:.2f})"),
+         ((X(y0 - 0.25), Z(zl)), f"พื้นลาน / S_calc GR1-DS UR {ds['ur']:.2f}")]
+    yy = 58.0
+    for p_, t_ in L: leader(s, p_, (lx, yy), t_, ha='r'); yy -= 4.6
+    if fe:                                                                                     # FE hook on a guard post (every post-mounted FE, S_calc GR1-FE)
+        xf = 330.0; kf = 20.0; Zf = lambda h: 16.0 + (h + 0.10) * kf                            # 1:50 sketch
+        s.line((xf - 6, Zf(0)), (xf + 10, Zf(0)), 'MED'); s.rect(xf - 0.5, Zf(-0.10), 1.0, 1.20 * kf, 'MED')
+        s.rect(xf + 0.5, Zf(0.95), 1.2, 0.10 * kf, 'THIN')
+        s.rect(xf + 1.7, Zf(0.45), 0.16 * kf, 0.50 * kf, 'MED')
+        s.text(xf + 1.0, Zf(1.12) + 1.0, '+1.00', 2.0, ha='c', va='b', kind='level')
+        lab = ' / '.join(f"{f['post']} ({f['level']})" for f in fe['fes'])
+        s.mtext(318.0, 86.0, s.wrap(f"FE: ขอ PL5x50 + U-bolt M8 2 ตัว (ไม่เจาะ ไม่เชื่อม) หู +1.00 ยอดถัง ≤ 1.50 เสา {lab} (1:50)", 27), 2.0, lh=2.3, kind='note')
+    s.view_title(205, 17, 'ป้ายทางออก GR1-DS / ขอแขวนถัง FE', '1:20', num='3')
+    s.tag('member', 'GR1-DS')
+
 def s402(P):
     s = Sheet('S-402', 'ผังโครงสร้างลาน bouldering และจุดยึดผนังปีน', 'S', '1:100')
     V = View(s, 40, 268, 100, w0=(66.6, 2.0), axes=('y', '-x'))
@@ -718,6 +850,7 @@ def s402(P):
         f"7. CW4 บล็อกโบลเดอร์อิสระบนพื้น S1 หนา 0.15 ม. (S-103) ไม่ยึดโครงอาคาร: ผู้ผลิตส่งแรงที่ขาทุกขา (ดิ่ง ราบ ถอน) และการตรวจพลิกคว่ำ (FS ≥ 1.5 ด้วยน้ำหนักตัวเอง) ก่อนติดตั้ง / ขาละ ≤ {ck['N_all']:.0f} kN ใช้งาน แผ่นรองขา ≥ {ck['plate']:.0f}x{ck['plate']:.0f}x12 มม. ระยะขา ≥ 1.0 ม. ศูนย์ขาห่างขอบพื้น รอยต่อตัด และรอยต่อเท ≥ {ck['edge_min']:.2f} ม. {cw4_joints(P, ck)} (Westergaard กลางแผ่น {ck['sig_i']:.2f} / {ck['phi_ft']:.2f} MPa ที่ขอบ {ck['sig_e']:.2f} MPa เกิน) / "
         f"ถ้าต้องยึด: พุกเคมี M12 ฝัง 100 มม. แรงถอน ≤ {ck['T_all']:.1f} kN แรงราบ ≤ 3.0 kN ต่อพุก ระยะพุก ≥ 1.0 ม. ห้ามเจาะทะลุพื้น (S_calc CW4-S1 UR {ck['ur']:.2f}) / เกินค่านี้ต้องทำฐานแยกตามแบบผู้ออกแบบ"], w=170)
     s.ref('S-701')
+    sign_post_detail(s, P)
     return s
 
 # ------------------------------------------------------------------ stairs

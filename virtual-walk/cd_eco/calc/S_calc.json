@@ -907,8 +907,8 @@
     ],
     "count": 4,
     "pile_max": 72.2,
-    "pile_min": -43.7,
-    "ur_pile": 0.892,
+    "pile_min": -44.9,
+    "ur_pile": 0.916,
     "design": {
      "d": 809,
      "bars": "12-DB16 ทางยาว ล่าง, DB16@0.20 ทางสั้น ล่าง (12 เส้น), DB12@0.20 บน 2 ทาง",
@@ -944,7 +944,7 @@
     ],
     "count": 12,
     "pile_max": 179.3,
-    "pile_min": -7.7,
+    "pile_min": -19.0,
     "ur_pile": 0.915,
     "design": {
      "d": 509,
@@ -1453,14 +1453,14 @@
     "h": 0.8,
     "span": 0.84,
     "top": 0.85,
-    "bars": "2-DB16 บน + 2-DB16 ล่าง + 2-DB12 กลาง",
+    "bars": "2-DB12 บน + 2-DB12 ล่าง + 2-DB12 กลาง",
     "stirrups": "RB9@0.15",
     "Mu": 21.9,
-    "phiMn": 102.7,
+    "phiMn": 57.1,
     "Vu": 28.5,
-    "phiVc": 116.0,
-    "ur": 0.899,
-    "use": "รับปลาย GB2 x -4.00 รอบหลุมต้นไม้คอร์ต y 91.75 / 94.25 ยื่นจาก GB2 แนว A 0.84 ม. (S-101 ข้อ 10)"
+    "phiVc": 113.7,
+    "ur": 0.954,
+    "use": "รับปลาย GB2 x -4.00 หลุมต้นไม้ y 91.75 / 94.25 ยื่น 0.84 ม. บิด GB2 A 21.9/29.6 kNm (S-102 รูป 2)"
    }
   ],
   "slab": {
@@ -1597,33 +1597,111 @@
    "Lc": 0.84,
    "Mt": 21.9,
    "Vt": 28.5,
-   "Tu": 10.9,
-   "phiTn": 14.5,
+   "Tu": 21.9,
+   "phiTn": 29.6,
    "phiTth": 5.8,
+   "ur_T": 0.74,
+   "ties": "DB10@0.15 งอ 135°",
+   "tie_n": 54,
+   "tie_L": 1.98,
+   "zone": [
+    89.15,
+    97.15
+   ],
+   "Lz": 8.0,
+   "Al": 674,
+   "Al_bars": "4-DB12 เพิ่ม (รวม 2-DB12 กลางเดิม = 3 เส้นต่อข้าง)",
+   "Al_L": 9.0,
+   "ldh": 191,
+   "ldh16": 294,
+   "l_av": 200,
+   "phiMT": 57.1,
+   "Ats": 0.387,
+   "VuA": 70.0,
+   "caps": [
+    {
+     "grid": "A/4",
+     "mark": "F2",
+     "piles": 6,
+     "dP": 5.3,
+     "pmax": 70.6,
+     "pmin": -44.9,
+     "ur_pile": 0.916,
+     "Mu": 118.9,
+     "phiMn": 671.0,
+     "ur_cap": 0.177
+    },
+    {
+     "grid": "A/5",
+     "mark": "F3",
+     "piles": 2,
+     "dP": 24.2,
+     "pmax": 73.9,
+     "pmin": -19.0,
+     "ur_pile": 0.387,
+     "Mu": 23.9,
+     "phiMn": 140.0,
+     "ur_cap": 0.171
+    }
+   ],
+   "qA": 86.8,
+   "tb_bars": "2-DB12 บน + 2-DB12 ล่าง + 2-DB12 กลาง",
    "checks": [
     [
      "GB2 x -4.00 end segment flexure",
      0.19
     ],
     [
-     "TB-C cantilever flexure",
-     0.213
+     "TB-C cantilever flexure 2-DB12 top",
+     0.383
     ],
     [
      "TB-C shear",
-     0.245
+     0.25
     ],
     [
-     "GB2 grid A torsion Tu / phiTn",
-     0.752
+     "TB-C top bar DB12 hook ldh / available in GB2 A",
+     0.954
+    ],
+    [
+     "GB2 grid A torsion Tu / phiTn (DB10@0.15 closed)",
+     0.74
+    ],
+    [
+     "GB2 grid A ties (At/s + Av/2s) / provided",
+     0.74
     ],
     [
      "GB2 grid A shear + torsion stress",
-     0.285
+     0.582
     ],
     [
-     "GB2 grid A torsion long. bars",
-     0.899
+     "GB2 grid A Al sides / 6-DB12",
+     0.811
+    ],
+    [
+     "GB2 grid A top/bottom As flex + Al / 2-DB16",
+     0.818
+    ],
+    [
+     "GB2 grid A bearing under TB-C",
+     0.868
+    ],
+    [
+     "A/4 F2 piles + torque",
+     0.916
+    ],
+    [
+     "A/5 F3 piles + torque",
+     0.387
+    ],
+    [
+     "A/4 F2 cap flexure + Tu/2",
+     0.177
+    ],
+    [
+     "A/5 F3 cap flexure + Tu/2",
+     0.171
     ]
    ]
   },
@@ -2078,6 +2156,162 @@
      [
       "footing 0.30x0.30x0.80 Broms lateral (FS 1.5)",
       0.797
+     ]
+    ]
+   },
+   {
+    "id": "FN-G",
+    "sec": "SHS100x100x4",
+    "ur": 0.775,
+    "n": 2,
+    "x": [
+     19.4,
+     22.4
+    ],
+    "y": 117.63,
+    "leaf": [
+     1.5,
+     1.8
+    ],
+    "ftg": [
+     0.5,
+     0.5,
+     1.0
+    ],
+    "ftg_top": 0.2,
+    "embed": 0.8,
+    "length": 2.7,
+    "kgm": 12.06,
+    "Hu": 6.92,
+    "sag": 7.8,
+    "what": "เสาประตูรั้วบานคู่ 3.00 ม. (x 19.40 / 22.40 ที่ y 117.63) เสาบานพับ SHS100x100x4 ฝัง 0.80 ในฐาน 0.50x0.50x1.00 หลังฐาน +0.20 / บานพับหนัก 2 ตัวต่อบาน / กลอนตก Ø16 + ปลอกรับพื้น (เปิด 90° และปิด) / กลอนกลางบาน",
+    "note": "บาน 1.50 x 1.80 ม. น้ำหนัก 0.81 kN (0.30 kPa) เยื้อง 0.75 ม. + คนโหน 0.5 kN ที่ปลายบาน: Mu 1.93 kNm / ลมบานทึบ 0.6 kPa ครึ่งบาน + ครึ่งช่วงรั้ว Fu 1.94 kN Mu 1.85 kNm / กำลัง Mp 12.20 kNm / ปลายบานตก 7.8 มม. (≤ 10) / ฐาน Broms Hu 6.92 kN Mu ฐาน 13.5 kNm FS 1.5",
+    "checks": [
+     [
+      "post SHS100x4 gravity 1.2D+1.6L",
+      0.158
+     ],
+     [
+      "post SHS100x4 biaxial 1.2D+1.6W+0.5L",
+      0.242
+     ],
+     [
+      "leaf tip sag <= 10 mm",
+      0.775
+     ],
+     [
+      "footing 0.50x0.50x1.00 Broms lateral (FS 1.5)",
+      0.421
+     ],
+     [
+      "footing overturning M about toe (FS 1.5)",
+      0.439
+     ]
+    ]
+   },
+   {
+    "id": "GR1-DS",
+    "sec": "SHS50x50x3.2",
+    "ur": 0.881,
+    "n": 1,
+    "length": 2.0,
+    "kgm": 4.5,
+    "post": "HP007",
+    "at": [
+     0.58,
+     74.05
+    ],
+    "sign_at": [
+     0.9,
+     74.0
+    ],
+    "z": [
+     6.8,
+     8.8
+    ],
+    "zb": 8.6,
+    "zt": 8.8,
+    "zr": 7.4,
+    "zbase": 6.16,
+    "ckt": 21,
+    "kind": "ลง SP1",
+    "h": 0.2,
+    "what": "ป้ายทางออกลาน (ลง SP1) บนเสาราว HP007 (0.58, 74.05): เสาต่อ SHS50x50x3.2 ยาว 2.00 ม. ประกบผิวนอกเสาราว +6.80 ถึง +8.80 สลัก 2-M12 8.8 ห่าง 0.40 / ป้ายใต้ +8.60",
+    "note": "ป้าย 0.45 x 0.20 ม. ลม 0.6 kPa Fu 0.09 kN + เสาต่อ 0.07 kN / บำรุงรักษา 0.30 kN ที่ป้าย (1.6) / Mu ที่สลัก 0.62 / กำลัง Mp 2.32 kNm / เสาราวที่ฐาน Mu 1.79 kNm (ราว 1.79) / สลักบน T 2.04 kN / ท่อ EMT 1/2\" รัดเสา @ 0.50 วงจร 21",
+    "checks": [
+     [
+      "extension SHS50x3.2 at the bolts",
+      0.269
+     ],
+     [
+      "guard post base (guard / wind + 0.5 guard / maintenance)",
+      0.771
+     ],
+     [
+      "2-M12 8.8 top bolt tension",
+      0.052
+     ],
+     [
+      "M12 shear (load along the rail)",
+      0.065
+     ],
+     [
+      "sign sway <= h/60",
+      0.881
+     ]
+    ]
+   },
+   {
+    "id": "GR1-FE",
+    "sec": "PL5 hook + 2 U-bolt M8",
+    "ur": 0.779,
+    "n": 2,
+    "fes": [
+     {
+      "at": [
+       5.8,
+       95.62
+      ],
+      "level": "mezz",
+      "z": 5.2,
+      "kind": "ABC 4 กก.",
+      "post": "HP025",
+      "post_at": [
+       6.27,
+       95.55
+      ],
+      "post_sec": "SHS50x50x3.2"
+     },
+     {
+      "at": [
+       -1.25,
+       73.6
+      ],
+      "level": "deck",
+      "z": 7.3,
+      "kind": "ABC 4 กก.",
+      "post": "HP005",
+      "post_at": [
+       -1.35,
+       74.05
+      ],
+      "post_sec": "SHS50x50x3.2"
+     }
+    ],
+    "what": "ขอแขวนถังดับเพลิงบนเสาราวกันตก: แผ่นขอ PL5x50 ยาว 150 + ประกับรัด U-bolt M8 2 ตัว (ไม่เชื่อม ไม่เจาะเสา) HP025 (6.27, 95.55) mezz / HP005 (-1.35, 74.05) deck",
+    "note": "ถัง ABC 4 กก. มวลรวม ≈ 7.5 กก. x 2 (กระแทก) Wu 0.24 kN เยื้อง 0.10 ม. / U-bolt M8 แรงรัด 5 kN ต่อตัว μ 0.30 กันลื่น 6.0 kN / ขอแขวน +1.00 จากพื้น ยอดถัง ≤ 1.50 ม. (เสาราวสูง 1.10)",
+    "checks": [
+     [
+      "clamp slip",
+      0.04
+     ],
+     [
+      "U-bolt M8 tension",
+      0.005
+     ],
+     [
+      "guard post (FE moment negligible vs guard)",
+      0.779
      ]
     ]
    }

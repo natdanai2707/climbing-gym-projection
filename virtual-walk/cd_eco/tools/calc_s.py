@@ -482,27 +482,74 @@ def foundations(P, f4res):
     out['grade_beams'].append(dict(id='GB1-DK', b=0.25, h=0.50, span=6.3, top=0.85, bars=gb['bars'], stirrups=gb['stirrups'], Mu=round(Mk, 1), phiMn=gb['phiMn'], Vu=round(Mk / 6.3 + Vk, 1), phiVc=gb['phiVc'],
                                    ur=round(Mk / gb['phiMn'], 3), Me=round(Vk * hp_ + Nk * 0.075, 1),
                                    use=f'คานยึดฐาน F3 เสาลาน BPP-026/027/028 (y 74.05) ทิศ y: x 0.05 6.08 12.10 จาก GB2 กริด 1 ถึง GB1 กริด 2 ยาวรวม {GB1_DK_LEN:.1f} ม. / Mu = Vu {Vk:.0f} x ตอม่อ {hp_} + Nu {Nk:.0f} x 0.075 + น้ำหนักคาน = {Mk:.1f} kNm (หน้าตัดเดียวกับ GB1)'))
-    # R12-A1 court tree pit: GB2 x -4.00 broken round the pit, each end framed by a trimmer TB-C (GB2 section 0.25 x 0.80, top +0.85) to GB2 grid A.
-    # Fill support ignored: GB2 x -4.00 end segment simply supported GB1 grid 4 / 5 -> trimmer; trimmer = cantilever from GB2 grid A carrying that end
-    # reaction; its fixed-end moment is torsion in GB2 grid A, shared both ways (ACI 318-19 22.7: closed ties RB9@0.15 + 4-DB12 side bars over 1.50 m each side).
+    # R12-A1 / R13-S1 court tree pit: GB2 x -4.00 broken round the pit, each end framed by a trimmer TB-C (0.25 x 0.80, top +0.85) cantilevering
+    # east from GB2 grid A. Fill support ignored under TB-C and the GB2 x -4.00 end segments (pit excavation): end segment simply supported
+    # GB1 grid 4 / 5 stub -> TB-C tip; TB-C fixed-end moment Mt = EQUILIBRIUM torsion in GB2 grid A (ACI 318-19 22.7.3.1, no redistribution).
+    # R13-S1: both TB-C turn GB2 A in the same sense and GB2 A is torsionally restrained only by the caps A/4 (F2) and A/5 (F3), so each end
+    # segment cap face -> TB-C carries the FULL Tu = Mt (the old Mt / 2 split was wrong; middle segment between the TB-C carries ~0).
+    # Option compared: support the GB2 x -4.00 ends directly (2 extra piles / pads at the pit edge, 0.17 m off the pit, inside the root zone,
+    # or a 3.30 m cantilever of GB2 x -4.00 off the GB1 stub: Mu ~ wL2/2 = 78 kNm needs extra top bars into the 6.9 m back span + torsion in
+    # the GB1 stubs) -> rejected; the torsion design below adds only closed ties DB10@0.15 + 4-DB12 side bars between the cap faces A/4 - A/5.
     CT = court_trimmers(P); g2 = [g for g in out['grade_beams'] if g['id'] == 'GB2'][0]; gy_ = P['gy']
     wD2, wL2 = 1.5 + 0.5 * 4.6, 0.5 * 5.0; sw2 = GAMMA_C * 0.25 * 0.80; wu2 = 1.2 * (wD2 + sw2) + 1.6 * wL2
     Ls = max(CT['y'][0] - gy_['4'], gy_['5'] - CT['y'][1]); Ms = wu2 * Ls ** 2 / 8; Rs = wu2 * Ls / 2
     Lc = CT['x'] - P['gx']['A']; Mt = Rs * Lc + 1.2 * sw2 * Lc ** 2 / 2; Vt = Rs + 1.2 * sw2 * Lc
-    bw_, h_, cv, dbs, sT = 250.0, 800.0, 40.0, 9.0, 150.0; AtT = 63.6
-    x1_, y1_ = bw_ - 2 * (cv + dbs / 2), h_ - 2 * (cv + dbs / 2); Aoh = x1_ * y1_; ph = 2 * (x1_ + y1_); Ao = 0.85 * Aoh; Acp = bw_ * h_; pcp = 2 * (bw_ + h_)
-    Tu = Mt / 2; phiTth = 0.75 * 0.083 * math.sqrt(FC) * Acp ** 2 / pcp / 1e6
-    phiTn = 0.75 * 2 * Ao * AtT * FYT / sT / 1e6                                                 # theta 45 deg
-    dT = h_ - cv - dbs - 8; vcomb = math.sqrt((Vt * 1e3 / (bw_ * dT)) ** 2 + (Tu * 1e6 * ph / (1.7 * Aoh ** 2)) ** 2); vlim = 0.75 * (0.17 + 0.66) * math.sqrt(FC)
-    Al = AtT / sT * ph * FYT / FYR; Almin = max(0.0, 0.42 * math.sqrt(FC) * Acp / FYR - max(AtT / sT, 0.175 * bw_ / FYT) * ph * FYT / FYR)
-    Alp = 2 * 113 + 4 * 113                                                                      # 2-DB12 mid (GB2) + 4-DB12 added side bars, top/bottom bars kept for flexure
-    ch_tb = [('GB2 x -4.00 end segment flexure', Ms / g2['phiMn']), ('TB-C cantilever flexure', Mt / g2['phiMn']), ('TB-C shear', Vt / g2['phiVc']),
-             ('GB2 grid A torsion Tu / phiTn', Tu / phiTn), ('GB2 grid A shear + torsion stress', vcomb / vlim), ('GB2 grid A torsion long. bars', max(Al, Almin) / Alp)]
+    # TB-C: top 2-DB12 under the GB2 A top bars, 90 deg standard hooks inside the GB2 A closed ties (ACI 318-19 25.4.3.1)
+    dTB = 800 - 40 - 10 - 16 - 6; AsT = 2 * 113.1; aT = AsT * FYR / (0.85 * FC * 250); phiMT = 0.9 * AsT * FYR * (dTB - aT / 2) / 1e6
+    AsTr = Mt * 1e6 / (0.9 * FYR * 0.9 * dTB); phiVcT = 0.75 * 0.17 * math.sqrt(FC) * 250 * dTB / 1000
+    psic = FC / 105 + 0.6                                                                       # psi_e 1.0, psi_r 1.6 (no ties along ldh), psi_o 1.0 (cover normal to hook plane >= 6db: GB2 A runs on in y)
+    ldh = max(FYR * 1.0 * 1.6 * 1.0 * psic / (23 * math.sqrt(FC)) * 12 ** 1.5, 8 * 12, 150.0); ldh16 = FYR * 1.6 * psic / (23 * math.sqrt(FC)) * 16 ** 1.5
+    l_av = 250 - 40 - 10                                                                        # GB2 A width - far cover - tie DB10
+    # GB2 grid A torsion zone: from the cap face A/4 to the cap face A/5 (ACI 9.5.4.3: ties run bt + d past the TB-C -> whole bay between caps)
+    fA = {g: [f for f in P['footings'] if f.get('grid') == f'{g}/A'][0] for g in ('4', '5')}
+    capB = {g: [t['cap'] for t in out['types'] if t['piles'] == fA[g]['piles']][0] for g in ('4', '5')}
+    yf4, yf5 = gy_['4'] + capB['4'][1] / 2, gy_['5'] - capB['5'][1] / 2; Lz = yf5 - yf4
+    Tu = Mt; tdb, tA, sT, fyt = 10, 78.5, 150.0, FYR                                              # closed ties DB10 SD40, 135 deg hooks
+    bw_, h_, cv = 250.0, 800.0, 40.0
+    x1_, y1_ = bw_ - 2 * (cv + tdb / 2), h_ - 2 * (cv + tdb / 2); Aoh = x1_ * y1_; ph = 2 * (x1_ + y1_); Ao = 0.85 * Aoh; Acp = bw_ * h_; pcp = 2 * (bw_ + h_)
+    phiTth = 0.75 * 0.083 * math.sqrt(FC) * Acp ** 2 / pcp / 1e6
+    phiTn = 0.75 * 2 * Ao * tA * fyt / sT / 1e6                                                  # theta 45 deg
+    Ats = Tu * 1e6 / (0.75 * 2 * Ao * fyt)                                                      # required At/s mm2/mm per leg
+    dA = h_ - cv - tdb - 8; phiVcA = 0.75 * 0.17 * math.sqrt(FC) * bw_ * dA / 1000
+    VuA = Vt + wu2 * max(CT['y'][0] - yf4, yf5 - CT['y'][1])                                    # GB2 A taken suspended cap face -> TB-C for the shear + torsion stress check
+    Avs = max(0.0, (VuA - phiVcA) * 1e3 / (0.75 * fyt * dA))
+    trq = max(Ats + Avs / 2, max(0.062 * math.sqrt(FC), 0.35) * bw_ / fyt / 2)                   # per leg, incl. ACI 9.6.4.2 minimum (Av + 2At)/s
+    vcomb = math.sqrt((VuA * 1e3 / (bw_ * dA)) ** 2 + (Tu * 1e6 * ph / (1.7 * Aoh ** 2)) ** 2); vlim = 0.75 * (0.17 + 0.66) * math.sqrt(FC)
+    Al = Ats * ph * fyt / FYR; Almin = max(0.0, 0.42 * math.sqrt(FC) * Acp / FYR - max(Ats, 0.175 * bw_ / fyt) * ph * fyt / FYR); Alr = max(Al, Almin)
+    Al_side = Alr * 2 * y1_ / ph; Al_tb = Alr * x1_ / ph                                       # sides together / each of top, bottom
+    Alp_side = 6 * 113.1                                                                        # 2-DB12 mid (GB2) + 4-DB12 added: 3 per face @ y1/4 = {y1_ / 4:.0f} <= 300
+    AsF = g2['Mu'] / g2['phiMn'] * 402.0                                                        # GB2 flexural steel demand per layer (2-DB16 = 402)
+    # caps: torque about y -> pile couple along x (piles at +-arm). Service torque D+L ~ Tu (wD+wL)/wu, uplift combo 0.6 x D part
+    TsDL = Tu * (wD2 + sw2 + wL2) / wu2; TsD = Tu * (wD2 + sw2) / wu2
+    pc = []
+    for g in ('4', '5'):
+        n_ = fA[g]['piles']; Lcap = capB[g][0]; arm_ = Lcap / 2 - 0.35; nrow = 2 if n_ >= 4 else 1
+        kx = arm_ / (nrow * (2 * arm_ ** 2)) if n_ >= 2 else 0.0                                # dP = T x arm / sum(x2), sum(x2) = rows x 2 arm2
+        pr = [p for p in out['piles'] if p['side'] == 'A' and abs(p['y'] - gy_[g]) < 0.05][0]
+        pmx = pr['pmax'] + TsDL * kx; pmn = pr['pmin'] - 0.6 * TsD * kx
+        ty = [t for t in out['types'] if t['piles'] == n_][0]; mm = [c for c in ty['design']['checks'] if c[0].startswith('ดัด')][0]
+        import re as _re
+        Mu0, phiM0 = (float(v) for v in _re.search(r'Mu ([\d.]+) / φMn ([\d.]+)', mm[2]).groups())
+        pc.append(dict(grid=f'A/{g}', mark=ty['mark'], piles=n_, dP=round(TsDL * kx, 1), pmax=round(pmx, 1), pmin=round(pmn, 1), ur_pile=round(max(pmx / QA, -pmn / QT), 3),
+                       Mu=round(Mu0 + Tu / 2, 1), phiMn=phiM0, ur_cap=round((Mu0 + Tu / 2) / phiM0, 3)))
+        ty['pile_max'] = round(max(ty['pile_max'], pmx), 1); ty['pile_min'] = round(min(ty['pile_min'], pmn), 1)          # schedule S-102 carries the torque case
+        ty['ur_pile'] = round(max(ty['ur_pile'], pmx / QA, -pmn / QT), 3)
+    qA = (wD2 + sw2 + wL2 + Vt / 1.45 / (0.25 + 2 * 0.80)) / 0.25                              # GB2 A bearing under a TB-C (spread 2h each side), on grade like all GB2
+    ch_tb = [('GB2 x -4.00 end segment flexure', Ms / g2['phiMn']), ('TB-C cantilever flexure 2-DB12 top', Mt / phiMT), ('TB-C shear', Vt / phiVcT),
+             ('TB-C top bar DB12 hook ldh / available in GB2 A', ldh / l_av),
+             ('GB2 grid A torsion Tu / phiTn (DB10@0.15 closed)', Tu / phiTn), ('GB2 grid A ties (At/s + Av/2s) / provided', trq / (tA / sT)),
+             ('GB2 grid A shear + torsion stress', vcomb / vlim), ('GB2 grid A Al sides / 6-DB12', Al_side / Alp_side), ('GB2 grid A top/bottom As flex + Al / 2-DB16', (AsF + Al_tb) / 402.0),
+             ('GB2 grid A bearing under TB-C', qA / QA_SOIL)] + [(f"{c['grid']} {c['mark']} piles + torque", c['ur_pile']) for c in pc] + [(f"{c['grid']} {c['mark']} cap flexure + Tu/2", c['ur_cap']) for c in pc]
+    nties = math.floor(Lz / (sT / 1000)) + 1; Ltie = (2 * (x1_ + y1_) + 2 * 12 * tdb) / 1000      # 135 deg hooks 6db >= 75 -> 2 x 12db allowance
     out['court_tb'] = dict(y=CT['y'], x=CT['x'], xA=P['gx']['A'], clr=CT['clr'], clr_A=CT['clr_A'], tree=CT['c'], d=2 * CT['r'], Ls=round(Ls, 2), Rs=round(Rs, 1), Lc=round(Lc, 2),
-                           Mt=round(Mt, 1), Vt=round(Vt, 1), Tu=round(Tu, 1), phiTn=round(phiTn, 1), phiTth=round(phiTth, 1), checks=[[k, round(u, 3)] for k, u in ch_tb])
-    out['grade_beams'].append(dict(id='TB-C', b=0.25, h=0.80, span=round(Lc, 2), top=0.85, bars=g2['bars'], stirrups='RB9@0.15',
-                                   Mu=round(Mt, 1), phiMn=g2['phiMn'], Vu=round(Vt, 1), phiVc=g2['phiVc'], ur=round(max(u for _, u in ch_tb), 3),
-                                   use=f"รับปลาย GB2 x {CT['x']:.2f} รอบหลุมต้นไม้คอร์ต y {CT['y'][0]:.2f} / {CT['y'][1]:.2f} ยื่นจาก GB2 แนว A {Lc:.2f} ม. (S-101 ข้อ 10)"))
+                           Mt=round(Mt, 1), Vt=round(Vt, 1), Tu=round(Tu, 1), phiTn=round(phiTn, 1), phiTth=round(phiTth, 1), ur_T=round(Tu / phiTn, 3),
+                           ties=f'DB10@{sT / 1000:.2f} งอ 135°', tie_n=nties, tie_L=round(Ltie, 2), zone=[round(yf4, 2), round(yf5, 2)], Lz=round(Lz, 2),
+                           Al=round(Alr), Al_bars='4-DB12 เพิ่ม (รวม 2-DB12 กลางเดิม = 3 เส้นต่อข้าง)', Al_L=round(Lz + 2 * 0.50, 2), ldh=round(ldh), ldh16=round(ldh16), l_av=round(l_av),
+                           phiMT=round(phiMT, 1), Ats=round(Ats, 3), VuA=round(VuA, 1), caps=pc, qA=round(qA, 1), tb_bars='2-DB12 บน + 2-DB12 ล่าง + 2-DB12 กลาง',
+                           checks=[[k, round(u, 3)] for k, u in ch_tb])
+    out['grade_beams'].append(dict(id='TB-C', b=0.25, h=0.80, span=round(Lc, 2), top=0.85, bars=out['court_tb']['tb_bars'], stirrups='RB9@0.15',
+                                   Mu=round(Mt, 1), phiMn=round(phiMT, 1), Vu=round(Vt, 1), phiVc=round(phiVcT, 1), ur=round(max(u for _, u in ch_tb), 3),
+                                   use=f"รับปลาย GB2 x {CT['x']:.2f} หลุมต้นไม้ y {CT['y'][0]:.2f} / {CT['y'][1]:.2f} ยื่น {Lc:.2f} ม. บิด GB2 A {Tu:.1f}/{phiTn:.1f} kNm (S-102 รูป 2)"))
     # slab on grade 150 with DB12@0.20 at mid depth: shrinkage + 5 kPa on compacted fill (k 30 MPa/m) - check As >= 0.0018 bh and point load 12 kN (auto-belay base)
     As = 565; Asmin = 0.0018 * 1000 * 150
     t = 150; P_ = 1.6 * 12.0; Rad = 0.10
@@ -777,6 +824,68 @@ def r10(P):
         note=f"ลม {qw} kPa x ความทึบ {sol} สูง {hf} ม. ช่วง {Lp:.2f} ม.: Fu {Ft_:.2f} kN Mu {Mt_:.2f} / φMp {phiMf:.2f} kNm / Broms Hu {Hut:.2f} kN (e {ef:.2f} Kp {Kp}) / FS 1.5 (ฐานลึก 0.60 ไม่ผ่าน: UR "
              f"{Ft_ / (0.5 * gs * bt * 0.60 ** 3 * Kp / (ef + 0.60) / 1.5):.2f})",
         checks=[[k, round(u, 3)] for k, u in ch_t])
+    # R13-S3: rear double gate 3.00 m (x 19.40-22.40 at y 117.63, G-003): 2 leaves 1.50 x 1.80 hung on hinge posts FN-G (one per leaf, also the fence
+    # end posts). Leaf D 0.30 kPa (frame + mesh / sheet), maintenance / child hanging 0.5 kN at the free end (L), wind on a SOLID leaf (sheet
+    # cladding allowed) + half a mesh bay; leaf closed or held open: drop bolt into a ground keeper takes the free end in wind -> post gets half.
+    def shs_zp(B, t_): return (B ** 3 - (B - 2 * t_) ** 3) / 4.0
+    lv_ = lambda z: f'{z:+.2f}'
+    gD, gB, gH, gq = 0.30, 1.50, 1.80, 0.50; Wl = gD * gB * gH; zc = 0.05 + gH / 2               # leaf weight kN, resultant height above the yard
+    Mg_ = 1.2 * Wl * gB / 2 + 1.6 * gq * gB; Mg_w = 1.2 * Wl * gB / 2 + 0.5 * gq * gB              # in the leaf plane (hinge couple)
+    Fw_ = 1.6 * qw * gH * (1.0 * gB / 2 + sol * Lp / 2); Mw_ = Fw_ * zc                            # normal to the leaf
+    gp = shs(100, 4); Zg = shs_zp(100, 4); phiMg = 0.9 * FY * Zg / 1e6; Ig = (100 ** 4 - 92 ** 4) / 12
+    Ms_ = Wl * gB / 2 + gq * gB; sag = Ms_ * 1e6 * gH * 1000 / (E * Ig) * gB * 1000                 # leaf tip sag from post rotation (couple over the post height), mm
+    bg, dg = 0.50, 1.00; Hug = 0.5 * gs * bg * dg ** 3 * Kp / (zc + dg); Mug = 0.5 * gs * bg * dg ** 3 * Kp    # Broms short pile, free head; moment capacity about the toe
+    ch_g = [('post SHS100x4 gravity 1.2D+1.6L', Mg_ / phiMg), ('post SHS100x4 biaxial 1.2D+1.6W+0.5L', (Mg_w + Mw_) / phiMg), ('leaf tip sag <= 10 mm', sag / 10.0),
+            (f'footing {bg:.2f}x{bg:.2f}x{dg:.2f} Broms lateral (FS 1.5)', Fw_ / (Hug / 1.5)),
+            ('footing overturning M about toe (FS 1.5)', math.hypot(Fw_ * (zc + dg), Mg_w) / (Mug / 1.5))]
+    add(id='FN-G', sec='SHS100x100x4', ur=round(max(u for _, u in ch_g), 3), n=2, x=[19.40, 22.40], y=117.63, leaf=[gB, gH], ftg=[bg, bg, dg], ftg_top=0.20, embed=0.80, length=round(gH + 0.10 + 0.80, 2), kgm=round(gp['kgm'], 2),
+        Hu=round(Hug, 2), sag=round(sag, 1),
+        what='เสาประตูรั้วบานคู่ 3.00 ม. (x 19.40 / 22.40 ที่ y 117.63) เสาบานพับ SHS100x100x4 ฝัง 0.80 ในฐาน 0.50x0.50x1.00 หลังฐาน +0.20 / บานพับหนัก 2 ตัวต่อบาน / กลอนตก Ø16 + ปลอกรับพื้น (เปิด 90° และปิด) / กลอนกลางบาน',
+        note=f"บาน {gB:.2f} x {gH:.2f} ม. น้ำหนัก {Wl:.2f} kN (0.30 kPa) เยื้อง {gB / 2:.2f} ม. + คนโหน {gq} kN ที่ปลายบาน: Mu {Mg_:.2f} kNm / ลมบานทึบ {qw} kPa ครึ่งบาน + ครึ่งช่วงรั้ว Fu {Fw_:.2f} kN Mu {Mw_:.2f} kNm "
+             f"/ φMp {phiMg:.2f} kNm / ปลายบานตก {sag:.1f} มม. (≤ 10) / ฐาน Broms Hu {Hug:.2f} kN Mu ฐาน {Mug:.1f} kNm FS 1.5",
+        checks=[[k, round(u, 3)] for k, u in ch_g])
+    # R13-S4: deck exit sign on a guard post extension + fire extinguishers hung on guard posts (positions from calc/E_calc.json, data driven:
+    # EX / FE with mount 'post'; the post = nearest MISC_HP guard post of that level). GR1-DS: extension SHS50x50x3.2 bolted to the OUTER face of the
+    # guard post (2-M12 8.8 through bolts 0.40 apart, below the rail top) up to the sign top; conduit EMT 1/2" strapped to the post / extension.
+    ep = os.path.join(proj.CD, 'calc', 'E_calc.json'); EC = json.load(open(ep)) if os.path.exists(ep) else {}
+    hp_m = [m for m in P['members'] if m['grp'] == 'MISC_HP']; hpu = P['ur']['MISC_HP']
+    def near_post(at, lev):
+        zl = P['levels'][lev]['z']; c = [m for m in hp_m if zl - 0.5 < m['p0'][2] < zl + 0.2]
+        return min(c, key=lambda m: math.hypot(m['p0'][0] - at[0], m['p0'][1] - at[1])) if c else None
+    Zp50 = shs_zp(50, 3.2); phi50 = 0.9 * FY * Zp50 / 1e6; I50 = (50 ** 4 - 43.6 ** 4) / 12
+    for ex in [e for e in EC.get('EX', []) if e.get('mount') == 'post']:
+        m = near_post(ex['at'], ex['level']); zl = P['levels'][ex['level']]['z']; zb_, zr = m['p0'][2], zl + 1.10            # post base (beam top), rail top
+        zt_ = ex['zt']; Lx = round(zt_ - (zr - 0.60), 2)                                       # extension from 0.60 below the rail top to the sign top
+        As_ = 0.45 * ex['h']; Fs = 1.6 * qw * As_; Fe_ = 1.6 * qw * 0.05 * (zt_ - zr); Fm = 1.6 * 0.30     # sign 0.45 x h, extension above the rail, maintenance 0.30 kN at the sign
+        zs = (ex['zb'] + zt_) / 2
+        Msp = max(Fs * (zs - zr) + Fe_ * (zt_ - zr) / 2, Fm * (zs - zr))                       # at the top bolt (rail top level - 0.10 ~ rail top)
+        Mb_g = hpu['checks'][0][2]; Mg0 = float(re.search(r'Mu ([\d.]+)', Mb_g).group(1))
+        Mbase = max(Mg0, Fs * (zs - zb_) + Fe_ * ((zt_ + zr) / 2 - zb_) + 0.5 / 1.6 * Mg0, Fm * (zs - zb_))   # guard 1.6L / 1.6W + 0.5L / maintenance
+        Tb = Msp / 0.40 + max(Fs + Fe_, Fm)                                                      # top bolt (couple over 0.40 + direct)
+        phiTb = 0.75 * 620 * 84.3 / 1000; phiVb_ = 0.75 * 372 * 113.1 / 1000
+        dl = (Fm / 1.6) * 1e3 * (zs - zb_) ** 3 * 1e9 / (3 * E * I50)                              # sign sway under the 0.30 kN maintenance load (service), mm
+        ch_s = [('extension SHS50x3.2 at the bolts', Msp / phi50), ('guard post base (guard / wind + 0.5 guard / maintenance)', Mbase / phi50),
+                ('2-M12 8.8 top bolt tension', Tb / phiTb), ('M12 shear (load along the rail)', Tb / phiVb_), ('sign sway <= h/60', dl / ((zs - zb_) * 1000 / 60))]
+        add(id='GR1-DS', sec='SHS50x50x3.2', ur=round(max(u for _, u in ch_s), 3), n=1, length=Lx, kgm=4.5, post=m['id'], at=[round(m['p0'][0], 3), round(m['p0'][1], 3)], sign_at=ex['at'],
+            z=[round(zr - 0.60, 2), round(zt_, 2)], zb=ex['zb'], zt=zt_, zr=round(zr, 2), zbase=round(zb_, 2), ckt=ex.get('ckt'), kind=ex.get('dir', ''), h=ex['h'],
+            what=f"ป้ายทางออกลาน ({ex.get('dir', '')}) บนเสาราว {m['id']} ({m['p0'][0]:.2f}, {m['p0'][1]:.2f}): เสาต่อ SHS50x50x3.2 ยาว {Lx:.2f} ม. ประกบผิวนอกเสาราว {lv_(zr - 0.60)} ถึง {lv_(zt_)} สลัก 2-M12 8.8 ห่าง 0.40 / ป้ายใต้ {lv_(ex['zb'])}",
+            note=f"ป้าย 0.45 x {ex['h']:.2f} ม. ลม {qw} kPa Fu {Fs:.2f} kN + เสาต่อ {Fe_:.2f} kN / บำรุงรักษา 0.30 kN ที่ป้าย (1.6) / Mu ที่สลัก {Msp:.2f} / φMp {phi50:.2f} kNm / "
+                 f"เสาราวที่ฐาน Mu {Mbase:.2f} kNm (ราว {Mg0:.2f}) / สลักบน T {Tb:.2f} kN / ท่อ EMT 1/2\" รัดเสา @ 0.50 วงจร {ex.get('ckt')}",
+            checks=[[k, round(u, 3)] for k, u in ch_s])
+    fes = []
+    for fe in [f for f in EC.get('FE', []) if f.get('mount') == 'post']:
+        m = near_post(fe['at'], fe['level'])
+        if m is None: continue
+        fes.append(dict(at=fe['at'], level=fe['level'], z=fe['z'], kind=fe.get('kind', ''), post=m['id'], post_at=[round(m['p0'][0], 3), round(m['p0'][1], 3)], post_sec=m.get('sec', hpu['sec'])))
+    if fes:
+        Wfe = 1.6 * 2.0 * 0.075; e_fe = 0.10; Mfe = Wfe * e_fe                                    # 4 kg ABC gross ~7.5 kg, x2 handling impact, 100 mm off the post face
+        Nclamp = 5.0; slip = 2 * 2 * Nclamp * 0.30                                                # 2 U-bolts M8 snug (5 kN each), 2 legs, friction 0.30
+        Tub = Mfe / 0.15 / 2; phiT8 = 0.75 * 620 * 36.6 / 1000                                    # top U-bolt couple over 0.15
+        ch_fe = [('clamp slip', Wfe / slip), ('U-bolt M8 tension', Tub / phiT8), ('guard post (FE moment negligible vs guard)', (hpu['ur'] * phi50 + Mfe) / phi50)]
+        add(id='GR1-FE', sec='PL5 hook + 2 U-bolt M8', ur=round(max(u for _, u in ch_fe), 3), n=len(fes), fes=fes,
+            what='ขอแขวนถังดับเพลิงบนเสาราวกันตก: แผ่นขอ PL5x50 ยาว 150 + ประกับรัด U-bolt M8 2 ตัว (ไม่เชื่อม ไม่เจาะเสา) ' + ' / '.join(f"{f['post']} ({f['post_at'][0]:.2f}, {f['post_at'][1]:.2f}) {f['level']}" for f in fes),
+            note=f"ถัง {fes[0]['kind']} มวลรวม ≈ 7.5 กก. x 2 (กระแทก) Wu {Wfe:.2f} kN เยื้อง {e_fe:.2f} ม. / U-bolt M8 แรงรัด 5 kN ต่อตัว μ 0.30 กันลื่น {slip:.1f} kN / ขอแขวน +1.00 จากพื้น ยอดถัง ≤ 1.50 ม. (เสาราวสูง 1.10)",
+            checks=[[k, round(u, 3)] for k, u in ch_fe])
     for it in out['items']:                                        # drawings carry no phi glyph
         for kk in ('note', 'what'):
             if isinstance(it.get(kk), str): it[kk] = it[kk].replace('φ', 'กำลัง ')
