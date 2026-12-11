@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461386.9736342593
+2461386.9770486113
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461386.9736342593
+2461386.9770486113
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{A740A976-D55C-4422-807F-14E0DF6CD2F8}
+{E8B5AAA5-A30C-4217-BAB4-0D90439131BB}
   9
 $VERSIONGUID
   2
-{85B31729-3F33-4DD5-8506-740E73988A70}
+{65EFB045-B967-41EF-A757-A7C200A64C64}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -6419,7 +6419,7 @@ AcDbText
  40
 2.0
   1
-CT = high bay / โคมใต้ลาน / โถง R03 ทางเดิน R04: คอนแทคเตอร์ 25 A AC-1 + time switch 24 ชม. + สวิตช์เลือก auto-off-manual ในตู้ DB
+CT = high bay / โคมใต้ลาน / โถง R03 ทางเดิน R04: คอนแทคเตอร์ 25 A AC-1 + time switch 24 ชม. + สวิตช์เลือก 3 ตำแหน่ง auto-off-manual
   7
 SARABUN
  11
@@ -6453,7 +6453,7 @@ AcDbText
  40
 2.0
   1
-(ไม่มีสวิตช์ในห้อง) / PC = โคมภายนอก L1 (DLX + BH บันได ทางลาด): photocell PC-S เสา C001 หันเหนือ + time switch ใน CP-L
+ในตู้ DB (M ข้าม time switch) (ไม่มีสวิตช์ในห้อง) / PC = โคมภายนอก L1 (DLX + BH บันได ทางลาด): photocell PC-S เสา C001 หันเหนือ + time
   7
 SARABUN
  11
@@ -6487,7 +6487,7 @@ AcDbText
  40
 2.0
   1
-ห้ามตัดในเวลาเปิดทำการ / ห้องอื่น: สวิตช์ทางเดียว 10 A +1.20 ข้างประตูด้านมือจับ ห่างวงกบ 0.20 ม. (E-201 E-202)
+switch ใน CP-L ห้ามตัดในเวลาเปิดทำการ / ห้องอื่น: สวิตช์ทางเดียว 10 A +1.20 ข้างประตูด้านมือจับ ห่างวงกบ 0.20 ม. (E-201 E-202)
   7
 SARABUN
  11
@@ -23899,7 +23899,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-11T23:22:02.475226+00:00
+1.4.5 @ 2026-12-11T23:26:57.705721+00:00
   0
 VISUALSTYLE
   5
@@ -30461,7 +30461,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-11T23:22:02.487151+00:00
+1.4.5 @ 2026-12-11T23:26:57.717615+00:00
   0
 ENDSEC
   0
