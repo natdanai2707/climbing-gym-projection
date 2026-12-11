@@ -296,39 +296,57 @@ def rails(s, x, y, enc, title, cw=4.4, rh=8.0):
     return yt
 
 def cp_wiring(s, x, Y, P):
-    """R15-E2: DB-L -> CP-L wiring of one CT / PC circuit (typical, 3-wire circuit with L-perm) + the nipple conductor list (calc_e ctrl_box.link)."""
+    """R15-E2 / R17-E1: DB-L -> CP-L wiring of the PC circuit (typical, 3-wire with L-perm; CT circuits the same without the PC relay) + the nipple
+    conductor list (calc_e ctrl_box.link). RCBO circuits: L and N both out of the RCBO terminals; C6 control has its own L + N from the N bar."""
     f = next(f_ for f_ in P['E']['feeders'] if f_['ctrl_box']); cb = f['ctrl_box']; lk = cb['link']; cm = cb['ctrl_mcb']
-    c3 = next(c for c in P['E']['circuits'] if code(c) in lk['lp']); db_ = f['db']; cp_ = cb['id']
-    s.text(x, Y, f"รายละเอียด 2: {db_} → {cp_} วงจร CT / PC (แบบทั่วไป {code(c3)})", 2.2, bold=True, kind='title')
-    yt, yb = Y - 5, Y - 50; s.rect(x, yb, 26, yt - yb, 'HIDDEN'); s.rect(x + 46, yb, 42, yt - yb, 'HIDDEN')
-    s.text(x + 13, yb + 2.5, db_, 2.0, ha='c', va='m', bold=True, kind='tag'); s.text(x + 67, yb + 2.5, cp_, 2.0, ha='c', va='m', bold=True, kind='tag')
-    s.text(x + 36, Y - 8.0, 'EMT 1"', 2.0, ha='c', va='m', kind='note'); s.text(x + 36, Y - 46.0, f"≤ {lk['L']:.2f} ม.", 2.0, ha='c', va='m', kind='note')
-    yL, yP, yN, yG, yC = Y - 13, Y - 20, Y - 27, Y - 32, Y - 40
-    xo = x + 88
-    # power: MCB -> CP-L terminal -> L-perm tap -> contactor main contact -> L-sw
-    s.rect(x + 4, yL - 1.8, 7, 3.6, 'MED'); s.text(x + 7.5, yL + 3.6, f"{code(c3)} {c3['brk']}A", 2.0, ha='c', va='m', kind='note')
-    s.line((x + 11, yL), (x + 50, yL), 'MED'); s.circle((x + 50.8, yL), 0.8, 'THIN'); s.line((x + 51.6, yL), (x + 70, yL), 'MED')
+    c3 = next(c for c in P['E']['circuits'] if code(c) in lk['lp'] and c.get('ctrl') == 'PC'); db_ = f['db']; cp_ = cb['id']
+    rc_ = [c_['ckt'] for c_ in lk['conductors'] if c_.get('rcbo')]; mc_ = [c_['ckt'] for c_ in lk['conductors'] if c_.get('ckt') and not c_.get('rcbo')]
+    sn_ = cb.get('sensor')
+    s.text(x, Y, f"รายละเอียด 2: {db_} → {cp_} วงจร PC {code(c3)} (แบบทั่วไป CT: ไม่มี PC relay)", 2.2, bold=True, kind='title')
+    yt, yb = Y - 5, Y - 56; xo = x + 92
+    s.rect(x, yb, 26, yt - yb, 'HIDDEN'); s.rect(x + 46, yb, xo - x - 46, yt - yb, 'HIDDEN')
+    s.text(x + 13, yb + 2.5, db_, 2.0, ha='c', va='m', bold=True, kind='tag'); s.text(x + 69, yb + 2.5, cp_, 2.0, ha='c', va='m', bold=True, kind='tag')
+    s.text(x + 36, Y - 8.0, 'EMT 1"', 2.0, ha='c', va='m', kind='note'); s.text(x + 36, yb + 2.5, f"≤ {lk['L']:.2f} ม.", 2.0, ha='c', va='m', kind='note')
+    yL, yP, yN, yG, yCN, yCL, yS = Y - 12, Y - 18, Y - 24, Y - 29, Y - 35, Y - 42, Y - 50
+    # DB-L: RCBO-A (L + N terminals, N in from the N bar) / N bar / C6 MCB (own L + N) / G bar
+    s.rect(x + 5, yN - 1.5, 7, yL - yN + 3.0, 'MED'); s.text(x + 1.2, yL + 3.6, f"{code(c3)} RCBO-A {c3['brk']}A", 2.0, va='m', kind='note')
+    s.line((x + 1.0, yL), (x + 5, yL), 'MED'); s.text(x + 8.5, (yL + yN) / 2, 'RCBO', 2.0, ha='c', va='m', rot=90, kind='sym')
+    s.line((x + 2.2, yN), (x + 2.2, yCN), 'THICK'); s.line((x + 2.2, yN), (x + 5, yN), 'MED')        # N bar -> RCBO N in
+    s.text(x + 3.4, yG, 'บาร์ N', 2.0, va='m', kind='note'); s.line((x + 16, yG - 1.5), (x + 16, yG + 1.5), 'THICK'); s.text(x + 17.0, yG - 2.6, 'G', 2.0, va='m', kind='note')
+    s.rect(x + 5, yCL - 1.8, 7, 3.6, 'MED'); s.line((x + 1.0, yCL), (x + 5, yCL), 'MED'); s.text(x + 8.5, yCL - 4.4, f"C{cm['A']} {cm['A']}A ควบคุม", 2.0, ha='c', va='m', kind='note')
+    s.circle((x + 2.2, yCN), 0.5, 'THIN', fillc='#000')
+    # nipple terminals in CP-L (x + 50.8)
+    for yy_ in (yL, yN, yCN, yCL): s.circle((x + 50.8, yy_), 0.8, 'THIN')
+    # power: RCBO L -> terminal -> L-perm tap -> contactor main contact -> L-sw ; RCBO N -> terminal -> load (not joined to any other N)
+    s.line((x + 12, yL), (x + 50, yL), 'MED'); s.line((x + 51.6, yL), (x + 76, yL), 'MED')
     s.circle((x + 55, yL), 0.5, 'THIN', fillc='#000'); s.line((x + 55, yL), (x + 55, yP), 'MED'); s.line((x + 55, yP), (xo, yP), 'MED')
-    s.line((x + 70, yL), (x + 75, yL + 2.4), 'MED'); s.line((x + 76, yL), (xo, yL), 'MED')
-    s.text(x + 62, yL + 2.2, 'K', 2.0, ha='c', va='m', kind='note')
-    # N (through the RCBO where the circuit has one) and the nipple G
-    s.line((x + 4, yN), (xo, yN), 'MED'); s.line((x + 4, yN - 1.5), (x + 4, yN + 1.5), 'THICK'); s.line((x + 4, yG), (xo, yG), 'HIDDEN'); s.line((x + 4, yG - 1.5), (x + 4, yG + 1.5), 'THICK')
-    # control: C6 -> time switch (+ photocell relay for PC) -> selector A-O-M -> coil K -> N
-    s.rect(x + 4, yC - 1.8, 7, 3.6, 'MED'); s.text(x + 7.5, yC - 4.6, f"C{cm['A']} {cm['A']}A", 2.0, ha='c', va='m', kind='note')
-    s.line((x + 11, yC), (x + 50, yC), 'MED'); s.circle((x + 50.8, yC), 0.8, 'THIN'); s.line((x + 51.6, yC), (x + 55, yC), 'MED')
-    for x0, lab in ((55, 'TS'), (64, 'S')):
-        s.rect(x + x0, yC - 2.0, 6, 4.0, 'MED'); s.text(x + x0 + 3, yC, lab, 2.0, ha='c', va='m', kind='sym'); s.line((x + x0 + 6, yC), (x + x0 + 9, yC), 'MED')
-    s.rect(x + 73, yC - 2.0, 6, 4.0, 'MED'); s.text(x + 76, yC, 'K', 2.0, ha='c', va='m', kind='sym')
-    s.line((x + 79, yC), (x + 83, yC), 'MED'); s.line((x + 83, yC), (x + 83, yN), 'MED'); s.circle((x + 83, yN), 0.5, 'THIN', fillc='#000')
-    s.line((x + 76, yC + 2.0), (x + 76, yL + 0.8), 'HIDDEN')                                 # coil -> main contact (mechanical link)
-    for yy_, t_ in ((yL, 'L สวิตช์'), (yP, 'L ถาวร EM/EX'), (yN, 'N'), (yG, 'G')): s.text(xo + 1.0, yy_, t_, 2.0, va='m', kind='note')
+    s.line((x + 76, yL), (x + 81, yL + 2.4), 'MED'); s.line((x + 82, yL), (xo, yL), 'MED'); s.text(x + 78.5, yL + 4.0, 'K', 2.0, ha='c', va='m', kind='note')
+    s.line((x + 12, yN), (x + 50, yN), 'MED'); s.line((x + 51.6, yN), (xo, yN), 'MED')
+    s.line((x + 16, yG), (xo, yG), 'HIDDEN')
+    # control: C6 L -> TS -> PC relay contact -> selector S (A-O-M) -> coil K -> C6 N (own N from the N bar)
+    s.line((x + 2.2, yCN), (x + 50, yCN), 'MED'); s.line((x + 51.6, yCN), (x + 87, yCN), 'MED')
+    s.line((x + 12, yCL), (x + 50, yCL), 'MED'); s.line((x + 51.6, yCL), (x + 52, yCL), 'MED')
+    for x0, lab in ((52, 'TS'), (60, 'PC'), (68, 'S')):
+        s.rect(x + x0, yCL - 2.0, 6, 4.0, 'MED'); s.text(x + x0 + 3, yCL, lab, 2.0, ha='c', va='m', kind='sym'); s.line((x + x0 + 6, yCL), (x + x0 + 8, yCL), 'MED')
+    for xs_ in (55, 63):                                                                                     # TS / PC relay supply N (L from the chain side)
+        s.line((x + xs_, yCN), (x + xs_, yCL + 2.0), 'THIN'); s.circle((x + xs_, yCN), 0.45, 'THIN', fillc='#000')
+    s.rect(x + 76, yCL - 2.0, 6, 4.0, 'MED'); s.text(x + 79, yCL, 'K', 2.0, ha='c', va='m', kind='sym')
+    s.line((x + 82, yCL), (x + 87, yCL), 'MED'); s.line((x + 87, yCL), (x + 87, yCN), 'MED'); s.circle((x + 87, yCN), 0.5, 'THIN', fillc='#000')
+    s.line((x + 79, yCL + 2.0), (x + 79, yL + 1.4), 'HIDDEN')                                 # coil -> main contact (mechanical link)
+    # PC relay <- photocell head PC-S (own EMT 1/2" into the CP-L top through EP-1)
+    if sn_:
+        s.line((x + 63, yCL - 2.0), (x + 63, yS), 'THIN'); s.line((x + 63, yS), (xo + 2.4, yS), 'THIN'); sym(s, (xo + 3.5, yS), 'PCS')
+        s.text(xo + 5.4, yS + 0.6, f"{sn_['id']} เสา {sn_['col']}", 2.0, va='b', kind='note'); s.text(xo + 5.4, yS - 0.6, f"ผ่าน {sn_.get('entry', '-')}", 2.0, va='t', kind='note')
+        s.text(x + 65, yS + 0.8, f"2 x {sn_['mm']} EMT ½\" แยก", 2.0, va='b', kind='note')
+    for yy_, t_ in ((yL, 'L สวิตช์'), (yP, 'L ถาวร EM/EX'), (yN, f"N {code(c3)}"), (yG, 'G')): s.text(xo + 1.0, yy_, t_, 2.0, va='m', kind='note')
+    s.text(x + 69, yCN + 1.2, f"N ควบคุม C{cm['A']}", 2.0, ha='c', va='b', kind='note'); s.text(x + 36, yN + 1.0, 'N จาก RCBO', 2.0, ha='c', va='b', kind='note')
     rows = [[c_['what'], str(c_['n']), f"{c_['mm']}"] for c_ in lk['conductors']] + [['รวม', str(lk['n']), f"พื้นที่ {lk['fill']:.0f} % ≤ {lk['fill_lim']}"]]
-    sn_ = cb.get('sensor')                                                                                      # R16-E2: photocell head, own EMT 1/2" into the CP-L top (not in the nipple)
-    if sn_: rows.append([f"{sn_['id']} photocell ({sn_['ckt']}) แยก EMT ½\" เข้าบน {cp_}", str(sn_['n']), f"{sn_['mm']} / {sn_['fill']:.0f} % ≤ {sn_['fill_lim']}"])
-    yb2 = s.table(x, Y - 56, [(f'สายใน EMT 1" {db_} → {cp_}', 52, 'l'), ('เส้น', 12, 'c'), ('ตร.มม.', 36, 'c')], rows, h=2.0, wrap=True)
-    return s.para(x, yb2 - 3, f"THW ทุกเส้น / L ของแต่ละวงจรจาก MCB หรือ RCBO ใน {db_} + N ของวงจรนั้น (วงจร RCBO: N ผ่าน RCBO) / L ถาวร ({' '.join(lk['lp'])}) ต่อแยกใน {cp_} ที่ขั้วเข้าคอนแทคเตอร์ (ก่อนหน้าสัมผัส) "
-                  f"ไม่ผ่าน time switch / สายวงจรออกจากด้านบน {cp_} ท่อ EMT ½\" ของแต่ละวงจรตาม E-102 / MCB ควบคุม C{cm['A']} {cm['A']} A 1P ใน {db_} จ่ายคอยล์ time switch photocell relay (PC: photocell relay ต่ออนุกรม time switch) / "
-                  f"ท่อสั้นยาว ≤ {lk['L']:.2f} ม. ไม่ต้องลดพิกัดกระแสตามจำนวนสาย ({lk['cc']} เส้นมีกระแส) / สายดินร่วม 4 ตร.มม. ตามเบรกเกอร์ใหญ่สุด 20 A"
+    if sn_: rows.append([f"{sn_['id']} photocell ({sn_['ckt']}) แยก EMT ½\" เข้าบน {cp_} (ผ่าน {sn_.get('entry', '-')})", str(sn_['n']), f"{sn_['mm']} / {sn_['fill']:.0f} % ≤ {sn_['fill_lim']}"])
+    yb2 = s.table(x, yb - 6, [(f'สายใน EMT 1" {db_} → {cp_}', 60, 'l'), ('เส้น', 12, 'c'), ('ตร.มม.', 30, 'c')], rows, h=2.0, wrap=True)
+    return s.para(x, yb2 - 3, f"THW ทุกเส้น / วงจร RCBO ({' '.join(rc_)}): L และ N ออกจากขั้ว L N ของ RCBO ไปถึงโหลด (N ไม่ต่อบาร์ N ไม่ต่อร่วม N วงจรอื่น) / วงจร MCB ({' '.join(mc_)}): N จากบาร์ N / "
+                  f"MCB ควบคุม C{cm['A']} {cm['A']} A 1P ใน {db_}: L + N ของตัวเอง (N จากบาร์ N แยก ห้ามต่อร่วม N ของวงจร RCBO มิฉะนั้น RCBO ตัด) จ่ายคอยล์: C{cm['A']} L → TS → หน้าสัมผัส PC relay (อนุกรม) → S เลือก auto-off-manual → คอยล์ K → N C{cm['A']} "
+                  f"(วงจร CT ไม่มี PC relay) ไฟเลี้ยง TS และ PC relay จาก C{cm['A']} / L ถาวร ({' '.join(lk['lp'])}) ต่อแยกใน {cp_} ที่ขั้วเข้าคอนแทคเตอร์ (ก่อนหน้าสัมผัส) ไม่ผ่าน time switch / photocell / "
+                  f"สายวงจรออกจากด้านบน {cp_} ท่อ EMT ½\" ของแต่ละวงจรตาม E-102 / ท่อสั้นยาว ≤ {lk['L']:.2f} ม. ไม่ต้องลดพิกัดกระแสตามจำนวนสาย ({lk['cc']} เส้นมีกระแส) / สายดินร่วม 4 ตร.มม. ตามเบรกเกอร์ใหญ่สุด 20 A"
                   + (f" / {sn_['desc']} / time switch ของ {sn_['ckt']} ตั้งตัดหลังปิดทำการเท่านั้น ห้ามตัดในเวลาเปิดทำการ (ไฟภายนอกทางหนีไฟ)" if sn_ else ''), 112, 2.0, kind='note')
 
 def e102(P):
@@ -360,7 +378,9 @@ def e201(P):
     s, V = plan_sheet('E-201', 'ผังแสงสว่าง ชั้นล่าง')
     L = [l for l in P['E']['lights'] if l['level'] == 'ffl']
     placed = base(s, V, P, occupy=[l['at'] for l in L] + [P['E']['mdb']['at']])
+    pair_ = col_pairs(s, V, [l for l in L if l['type'] == 'BH'], 'BH', placed, 'BH')                                # R17-E3: C011 two bulkheads side by side
     for l in L:
+        if id(l) in pair_: continue
         q = V.P(tuple(l['at'])); sym(s, q, l['type']); placed.append((q[0] - 2, q[1] - 2, q[0] + 2, q[1] + 2))
     m = P['E']['mdb']; q = V.P(tuple(m['at'])); sym(s, q, 'DB'); place(s, q, 'MDB', 2.0, placed, [(0, 3.5), (0, -3.5), (6, 0), (-6, 0), (0, 7), (6, 5), (-6, 5)], bold=True, kind='tag')
     D.tenant(s, V, P); cw2 = [c for c in P['tenant']['climbing_walls'] if c['id'] == 'CW2'][0]; fz = P['E']['sf_row']['fall_zone']
@@ -375,6 +395,7 @@ def e201(P):
         if sw['level'] != 'ffl': continue
         q = V.P(tuple(sw['at'])); sym(s, q, 'SW'); placed.append((q[0] - 1.0, q[1] - 1.0, q[0] + 1.8, q[1] + 1.8))
     ext_tags(s, V, P, placed, 'L')                                                                              # R16-E1/E2: photocell head PC-S + one L1 tag for the exterior
+    entry_runs(s, V, P, placed)                                                                                 # R17-E2: L1 + PC-S home runs through EP-1
     ckt_labels(s, V, P, [l for l in L if l['type'] != 'BH'], placed)
     q = V.P((cw2['b'][0] + 2.0, (fz[0] + fz[1]) / 2)); place(s, q, f"พื้นที่ตก CW2 {fz[1] - fz[0]:.1f} ม.", 2.0, placed, [(0, 0), (0, -2.5), (4, 0)], kind='note')
     cws = {c['id']: c for c in P['tenant']['climbing_walls']}
@@ -393,6 +414,7 @@ def e201(P):
            f"2. ใต้ลาน bouldering (เส้นประ = ขอบลาน เส้นบาง = ตง BD_J x {' '.join(f'{j:.2f}' for j in sf['joists'])}): โคม SF {len(sf['bays'])} ชุด กึ่งกลางช่องตง x {' '.join(f'{b:.2f}' for b in sf['bays'])} แนบท้องพื้นลาน ใต้โคม ≥ +{sf['z']:.2f} (ท้องตง) แถวเดียว y {sf['y']:.2f} นอกพื้นที่ตก CW2 (y {sf['fall_zone'][0]:.2f}-{sf['fall_zone'][1]:.2f} [ASSUMED EN 12572-2]) UF {sf['uf']:.2f} (แถบ {sf['strip'][0]:.1f} x {sf['strip'][1]:.2f} ม. เปิดหนึ่งด้าน) ห้ามโคมแขวน "
            f"3. ผนัง CW1: high bay 2 ชุด x {ev['hb'][0][0]:.2f} y {ev['hb'][0][1]:.2f} / {ev['hb'][1][1]:.2f} (≥ 3.0 ม. จากหน้า CW1 และ CW3) + โคมสาดผนัง FL ติดผนังหน้าจั่ว y {ev['fl'][1]:.2f} {next(l['z'] for l in P['E']['lights'] if l['type'] == 'FL'):+.2f} ส่องเลนล่าง: Ev หน้าผนังเฉลี่ย {ev['avg']} lux (เป้า {ev['target']}) ต่ำสุด {ev['min']} lux "
            f"4. ช่องหลัง CW2 ดาวน์ไลท์ 50 lux ซ่อมบำรุง / ระดับติดตั้งทุกโคม ตาราง E-001 5. การควบคุม: CT = คอนแทคเตอร์ + time switch ในตู้ / PC = photocell / สวิตช์ห้องตามสัญลักษณ์ (E-001 ข้อ 3a) ไฟฉุกเฉินต่อไฟถาวรก่อนสวิตช์/คอนแทคเตอร์", 84, 2.0, lh=2.4, kind='note')
+    s.para(140, 56, '6. ' + ep_note(P, 'BH'), 80, 2.0, lh=2.4, kind='note')
     s.ref('E-102')
     return s
 
@@ -613,11 +635,69 @@ def ext_tags(s, V, P, placed, what='EM'):
         qe = (qp[0] + 6, qp[1] + 7); w_ = text_size(txt_, 2.0)[0]
         leader(s, qp, qe, txt_, ha='l', mask=True); placed.append((qe[0], qe[1] - 1.6, qe[0] + w_ + 1.4, qe[1] + 1.8)); placed.append((qp[0] - 1.6, qp[1] - 1.6, qp[0] + 1.6, qp[1] + 1.6))
 
+def entry_runs(s, V, P, placed):
+    """R17-E2: L1 (PC) and PC-S home runs CP-L -> R01 -> envelope entry EP-1 (one weatherproof sleeve in the WL5 head panel above G1) -> walkway
+    (L1 to the junction box on the DLX line, PC-S to its column). E-201 / E-401."""
+    X = P['E'].get('ext_exit') or {}; ep = X.get('entry')
+    if not ep: return
+    V.pline([tuple(p_) for p_ in ep['l1_route']], 'WIRE')
+    if ep.get('pc_route'): V.pline([tuple(p_) for p_ in ep['pc_route']], 'VENT')
+    q = V.P((ep['x'], ep['y'])); s.rect(q[0] - 1.1, q[1] - 1.1, 2.2, 2.2, 'MED'); s.line((q[0] - 1.1, q[1] - 1.1), (q[0] + 1.1, q[1] + 1.1), 'THIN'); s.line((q[0] - 1.1, q[1] + 1.1), (q[0] + 1.1, q[1] - 1.1), 'THIN')
+    qj = V.P(tuple(ep['jb'])); s.fill([(qj[0] - 0.8, qj[1] - 0.8), (qj[0] + 0.8, qj[1] - 0.8), (qj[0] + 0.8, qj[1] + 0.8), (qj[0] - 0.8, qj[1] + 0.8)], 0.0)
+    placed.append((q[0] - 1.4, q[1] - 1.4, q[0] + 1.4, q[1] + 1.4)); placed.append((qj[0] - 1.0, qj[1] - 1.0, qj[0] + 1.0, qj[1] + 1.0))
+    ck = X.get('ckt', 'L1'); w18 = ep['w1_18']
+    txt_ = f"{ep['id']} ปลอกกันน้ำ Ø {ep['sleeve']}\" แผง WL5 +{ep['z']:.2f} ({ck} + PC-S)"
+    w_ = text_size(txt_, 2.0)[0]
+    for dx_, dy_ in [(-29, 10.2), (-14, 9), (-18, 12), (-14, -9), (-24, 9)]:
+        qe = (q[0] + dx_, q[1] + dy_); bx_ = (qe[0] - w_ - 1.4, qe[1] - 1.6, qe[0] - 0.6, qe[1] + 1.8)
+        if not any(not (bx_[2] < b[0] or bx_[0] > b[2] or bx_[3] < b[1] or bx_[1] > b[3]) for b in placed): break
+    leader(s, q, qe, txt_, ha='r', mask=True); placed.append(bx_)
+    qw = V.P((w18['x'][0], w18['y'])); s.circle(qw, 0.6, 'THIN', fillc='#000')                          # R05 wall crossing W1-18
+
+def ep_note(P, kind='EMB'):
+    """R17-E2/E3: one-line note for E-201 / E-401 (entry point EP-1 + the C011 pair count)"""
+    X = P['E'].get('ext_exit') or {}; ep = X.get('entry')
+    if not ep: return ''
+    n_ = sum(1 for u in X['units'] if u['kind'] == 'EMB'); w18 = ep['w1_18']; pc = X.get('photocell') or {}
+    return (f"{X['ckt']} + PC-S เข้าอาคารจุดเดียว {ep['id']} (กรอบกากบาท): ปลอกเหล็กอาบสังกะสี Ø {ep['sleeve']}\" ผ่านแผงอลูมิเนียมคอมโพสิต WL5 เหนือหัวกระจก G1 (+{ep['head']:.2f}) "
+            f"y {ep['y']:.2f} ศก. +{ep['z']:.2f} ใต้ท้องริบบิ้น +{ep['soffit']:.2f} ครอบยาง EPDM ซีลกันน้ำสองด้าน + drip loop / ห้ามยึดหรือเจาะกระจก G1 และ RHS ริบบิ้น / "
+            f"ใน R01 EMT ½\" x 2 +{w18['z']:.2f} ผ่านผนัง {w18['wall']} (ปลอก + อุดกันไฟ) ขึ้นด้านบน CP-L / นอกอาคาร {X['ckt']} ถึงกล่องต่อสาย JB (สี่เหลี่ยมทึบ) แนว DLX / "
+            f"PC-S (เส้นประถี่) x {pc['route'][1][0]:.2f} ถึงเสา {pc.get('col', '-')} / เสา C011 มี {kind} 2 ชุด (บันได ST2 + ทางลาด RP1) แสดงเยื้องพร้อมเส้นชี้ รวม {kind} {n_} ชุด") if pc else ''
+
+def col_pairs(s, V, items, kind, placed, label):
+    """R17-E3: two units on one column (C011: stair-side web + ramp flange) drawn side by side off the column with leaders to their true points,
+    tagged 'EMB x 2 (C011)' so the plan count reads every unit. Returns the ids drawn (skip them in the normal loop)."""
+    by = collections.defaultdict(list)
+    for it in items:
+        if it.get('col'): by[it['col']].append(it)
+    done = set()
+    for col, us in by.items():
+        if len(us) < 2: continue
+        qs = [V.P(tuple(u['at'])) for u in us]; qc = (sum(q_[0] for q_ in qs) / len(qs), sum(q_[1] for q_ in qs) / len(qs))
+        tag = f"{label} x {len(us)} ({col})"; wt = text_size(tag, 2.0)[0]; n = len(us); sp = 4.4
+        def boxes_(dx_, dy_, how):
+            c0 = (qc[0] + dx_, qc[1] + dy_); xs_ = [c0[0] + (i - (n - 1) / 2) * sp for i in range(n)]
+            bx_ = (min(xs_) - 2.0, c0[1] - 1.2, max(xs_) + 2.0, c0[1] + 1.2)
+            tb_ = (min(xs_) - 2.6 - wt - 0.4, c0[1] - 1.4, min(xs_) - 2.2, c0[1] + 1.6) if how == 'left' else \
+                  (c0[0] - wt / 2 - 0.4, c0[1] + 1.4, c0[0] + wt / 2 + 0.4, c0[1] + 4.6) if dy_ > 0 else (c0[0] - wt / 2 - 0.4, c0[1] - 4.6, c0[0] + wt / 2 + 0.4, c0[1] - 1.4)
+            return c0, xs_, bx_, tb_
+        for dx_, dy_, how in [(-6.5, 7.0, 'left'), (-6.5, -7.0, 'left'), (-13.0, 7.5, 'above'), (-9.0, -8.0, 'above'), (9.0, -8.0, 'above')]:
+            c0, xs_, bx_, tb_ = boxes_(dx_, dy_, how)
+            if not any(not (b_[2] < b[0] or b_[0] > b[2] or b_[3] < b[1] or b_[1] > b[3]) for b in placed for b_ in (bx_, tb_)): break
+        for u, q_, xx in zip(sorted(us, key=lambda u_: V.P(tuple(u_['at']))[0]), sorted(qs), xs_):
+            qq = (xx, c0[1]); s.circle(q_, 0.45, 'THIN', fillc='#000'); s.line(q_, (qq[0], qq[1] - math.copysign(0.9, dy_)), 'THIN'); sym(s, qq, kind)
+            done.add(id(u))
+        if how == 'left': s.text(tb_[2] - 0.2, c0[1], tag, 2.0, ha='r', va='m', mask=True, kind='note')
+        else: s.text(c0[0], c0[1] + (2.0 if dy_ > 0 else -2.0), tag, 2.0, ha='c', va='b' if dy_ > 0 else 't', mask=True, kind='note')
+        s.tag('count', tag); placed.append(bx_); placed.append(tb_)
+    return done
+
 def e401(P):
     s, V = plan_sheet('E-401', 'ผังไฟฉุกเฉิน ป้ายทางออก ถังดับเพลิง')
     E = P['E']
     placed = base(s, V, P, occupy=[it['at'] for k in ('EM', 'EX', 'FE') for it in E[k] if it['level'] == 'ffl'])
     ext_tags(s, V, P, placed, 'EM')
+    entry_runs(s, V, P, placed)                                                                                 # R17-E2: L1 + PC-S home runs through EP-1
     emergency_items(s, V, P, 'ffl', placed, ext=2.2)
     for it in E['FE']:
         if it['kind'].startswith('CO2'): place(s, V.P(tuple(it['at'])), 'CO2', 2.0, placed, [(0, -4), (4.5, 0), (-4.5, 0), (0, 4)], bold=True, kind='tag')
@@ -663,8 +743,11 @@ def e401(P):
     if X:                                                                                                       # R16-E1: exterior normal lighting + L1 control beside the table
         nm = '\n'.join(f"{r['id']} เฉลี่ย {r['avg']:.0f} ต่ำ {r['min']:.0f} lux Uo {r['uo']:.2f}" for r in X['normal'])
         s.text(182, 87.5, 'แสงปกติภายนอก', 2.2, bold=True, kind='title')
-        s.para(182, 84, f"bulkhead {X['bh']['lm']:,} lm {X['bh']['W']} W IP65 (= EMB แบบ maintained) วิธีจุด MF 0.80 บนลูกนอน ชานพัก ทางลาด เป้า {X['normal'][0]['target']} lux Uo ≥ {X['uo_req']:.2f}\n{nm}\n"
+        yx_ = s.para(182, 84, f"bulkhead {X['bh']['lm']:,} lm {X['bh']['W']} W IP65 (= EMB แบบ maintained) วิธีจุด MF 0.80 บนลูกนอน ชานพัก ทางลาด เป้า {X['normal'][0]['target']} lux Uo ≥ {X['uo_req']:.2f}\n{nm}\n"
                f"{X['ckt']}: photocell PC-S + time switch ใน CP-L ตั้งตัดหลังปิดทำการเท่านั้น ห้ามตัดในเวลาเปิดทำการ / แบตเตอรี่ EMB DLE ชาร์จจาก L ถาวร", 41, 2.0, kind='note')
+        ep_ = X.get('entry'); n_ = sum(1 for u in X['units'] if u['kind'] == 'EMB')
+        if ep_:                                                                                             # R17-E2/E3: entry point + C011 pair count (E-201 note 6)
+            s.para(182, yx_ - 1.0, f"8. {ep_['id']} = จุดเข้าอาคาร {X['ckt']} + PC-S (E-201 หมายเหตุ 6) / C011 มี EMB 2 ชุด รวม {n_}", 41, 2.0, kind='note')
     s.ref('E-402')
     return s
 
@@ -734,9 +817,10 @@ def emergency_items(s, V, P, lvl, placed, ext=None):
         V.pline([tuple(p) for p in r['pts']], 'HIDDEN')
         q = V.P(tuple(r['pts'][-1] if r.get('ext') else r['pts'][0]))           # R16-E1: exterior routes tagged at the yard end (outside the building line)
         place(s, q, r['id'], 2.0, placed, [(0, 3.2), (0, -3.2), (3.5, 0), (-3.5, 0), (3.5, 3.2), (-3.5, 3.2), (3.5, -3.2), (-3.5, -3.2)] + ([(-4.5, 0), (4.5, 0), (-6, 3)] if r.get('ext') else []), bold=True, kind='tag')
+    pair_ = col_pairs(s, V, [it for it in E['EM'] if it['level'] == lvl and it.get('kind') == 'EMB'], 'EMB', placed, 'EMB')    # R17-E3: C011 pair
     for k in ('EM', 'EX', 'FE'):
         for it in E[k]:
-            if it['level'] != lvl: continue
+            if it['level'] != lvl or id(it) in pair_: continue
             q = V.P(tuple(it['at'])); sym(s, q, it['kind'] if k == 'EM' else k, d=tuple(np.subtract(V.P(tuple(it['to'])), q)) if 'to' in it else None)
             if ext: placed.append((q[0] - ext, q[1] - ext, q[0] + ext, q[1] + ext))
 
@@ -779,7 +863,9 @@ def e501(P):
     ring = lp['ring'] + [lp['ring'][0]]
     for a, b in zip(ring[:-1], ring[1:]): V.line(tuple(a), tuple(b), 'HIDDEN')
     for r_ in rods: V.line(tuple(r_), (min(max(r_[0], -4.84), 16.86), r_[1]), 'MED')
-    for r in rods: q = V.P(tuple(r)); sym(s, q, 'GR')
+    for r in rods:
+        q = V.P(tuple(r)); sym(s, q, 'GR')
+        if r[0] < 0: s.text(q[0] + 2.0, q[1] + 1.2, f"y {r[1]:.2f}", 2.0, va='b', mask=True, kind='note')          # R17-E4: front rods (yard, clear of ST1 / ST2 and the storm laterals)
     for c in lp['cols']: q = V.P(tuple(c)); s.circle(q, 0.9, 'MED', fillc='#000')
     sv = P['site']['utilities']['power']['at']; md_ = E['mdb']['at']
     pts = [tuple(sv), (sv[0], 89.6), (md_[0], 89.6), tuple(md_)]; V.pline(pts, 'HIDDEN'); q = V.P(tuple(sv)); s.circle(q, 1.4, 'MED'); s.text(q[0], q[1] - 2.5, 'เสา กฟภ. + มิเตอร์ CT', 2.0, ha='c', va='t', mask=True, kind='note')
@@ -789,7 +875,7 @@ def e501(P):
         r = (7.4, 89.1 - i * 3.0); qq = V.P(r); sym(s, qq, 'GR'); s.line(q, qq, 'MED'); s.rect(qq[0] - 2.2, qq[1] - 2.2, 4.4, 4.4, 'THIN')
     s.view_title(26, 104, 'ผังระบบสายดินและป้องกันฟ้าผ่า', '1:200', num='1'); s.north(60, 30, ang=-90); s.scale_bar(26, 92, 200)
     yy = notes(s, 140, 104, ['ระบบสายดิน', f"1. {g['rod']} {g['n']} แท่ง ห่างกัน ≥ 3 ม. ที่ MDB ในบ่อตรวจ 0.30 x 0.30 ม. ฝาเหล็กหล่อเรียบพื้น (กรอบสี่เหลี่ยม) ตอกและวัดก่อนเทพื้น วัดซ้ำได้ทางบ่อตรวจ ค่าความต้านทาน ≤ {g['R_max_ohm']} Ω ถ้าเกินเพิ่มแท่ง / ต่อประสานกับวงแหวนสายดินรอบอาคาร",
-        f"2. สายต่อหลักดิน {g['main_gnd']} ตร.มม. เชื่อมด้วย exothermic / {g['note']}", 'ระบบป้องกันฟ้าผ่า', f"3. {lp['basis']}", f"4. {lp['provided']} (เส้นประ = ตัวนำวงแหวนในคาน GB2 แนวกริด A B 1 8 / จุดดำ = ตัวนำลง (เสา) / เส้นทึบ = สายต่อหลักดิน 50 ตร.มม. ฝัง -0.40 ตั้งฉากเข้า GB2 ลอดใต้รางระบายน้ำ ใส่ปลอก PVC)",
+        f"2. สายต่อหลักดิน {g['main_gnd']} ตร.มม. เชื่อมด้วย exothermic / {g['note']}", 'ระบบป้องกันฟ้าผ่า', f"3. {lp['basis']}", f"4. {lp['provided']} (เส้นประ = ตัวนำวงแหวนในคาน GB2 แนวกริด A B 1 8 / จุดดำ = ตัวนำลง (เสา) / เส้นทึบ = สายต่อหลักดิน 50 ตร.มม. ฝัง -0.40 ตั้งฉากเข้า GB2 ลอดใต้รางระบายน้ำ ใส่ปลอก PVC) / หลักดินด้านหน้า x -6.20 y {' '.join('%.2f' % r_[1] for r_ in rods if r_[0] < 0)} ในลานดินนอกผนังขอบคอร์ต EW (ไม่อยู่ใต้บันได ST1 ST2 ชานพัก ทางลาด) ห่างท่อแยกน้ำฝนหน้าอาคาร ≥ {lp.get('rod_lat', 1.0):.2f} ม. สายต่อลอดใต้ส้น EW (ท้อง +0.00) เข้าวงแหวน GB2 x -4.84 / ระยะห่างหลักดินต่ำสุด {lp.get('rod_sp', 0):.1f} ม.",
         f"5. ตัวนำลงทุกต้น: แถบทองแดง 25x3 มม. จากปีกเสา (สลักสแตนเลส M10 ขูดสี) ฝังตอม่อ เชื่อม exothermic กับวงแหวน + เหล็กเสริมฐาน (สลักยึดผ่าน grout ไม่นับ) / หลักดินมี test clamp ในบ่อตรวจ / R รวม ≤ {lp['R_target']} Ω / ต่อกับสายดินไฟฟ้าที่ MDB จุดเดียว"], w=200)
     rows = [[m_['id'], ', '.join(m_['dbs']), m_['owner'], m_['meter']] for m_ in E['service']['submeters']]
     s.table(26, 82, [('มิเตอร์', 16, 'c'), ('ตู้', 30, 'l'), ('งบ', 18, 'c'), ('ชนิด', 46, 'l')], rows, h=2.0, wrap=True)

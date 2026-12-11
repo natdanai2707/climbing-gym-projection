@@ -386,7 +386,7 @@ def run():
             def _end_m(yv_, b_): return STAIR_DP_GAP if any(abs(yv_ - y_) < 0.01 and sb_[0] < b_[2] and sb_[2] > b_[0] for sb_ in stb_ for y_ in (sb_[1], sb_[3])) else 0.3
             pls = [(b_[1] + _end_m(b_[1], b_), b_[3] - _end_m(b_[3], b_)) for b_ in P['site']['planters']]
             cand = sorted({round(y_, 2) for lo_, hi_ in pls for y_ in [lo_ + 0.5 * k_ for k_ in range(int((hi_ - lo_) / 0.5) + 1)] + [hi_] if za - 0.01 <= y_ <= zb + 0.01
-                           and all(abs(y_ - yr_) >= 1.0 for yr_ in (71.20, 100.75))})     # laterals >= 1.0 m from the front LPS earth rods (E calc, x -6.20)
+                           and all(abs(y_ - yr_) >= 1.0 for yr_ in (71.20, 95.00))})     # laterals >= 1.0 m from the front LPS earth rods (E calc LPS_FRONT_Y, x -6.20; R17-E4 y 95.00)
         for ndp in range(2, len(cand) + 1):
             pick = sorted({min(cand, key=lambda c_: abs(c_ - (za + (i_ + 0.5) * (zb - za) / ndp))) for i_ in range(ndp)})
             bnd = [za] + [(a_ + b_) / 2 for a_, b_ in zip(pick[:-1], pick[1:])] + [zb]

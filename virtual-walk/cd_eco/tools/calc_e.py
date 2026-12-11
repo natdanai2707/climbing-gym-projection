@@ -1223,9 +1223,40 @@ def run():
         return r
     for k, v in DB_INFO.items():   # feeder length = drawn 3D route x 1.05 + 2 m tails (DB-L next to the MDB: 3 m)
         if k != 'DB-L': v['route3'] = [list(p_) for p_ in froute(k)]; v['route'] = plan2(v['route3']); v['L'] = round(len3(v['route3']) * 1.05 + 2.0, 0)
+    # R17-E2: one building-envelope entry point EP-1 for the exterior L1 (PC) circuit and the photocell PC-S lead. The front G1 line is 8 mm
+    # frameless glazing (no fixings, no drilling) and the ribbon RHS is not drilled, so both EMT 1/2" pass through ONE weatherproof sleeve in the
+    # aluminium-composite head panel WL5 above the G1 head (A-602 note 3, F7), in the R01 bay just south of grid 4 (y EP_Y): sleeve GI 2 1/2" through
+    # the WL5 panel + its sub-frame, EPDM flashing collar outside, sealed both ends (drip loop outside). Inside R01 the two conduits run east at
+    # +3.15 along the R01 face of the core (south of grid 4), cross the R05 south wall W1-18 in a sleeve below the CM_K1 soffit (+3.46) between the
+    # R05 EM (x 7.10) and the outdoor lanes (x >= 8.00), and rise into the CP-L top. 3D routes go to clash3d (members, services, routes, headroom).
+    EP = dict(id='EP-1', x=-1.97, y=87.60, z=3.80, sleeve='2 1/2', d_in=0.02)
+    OD12 = OD_EMT['1/2'] / 1000
+    rib_ = [m for m in P['members'] if m.get('sys') == 'RIB' and m['sec'].startswith('RHS') and abs(m['p0'][1] - m['p1'][1]) > 0.2
+            and min(m['p0'][1], m['p1'][1]) - 1e-6 <= EP['y'] <= max(m['p0'][1], m['p1'][1]) + 1e-6]
+    zr_ = max(m['p0'][2] + (EP['y'] - m['p0'][1]) / (m['p1'][1] - m['p0'][1]) * (m['p1'][2] - m['p0'][2]) for m in rib_)
+    EP['soffit'] = round(zr_ - RIB_T['beam_h'] / 2 - RIB_T['frame'] - RIB_T['skin'], 3); EP['head'] = frame_head(P, EP['y'])
+    r_sl = OD_EMT[EP['sleeve']] / 2000
+    assert EP['z'] - r_sl >= EP['head'] + 0.10 - 1e-6 and EP['z'] + r_sl <= EP['soffit'] - 0.05 + 1e-6, ('EP-1 sleeve not inside the WL5 head panel', EP)
+    rp_ = [m['p0'] for m in P['members'] if m.get('grp') == 'RIB_P']
+    EP['post_clr'] = round(min(math.hypot(p_[0] - EP['x'], p_[1] - EP['y']) for p_ in rp_), 2); assert EP['post_clr'] >= 0.30, EP
+    assert all(not (o['at'][1] - o['w'] / 2 - 0.30 <= EP['y'] <= o['at'][1] + o['w'] / 2 + 0.30) for o in P['openings'] if o.get('wall', '').startswith('G1')), 'EP-1 over a G1 door'
+    EP['em_clr'] = round(min(math.hypot(e_['at'][0] - EP['x'], e_['at'][1] - EP['y']) for e_ in EM if e_['level'] == 'ffl'), 2); assert EP['em_clr'] >= 0.30, EP
+    ZR5, XS = 3.15, dict(L1=7.50, PC=7.54)                                 # W1-18 crossing level (R05 / R01 headroom 2.14) / south-run x (L1 inside the turns)
+    YR = dict(L1=round(EP['y'] + EP['d_in'], 3), PC=round(EP['y'] - EP['d_in'], 3)); YS = dict(L1=89.64, PC=89.68); XT = dict(L1=7.20, PC=7.30)
+    ztop_ = LEVEL_Z['ffl'] + BOARD_TOP; XRISE = -1.70
+    def ep_in(k):
+        return [(XT[k], YS[k], ztop_), (XT[k], YS[k], ZR5), (XS[k], YS[k], ZR5), (XS[k], YR[k], ZR5), (XRISE, YR[k], ZR5), (XRISE, YR[k], EP['z']), (EP['x'] - 0.08, YR[k], EP['z'])]
+    EP['in'] = {k: [list(p_) for p_ in ep_in(k)] for k in ('L1', 'PC')}
+    EP['w1_18'] = dict(wall='W1-18', y=88.45, x=[XS['L1'], XS['PC']], z=ZR5, sleeve='ปลอกเหล็ก Ø 1" 2 ชุด + วัสดุอุดกันไฟ')
+    XJ = round((P['site']['walkway']['box'][0] + P['site']['walkway']['box'][2]) / 2, 2)       # L1 trunk x (walkway centre = DLX line)
+    EP['jb'] = [XJ, round(YR['L1'], 3)]
     for c in circuits:   # route length: DB -> farthest point, orthogonal x 1.10 + rise + 2 m tails (min 10 m)
         d = DB_INFO[c['db']]['at']
         Lr = max(10.0, round(max([(abs(p[0] - d[0]) + abs(p[1] - d[1])) * 1.10 for p in c['pts']] or [20.0]) + c['rise'] + 2.0, 0))
+        if c.get('ctrl') == 'PC' and c.get('room') == 'EXT':                  # R17-E2: CP-L -> EP-1 (3D, drawn) + EP-1 -> JB on the walkway trunk -> farthest unit + drop
+            Lx_ = max(abs(EP['jb'][0] - EP['x']) + abs(p[1] - EP['jb'][1]) + abs(p[0] - EP['jb'][0]) for p in c['pts'])
+            c['ep'] = dict(id=EP['id'], L_in=len3(EP['in']['L1']), L_ext=round(Lx_, 2), drop=round(EP['z'] - BH['z0'], 2))
+            Lr = max(10.0, round((len3(EP['in']['L1']) + Lx_ + c['ep']['drop']) * 1.05 + 2.0, 0))
         if c.get('route3'): Lr = max(10.0, round(len3(c['route3']) * 1.05 + 2.0, 0))                 # drawn 3D route (E-301, rises included) + 5 % + tails
         elif c.get('route'): Lr = max(10.0, round(rl(c['route']) * 1.05 + c['rise'] + 2.0, 0))       # drawn route (E-301) + 5 % + rise + tails
         mn = 2.5 if c['kind'] in ('L', 'EM') else 4
@@ -1319,8 +1350,10 @@ def run():
             # contactor coils, time switches, photocell relay. One G 4 (largest MCB 20 A) for the nipple. All in one EMT 1" nipple <= 0.60 m between
             # the board sides (no derating for a nipple <= 0.60 m: วสท. 2564 / NEC 310.15(C)(1)(b)).
             cc = [c for c in dbs[f['db']] if c.get('ctrl') in ('CT', 'PC')]
-            cond = [dict(what=f"{ccode(c)} L + N", n=2, mm=c['cable'], ckt=ccode(c), lp=bool(c.get('lp'))) for c in cc] + \
-                   [dict(what='ควบคุม C6 L + N', n=2, mm=1.5), dict(what='G ร่วม', n=1, mm=4)]
+            # R17-E1: an RCBO circuit's N leaves from the RCBO N terminal (never the N bar); the C6 control supply has its own L + N from the N bar,
+            # never joined to an RCBO circuit's N (a shared N trips the RCBO): coil chain C6 L -> TS -> PC relay contact -> selector S -> coil K -> C6 N
+            cond = [dict(what=f"{ccode(c)} L + N" + (" (N จากขั้ว N ของ RCBO)" if c.get('rcd') else " (N จากบาร์ N)"), n=2, mm=c['cable'], ckt=ccode(c), lp=bool(c.get('lp')), rcbo=bool(c.get('rcd'))) for c in cc] + \
+                   [dict(what='ควบคุม C6 L + N (N แยกจากบาร์ N)', n=2, mm=1.5), dict(what='G ร่วม', n=1, mm=4)]
             ods = [OD_THW[c_['mm']] for c_ in cond for _ in range(c_['n'])]
             nip = 0.60; assert gap + 0.10 <= nip, ('CP-L nipple', gap)
             fl_, lim2 = fill_pct(ods, '1', 'EMT'); assert fl_ <= lim2, ('CP-L link fill', fl_)
@@ -1337,14 +1370,19 @@ def run():
                 def _dmin(c): return min(math.dist(_pos(c), l_['at']) for l_ in xl_)
                 pcol = max(cands, key=_dmin); pa = _pos(pcol); dmn = round(_dmin(pcol), 2); assert dmn >= PCS['d_min'], ('photocell too near a luminaire', dmn)
                 assert PCS['z'] > max(l_['z'] for l_ in xl_ if l_['type'] == 'DLX') and PCS['z'] + 0.10 <= 3.60, PCS
-                xw_ = round((P['site']['walkway']['box'][0] + P['site']['walkway']['box'][2]) / 2, 2)
-                rt_ = [pa, [xw_, pa[1]], [xw_, 89.10], [cb['at'][0], 89.10], list(cb['at'])]
-                Ls_ = round(sum(math.dist(a_, b_) for a_, b_ in zip(rt_[:-1], rt_[1:])) * 1.10 + 2 * 1.0, 1)
+                # R17-E2: PC-S lead in its own EMT 1/2" beside the L1 run: column -> walkway (x XJ + 0.30, clear of the DLX line) -> EP-1 sleeve (with L1)
+                # -> R01 at +3.15 -> W1-18 -> CP-L top (EP['in']['PC'], 3D, clash-checked). Plan route ext + int; length = ext x 1.10 + 3D int + 2 x 1.0 tails
+                assert abs(cb['at'][0] - 7.10) < 0.01 and abs(cb['at'][1] - EP['in']['PC'][0][1]) < 0.05, ('CP-L moved: re-route EP-1 runs', cb['at'])
+                xw_ = round(EP['jb'][0] + 0.30, 2); ype_ = EP['in']['PC'][-1][1]
+                rx_ = [pa, [xw_, pa[1]], [xw_, ype_], [EP['x'], ype_]]
+                rt_ = rx_ + [[p_[0], p_[1]] for p_ in EP['in']['PC'][::-1][1:]]
+                Ls_ = round(sum(math.dist(a_, b_) for a_, b_ in zip(rx_[:-1], rx_[1:])) * 1.10 + len3(EP['in']['PC']) + 2 * 1.0, 1)
                 fl_s = fill_pct([OD_THW[1.5]] * 2, '1/2', 'EMT')
                 cb['sensor'] = dict(id='PC-S', ckt='L1', at=pa, z=PCS['z'], col=pcol['id'], col_at=pcol['at'], face=f"เสา {pcol['id']} ({pcol['at'][0]:.2f}, {pcol['at'][1]:.2f}) ด้านเอว หันทิศเหนือ",
                                     d_lum=dmn, cable=PCS['cable'], conduit=PCS['conduit'], n=2, mm=1.5, L=Ls_, fill=fl_s[0], fill_lim=fl_s[1], route=rt_,
+                                    route3_in=EP['in']['PC'], entry=EP['id'],
                                     desc=f"หัวเซนเซอร์ photocell PC-S (L1) IP65 หันทิศเหนือ บนเสา {pcol['id']} ด้านเอว ศก. +{PCS['z']:.2f} ห่างโคมภายนอกใกล้สุด {dmn:.2f} ม. ไม่เห็นแสงโคมตรง / "
-                                         f"สาย {PCS['cable']} ใน {PCS['conduit']} แยกท่อ ตามแนวท่อ L1 ใต้ท้องริบบิ้น เข้าอาคารพร้อม L1 ถึงด้านบน {cb['id']} ยาว ≈ {Ls_:.0f} ม.")
+                                         f"สาย {PCS['cable']} ใน {PCS['conduit']} แยกท่อ x {xw_:.2f} ข้างแนวท่อ L1 → จุดเข้าอาคาร {EP['id']} (ปลอกเดียวกับ L1 y {EP['y']:.2f} +{EP['z']:.2f}) → R01 +{ZR5:.2f} → ผนัง W1-18 → ด้านบน {cb['id']} ยาว ≈ {Ls_:.0f} ม.")
             cb['where'] = (f"ผนัง {BOARD_MOUNT[cb['id']]['wall']} ทิศเหนือ R05 ทางตะวันตกของ {f['db']} x {cb['mount']['span'][0]:.2f}-{cb['mount']['span'][1]:.2f} "
                            f"บนตู้ +{LEVEL_Z['ffl'] + BOARD_TOP:.2f} เท่า {f['db']} ท่อสั้น EMT 1\" ยาว ≤ {nip:.2f} ม. ระหว่างข้างตู้ (ช่องว่าง {gap:.2f} ม.)")
     mdb_fit = {k_: v_ for k_, v_ in fits['MDB'].items() if not k_.startswith('_')}
@@ -1352,7 +1390,8 @@ def run():
         c_ = circuits[e['ckt'] - 1]; e['ckt_label'] = f"{c_['db'].replace('DB-', '')}{c_['no']} ({c_['db']})"
     P['_ef_open'] = [f_['at'][1] for f_ in ef if f_['mount'] == 'wall']; P['_lights'] = [l for l in lights if l['type'] in ('HB', 'PD', 'RP')]
     clash = clash3d(P, SNc, [(f['db'], f['route3'], (OD_EMT.get(f['conduit']) or 30.0) / 1000) for f in feeders if f.get('route3')] +
-                    [(f"{c['db'].replace('DB-', '')}{c['no']}", c['route3'], 0.0328) for c in circuits if c.get('route3')] + [('AP-1', al['route3'], 0.0328)])
+                    [(f"{c['db'].replace('DB-', '')}{c['no']}", c['route3'], 0.0328) for c in circuits if c.get('route3')] + [('AP-1', al['route3'], 0.0328)]
+                    + [('L1 EP-1', EP['in']['L1'], OD12), ('PC-S EP-1', EP['in']['PC'], OD12)])
     # MDB + service
     Dtot = sum(f['demand_kw'] for f in feeders)
     S = Dtot / E['pf']; Im = S * 1000 / (math.sqrt(3) * V3)
@@ -1388,14 +1427,27 @@ def run():
     grounding = dict(rod='แท่งหลักดินทองแดง 5/8 นิ้ว ยาว 3.0 ม.', n=2, R_max_ohm=5, main_gnd=gnd, note='ต่อประสานเหล็กโครงสร้าง ท่อน้ำโลหะ และท่อร้อยสาย EMT/IMC ที่ MDB (วสท. หมวด 4)')
     # LPS earth rods: front x -6.20 (>= 0.8 m from the storm collector x -7.10); rear x 19.50, >= 1.0 m clear of every condenser pad
     AC_PAD = (0.60, 1.20)        # condenser pad x-width, y-length (m) [ASSUMED for 60k BTU units; tenant AC drawings to confirm]
-    rods = [[-6.20, 71.20], [19.50, 71.20], [-6.20, 100.75], [19.50, 115.06]]
+    # R17-E4: front north rod moved from y 100.75 (ST2 exit landing, connector under ST-T / GB2-ST) to y LPS_FRONT_Y[1] in the yard west of the
+    # court edge wall EW-C: >= 1.0 m from every front storm lateral (DP sleeves / CP-C lateral y 91.30 / ramp laterals, read from SN_calc), outside
+    # every stair / ramp box; connector 50 sq.mm at -0.40 east under the EW heel (bottom +0.00) into the GB2 ring at x -4.84
+    LPS_FRONT_Y = (71.20, 95.00)
+    rods = [[-6.20, LPS_FRONT_Y[0]], [19.50, 71.20], [-6.20, LPS_FRONT_Y[1]], [19.50, 115.06]]
+    lat_y = []
+    if SNc:
+        st_ = SNc['storm']; lat_y = [d_['y'] for d_ in st_['front']['dp_sleeves']] + [d_['y'] for d_ in st_['front'].get('ramp_laterals', [])] + [st_['court']['lat']['route'][0][1]]
+    rod_lat = round(min([abs(r_[1] - y_) for r_ in rods if r_[0] < 0 for y_ in lat_y] or [9.0]), 2); assert rod_lat >= 1.0, ('front rod on a storm lateral', rod_lat)
+    sbx_ = [s_['box'] for s_ in P['stairs'] if 'box' in s_]
+    rod_conn = [[list(r_), [min(max(r_[0], -4.84), 16.86), r_[1]]] for r_ in rods]
+    for a_, b_ in rod_conn:
+        assert all(LineString([a_, b_]).distance(sbox(*bx_)) > 0.30 for bx_ in sbx_), ('rod connector under a stair / ramp', a_)
+    rod_sp = round(min(math.dist(a_, b_) for i_, a_ in enumerate(rods) for b_ in rods[i_ + 1:]), 1); assert rod_sp >= 2 * 3.0, rod_sp     # >= 2 x rod length
     pads = [(a['at'][0], a['span'][0] + (a['span'][1] - a['span'][0]) * i / max(1, a['units'] - 1)) for a in E['ac_points'] for i in range(a['units'])]
     rod_clear = round(min(sbox(px - AC_PAD[0] / 2, py - AC_PAD[1] / 2, px + AC_PAD[0] / 2, py + AC_PAD[1] / 2).distance(Point(*r)) for r in rods for px, py in pads), 2)
     assert rod_clear >= 1.0, rod_clear
     lps = dict(required=False, basis='กฎกระทรวงฉบับที่ 33 (อาคารสูง/ขนาดใหญ่พิเศษ) ไม่ใช้กับอาคารนี้ (สูงถึงขอบ parapet +16.40 ม. < 23 ม., พื้นที่ < 10,000 ตร.ม.) ไม่พบข้อบังคับระบบป้องกันฟ้าผ่าโดยตรง',
                provided='ใช้ชิ้นส่วนธรรมชาติตาม วสท./IEC 62305-3: หลังคาเหล็ก + โครงเหล็กเป็นตัวนำลง ตัวนำลง = เสาโครงหลักแนว A B 16 ต้น + เสา wind post หน้าจั่ว 4 ต้น (ระยะห่างสูงสุด 10.4 ม. ≤ 15 ม. LPL III IEC 62305-3) / ตัวนำวงแหวนทองแดงเปลือย 50 ตร.มม. วางท้องคานคอดิน GB2 รอบอาคาร (ตัวนำต่อประสาน ต่อเหล็กเสริมทุกฐานด้วย exothermic) / หลักดิน 4 แท่งนอกแนวฐานราก ระหว่างกริด (ด้านหน้า x -6.20 ห่างท่อรวมน้ำฝน ≥ 0.8 ม. / ด้านหลัง x 19.50 ห่างแท่นคอยล์ร้อนแอร์ ≥ 1.0 ม.) สายต่อ 50 ตร.มม. ฝัง -0.40 ตั้งฉากเข้า GB2 / ความต้านทานรวม ≤ 10 Ω วัดก่อนกลบ ถ้าเกินเพิ่มหลักดิน / SPD Type 1+2 ที่ MDB (ราคาต่ำ ป้องกันความเสียหายจากฟ้าผ่าตรง)',
                cols=[[gx_, y_] for gx_ in (-4.84, 16.86) for y_ in (67.75, 74.65, 81.55, 88.45, 97.45, 104.05, 110.65, 117.25)] + [[x_, y_] for x_ in (5.60, 9.62) for y_ in (67.75, 117.25)],
-               ring=[[-4.84, 67.75], [16.86, 67.75], [16.86, 117.25], [-4.84, 117.25]], rods=rods, rod_clear=rod_clear, pad=AC_PAD, R_target=10)
+               ring=[[-4.84, 67.75], [16.86, 67.75], [16.86, 117.25], [-4.84, 117.25]], rods=rods, rod_clear=rod_clear, rod_lat=rod_lat, rod_sp=rod_sp, rod_conn=rod_conn, pad=AC_PAD, R_target=10)
     # SPD Type 1+2 at the MDB: backup overcurrent device as the SPD maker's datasheet (typ. gG 125 A for Iimp 12.5 kA/pole) [ASSUMED]
     spd = dict(type='T1+2', iimp=12.5, backup='ฟิวส์ gG 125 A 3P (ฐานฟิวส์ NH00)', backup_A=125, gnd=16, note='ขนาดฟิวส์สำรองตาม datasheet ผู้ผลิต SPD [ASSUMED]')
     assert spd['backup_A'] < main_brk
@@ -1489,7 +1541,14 @@ def run():
                      transition='T + surface raceway')
     # R16-E1: exterior exit-discharge summary (S / A read: units on columns, routes, normal lighting, control)
     pcs_ = next((f_['ctrl_box'].get('sensor') for f_ in feeders if f_.get('ctrl_box') and f_['ctrl_box'].get('sensor')), None)
-    ext_exit = dict(units=[dict(kind=e['kind'], at=e['at'], z=[e['z'], e['zt']], col=e.get('col'), side=e.get('side'), nrm=e.get('nrm'), serves=e.get('serves'), face=e['face'], ckt=e['ckt_label'])
+    EP['l1_route'] = [[p_[0], p_[1]] for p_ in EP['in']['L1']] + [list(EP['jb'])]
+    EP['pc_route'] = pcs_['route'] if pcs_ else None
+    EP['desc'] = (f"จุดเข้าอาคาร {EP['id']}: แผงอลูมิเนียมคอมโพสิต WL5 เหนือหัวกระจก G1 (หัว +{EP['head']:.2f} ท้องริบบิ้น +{EP['soffit']:.2f}) y {EP['y']:.2f} ช่อง R01 ทิศใต้กริด 4 "
+                  f"(ห่างเสา RIB_P {EP['post_clr']:.2f} ม.) ศก. +{EP['z']:.2f}: ปลอกเหล็กอาบสังกะสี Ø {EP['sleeve']}\" ผ่านแผง WL5 + โครงคร่าว ปลอกเดียวรับ EMT ½\" 2 ท่อ ({code_(c_x)} + PC-S) "
+                  f"ครอบยาง EPDM ด้านนอก ซีลซิลิโคนกันน้ำสองปลาย ท่อลาดออกนอก + drip loop / ห้ามยึดหรือเจาะกระจก G1 และ RHS ริบบิ้น / "
+                  f"ใน R01: EMT ½\" 2 ท่อ ลง +{ZR5:.2f} ที่ x {XRISE:.2f} ตามแนว y {YR['PC']:.2f}/{YR['L1']:.2f} ผ่านผนัง W1-18 (x {XS['L1']:.2f}/{XS['PC']:.2f} +{ZR5:.2f} ปลอก + อุดกันไฟ) ขึ้นด้านบน CP-L / "
+                  f"นอกอาคาร: {code_(c_x)} ถึงกล่องต่อสาย JB x {EP['jb'][0]:.2f} y {EP['jb'][1]:.2f} แนวดาวน์ไลท์ DLX / PC-S แยกท่อ x {EP['jb'][0] + 0.30:.2f} ถึงเสา {pcs_['col'] if pcs_ else '-'}")
+    ext_exit = dict(entry=EP, units=[dict(kind=e['kind'], at=e['at'], z=[e['z'], e['zt']], col=e.get('col'), side=e.get('side'), nrm=e.get('nrm'), serves=e.get('serves'), face=e['face'], ckt=e['ckt_label'])
                            for e in EM if e.get('room') == 'EXT'],
                     bh=BH, routes=[r_['id'] for r_ in em_routes if r_.get('ext')], normal=ext_norm, uo_req=EXT_UO, ckt=code_(c_x), cable=c_x['cable_type'],
                     stairs={k_: dict(box=v_['box'], walk=v_['walk'], flats=[list(f_) for f_ in v_['flats']], src=v_['src']) for k_, v_ in XG['stairs'].items()},
