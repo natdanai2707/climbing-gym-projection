@@ -106,10 +106,11 @@ def a101(P):
         q = V.P(p); s.text(q[0], q[1], rid, 2.0, ha='c', va='m', bold=True, mask=True, kind='room'); s.tag('room', rid)
     D.tenant(s, V, P, 'ffl'); D.mezz_outline(s, V, P)
     for a, b in GR_WALK: _guard_band(V, a, b)
-    q0 = V.P((-5.59, 90.7)); leader(s, q0, (V.P((-6.35, 88.6))[0], V.P((-6.35, 88.6))[1]), 'GR1-W ราวกันตก 1.10 (A-502)', ha='r', mask=True)
-    q0 = V.P((-3.0, 117.63)); leader(s, q0, (q0[0] + 5, q0[1] + 7.0), 'GR1-W', mask=True)
-    q0 = V.P((-3.0, 67.58)); leader(s, q0, (q0[0] + 5, q0[1] + 7.0), 'GR1-W', mask=True)
-    q = V.P((-4.80, 77.0)); s.text(q[0], q[1], 'กระบะต้นไม้ PL1 (A-502)', 2.0, ha='c', va='m', mask=True, kind='note')
+    CE = front_edge_plan(s, V, P); ga_ = CE.get('gr1w_anchor', {})
+    q0 = V.P((-5.59, 90.7)); leader(s, q0, (V.P((-6.35, 88.6))[0], V.P((-6.35, 88.6))[1]), f"EW-C 200 + GR1-W 1.10 เสา {ga_.get('n', 6)} ต้น (A-502)", ha='r', mask=True)
+    for w in P['S'].get('walk_ends', []) or [dict(id='GR1-W', y=117.63), dict(id='GR1-W', y=67.58)]:
+        q0 = V.P((-3.0, w['y'])); leader(s, q0, (q0[0] + 5, q0[1] + 7.0), f"{w['id']} + GR1-W" if w['id'] != 'GR1-W' else 'GR1-W', mask=True)
+    q = V.P((-4.80, 77.0)); s.text(q[0], q[1], 'กระบะ PL1 ขอบ EW-P (A-502)', 2.0, ha='c', va='m', mask=True, kind='note')
     D.grid_dims(s, V)
     b = P['tenant']['counter']['box']; q = V.P((b[0] - 0.4, (b[1] + b[3]) / 2))
     s.text(q[0], q[1], 'เคาน์เตอร์ (งานบริษัทยิม)', 2.0, ha='r', va='m', mask=True, kind='note')
@@ -160,12 +161,44 @@ def a101(P):
     D.x_chain(s, V, 118.2, [-4.99, -4.00, -1.97, 6.26, 8.56, 10.66, 16.81, 17.01], off=10.0, chain='xA101')
     s.view_title(26, 104, 'ผังพื้นชั้นล่าง', '1:200', num='1')
     s.north(330, 100, ang=-90); s.scale_bar(26, 92, 200); legend_owner(s, 26, 80)
-    notes(s, 150, 104, ['หมายเหตุ', '1. มิติเป็นเมตร ระดับอ้างอิง ±0.00 = หมุด BM หลังคันหินถนนหน้าโครงการ (G-003 หมายเหตุ 7)', '2. ผนัง ประตู ห้อง ดูตาราง A-701 / A-702',
+    notes(s, 150, 107.5, ['หมายเหตุ', '1. มิติเป็นเมตร ระดับอ้างอิง ±0.00 = หมุด BM หลังคันหินถนนหน้าโครงการ (G-003 หมายเหตุ 7)', '2. ผนัง ประตู ห้อง ดูตาราง A-701 / A-702',
                         '3. ห้องน้ำขยาย ดู A-401, A-402 บันได/ทางลาด ดู A-501, A-502 / GR1-W ราวกันตก 1.10 (แถบทึบ) และกระบะต้นไม้ PL1 ดู A-502', '4. เส้นประบาง = ขอบชั้นลอย/ลาน bouldering ด้านบน (A-102)',
-                        '5. R11 และย้ายห้องเก็บของ Edge = แก้จากดีไซน์ F2, ชานพักทางลาด RP1 = F6 (ดู G-002 ข้อ 4)', '6. ห้องเปียก (พื้น F2: R06 R07 R09 R10 R11) FFL +0.98 ลาดเข้าท่อระบายพื้น ดู A-702'])
+                        '5. R11 และย้ายห้องเก็บของ Edge = แก้จากดีไซน์ F2, ชานพักทางลาด RP1 = F6 (ดู G-002 ข้อ 4)', '6. ห้องเปียก (พื้น F2: R06 R07 R09 R10 R11) FFL +0.98 ลาดเข้าท่อระบายพื้น ดู A-702', front_note(P)])
     setout(s, P, 150, 64)
     for r in ('G-002', 'A-701', 'A-702', 'A-102'): s.ref(r)
     return s
+
+def front_note(P):
+    """R15-A5: A-101 note 7 (front edge x -5.59) from S_calc court_edge / planter_kerb / walk_ends / stairs_front."""
+    CE = P['S'].get('court_edge', {}); xi = CE.get('x_in', {}); GA = CE.get('gr1w_anchor', {}); seg = {g.get('kind'): g for g in CE.get('segs', [])}
+    c = seg.get('court', {'y': [90.4, 95.6]}); PK = (P['S'].get('planter_kerb', {}).get('rp1') or [{}])[0]; kx = PK.get('kerb', {}).get('x', [-5.09, -4.99])
+    we = ' / '.join(f"{w['id']} y {w['y']:.2f}" for w in P['S'].get('walk_ends', [])); wk = front_stair(P, 'ST1')['st'].get('walk', [83.70, 86.30])
+    return (f"7. ขอบหน้า x {CE.get('x', -5.59):.2f} (แถบเทา): EW-C 200 + GR1-W {GA.get('n', 6)} ต้น / EW-P 100 / {PK.get('id', 'PK-R')} / "
+            + ' '.join(w['id'] for w in P['S'].get('walk_ends', [])) + f" + GR1-W 3 ต้น / ส้น EW (เส้นประ) / ST1 เทา = ห้ามเดิน (A-502)")
+
+def front_edge_plan(s, V, P):
+    """R15-A5: front edge x -5.59 at 1:200 from S_calc court_edge / planter_kerb / walk_ends: EW-C 200 (court) + GR1-W posts, EW-P 100 (planters),
+    S3 edge, EW heel (hidden, stops at ST1 / ST2), PK-R kerb beside RP1, walkway end kerbs EW-E1 / EW-E8 + GR1-W posts, ST1 closed-off zones."""
+    CE = P['S'].get('court_edge', {}); xo = CE.get('x', -5.59); xi = CE.get('x_in', {}); GA = CE.get('gr1w_anchor', {})
+    box = lambda x0, x1, y0, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    for g in CE.get('segs', []):
+        x1_ = xo + g.get('wall_t', 0.1); V.fill(box(xo, x1_, g['y'][0], g['y'][1]), 0.55); V.pline(box(xo, x1_, g['y'][0], g['y'][1]), 'THIN', True)
+        if g.get('kind') == 'court':
+            n = int(GA.get('n', 6)); ax = GA.get('at_x', xo + 0.10); a, b = g['y'][0] + 0.10, g['y'][1] - 0.10
+            for i in range(n):
+                yp = a + (b - a) * i / (n - 1); V.fill(box(ax - 0.075, ax + 0.075, yp - 0.075, yp + 0.075), 0.0)
+    hl = CE.get('heel', {}); hx = hl.get('x', [xo, CE.get('gb2_face', -4.965)])
+    for y0, y1 in hl.get('pieces', []): V.pline(box(hx[0], hx[1], y0, y1), 'HIDDEN', True)
+    for k_ in P['S'].get('planter_kerb', {}).get('rp1', []):
+        kx = k_.get('kerb', {}).get('x', [-5.09, -4.99]); ky = k_.get('y', [105.5, 117.63]); V.fill(box(kx[0], kx[1], ky[0], ky[1]), 0.55)
+    for w in P['S'].get('walk_ends', []):
+        ky = w.get('kerb', {}).get('y', [w['y'], w['y']]); V.pline(box(-4.00, -1.97, ky[0], ky[1]), 'THIN', True)
+        for xp in walk_end_posts(w): V.fill(box(xp - 0.075, xp + 0.075, sum(ky) / 2 - 0.075, sum(ky) / 2 + 0.075), 0.0)
+    fs = front_stair(P, 'ST1'); wk = fs['st'].get('walk')
+    if wk:
+        x0, y0, x1, y1 = fs['box']; r0 = min(fs['rx'])
+        for a, b in ((y0, wk[0]), (wk[1], y1)): V.fill(box(r0, x1, a, b), 0.8)
+    return CE
 
 _BB = None
 def boulder_block():
@@ -949,13 +982,173 @@ def a501(P):
     s.para(195, 108, 'หมายเหตุ SP2: ขอบลูกนอนห่างกรอบอลูมิเนียม WG3 และผิวผนังไม่น้อยกว่า 50 มม. (วัดจริงก่อนตัดแขนลูกนอน) / ช่องระหว่างขอบช่องเปิดพื้นชั้นลอยกับลูกนอนบนสุด ปิดด้วยแผ่นเหล็กลาย 4.5 มม. กว้าง 0.10 ม. เชื่อมขอบคาน / ระยะศีรษะใต้ขอบช่องเปิด ≥ 2.00 ม. (A-104)', 140)
     return s
 
+# ------------------------------------------------------------------ R15-A5..A8: front edge x -5.59, front stairs ST1 / ST2 (S_calc court_edge / planter_kerb / stairs_front / walk_ends)
+BRACE_GU_Z = 1.15                     # wall X-brace bottom gussets on the column at +1.15 (S-202 note 3, same basis as S_calc headroom)
+def front_stair(P, sid):
+    """yaml stair + S_calc stairs_front entry (fallbacks = yaml box, 5 x 160 / 320)."""
+    st = next(x for x in P['stairs'] if x['id'] == sid); F = next((f for f in (P['S'].get('stairs_front') or P['S'].get('fdn', {}).get('stairs_front') or []) if f.get('id') == sid), {})
+    x0, y0, x1, y1 = st['box']; n = F.get('risers', st.get('risers', 5)); rh = F.get('riser', 0.16); tr = F.get('tread', 0.32)
+    rx = F.get('riser_x') or [round(x1 - i * tr, 3) for i in range(n)]
+    treads = F.get('treads') or [dict(k=i + 1, x=[x1 - (i + 1) * tr, x1 - i * tr], z=round(1.0 - (i + 1) * rh, 2)) for i in range(n - 1)]
+    HA = F.get('handrail_anchor', {}); ft = F.get('footing', {})
+    return dict(st=st, F=F, box=(x0, y0, x1, y1), n=n, rh=rh, tr=tr, rx=rx, treads=treads, z0=F.get('bottom', {}).get('z', P['levels']['site']['z']),
+                z1=P['levels']['ffl']['z'], posts_x=HA.get('posts_x', [rx[-1] + tr / 2, x1 - tr / 2]), rails_y=st.get('rails_y', HA.get('lines_y', [y0 + 0.15, (y0 + y1) / 2, y1 - 0.15])),
+                HA=HA, ft=ft, gb2a=F.get('gb2a', {}), sides=F.get('sides', []), HD=F.get('headroom') or {})
+
+def nosings(fs):
+    """Nosing points (x, z) bottom -> top: each riser line top."""
+    pts = []
+    for i, x in enumerate(sorted(fs['rx'])):
+        pts.append((x, round(fs['z0'] + (i + 1) * fs['rh'], 3)))
+    return pts
+
+def brace_under(P, y, x0, x1):
+    """Lowest underside of the wall X-brace tubes (plane x in x0..x1) at y, as built (ends below +1.15 raised to the gusset); None when no brace."""
+    zz = []
+    for m in P['members']:
+        if not m['grp'].startswith('ROD_WALL'): continue
+        a, b = m['p0'], m['p1']
+        if abs(a[0] - b[0]) > 0.01 or not (x0 < a[0] < x1): continue
+        a = a if a[2] >= BRACE_GU_Z else [a[0], a[1], BRACE_GU_Z]; b = b if b[2] >= BRACE_GU_Z else [b[0], b[1], BRACE_GU_Z]
+        if abs(b[1] - a[1]) < 1e-6 or not (min(a[1], b[1]) - 1e-9 <= y <= max(a[1], b[1]) + 1e-9): continue
+        Dm = float(re.match(r'CHS([\d.]+)', m['sec']).group(1)) / 1000 if m['sec'].startswith('CHS') else 0.024
+        z = a[2] + (b[2] - a[2]) * (y - a[1]) / (b[1] - a[1]); ang = math.atan(abs((b[2] - a[2]) / (b[1] - a[1])))
+        zz.append((z - Dm / 2 / math.cos(ang), m['id'], a[0]))
+    return min(zz) if zz else None
+
+def st1_head(P, fs):
+    """ST1 headroom over the tread under the brace plane at the walk edges (yaml walk) + the worst point of the closed-off zone."""
+    x0, y0, x1, y1 = fs['box']; HD = fs['HD']; xb = HD.get('x'); zt = HD.get('tread')
+    if xb is None:
+        bu = brace_under(P, (y0 + y1) / 2, x0, x1); xb = bu[2] if bu else None
+    if xb is None: return None
+    if zt is None: zt = next((t['z'] for t in fs['treads'] if t['x'][0] - 1e-6 <= xb <= t['x'][1] + 1e-6), fs['z0'])
+    req = fs['st'].get('head_req', HD.get('req', 2.0)); wk = fs['st'].get('walk', HD.get('ok_y', [y0, y1]))
+    clr = lambda y: (brace_under(P, y, x0, x1) or (9.0,))[0] - zt
+    out = dict(x=xb, zt=zt, req=req, walk=wk, at=[(y, round(clr(y), 3)) for y in wk], low=min((round(clr(y0 + i * 0.01), 3), round(y0 + i * 0.01, 2)) for i in range(int(round((y1 - y0) / 0.01)) + 1)))
+    assert all(c >= req - 1e-6 for _, c in out['at']), ('ST1 headroom at the walk edges', out['at'], req)
+    return out
+
+def stair_plan(s, V, P, fs, det=True):
+    """Front stair in plan: treads + risers (S_calc), ST-T toe (dashed), GB2 A riser face, side walls, handrails with 0.30 extensions, SUS posts; ST1 adds the
+    closed-off zones under the wall brace (hatched) + barrier GR-ST; ST2 adds SW-N + the GR1-W guard on the RP1 landing edge."""
+    x0, y0, x1, y1 = fs['box']; st = fs['st']; rx = sorted(fs['rx'])
+    V.pline([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], 'MED', True)
+    for x in rx: V.line((x, y0), (x, y1), 'THIN')
+    for x in rx: V.line((x + 0.05, y0), (x + 0.05, y1), 'XTHIN')                                   # nosing strip 50 (contrast)
+    ft = fs['ft']
+    if ft.get('x'): V.pline([(ft['x'][0], y0), (ft['x'][1], y0), (ft['x'][1], y1), (ft['x'][0], y1)], 'HIDDEN', True)
+    for sd in fs['sides']:                                                                          # side walls: PL1 end wall 100 / SW-N 150
+        t = sd.get('t', 0.10); ys = sd.get('y_wall') or ([sd['y'] - t, sd['y']] if sd.get('side') == 'S' else [sd['y'], sd['y'] + t])
+        xs = sd.get('x', [x0, x1]); V.fill([(xs[0], ys[0]), (xs[1], ys[0]), (xs[1], ys[1]), (xs[0], ys[1])], 0.6); V.pline([(xs[0], ys[0]), (xs[1], ys[0]), (xs[1], ys[1]), (xs[0], ys[1])], 'MED', True)
+    xe0, xe1 = rx[0] - 0.30 - 0.02, x1 + 0.30                                                       # handrail ends: 0.30 past the bottom / top riser
+    for yr in fs['rails_y']:
+        V.line((xe0, yr), (xe1, yr), 'MED')
+        for xp in fs['posts_x']: V.circle((xp, yr), 0.0605 / 2 if det else 0.04, 'MED', fillc='#000')
+    if 'walk' in st:                                                                                 # ST1: zones under the low brace closed off
+        wk = st['walk']; B = st.get('barrier', {}); cx = B.get('closures_x', fs['posts_x']); ys0 = B.get('post_y_s', y0 + 0.15)
+        for a, b in ((y0, wk[0]), (wk[1], y1)):
+            V.fill([(rx[0], a), (x1, a), (x1, b), (rx[0], b)], 0.88)
+        for yb in wk: _guard_band(V, (cx[0], yb), (cx[1], yb))
+        for xc in cx: _guard_band(V, (xc, y0), (xc, wk[0])); _guard_band(V, (xc, wk[1]), (xc, y1))      # closures run to the PL1-R wall face (end bracket)
+        for xc in cx:
+            V.circle((xc, ys0), 0.0605 / 2 if det else 0.04, 'MED', fillc='#000')
+    if st.get('guard_n'):
+        g = st['guard_n']; _guard_band(V, (g['x'][0], g['y']), (g['x'][1], g['y']))
+        for xp in g.get('posts_x', []): V.pline([(xp - 0.075, g['y'] + 0.0), (xp + 0.075, g['y']), (xp + 0.075, g['y'] + 0.15), (xp - 0.075, g['y'] + 0.15)], 'THIN', True)
+    # tactile warning strips 0.30 (0.30 clear of the first / last step)
+    V.fill([(x1 + 0.30, fs['rails_y'][0]), (x1 + 0.60, fs['rails_y'][0]), (x1 + 0.60, fs['rails_y'][-1]), (x1 + 0.30, fs['rails_y'][-1])], 0.7)
+    V.fill([(rx[0] - 0.60, fs['rails_y'][0]), (rx[0] - 0.30, fs['rails_y'][0]), (rx[0] - 0.30, fs['rails_y'][-1]), (rx[0] - 0.60, fs['rails_y'][-1])], 0.7)
+
+def walk_end_posts(e):
+    """GR1-W posts on a walkway end kerb (S_calc walk_ends gr_n): 0.15 in from the walk edge x -4.00 and the glass line x -1.97, equal spaces."""
+    n = max(2, int(e.get('gr_n', 3))); a, b = -4.00 + 0.15, -1.97 - 0.15
+    return [round(a + (b - a) * i / (n - 1), 3) for i in range(n)]
+
+def st1_views(s, P):
+    """R15-A6/A7: ST1 plan 1:50 (treads, posts, rails, barrier, closed-off zones), cross-section in the brace plane 1:100 (headroom), long section 1:50 (handrails)."""
+    fs = front_stair(P, 'ST1'); st = fs['st']; x0, y0, x1, y1 = fs['box']; rx = sorted(fs['rx']); H = st1_head(P, fs); wk = st.get('walk', [y0, y1])
+    B = st.get('barrier', {}); xb = H['x'] if H else -4.683; zt = H['zt'] if H else 0.52
+    # ---- plan 1:50 (paper u = y, v = -x: street up)
+    V = View(s, 194, 180, 50, w0=(y0 - 0.15, -x1 + 0.55)); stair_plan(s, V, P, fs)
+    V.line((xb, y0 - 0.1), (xb, y1 + 0.1), 'CENTER')
+    xs = ([x0] if abs(rx[0] - x0) > 0.01 else []) + rx + ([x1] if abs(x1 - rx[-1]) > 0.01 else [])
+    for a, b in zip(xs[:-1], xs[1:]): s.dim(V.P((a, y1)), V.P((b, y1)), 5.0, value=round(b - a, 2), chain='st1x')
+    ym = (wk[0] + fs['rails_y'][1]) / 2
+    q0, q1 = V.P((-5.40, ym)), V.P((-4.15, ym)); s.line(q0, q1, 'THIN'); s.fill([q1, (q1[0] - 0.6, q1[1] + 1.6), (q1[0] + 0.6, q1[1] + 1.6)], 0.0)     # up arrow (toward the building)
+    q = V.P((-4.40, (fs['rails_y'][1] + wk[1]) / 2)); s.text(q[0], q[1], 'ST1 ขึ้น', 2.0, ha='c', va='m', bold=True, kind='tag', mask=True); s.tag('stair', 'ST1')
+    q = V.P((-4.45, (y0 + wk[0]) / 2)); s.text(q[0], q[1], 'เขตห้ามเดิน', 2.0, ha='c', va='m', kind='note', mask=True)
+    D.level_mark(s, V.P((x0 + 0.16, y0 + 0.45)), lv(fs['z0'])); D.level_mark(s, V.P((x1 + 0.18, y0 + 0.45)), lv(fs['z1']))
+    py = sorted(set([B.get('post_y_s', y0 + 0.15)] + list(fs['rails_y'])))
+    ftid = fs['ft'].get('id', 'ST-T'); ftx = fs['ft'].get('x', [-5.28, -4.965])
+    labels(s, [(V.P(((ftx[0] + ftx[1]) / 2, y1 - 0.08)), f"{ftid} (เส้นประ) / ลูกตั้ง 4 = ผิว GB2 A"),
+               (V.P((B.get('closures_x', fs['posts_x'])[1], (wk[1] + y1) / 2)), f"{B.get('id', 'GR-ST')} ราวกั้น {B.get('h', 1.10):.2f} ซี่ @110 ปิด 3 ด้าน"),
+               (V.P((x1 + 0.45, fs['rails_y'][-1] - 0.3)), 'แผ่นปุ่มเตือน 0.30 ห่างขั้น 0.30'),
+               (V.P((fs['posts_x'][0], fs['rails_y'][1])), f"เสา SUS Ø 60.5 ({len(fs['posts_x']) * len(py)} ต้น ดูตาราง)")],
+           285, 146, 122, w=60, order='x')
+    s.view_title(196, 150, 'ผังบันได ST1', '1:50', num='4')
+    # ---- cross-section in the brace plane 1:100 (paper u = y, v = z), brace drawn up to +2.85
+    W = View(s, 196, 115, 100, w0=(y0 - 0.4, 0.05), axes=('y', 'z')); ZC = 2.85
+    W.line((xb, y0, zt), (xb, y1, zt), 'THICK'); W.line((xb, y0 - 0.4, fs['z0']), (xb, y0 - 0.1, fs['z0']), 'THIN'); W.line((xb, y1 + 0.1, fs['z0']), (xb, y1 + 0.4, fs['z0']), 'THIN')
+    for a, b in ((y0 - 0.10, y0), (y1, y1 + 0.10)): W.pline([(xb, a, fs['z0'] - 0.1), (xb, b, fs['z0'] - 0.1), (xb, b, 1.0), (xb, a, 1.0)], 'MED', True)
+    for a, b in ((y0, wk[0]), (wk[1], y1)): W.fill([(xb, a, zt), (xb, b, zt), (xb, b, zt + B.get('h', 1.10)), (xb, a, zt + B.get('h', 1.10))], 0.88)
+    for m in P['members']:                                                                        # wall X-brace in this plane (as built from +1.15)
+        if not m['grp'].startswith('ROD_WALL'): continue
+        a, b = m['p0'], m['p1']
+        if abs(a[0] - b[0]) > 0.01 or not (x0 < a[0] < x1) or min(a[2], b[2]) > ZC: continue
+        a = a if a[2] >= BRACE_GU_Z else [a[0], a[1], BRACE_GU_Z]; b = b if b[2] >= BRACE_GU_Z else [b[0], b[1], BRACE_GU_Z]
+        if a[2] > b[2]: a, b = b, a
+        f = lambda y: a[2] + (b[2] - a[2]) * (y - a[1]) / (b[1] - a[1]); yz = a[1] + (ZC - a[2]) * (b[1] - a[1]) / (b[2] - a[2])
+        ya = min(max(a[1], y0 - 0.4), y1 + 0.4); yb_ = min(max(yz, y0 - 0.4), y1 + 0.4)
+        for d in (-0.06, 0.06): W.line((xb, ya, f(ya) + d), (xb, yb_, f(yb_) + d), 'MED')
+        ym_ = ya + (yb_ - ya) * (0.35 if yb_ > ya else 0.75); q = W.P((xb, ym_, f(ym_) + 0.08))
+        s.text(q[0] - 0.8, q[1] + 0.6, m['id'], 2.0, ha='r', va='b', kind='note', mask=True)
+    for yb in wk: W.line((xb, yb, zt), (xb, yb, zt + B.get('h', 1.10)), 'MED')
+    W.line((xb, fs['rails_y'][1], zt), (xb, fs['rails_y'][1], zt + 0.90), 'MED')
+    if H:
+        for y_, c in H['at']: s.dim(W.P((xb, y_, zt)), W.P((xb, y_, zt + c)), 3.5 if y_ < (y0 + y1) / 2 else -3.5, value=c, chain=f'hd{y_:.0f}')
+        s.dim(W.P((xb, H['low'][1], zt)), W.P((xb, H['low'][1], zt + H['low'][0])), -2.0, value=H['low'][0], chain='hdlow')
+    zs = [y0, wk[0], wk[1], y1]
+    for a, b in zip(zs[:-1], zs[1:]): s.dim(W.P((xb, a, fs['z0'])), W.P((xb, b, fs['z0'])), -2.6, value=round(b - a, 2), chain='st1cw', h=2.0)
+    s.view_title(251, 113, f"ตัด ST1 แนวค้ำยัน x {xb:.2f} (ระยะศีรษะ)", '1:100', num='5', h=2.6)
+    # ---- long section at the middle rail 1:50 (paper u = x, v = z)
+    yc = fs['rails_y'][1]; L = View(s, 292, 160, 50, w0=(x0 - 0.15, -0.15), axes=('x', 'z'))
+    ns = nosings(fs); zz = fs['z0']; prof = [(x0 - 0.1, fs['z0'])]
+    for x in rx: prof += [(x, zz), (x, zz + fs['rh'])]; zz += fs['rh']
+    prof += [(x1 + 0.50, zz)]
+    L.pline([(x, yc, z) for x, z in prof], 'THICK')
+    ftz = fs['ft'].get('z', [-0.10, fs['z0'] + fs['rh']])
+    L.pline([(ftx[0], yc, ftz[1]), (ftx[0], yc, ftz[0]), (ftx[1], yc, ftz[0]), (ftx[1], yc, ftz[1])], 'HIDDEN')
+    g2 = fs['gb2a']; gf = g2.get('riser_face', -4.965); gt = g2.get('top', 0.52); gh = g2.get('h', 0.47)
+    L.pline([(gf, yc, gt), (gf, yc, gt - gh), (gf + 0.25, yc, gt - gh), (gf + 0.25, yc, gt)], 'MED')
+    tp = fs['F'].get('top', {}); tx = tp.get('x', [x1 - 0.25, x1]); tz = tp.get('z', 0.84)
+    L.pline([(tx[0], yc, tz), (tx[0], yc, tz - 0.45), (tx[1], yc, tz - 0.45)], 'MED')
+    wv = fs['F'].get('waist_v', 0.168); L.line((gf + 0.25, yc, ns[2][1] - wv), (tx[0], yc, ns[-2][1] - wv + 0.05), 'MED')
+    hr = 0.90; pz = lambda x: ns[0][1] + (x - ns[0][0]) * (ns[-1][1] - ns[0][1]) / (ns[-1][0] - ns[0][0])
+    xe0 = rx[0] - 0.32; xe1 = x1 + 0.30
+    rail = [(xe0, yc, fs['z0'] + hr), (ns[0][0], yc, ns[0][1] + hr), (ns[-1][0], yc, ns[-1][1] + hr), (xe1, yc, fs['z1'] + hr)]
+    L.pline(rail, 'MED'); L.line(rail[0], (xe0, yc, fs['z0'] + 0.75), 'MED'); L.line(rail[-1], (xe1, yc, fs['z1'] + 0.75), 'MED')   # ends returned down
+    L.pline([(rx[0], yc, ns[0][1] + B.get('h', 1.10)), (ns[-1][0], yc, ns[-1][1] + B.get('h', 1.10))], 'HIDDEN')          # GR-ST top 1.10 (behind, closed-off zones)
+    for xp in fs['posts_x']:
+        zt_ = next((t_['z'] for t_ in fs['treads'] if t_['x'][0] - 1e-6 <= xp <= t_['x'][1] + 1e-6), fs['z0']); L.line((xp, yc, zt_), (xp, yc, pz(xp) + hr), 'MED')
+    s.dim(L.P((xe0, yc, fs['z0'])), L.P((xe0, yc, fs['z0'] + hr)), -2.0, value=hr, chain='hrb')
+    s.dim(L.P((xe1, yc, fs['z1'])), L.P((xe1, yc, fs['z1'] + hr)), 2.0, value=hr, chain='hrt')
+    s.dim(L.P((x1, yc, fs['z1'] + hr)), L.P((xe1, yc, fs['z1'] + hr)), 2.0, value=round(xe1 - x1, 2), chain='hrx')
+    s.dim(L.P((xe0, yc, fs['z0'] + hr)), L.P((rx[0], yc, fs['z0'] + hr)), 3.5, value=round(rx[0] - xe0, 2), chain='hrx0')
+    D.level_mark(s, L.P((x0, yc, fs['z0'])), lv(fs['z0'])); D.level_mark(s, L.P((x1 + 0.02, yc, fs['z1'])), lv(fs['z1']))
+    q = L.P((gf + 0.125, yc, gt - gh / 2)); s.text(q[0], q[1], 'GB2', 2.0, ha='c', va='m', kind='note', mask=True)
+    s.view_title(292, 153, f"ตัด ST1 y {yc:.2f}", '1:50', num='6', h=2.6)
+    return fs, H
+
 def a502(P):
     s = Sheet('A-502', 'บันไดหน้าอาคาร ST1 ST2 และทางลาด RP1', 'A', '1:100')
     V = View(s, 40, 240, 100, w0=(98.6, 4.5), axes=('y', '-x'))
-    for st in [x for x in P['stairs'] if x['id'] in ('ST2', 'RP1')]:
-        if 'runs' in st: D.ramp(s, V, st)
-        else:
-            Pq = dict(P); Pq['stairs'] = [st]; D.stairs(s, V, Pq)
+    for st in [x for x in P['stairs'] if x['id'] == 'RP1']: D.ramp(s, V, st)
+    f2 = front_stair(P, 'ST2'); stair_plan(s, V, P, f2, det=False)                 # R15-A6/A8: treads, ST-T, SW-N, rails + posts, GR1-W on the RP1 landing edge
+    q = V.P((-4.70, (f2['rails_y'][0] + f2['rails_y'][1]) / 2)); s.text(q[0], q[1], 'ST2', 2.0, ha='c', va='m', bold=True, mask=True, kind='tag'); s.tag('stair', 'ST2')
+    for k_ in (P['S'].get('planter_kerb') or {}).get('rp1', []):                    # PK-R: kerb 100 beside RP1 (GB2 A widened)
+        kx = k_.get('kerb', {}).get('x', [-5.09, -4.99]); ky = k_.get('y', [105.5, 117.63])
+        V.fill([(kx[0], ky[0]), (kx[1], ky[0]), (kx[1], ky[1]), (kx[0], ky[1])], 0.6); V.pline([(kx[0], ky[0]), (kx[1], ky[0]), (kx[1], ky[1]), (kx[0], ky[1])], 'MED', True)
     for b in P['site']['planters']:
         if b[1] > 95: V.pline([(b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])], 'THIN', True)
     V.line((-4.0, 98.6), (-4.0, 117.6), 'MED'); V.line((-1.97, 98.6), (-1.97, 117.6), 'THICK')
@@ -969,11 +1162,17 @@ def a502(P):
     for xh in (RX0 + 0.10, RX1 - 0.10): V.line((xh, rp['runs'][0][0] - 0.3), (xh, rp['runs'][1][1] + 0.3), 'THIN')
     leader(s, V.P((-5.19, 112.5)), (V.P((-5.19, 112.5))[0] + 14, V.P((-5.19, 112.5))[1] - 6), 'ราวจับ 2 ข้าง (เส้นบาง)')
     leader(s, V.P((RX0, 106.4)), (V.P((RX0, 106.4))[0] + 12, V.P((RX0, 106.4))[1] - 32), 'GR1-R ด้านนอกช่วงต่างระดับ ≥ 0.60 (ราวจับ 0.80/0.90 ด้านใน + ขอบกันล้อ 0.10)')
-    leader(s, V.P((-6.1, 103.60)), (V.P((-6.1, 103.60))[0] - 6, V.P((-6.1, 103.60))[1] + 5), 'GR1-R ราวกันตก 1.10 ซี่ RB16 @110 (ต่างระดับ 0.80)', ha='r')
-    _guard_band(V, (-4.00, 117.58), (-1.97, 117.58))
-    q0 = V.P((-3.0, 117.58)); leader(s, q0, (q0[0] + 6, q0[1] - 12), 'GR1-W ปลายทางเดิน (ต่างระดับ 0.80)')
+    leader(s, V.P((-6.1, 103.60)), (V.P((-6.1, 103.60))[0] - 6, V.P((-6.1, 103.60))[1] + 14), 'GR1-R ราวกันตก 1.10 ซี่ RB16 @110 (ต่างระดับ 0.80)', ha='r')
+    g2 = f2['st'].get('guard_n', {}); sw = next((d for d in f2['sides'] if d.get('id') == 'SW-N'), {})
+    if g2:
+        qg = V.P(((g2['x'][0] + g2['x'][1]) / 2, g2['y'])); leader(s, qg, (qg[0] - 6, qg[1] + 15), f"{g2['id']} 1.10 บน {sw.get('id', 'SW-N')} {sw.get('t', 0.15) * 1000:.0f} (R15-A8)", ha='r')
+    e8 = next((w for w in P['S'].get('walk_ends', []) if w.get('id') == 'EW-E8'), {}); ky = e8.get('kerb', {}).get('y', [117.43, 117.63])
+    V.pline([(-4.0, ky[0]), (-1.97, ky[0]), (-1.97, ky[1]), (-4.0, ky[1])], 'MED', True)                             # EW-E8 kerb 200 to +1.00
+    yg_ = (ky[0] + ky[1]) / 2; _guard_band(V, (-4.00, yg_), (-1.97, yg_))
+    for xp in walk_end_posts(e8): V.pline([(xp - 0.075, yg_ - 0.075), (xp + 0.075, yg_ - 0.075), (xp + 0.075, yg_ + 0.075), (xp - 0.075, yg_ + 0.075)], 'THIN', True)
+    q0 = V.P((-3.0, yg_)); leader(s, q0, (q0[0] + 6, q0[1] - 12), f"{e8.get('id', 'EW-E8')} ขอบ 200 + GR1-W {e8.get('gr_n', 3)} ต้น (ต่างระดับ {e8.get('drop', 0.80):.2f})")
     for y_a in (104.90, 116.90): V.fill([(RX0, y_a), (RX1, y_a), (RX1, y_a + 0.30), (RX0, y_a + 0.30)], 0.55)
-    q = V.P((-4.55, 109.0)); s.text(q[0], q[1], 'กระบะต้นไม้ PL1 ขอบ +1.00', 2.0, ha='c', va='m', mask=True, kind='note')
+    q = V.P((-4.52, 109.0)); s.text(q[0], q[1], 'PL1 ขอบ PK-R +1.00 ดิน +0.90', 2.0, ha='c', va='m', mask=True, kind='note')
     ys = [rp['top_landing'][1], rp['top_landing'][3], rp['runs'][0][1], rp['runs'][1][0], rp['runs'][1][1], bl]
     D.x_chain(s, V, bl, [RX0, RX1, -4.00], off=4.0, chain='rpx')            # R11-S09: inside view 1 (across the bottom landing)
     for a, b in zip(ys[:-1], ys[1:]): s.dim(V.P((RX0, a)), V.P((RX0, b)), 8.0, value=b - a, chain='rpy')
@@ -982,9 +1181,9 @@ def a502(P):
     D.level_mark(s, V.P((-5.4, 104.8)), '+1.00'); D.level_mark(s, V.P((-5.9, 116.9)), '+0.20')
     q = V.P((-3.0, 101.0)); s.text(q[0], q[1], 'ลานหน้า +1.00', 2.0, ha='c', va='m', mask=True, kind='note')
     q = V.P((-1.97, 112.0)); s.text(q[0], q[1] - 1.0, 'แนวผนังกระจก G1', 2.0, ha='c', va='t', kind='note')
-    s.view_title(40, 200, 'ผัง ST2 + RP1 (ST1 เหมือน ST2)', '1:100', num='1')
-    # longitudinal profile of RP1, 1:50
-    k = 20.0; X0, Z0 = 40.0, 150.0; ya = rp['top_landing'][1]
+    s.view_title(40, 200, 'ผัง ST2 + RP1 / ST1 ที่รูป 4', '1:100', num='1')
+    # longitudinal profile of RP1, 1:100 (R15: 1:50 -> 1:100 to make room for ST1 views 4-6)
+    k = 10.0; X0, Z0 = 34.0, 166.0; ya = rp['top_landing'][1]
     px = lambda y: X0 + (y - ya) * k; pz = lambda z: Z0 + (z - 0.2) * k
     (r1a, r1b), (r2a, r2b) = rp['runs']
     prof = [(ya, 1.0), (r1a, 1.0), (r1b, 0.6), (r2a, 0.6), (r2b, 0.2), (r2b + 1.5, 0.2)]
@@ -1004,30 +1203,45 @@ def a502(P):
     for y in np.arange(ya + 0.11, yg, 0.11):
         z = np.interp(y, [p[0] for p in prof], [p[1] for p in prof]); s.line((px(y), pz(z + 0.10)), (px(y), pz(z + 1.10)), 'XTHIN')
     s.dim((px(ya), pz(1.0)), (px(ya), pz(2.10)), -4.0, value=1.10, chain='gr1r')
-    leader(s, (px(ya + 1.2), pz(2.10)), (px(ya + 1.2) + 14, pz(2.10) + 9), 'GR1-R ราวกันตก 1.10 ซี่ RB16 @110 ด้านนอก (ต่างระดับ ≥ 0.60) A-501')
+    leader(s, (px(ya + 1.2), pz(2.10)), (px(ya + 1.2) + 10, pz(2.10) + 6), 'GR1-R ราวกันตก 1.10 ซี่ RB16 @110 ด้านนอก (ต่างระดับ ≥ 0.60) A-501')
     for (a, b), z0, z1 in (((r1a, r1b), 1.0, 0.6), ((r2a, r2b), 0.6, 0.2)):
-        q = (px((a + b) / 2) - 12, pz((z0 + z1) / 2) - 6.5); s.text(q[0], q[1], 'ลาด 1:12', 2.0, ha='c', va='t', kind='note')
-    for y, z in ((ya + 0.4, 1.0), (r1b + 0.3, 0.6), (r2b + 0.2, 0.2)):
+        q = (px(a + (b - a) * 0.72), pz(z0 + (z1 - z0) * 0.72) + 2.5); s.text(q[0], q[1], 'ลาด 1:12', 2.0, ha='c', va='b', kind='note')
+    for y, z in ((ya + 0.4, 1.0), (r1b + 0.3, 0.6), (r2b + 1.35, 0.2)):
         D.level_mark(s, (px(y), pz(z) + 0.2), lv(z))
-    s.dim((px(r2b), pz(0.2)), (px(r2b), pz(1.1)), -10.0, value=0.90, chain='hr1')
-    s.dim((px(r2b), pz(0.2)), (px(r2b), pz(1.0)), -4.0, value=0.80, chain='hr2')
-    leader(s, (px(r1a + 2.0), pz(0.9)), (px(r1a + 2.0) + 20, pz(0.9) - 14), 'พื้น ค.ส.ล. 0.15 ม. ผิวกันลื่น บนดินบดอัด 95 %')
-    leader(s, (px(r2a + 2.0), pz(0.6 + 0.9 - 2.0 / 12 * 0.4)), (px(r2a + 2.0) + 6, pz(1.6) + 6), 'ราวจับสแตนเลส Ø 40 มม. สูง 0.80 / 0.90 ม.')
-    rp1_edge_elev(s, P, px, pz)
-    s.view_title(40, 128, 'รูปตัดตามยาว RP1 + ผนังขอบ', '1:50', num='2')
+    s.dim((px(r2b + 0.3), pz(0.2)), (px(r2b + 0.3), pz(1.1)), 2.5, value=0.90, chain='hr1')
+    s.dim((px(r2b + 0.3), pz(0.2)), (px(r2b + 0.3), pz(1.0)), 6.5, value=0.80, chain='hr2')
+    it2 = [((px(r1a + 1.5), pz(1.0 - 1.5 / 12 - 0.07)), 'พื้น ค.ส.ล. 0.15 ม. ผิวกันลื่น บนดินบดอัด 95 %')]
+    leader(s, (px(r2a + 2.0), pz(0.6 + 0.9 - 2.0 / 12 * 0.4)), (px(r2a + 2.0) + 4, pz(1.6) + 7), 'ราวจับสแตนเลส Ø 40 มม. สูง 0.80 / 0.90 ม.')
+    labels(s, it2 + rp1_edge_elev(s, P, px, pz, k), 96.0, 155.0, 124.0, w=74)
+    s.view_title(26, 119, 'รูปตัดตามยาว RP1 + ผนังขอบ', '1:100', num='2')
     rp1_edge_section(s, P)
-    s.ref('A-101')
-    rows = [['ST1 / ST2', '5 ลูกตั้ง x 160 มม. (+0.20 → +1.00) ลูกนอน 0.32 ม. กว้าง 4.20 ม. ผิวทรายล้าง กันลื่น / จมูกบันไดแถบกันลื่นสีตัดกัน 50 มม. / ราวจับสแตนเลส Ø 40 สูง 0.90 ม. สองข้าง + ราวกลาง 1 แนว ยื่นเลยปลาย 0.30 ม. / แผ่นปุ่มเตือน 0.30 ม. เต็มความกว้าง ห่างขั้นบนและล่าง 0.30 ม.', 'L'],
-            ['GR1-R ราวกันตก RP1', f'ขอบชานพักบน (x {RX0:.2f} ถึง -5.59 ที่ y 103.60 และ x {RX0:.2f} y 103.60-105.50) และด้านนอกช่วงแรกถึง y 107.90 (ต่างระดับ ≥ 0.60 ม.): ราวกันตกสูง 1.10 ม. ซี่ RB16 @ 110 มม. แบบ GR1 (A-501) ยาวรวม {(-5.59 - RX0) + 1.90 + 2.40:.2f} ม. / ด้านในราวจับ 0.80 และ 0.90 ม. ต่อเนื่อง / ขอบกันล้อ 0.10 ม. (ใช้ค่าเดียวนี้ ไม่มีราว 0.90 ม. เป็นราวกันตก)', 'L'],
+    st1_views(s, P)
+    s.ref('A-101'); s.ref('S-105')
+    fs1, fs2 = front_stair(P, 'ST1'), front_stair(P, 'ST2'); H1 = st1_head(P, fs1); B1 = fs1['st'].get('barrier', {}); wk1 = fs1['st'].get('walk', fs1['box'][1::2])
+    HA = fs1['HA']; ft1 = fs1['ft']; F1 = fs1['F']; CE = P['S'].get('court_edge', {}); GA = CE.get('gr1w_anchor', {}); PKO = P['S'].get('planter_kerb', {}).get('outer', {})
+    PKR = (P['S'].get('planter_kerb', {}).get('rp1') or [{}])[0]; WE = {w.get('id'): w for w in P['S'].get('walk_ends', [])}; g2 = fs2['st'].get('guard_n', {})
+    yy_ = lambda v: ' / '.join(f'{y:.2f}' for y in v); court = next((g for g in CE.get('segs', []) if g.get('kind') == 'court'), {'y': [90.40, 95.60], 'wall_t': 0.2})
+    lanes = lambda f: ' / '.join(f'{b - a - 0.04:.2f}' for a, b in zip(f['rails_y'][:-1], f['rails_y'][1:]))
+    r_st = (f"{fs1['n']} ลูกตั้ง x {fs1['rh'] * 1000:.0f} มม. ({lv(fs1['z0'])} → {lv(fs1['z1'])}) ลูกนอน {fs1['tr']:.2f} ม. กว้าง {F1.get('width', 4.20):.2f} ม. ค.ส.ล. (S-105): ลูกตั้งแรก x {min(fs1['rx']):.2f} บนฐานตีน {ft1.get('id', 'ST-T')} x {ft1.get('x', [0, 0])[0]:.2f}..{ft1.get('x', [0, 0])[1]:.3f}"
+            f" / ลูกตั้ง 4 = ผิว GB2 A x {fs1['gb2a'].get('riser_face', -4.965):.3f} / ลูกนอนบนสุด = หลัง GB2 x -4.00 {lv(F1.get('top', {}).get('z', 0.84))} / ข้าง ST1: ปลายกระบะ PL1-R 100 สองข้าง ST2: ใต้ PL1-R เหนือ SW-N 150 (กันดินชานพัก RP1)"
+            f" / ผิวทรายล้างกันลื่น จมูกแถบกันลื่นสีตัดกัน 50 มม. / แผ่นปุ่มเตือน 0.30 ม. เต็มช่วงทางเดิน ห่างขั้นแรกและสุดท้าย 0.30 ม.")
+    r_hr = (f"SUS304 Ø 40 สูง 0.90 จากแนวจมูก สองข้าง + กลาง ต่อเนื่อง ยื่นเลยขั้นแรกและขั้นสุดท้าย 0.30 ม. ปลายงอลง (กฎกระทรวงสิ่งอำนวยความสะดวก 2548) / เสา {HA.get('post', 'SUS304 Ø 60.5x3.0')} บน {HA.get('plate', 'PL10x150x150')} {HA.get('anchors', '4-M10')} ที่ x {yy_(fs1['posts_x'])}"
+            f" / ST1 แนว y {yy_(fs1['rails_y'])} (R15-A7 ย้ายจาก {yy_(HA.get('lines_y', []))}) ช่องสุทธิ {lanes(fs1)} ม. / ST2 แนว y {yy_(fs2['rails_y'])} ช่องสุทธิ {lanes(fs2)} ม.")
+    r_hd = (f"ค้ำยันผนังแนว A ({', '.join(fs1['HD'].get('braces', ['VB011', 'VB013']))}) ผ่านเหนือลูกนอน {lv(H1['zt'] if H1 else 0.52)} ที่ x {H1['x'] if H1 else -4.683:.3f}: ระยะศีรษะต่ำสุด {H1['low'][0] if H1 else 1.19:.2f} ม. (y {H1['low'][1] if H1 else 82.40:.2f}) → เปิดให้เดินเฉพาะ y {wk1[0]:.2f}-{wk1[1]:.2f} กว้าง {wk1[1] - wk1[0]:.2f} ม. (≥ 1.20)"
+            f" ระยะศีรษะที่ขอบทางเดิน {' / '.join(f'{c:.2f}' for _, c in (H1['at'] if H1 else []))} ม. ≥ {fs1['st'].get('head_req', 2.10):.2f} (กฎกระทรวงฉบับที่ 55 ข้อ 23 [ตรวจยืนยัน]) / เขต y {fs1['box'][1]:.2f}-{wk1[0]:.2f} และ {wk1[1]:.2f}-{fs1['box'][3]:.2f} ปิดด้วยราวกั้น {B1.get('id', 'GR-ST')} SUS สูง {B1.get('h', 1.10):.2f} ซี่ @110"
+            f" สามด้าน (ขอบทางเดิน + แนว x {yy_(B1.get('closures_x', []))}) ปลายยึดผนัง PL1-R / ค้ำยันและบันไดคงเดิม (รูป 4-6)")
+    r_gw = (f"ทางเดิน +1.00 ต่างระดับ {CE.get('h', 0.80):.2f} ม. ถึงลาน +0.20: ขอบคอร์ต EW-C {court.get('wall_t', 0.2) * 1000:.0f} มม. x {CE.get('x', -5.59):.2f} y {court['y'][0]:.2f}-{court['y'][1]:.2f} เสา {GA.get('n', 6)} ต้น"
+            + ''.join(f" / {w}: ขอบ {WE[w].get('kerb', {}).get('t', 0.2) * 1000:.0f} y {WE[w].get('y', 0):.2f} x -4.00 ถึงแนวกระจก G1 เสา {WE[w].get('gr_n', 3)} ต้น x {yy_(walk_end_posts(WE[w]))}" for w in ('EW-E1', 'EW-E8') if w in WE)
+            + f" / ราวกันตกสูง 1.10 ม. แบบ GR1 ซี่ RB16 @ 110 มม. เสา {GA.get('post', 'SHS50x50x3.2 @ ≤ 1.20')} แผ่นฐาน {GA.get('plate', 'PL8x150x150')} {GA.get('anchors', '4-M10')} ที่ x {GA.get('at_x', -5.49):.2f} (A-501 / S-105)")
+    r_pl = (f"ด้านนอก {PKO.get('id', 'EW-P')} ผนัง ค.ส.ล. {PKO.get('t', 0.10) * 1000:.0f} มม. x {PKO.get('x', -5.59):.2f} บนส้น EW / ข้างทางลาด RP1 {PKR.get('id', 'PK-R')} ขอบ 100 x {'..'.join(f'{v:.2f}' for v in PKR.get('kerb', {}).get('x', [-5.09, -4.99]))} y {'-'.join(f'{v:.2f}' for v in PKR.get('y', [105.5, 117.63]))} (GB2 A ขยาย)"
+            f" / หลังขอบ {lv(PKO.get('top', 1.0))} ดินปลูก {lv(PKO.get('soil', 0.9))} / ภายในทากันซึมชนิดยืดหยุ่น 2 ชั้นถึงหลังขอบ + แผ่นป้องกันราก / กรวดระบายน้ำ 0.10 ม. + แผ่นใยสังเคราะห์ / รูระบาย PVC Ø 50 มม. @ 1.50 ม. ออกรางระบายน้ำรอบอาคาร (SN-103) / ไม่ใช่ทางเดิน")
+    rows = [['ST1 / ST2', r_st, 'L'], ['ราวจับ ST1 ST2', r_hr, 'L'], ['ST1 ระยะศีรษะ', r_hd, 'L'],
+            ['GR1-R ราวกันตก RP1', f'ขอบชานพักบน (x {RX0:.2f} ถึง -5.59 ที่ y 103.60 และ x {RX0:.2f} y 103.60-105.50) และด้านนอกช่วงแรกถึง y 107.90 (ต่างระดับ ≥ 0.60 ม.): ราวกันตกสูง 1.10 ม. ซี่ RB16 @ 110 มม. แบบ GR1 (A-501) ยาวรวม {(-5.59 - RX0) + 1.90 + 2.40:.2f} ม. / ด้านในราวจับ 0.80 และ 0.90 ม. ต่อเนื่อง / ขอบกันล้อ 0.10 ม. (ใช้ค่าเดียวนี้ ไม่มีราว 0.90 ม. เป็นราวกันตก)' + (f" / ต่อเหนือ ST2: {g2['id']} x {g2['x'][0]:.2f}..{g2['x'][1]:.2f} ที่ y {g2['y']:.2f} บนหลัง SW-N 150 เสา x {yy_(g2.get('posts_x', []))} (R15-A8 ชานพัก +1.00 สูงกว่าลูกนอน ST2 ≥ 0.60)" if g2 else ''), 'L'],
             ['ผนังกันดินขอบ RP1', (lambda E: f"ด้านนอก (ถนน) ตลอดทางลาดและชานพัก y 103.60-116.60 + ขอบเหนือชานพักบน: ผนัง ค.ส.ล. {E['ts'] * 1000:.0f} มม. x {E['x_face']:.2f} ถึง {E['x_in']:.2f} หลังขอบ {lv(E['kerb'])} บนฐาน {E['B']:.2f} x {E['tf']:.2f} ม. x {E['toe_x']:.2f} ถึง {E['heel_x']:.2f} หลังฐาน {lv(E['z_ftop'])} / FS พลิก {E['fs_o']:.2f} เลื่อน {E['fs_s']:.2f} (แรงเสียดทานใต้ฐานอย่างเดียว ไม่คิดแรงต้านด้านหน้า) แรงแบก {E['q']:.0f} kPa (S_calc RP1-EW) / ร่องท่อรวม Ø 200 x -7.75 ถึง -7.25 ก้น -0.57 อยู่นอกแนว 1:1 จากมุมล่างฐาน (ระยะผิวท่อถึงปลายฐาน 0.36 ในรูป 3) วางท่อก่อนเทฐาน / หลังผนังตามทางลาด + 0.10 เสาเอ็น 200 ใต้เสา GR1-R / ปลอก Ø 150 + ฐานหนา -0.65 ที่ y 106.80 / 113.80 (รูป 2 รูป 3)")(P['S']['r10']['rp1_edge']), 'L'],
-            ['GR1-W ทางเดินหน้า', 'ทางเดิน +1.00 ต่างระดับ 0.80 ม. ถึงลาน +0.20: ขอบคอร์ต x -5.59 y 90.40-95.60 (5.20 ม.) และปลายทางเดิน y 67.58 และ y 117.63 ช่วง x -4.00 ถึงแนวกระจก G1 (2 x 2.03 ม.) รวม 9.26 ม.: ราวกันตกสูง 1.10 ม. แบบ GR1 ซี่ RB16 @ 110 มม. เสา SHS50x50x3.2 @ ≤ 1.20 ม. แผ่นฐาน PL8 + พุก M10 4 ตัว บนขอบ ค.ส.ล. (A-501)', 'L'],
-            ['กระบะต้นไม้ PL1', 'ขอบ ค.ส.ล. หนา 0.10 ม. หลังขอบ +1.00 (เสมอทางเดิน) ดินปลูก +0.90 / ภายในทากันซึมชนิดยืดหยุ่น 2 ชั้นถึงหลังขอบ + แผ่นป้องกันราก / ชั้นกรวดระบายน้ำ 0.10 ม. + แผ่นใยสังเคราะห์ / รูระบาย (weep) PVC Ø 50 มม. @ 1.50 ม. ที่ก้นกระบะ ออกรางระบายน้ำรอบอาคาร (SN-103) / กว้าง ≥ 1.0 ม. ปลูกไม้พุ่ม ไม่ใช่ทางเดิน', 'L'],
-            ['RP1', f'ลาด 1:12 สองช่วง 4.80 ม. ชานพักกลาง 1.50 ม. รวมความยาวทางลาด 11.10 ม. ชานพักบน 1.90 x {-4.00 - RX0:.2f} ม. ชานพักล่าง {RW:.2f} x 1.50 ม. ที่ +0.20 พื้นเรียบไม่มีสิ่งกีดขวาง กว้างรวม {RW:.2f} ม. สุทธิระหว่างผิวราวจับ {RCL:.2f} ม. (ทางลาดยาวตั้งแต่ 6 ม. ต้องกว้างสุทธิ ≥ 1.50 ม. กฎกระทรวงสิ่งอำนวยความสะดวก 2548 ข้อ 8 [ตรวจยืนยันเลขข้อ]) (แก้จากดีไซน์ F6 / R9-A02 ขยายออกด้านถนน ขอบในคงที่ x {RX1:.2f})', 'L'],
-            ['ราวจับ RP1', 'ท่อสแตนเลส Ø 40 มม. สองข้าง สูง 0.80 และ 0.90 ม. ยื่นเลยปลาย 0.30 ม.', 'L'],
-            ['พื้นผิวต่างสัมผัส RP1', 'แผ่นปุ่มเตือน กว้าง 0.30 ม. เต็มความกว้าง ห่างต้น/ปลายทางลาด 0.30 ม. บนชานพักบนและล่าง (กฎกระทรวงสิ่งอำนวยความสะดวก 2548)', 'L'],
-            ['ขอบกันล้อ', 'ขอบ ค.ส.ล. สูง 0.10 ม. ด้านที่ไม่ติดผนัง', 'L']]
-    yy = s.table(40, 108, [('รายการ', 26, 'l'), ('ข้อกำหนด', 230, 'l'), ('งบ', 12, 'c')], rows, h=2.0, wrap=True)
-    s.para(40, yy - 4, 'อ้างอิง: กฎกระทรวงกำหนดสิ่งอำนวยความสะดวกในอาคารสำหรับผู้พิการ (2548) ทางลาดยาวเกิน 6.0 ม. ต้องมีชานพัก ราวจับสองข้าง / ทางลาดยาวตั้งแต่ 6.0 ม. กว้างสุทธิ ≥ 1.50 ม.', 290, 2.0, kind='note')
+            ['GR1-W ทางเดินหน้า', r_gw, 'L'],
+            ['กระบะต้นไม้ PL1', r_pl, 'L'],
+            ['RP1', f'ลาด 1:12 สองช่วง 4.80 ม. ชานพักกลาง 1.50 ม. รวมความยาวทางลาด 11.10 ม. ชานพักบน 1.90 x {-4.00 - RX0:.2f} ม. ชานพักล่าง {RW:.2f} x 1.50 ม. ที่ +0.20 พื้นเรียบไม่มีสิ่งกีดขวาง กว้างรวม {RW:.2f} ม. สุทธิระหว่างผิวราวจับ {RCL:.2f} ม. (ทางลาดยาวตั้งแต่ 6 ม. ต้องกว้างสุทธิ ≥ 1.50 ม. กฎกระทรวงสิ่งอำนวยความสะดวก 2548 ข้อ 8 [ตรวจยืนยันเลขข้อ]) (แก้จากดีไซน์ F6 / R9-A02 ขยายออกด้านถนน ขอบในคงที่ x {RX1:.2f}) / ราวจับ SUS Ø 40 สองข้าง สูง 0.80 และ 0.90 ม. ยื่นเลยปลาย 0.30 ม. / แผ่นปุ่มเตือน 0.30 ม. เต็มความกว้าง ห่างต้น/ปลายทางลาด 0.30 ม. / ขอบกันล้อ ค.ส.ล. 0.10 ม. ด้านที่ไม่ติดผนัง / ทางลาดยาวเกิน 6.0 ม. ต้องมีชานพัก', 'L']]
+    yy = s.table(26, 108, [('รายการ', 26, 'l'), ('ข้อกำหนด', 282, 'l'), ('งบ', 12, 'c')], rows, h=2.0, wrap=True)
     return s
 
 def rp1_edge_section(s, P):
@@ -1078,7 +1292,7 @@ def rp1_edge_section(s, P):
            294, 282, 228, w=50)
     s.view_title(232, 219, 'ผนังกันดินขอบ RP1 (ตัดชานพักบน)', '1:50', num='3')
 
-def rp1_edge_elev(s, P, px, pz):
+def rp1_edge_elev(s, P, px, pz, k=20.0):
     """R11-S01 / A07: outer face of the RP1 edge wall seen from the road, on the longitudinal profile (view 2): wall top (= ramp + 0.10),
     footing, local thickenings + Ø 150 sleeves of the two ramp laterals (centre at the outer face, invert of the collector)."""
     E = P['S']['r10']['rp1_edge']
@@ -1088,11 +1302,12 @@ def rp1_edge_elev(s, P, px, pz):
     s.line((px(y0), pz(E['z_ftop'])), (px(y1), pz(E['z_ftop'])), 'HIDDEN')
     for sl in E['sleeves']:
         s.pline([(px(sl['y0']), pz(E['z_fbot'])), (px(sl['y0']), pz(E['thick_bot'])), (px(sl['y1']), pz(E['thick_bot'])), (px(sl['y1']), pz(E['z_fbot']))], 'MED')
-        s.circle((px(sl['y']), pz(sl['zc_toe'])), 0.075 * 20, 'MED')
+        s.circle((px(sl['y']), pz(sl['zc_toe'])), 0.075 * k, 'MED')
     a = E['sleeves'][0]; b = E['sleeves'][1]
-    leader(s, (px(a['y']), pz(a['zc_toe'])), (196.0, 118.0), f"ปลอก PVC Ø 150 ศก. {lv(a['zc_toe'])} / {lv(b['zc_toe'])} ที่ผิวนอก ลาด 1:100 / ท่อรวมท้อง {lv(a['il_coll'])} / {lv(b['il_coll'])}")
-    leader(s, (px(a['y1']) - 0.5, pz(E['thick_bot']) + 0.5), (196.0, 124.0), f"y {a['y']:.2f} / {b['y']:.2f}: ฐานหนาเฉพาะที่ถึง {lv(E['thick_bot'])} ยาว {E['thick_len']:.2f} (หุ้มปลอก ≥ 0.15) + 2-DB12 ยาว 1.00 รอบปลอก")
-    q = (px(y0 + 0.9), pz(E['kerb_prof'][0][1])); leader(s, q, (132.0, 184.0), 'หลังผนังขอบ = ผิวทางลาด + 0.10 (+1.10 → +0.70 → +0.30) / ฐาน -0.10 ถึง -0.35 มองจากถนน')
+    its = [((px(a['y']), pz(a['zc_toe'])), f"ปลอก PVC Ø 150 ศก. {lv(a['zc_toe'])} / {lv(b['zc_toe'])} ที่ผิวนอก ลาด 1:100 / ท่อรวมท้อง {lv(a['il_coll'])} / {lv(b['il_coll'])}")]
+    its.append(((px(a['y1']) - 0.5, pz(E['thick_bot']) + 0.5), f"y {a['y']:.2f} / {b['y']:.2f}: ฐานหนาเฉพาะที่ถึง {lv(E['thick_bot'])} ยาว {E['thick_len']:.2f} (หุ้มปลอก ≥ 0.15) + 2-DB12 ยาว 1.00 รอบปลอก"))
+    q = (px(y0 + 0.9), pz(E['kerb_prof'][0][1])); its.append((q, 'หลังผนังขอบ = ผิวทางลาด + 0.10 (+1.10 → +0.70 → +0.30) / ฐาน -0.10 ถึง -0.35 มองจากถนน'))
+    return its
 
 # ------------------------------------------------------------------ details
 def leader(s, p, q, txt, ha='l', mask=False):
@@ -1114,9 +1329,10 @@ def of_rows(P):
         rows.append(dict(side=r['side'], zone=zone, Q=r['Q'], n=n, cap=of_cap(n), locs=locs, rwh=rwh, x=(-5.10 if r['side'] == 'A' else 17.12)))   # RWH inlet = same 150 x 100 weir; Ø 100 pipe 5.72 L/s > weir
     return rows
 
-def labels(s, items, xt, ytop, ybot, w=52, h=2.0):
-    """items = [(point, text)]: leaders to a text column at xt, spread evenly from ytop to ybot in the order of the points (top first)."""
-    items = sorted(items, key=lambda it: -it[0][1])
+def labels(s, items, xt, ytop, ybot, w=52, h=2.0, order='y'):
+    """items = [(point, text)]: leaders to a text column at xt, spread evenly from ytop to ybot in the order of the points (top first;
+    order='x': rightmost point first, for points above the column)."""
+    items = sorted(items, key=(lambda it: -it[0][0]) if order == 'x' else (lambda it: -it[0][1]))
     lines = [s.wrap(t, w, h) for _, t in items]; need = [len(l) * 4.8 for l in lines]
     gap = max(1.6, ((ytop - ybot) - sum(need)) / max(len(items) - 1, 1)); y = ytop
     for (p, _), ls, nd in zip(items, lines, need):
@@ -1219,6 +1435,14 @@ def d4_trap(s, P):
     rc(xg - 0.035, top2 + 0.03, xg + 0.035, top2 + 0.07, 'MED'); s.line(T(xg, top2 + 0.07), T(xg, zH), 'MED')
     s.circle(T(xg - 0.035, top2 + 0.015), 0.006 * k, 'THIN')
     s.pline([T(xg - 0.06, zH - 0.01), T(xg - 0.01, zH - 0.01), T(xg + 0.01, zH + 0.01), T(xg + 0.06, zH + 0.01)], 'THIN')
+    # R15-A1: S2 depression in front of D02 (S_calc s2.depressions): dashed profile in front of the cut, falls to the slot drain
+    dep_ = next((d_ for d_ in S2.get('depressions', []) if d_.get('door') == 'D02'), {})
+    dz_ = dep_.get('top', zt); dx_ = dep_.get('x', [-2.72, xg]); dy_ = dep_.get('y', [111.00, 112.50]); dsx_ = (dep_.get('slot') or sl)[0][0]
+    xr_ = dx_[0] - dep_.get('ramp', 0.40)
+    s.pline([T(max(xr_, xL), dep_.get('edge', top2)), T(dx_[0], dz_), T(dsx_ - sw / 2, dz_ - 0.004)], 'HIDDEN'); s.pline([T(dsx_ + sw / 2, dz_ - 0.004), T(xg - 0.05, dz_)], 'HIDDEN')
+    for a_, b_ in (((xg - 0.07, dz_ + 0.035), (dsx_ + sw / 2 + 0.03, dz_ + 0.035)), ((dx_[0] + 0.04, dz_ + 0.035), (dsx_ - sw / 2 - 0.03, dz_ + 0.035))):   # fall arrows to the slot
+        p_, q_ = T(*a_), T(*b_); s.line(p_, q_, 'THIN'); sg_ = 1 if q_[0] > p_[0] else -1
+        s.fill([q_, (q_[0] - sg_ * 1.6, q_[1] + 0.6), (q_[0] - sg_ * 1.6, q_[1] - 0.6)], 0.0)
     # dimensions
     s.dim(T(xi0, zt), T(xi1, zt), 3.5, value=bi, txt=f"{bi:.2f}", chain='d4_in')
     s.dim(T(xo1, so2 - 0.12), T(gf, so2 - 0.12), -3.0, value=round(gf - xo1, 3), txt=f"{gf - xo1:.3f}", chain='d4_gb1')
@@ -1231,9 +1455,9 @@ def d4_trap(s, P):
           (T(xi0 + 0.085, io + 2 * r_ + 0.05), f"flap valve Ø {nom} บนข้อต่อสวมถอดได้ + ห่วงดึงสแตนเลส เอื้อมจากปากบ่อ {reach:.2f} ม."),
           (T(xL + 0.06, io + r_), f"ท่อออก PVC Ø {nom} ท้อง {lv(io)} → {str(D2.get('into', 'DP')).split(' (')[0]}"),
           (T(bx[0] + 0.12, zb), f"sump ก้นบ่อ {lv(zb)} ต่ำกว่าท่อออก {(io - zb) * 1000:.0f}"),
-          (T(xL + 0.06, (so2 + zt) / 2), f"ทางเดิน S2 {t2 * 1000:.0f} หลัง {lv(top2)} / หน้า D01 D02 {lv(zt)} ธรณี {(top2 - zt) * 1000:.0f} ลบมุม 1:2 ท้อง {lv(so2)} {S2.get('rebar', 'DB10@0.20').split(' ')[0]}"),
+          (T(dx_[0] + 0.05, dz_ + 0.004), f"S2 หลัง {lv(top2)} / หน้า D02 ยุบ {lv(dz_)} (เส้นประ) x {dx_[0]:.2f}..{dx_[1]:.2f} y {dy_[0]:.2f}-{dy_[1]:.2f} ลาดลง slot ขอบลาด {lv(dep_.get('edge', top2))} ใน {dep_.get('ramp', 0.40):.2f} (S-103) / D01: A-702 D9"),
           (T(xg, top2 + 0.05), f"G1 8 มม. subsill ขอบตั้ง 30 + weep @ 600 / FFL {lv(ffl)}")]
-    labels_l(s, it, 200.0, 153.5, 86.0, w=65, lh=2.2)
+    labels_l(s, it, 200.0, 153.5, 86.0, w=67, lh=2.2)
     s.view_title(198, 80, 'D4 ธรณี G1 / บ่อดัก D02', f"1:20 ตัด y {bx[1]:.2f} มองทิศเหนือ", num='D4')
 
 def a601(P):
@@ -1470,8 +1694,9 @@ def a602(P):
             ['เสา', 'SHS75x75x2.3 สูงสุด 4.3 ม. ฐาน PL12 175x175', 'RIB_P 0.717'], ['ผิว', 'ยิปซัมทนชื้น 12 มม. บนโครงคร่าว ทาสี (C4)', '-'],
             ['ปลายนอกอาคาร', 'ไฟเบอร์ซีเมนต์บอร์ด ยื่น 1.65 ม. (y 66.10) / 1.85 ม. (y 119.10)', '-'], ['ดวงโคม', 'ดาวน์ไลท์ DLX ใต้ริบบิ้น (E-201)', '-']]
     s.table(222, 176, [('ส่วน', 22, 'l'), ('ข้อกำหนด', 68, 'l'), ('UR', 22, 'c')], rows2, h=2.0, wrap=True)
-    notes(s, 222, 112, ['หมายเหตุ', '1. ระดับคานริบบิ้นไล่ +3.31 ถึง +4.11 ตามโมเดล ดูตารางระดับด้านบน', '2. ช่วงที่ริบบิ้นตัดแนวกระจก G1 หัวกระจกอยู่ใต้ท้องริบบิ้น 20 มม. กรอบบนอลูมิเนียมลาดตามท้องริบบิ้น ซีลกันน้ำ (แก้จากดีไซน์ F7 ดู G-002 ข้อ 4)',
-                         '3. เหนือหัวกระจกถึงฝ้าชายคา +4.20 ปิดด้วยแผ่นอลูมิเนียมคอมโพสิต WL5 (ช่วงคอร์ต y 90.40-95.60 ไม่มีฝ้า C3: WL5 ถึง +4.20 แล้วต่อผนัง WC ถึงใต้หลังคา ดู C1) / หัวกระจก G1 ระหว่างแถวในตารางไล่ระดับเส้นตรงตามท้องริบบิ้น (เช่น y 80.00 = +3.52 ใน A-301) ตารางนี้เป็นค่าควบคุมเดียวสำหรับ A-301 A-302 A-701 A-702 / ประตู D01 (y 94.60) หัว +3.60 = หัวกระจกช่วงนั้น / ' + (lambda h_, a_: f"D02 หัววงกบ {lv(h_)} = ต่ำสุดในแถว D02 (= E-401)" + ('' if a_ is None or abs(a_ - h_) < 0.005 else f" [ตารางนี้ {lv(a_)} ตรวจสอบ]"))(*d02_head(P)), '4. มิติเป็นเมตร ระดับอ้างอิงถนน ±0.00'], w=112)
+    notes(s, 222, 126, ['หมายเหตุ', '1. ระดับคานริบบิ้นไล่ +3.31 ถึง +4.11 ตามโมเดล ดูตารางระดับด้านบน', '2. ช่วงที่ริบบิ้นตัดแนวกระจก G1 หัวกระจกอยู่ใต้ท้องริบบิ้น 20 มม. กรอบบนอลูมิเนียมลาดตามท้องริบบิ้น ซีลกันน้ำ (แก้จากดีไซน์ F7 ดู G-002 ข้อ 4)',
+                         '3. เหนือหัวกระจกถึงฝ้าชายคา +4.20 ปิดด้วยแผ่นอลูมิเนียมคอมโพสิต WL5 (ช่วงคอร์ต y 90.40-95.60 ไม่มีฝ้า C3: WL5 ถึง +4.20 แล้วต่อผนัง WC ถึงใต้หลังคา ดู C1) / หัวกระจก G1 ระหว่างแถวในตารางไล่ระดับเส้นตรงตามท้องริบบิ้น (เช่น y 80.00 = +3.52 ใน A-301) ตารางนี้เป็นค่าควบคุมเดียวสำหรับ A-301 A-302 A-701 A-702 / ประตู D01 (y 94.60) หัว +3.60 = หัวกระจกช่วงนั้น / ' + (lambda h_, a_: f"D02 หัววงกบ {lv(h_)} = ต่ำสุดในแถว D02 (= E-401)" + ('' if a_ is None or abs(a_ - h_) < 0.005 else f" [ตารางนี้ {lv(a_)} ตรวจสอบ]"))(*d02_head(P)), '4. มิติเป็นเมตร ระดับอ้างอิงถนน ±0.00',
+                         (lambda d_: f"5. ทางเดิน S2 หน้า D02 ยุบ {lv(d_.get('top', 0.98))} x {d_.get('x', [-2.72, -1.97])[0]:.2f}..{d_.get('x', [-2.72, -1.97])[1]:.2f} y {d_.get('y', [111.0, 112.5])[0]:.2f}-{d_.get('y', [111.0, 112.5])[1]:.2f} ลาดจากแนวกระจกลง slot drain x {(d_.get('slot') or [[-2.43]])[0][0]:.2f} ขอบลาดขึ้น {lv(d_.get('edge', 1.0))} ใน {d_.get('ramp', 0.40):.2f} ม. (A-601 D4)")(next((d_ for d_ in P['S'].get('s2', {}).get('depressions', []) if d_.get('door') == 'D02'), {}))], w=112)
     s.ref('E-201'); s.ref('S-301'); s.ref('A-601'); s.ref('A-701')
     court_section(s, P); wc_details(s, P)
     return s
@@ -1560,6 +1785,19 @@ def wc_details(s, P, y=93.0):
     s.view_title(298, 16, 'S1 ธรณีผนัง WC', '1:10', num='S1')
 
 # ------------------------------------------------------------------ schedules
+def n2_d0x(P):
+    """R15-A1/A2: A-701 note 2 door thresholds: D02 = S2 depression (S_calc s2.depressions), D01 = court S3 glass strip (S_calc court_slab.levels)."""
+    dep = next((d_ for d_ in P['S'].get('s2', {}).get('depressions', []) if d_.get('door') == 'D02'), {}); LV = P['S'].get('court_slab', {}).get('levels', {})
+    sw = P['SN']['storm']['front'].get('d02', {}).get('slot_w', 0.15); ch = LV.get('channel', {}); dx = dep.get('x', [-2.72, -1.97]); dy = dep.get('y', [111.0, 112.5]); gx = LV.get('glass_strip_x', [-2.275, -1.97])
+    t = (f"/ หน้า D02: S2 ยุบ {lv(dep.get('top', 0.98))} y {dy[0]:.2f}-{dy[1]:.2f} ลาดลง slot x {(dep.get('slot') or [[-2.43]])[0][0]:.2f} กว้าง {sw * 1000:.0f} (A-601 D4)"
+         f" / หน้า D01: S3 {lv(LV.get('glass_strip', 0.98))} = ธรณี {lv(LV.get('d01_sill', 0.98))} ลาดลงราง x {ch.get('x', -2.35):.2f} (A-702 D9)")
+    return t
+
+def g1_spec(P, spec):
+    """R15-A4: G1 glass height is not one value: head per the A-602 table (under the ribbon soffit) -> pane height min-max, measured on site."""
+    ffl = P['levels']['ffl']['z']; hs = [r['head'] - ffl for r in glass_heads(P)]
+    return re.sub(r'สูง\s*[\d.]+\s*ม\.', f"สูงตามตาราง A-602 ({min(hs):.2f}-{max(hs):.2f} ม.) วัดในสนามก่อนสั่งกระจก", spec)
+
 def a701(P):
     s = Sheet('A-701', 'ตารางประตู หน้าต่าง และกระจก', 'A', '-')
     DT = P['door_types']
@@ -1581,10 +1819,13 @@ def a701(P):
            '8. W2 หัวผนังไม่ชนโครงสร้าง (R02 หัว +3.70 ฝ้า C2 +3.60 / R13 +3.60): รางบน C75 + คาน C100x50x20x2.3 วางนอน (W2-HB): W2-01 ยึดใต้ปีกล่าง CM_E (+3.71) L50x50x5 + 2-M12 / '
            f"W2-02 W2-04 ตัวผนังหยุด x {W2E:.2f} พ้นค้ำยันแนว B คานหัวผนังต่อถึง girt +3.70 cleat PL8 + 2-M12 (W2-HE, S-202) / ช่อง x {W2E:.2f}-{W4_BACK:.2f} ถึง girt ปิดแผ่นเหล็ก 0.47 มม. บนเหล็กฉาก L40x40x4 ยึดฝั่งผนังเท่านั้น เว้นรอบค้ำยัน ≥ 25 + ซีลยืดหยุ่น / " 'W2-03 ยึด W1-17 / มุมเสาเคร่าคู่ / ไม่มี kicker หรือเสาสั้น '
            '9. ช่องท่อสายไฟผนังห้องไฟฟ้า R05 อุดวัสดุกันไฟ ≥ 1 ชม. ทั้งสองหน้า / ท่อข้ามหัวผนัง W2-01 W2-02 ไม่เจาะผนัง / F3 F4 ข้ามขอบชั้นลอยกริด 4 ที่ ' + ' / '.join(sorted({f'+{t[2]:.2f}' for t in wall_cross(P, 1, P['gy']['4'], 6.0, P['grid']['envelope']['x1']) if t[0] in ('F3', 'F4') and t[2] > P['levels']['mezz']['z']})) + f" ใต้ท่อสูงจากพื้นชั้นลอย ≥ {P['E']['clash']['head']['mezz']['min']:.2f} ม. (E-301) (A-101 ข้อ 8 / ผนัง B A-201 E2 ข้อ 7)", 122, 2.0, kind='note')
-    yy = s.table(26, 272, [('รหัส', 14, 'c'), ('แบบ', 12, 'c'), ('ชนิด', 44, 'l'), ('กว้าง x สูง (ม.)', 28, 'c'), ('ห้อง / ตำแหน่ง', 46, 'l'), ('บาน', 12, 'c'), ('BOQ', 20, 'c'), ('งบ', 10, 'c')], rows, h=2.0)
+    yy = s.table(26, 281, [('รหัส', 14, 'c'), ('แบบ', 12, 'c'), ('ชนิด', 44, 'l'), ('กว้าง x สูง (ม.)', 28, 'c'), ('ห้อง / ตำแหน่ง', 46, 'l'), ('บาน', 12, 'c'), ('BOQ', 20, 'c'), ('งบ', 10, 'c')], rows, h=2.0)
     s.notes['schedule'] = {'door': [o['tag'] for o in P['openings']], 'glazing': [g['tag'] for g in P['glazing']]}
     DM = P['E'].get('d02_mount', {}); h02, _ = d02_head(P); o02 = next((o for o in P['openings'] if o['tag'] == 'D02'), {})   # R14-A1: D02 frame head + frame spec (E_calc)
     d02s = f" / D02 หัววงกบ {lv(h02)} (A-602) " + DM.get('frame_req', 'วงกบ ≥ 2 มม. เสริมรับ FE/EM/EX + ร้อย EMT ในวงกบ') + ' (E-401)'
+    RT_ = DM.get('route', {}); RT_ = RT_ if isinstance(RT_, dict) else {}; FH_ = RT_.get('frame_hollow', {})   # R15-A9: frame hollow for the ½" EMT + feed route (E_calc d02_mount, E-402 B)
+    hol_ = FH_.get('min_clear_mm', DM.get('frame_hollow', 25))
+    d02s += f" / โพรงใน{FH_.get('members', 'หัววงกบ + วงกบตั้งด้านเหนือ')} ≥ {hol_:.0f} x {hol_:.0f} มม. + knockout บุชชิ่ง / แนวสายป้อน EM/EX ผิวในริบบิ้น ห้ามยึดกระจก G1" + (f" ({RT_['L']:.1f} ม.)" if 'L' in RT_ else '') + ' ดู E-402 รูป B'
     yy = s.table(26, yy - 3.5, [('แบบ', 14, 'c'), ('รายละเอียด (แบบประตูตามคอลัมน์ "แบบ" ในตารางบน)', 172, 'l')], [[k, v['spec'] + (d02s if k == o02.get('type') else '')] for k, v in DT.items()], h=2.0, wrap=True)
     rows = [[g['tag'], g['desc'], f"{g['area']:.1f}", g['boq'], g['owner']] for g in P['glazing']]
     yy = s.table(26, yy - 3.5, [('รหัส', 14, 'c'), ('รายการกระจก', 134, 'l'), ('ตร.ม.', 16, 'c'), ('BOQ', 14, 'c'), ('งบ', 10, 'c')], rows, h=2.0, wrap=True)
@@ -1597,9 +1838,9 @@ def a701(P):
     wc_row = ['WC', f"ผนังปิดคอร์ตด้านใน ผิวแผ่นด้านคอร์ต x {W['x']:.2f} (ค่าวางผังเดียว) y {W['y0']:.2f}-{W['y1']:.2f} ({W['y1'] - W['y0']:.2f} ม. หยุดที่ผิวเสา SHS125 y {W['y1']:.2f}): COLORBOND 0.47 มม. + PU 25 มม. บน girt คอร์ต CY_G C150 +4.30 / +5.80 / +7.30 (ศก. x {W['gx']:.2f})",
               f"+{W['z0']:.2f} (หัวริบบิ้น / WL5) ถึง +{W['z1']:.2f} ใต้แผ่นหลังคา", 'หัว: ยึด girt หัว +7.30 แผ่นปิดใต้รางขอบคอร์ต + drip (A-602 H1) / ธรณี: แผ่นปิดทับหัว WL5 ลาดออก (A-602 S1)']
     yy = s.table(26, yy - 6.5, [('ชนิด', 12, 'c'), ('ส่วนประกอบ', 98, 'l'), ('ความสูง', 34, 'l'), ('รายละเอียดหัวผนัง', 42, 'l')],
-                 [[k, f"{v['name']}: {v['spec']}", WH.get(k, ('-', '-'))[0], WH.get(k, ('-', '-'))[1]] for k, v in WT.items()] + [wc_row], h=2.0, wrap=True)
+                 [[k, f"{v['name']}: {g1_spec(P, v['spec']) if k == 'G1' else v['spec']}", WH.get(k, ('-', '-'))[0], WH.get(k, ('-', '-'))[1]] for k, v in WT.items()] + [wc_row], h=2.0, wrap=True)
     s.para(26, yy - 3.5, 'หมายเหตุ: 1. ประตูทางออก D01 D02 เปิดออกตามทางหนีไฟ ติดป้ายทางออก (E-401) ประตูคู่บานไม่เท่า บานหลักช่องโล่งสุทธิ ≥ 0.90 ม. (บาน 0.95 + 0.55) ไม่มีเสากลาง บานรองล็อก flush bolt บน-ล่าง '
-           '2. ธรณีกระจก G1 / WG2 ใช้ subsill ขอบตั้ง 30 มม. + weep @ 600 / หน้าประตู D01 D02 ทางเดินลด +0.98 / D01 รางตะแกรงในคอร์ต (A-601 D8) / D02 slot drain กว้าง ' + f"{P['SN']['storm']['front'].get('d02', {}).get('slot_w', 0.15) * 1000:.0f}" + ' มม. (A-601 D4) '
+           '2. ธรณีกระจก G1 / WG2 ใช้ subsill ขอบตั้ง 30 มม. + weep @ 600 ' + n2_d0x(P) + ' '
            '3. ห้องน้ำผู้พิการ R07: ระบบขอความช่วยเหลือ EC ปุ่ม 0.45 / สายดึง 0.10 / ปุ่มยกเลิก 0.90 ม. จากพื้น (A-401 / E-301) '
            '4. ป้ายผู้พิการ 3 ป้าย: D05 D01 เชิงทางลาด RP1 '
            '5. ประตูส้วม HPL 0.60 ม. (BOQ 13.08-13.09) / กระจกเทมเปอร์ทุกบาน + แถบสติกเกอร์ระดับสายตา', 190, 2.0, kind='note')
@@ -1615,7 +1856,7 @@ def court_details(s, P, ytop):
     pad = [f for f in proj.footings(P) if f.get('base') == LT['pad']][0]; pc = pad['cap']
     clr = P['SN']['storm']['front']['gb_clash']; urT = max(c_[1] for c_ in TB['checks'])
     # ---- D9 plan 1:50 (paper u = y, v = -x as A-101)
-    Y0, Y1, X0, X1 = 89.90, 94.45, -1.75, -5.05
+    LV9 = CSL.get('levels', {}); Y0, Y1, X0, X1 = 89.90, max(94.45, P['site']['court']['box'][3] + 0.15), -1.75, -5.05   # R15-A2: plan to the court north edge (D01 sill)
     oy = ytop - (X0 - X1) * 20 - 2; ox = 32
     V = View(s, ox, oy, 50, w0=(Y0, -X0)); s.clip_view(V, (X0, X1), (Y0, Y1))
     def box(x0, y0, x1, y1, lay):
@@ -1634,8 +1875,14 @@ def court_details(s, P, ytop):
     V.line((pc_[0] - 0.025, CC['face']), (CC['dp'][0] - 0.025, CC['dp'][1] - 0.07), 'MED'); V.line((pc_[0] + 0.025, CC['face']), (CC['dp'][0] + 0.025, CC['dp'][1] - 0.07), 'MED')
     V.circle(tuple(CC['dp']), 0.075, 'THIN')
     cx = CH['route'][0][0]
-    for d_ in (CH['w_out'] / 2, -CH['w_out'] / 2): V.line((cx + d_, CH['route'][-1][1]), (cx + d_, Y1), 'MED')
-    for d_ in (CH['w'] / 2, -CH['w'] / 2): V.line((cx + d_, CH['route'][-1][1]), (cx + d_, Y1), 'XTHIN')
+    chy = (min(p_[1] for p_ in CH['route']), max(p_[1] for p_ in CH['route']))
+    for d_ in (CH['w_out'] / 2, -CH['w_out'] / 2): V.pline([(cx + d_, chy[0]), (cx + d_, chy[1])], 'MED')
+    V.line((cx - CH['w_out'] / 2, chy[1]), (cx + CH['w_out'] / 2, chy[1]), 'MED')
+    for d_ in (CH['w'] / 2, -CH['w'] / 2): V.line((cx + d_, chy[0]), (cx + d_, chy[1]), 'XTHIN')
+    cb_ = P['site']['court']['box']; V.line((cb_[0], cb_[3]), (xg, cb_[3]), 'MED')                    # court north edge y 95.60 (S3 / S2 construction joint)
+    gsx = LV9.get('glass_strip_x', [-2.275, xg]); gsy = LV9.get('glass_strip_y', [chy[0], chy[1]])
+    V.pline([(gsx[0], gsy[0]), (gsx[0], gsy[1])], 'XTHIN')                                         # glass strip +0.98 edge (falls to the channel)
+    d01_ = LV9.get('d01_y', [93.85, 95.35]); V.line((xg, d01_[0]), (xg, d01_[1]), 'THICK')            # D01 opening (sill)
     V.circle(tuple(tc), r, 'MED'); V.circle(tuple(tc), RG.get('D_in', 2 * (r - kb)) / 2, 'THIN'); V.circle(tuple(tc), 0.30, 'THIN')
     V.circle(tuple(CS['dp']), 0.055, 'MED'); V.pline([tuple(p) for p in DB['route']], 'HIDDEN')
     V.pline([tuple(p) for p in LT['route']], 'HIDDEN'); V.pline([tuple(p) for p in SD['route']], 'HIDDEN')
@@ -1650,25 +1897,32 @@ def court_details(s, P, ytop):
         s.text(q[0] + (1.2 if ha == 'l' else -1.2), q[1] + 0.3, lv(z_), 2.0, ha=ha, va='b', kind='level', mask=True)
     fall((-3.30, 90.62), (-2.84, 91.12)); spot((-3.36, 90.55), max(ct9), 'r'); spot((-2.84, 90.98), min(ct9), 'r')
     fall((-4.75, 90.70), (-4.33, 92.18)); spot((-4.80, 90.55), max(ct9), 'r'); spot((-4.25, 92.30), min(ct9))
+    yn_ = P['site']['court']['box'][3]; fall((-4.60, yn_ - 0.08), (-4.15, 94.05)); spot((-4.65, yn_ - 0.06), LV9.get('edge', max(ct9)), 'r')   # R15-A2: north edge +1.00 -> ring
+    for yf_ in (d01_[0] + 0.35, d01_[1] - 0.35): fall((xg - 0.02, yf_), (gsx[0] - 0.04, yf_))         # glass strip: sill line -> channel
+    q_ = V.P((xg, (d01_[0] + d01_[1]) / 2)); s.text(q_[0] + 1.0, q_[1] - 3.2, 'D01', 2.0, ha='c', va='t', bold=True, kind='tag', mask=True)
+    spot((xg - 0.08, (d01_[0] + d01_[1]) / 2), LV9.get('d01_sill', min(ct9)))
     q9 = V.P((cp[0], cp[1])); s.text(q9[0], q9[1], lv(CSL.get('z_cp', CS['rim'])), 2.0, ha='c', va='m', kind='level', mask=True)   # CP-C grate level
     a_ = V.P((CC['dp'][0], CC['face'])); b_ = V.P(tuple(CC['dp'])); s.dim(a_, b_, 5.0, value=CC['arm'], txt=f"{CC['arm']:.2f}", chain='dpc_arm')
     xt = ox + (Y1 - Y0) * 20 + 6
-    labels(s, [(V.P((cp[0] - hi, cp[1] + hi * 0.5)), cpc_text(P)),
+    labels(s, [(V.P((cp[0] - hi, cp[1] + hi * 0.5)), cpc_text(P, short=True).replace(' (A-702 D9)', '')),
                (V.P((cx, 93.9)), f"รางตะแกรง {CH['w'] * 1000:.0f} (นอก {CH['w_out'] * 1000:.0f}) x {cx:.2f} ยาว {CH['L']:.2f} ท้อง {lv(CH['inv_top'])} → {lv(CH['inv_cp'])} ห่างหลุม {CH['tp_clr']:.3f}"),
                (V.P((xg, 94.2)), f"GB1 x {xg:.2f} ห่าง CP-C {clr['CP-C']:.2f} / ราง {clr['D01 channel']:.2f}"),
+               (V.P((xg - 0.15, d01_[1] - 0.10)), f"ธรณี D01 {lv(LV9.get('d01_sill', 0.98))} y {d01_[0]:.2f}-{d01_[1]:.2f} = แถบหน้ากระจก x {gsx[0]:.3f}..{gsx[1]:.2f} {lv(LV9.get('glass_strip', 0.98))} ไม่มีขั้น ลาดลงราง x {cx:.2f} / ขอบคอร์ต {lv(LV9.get('edge', 1.0))} (S-103)"),
                (V.P((pad['x'] + pc[0] / 2 - 0.04, pad['y'] - pc[1] / 2 + 0.04)), f"ฐาน {LT['pad']} ห่าง CP-C {LT['pad_clr']:.3f}"),
-               (V.P(tuple(CS['dp'])), f"DP-C Ø {CS['dp_nom']} เข้าผนังใต้ CP-C ท้อง {DB['inv_j']:+.2f} / แคลมป์สเตนเลส @ ≤ {CC['max']:.2f} ม. ที่ " + ' / '.join(lv(z) for z in CC['z']) + f" (ใต้ WC {lv(CC['wall'])}) บนแขนยื่นเหล็กฉาก {CC['arm_sec']} ยาว {CC['arm_L']:.2f} จากเสา {CC['post']} ({CC['sec']}) รัดด้วย {CC['fix']} (ไม่เจาะ / ไม่เชื่อมเสา) เหนือ {lv(CC['wall'])} ยึดผนัง WC"),
+               (V.P(tuple(CS['dp'])), f"DP-C Ø {CS['dp_nom']} เข้าผนังใต้ CP-C ท้อง {DB['inv_j']:+.2f} / แคลมป์ @ ≤ {CC['max']:.2f} ม. บนแขนยื่น {CC['arm_sec']} จากเสา {CC['post']} (A-601 D8)"),
                (V.P((-3.40, LT['y'])), f"ท่อแยก Ø {LT['nom']} {LT['slope']} ลอด GB2 x {xw:.2f} / แนว A หลังท่อ {LT['cross'][0]['crown']:+.3f} < ท้องคาน {LT['cross'][0]['bottom']:+.2f}"),
                (V.P((tc[0] + 0.3, tc[1] + 0.75)), f"หลุมต้นไม้ Ø {TR['d']:.2f} ศก. ({tc[0]:.2f}, {tc[1]:.2f}) ห่าง CP-C {LT['pit_clr']:.2f} GB2 {TR['tb']['clr_A']:.3f} TB-C {TR['tb']['clr'][0]:.3f} (D10)"),
                (V.P((SD['route'][0][0] * 0.5 + SD['route'][1][0] * 0.5, SD['route'][0][1] * 0.5 + SD['route'][1][1] * 0.5)), f"ท่อซับน้ำ Ø {SD['nom']} {SD['slope']} ยาว {SD['L']:.2f} ท้อง {SD['inv_pit']:+.2f} → {SD['inv_cp']:+.3f}"),
                (V.P((xw - bw / 2, ty[1] + 0.1)), f"GB2 x {xw:.2f} หยุด y {ty[0]:.2f} / {ty[1]:.2f} + TB-C ยื่น {TB['Lc']:.2f} UR {urT:.2f} (S-101)")],
-           xt, ytop, oy - 2.0, w=66)
+           xt, ytop, oy - 2.0, w=54)
     s.view_title(ox - 6, oy - 29.0, 'D9 ผังบ่อพัก CP-C และหลุมต้นไม้คอร์ต', '1:50', num='D9')
     # ---- D10 section through the tree pit at y = tree centre, looking north (paper u = x, v = z) 1:40
     k = 20.0; xs0, xs1, z0, z1 = -5.05, -1.75, -0.25, 1.30
-    ox2 = 212.0; oy2 = ytop - (z1 - z0) * k - 2
+    ox2 = 219.0; oy2 = ytop - (z1 - z0) * k - 2
     def T(x, z): return (ox2 + (x - xs0) * k, oy2 + (z - z0) * k)
+    UR_ = RG.get('under_ring', {}); pitD = RG.get('pit_D', RG.get('D_in', 1.70))
     zg = RG.get('top', TR['z_grate']); zs = TR['soil_b']; zb = TR['gravel_b']; kd = RG.get('h', TR['kerb'][1]); xe, xw_ = tc[0] + r, tc[0] - r
+    zur = UR_.get('base', zg - RG.get('h', TR['kerb'][1]) - UR_.get('lean', 0.05))
     ZSB = CSL.get('soffit', 0.85); CSB = 0.05; CJ = 0.012          # slab soffit = GB top (S_calc S3), sand bed 50, isolation joint 12
     ct = CSL.get('top', [0.98, 1.00]); ct = ct if isinstance(ct, list) else [ct, ct]; zcp = CSL.get('z_cp', 0.96); cv = RG.get('cover', 0.04)
     GBs = {g['id']: g for g in P['S'].get('fdn', {}).get('grade_beams', [])}; g1, g2 = GBs.get('GB1', {}), GBs.get('GB2', {})
@@ -1686,7 +1940,9 @@ def court_details(s, P, ytop):
         xc_ = xk + kb / 2; lc = cv + 0.003                                                        # closed link RB6 at the cover, 1 DB12 top + 1 bottom
         s.pline([T(xk + lc, zg - kd + lc), T(xk + kb - lc, zg - kd + lc), T(xk + kb - lc, zg - lc), T(xk + lc, zg - lc)], 'XTHIN', True)
         for zb_ in (zg - cv - 0.012, zg - kd + cv + 0.012): s.circle(T(xc_, zb_), 0.006 * k, 'THIN', fillc='#000')
-        s.line(T(xk - 0.03, zg - kd - CSB), T(xk + kb + 0.03, zg - kd - CSB), 'XTHIN')                 # lean concrete under the ring
+        s.fill([T(xk, zur), T(xk + kb, zur), T(xk + kb, zg - kd), T(xk, zg - kd)], 0.55); s.pline([T(xk, zur), T(xk + kb, zur), T(xk + kb, zg - kd), T(xk, zg - kd)], 'THIN', True)   # R15-A3 lean 50 under the ring
+        for i_ in range(int((zur - zb) / 0.06)):                                                   # compacted fill under the ring footprint (not excavated)
+            z_a = zb + i_ * 0.06; s.line(T(xk, z_a), T(xk + kb, min(z_a + kb, zur)), 'XTHIN')
     # R14-A6: level marks on separate extension lines (no stacking): slab soffit + gravel at the left edge, ring top on the grate, ring bottom inside the pit
     D.level_mark(s, T(xs0 - 0.02, ZSB), lv(ZSB), left=True); D.level_mark(s, T(xs0 - 0.02, zb), lv(zb), left=True)
     q_ = T(tc[0] - 0.70, zg); s.line(T(xw_ + kb, zg), q_, 'XTHIN'); D.level_mark(s, q_, lv(zg))
@@ -1694,21 +1950,24 @@ def court_details(s, P, ytop):
     rc(cx - CH['w_out'] / 2, zg - 0.20, cx + CH['w_out'] / 2, zg, 'MED')
     for xk in (xw_, xe - kb): rc(xk, zg - kd, xk + kb, zg, 'MED', 0.85)                                  # kerb ring + grate seat
     s.line(T(xw_ + kb, zg - 0.02), T(tc[0] - 0.30, zg - 0.02), 'MED'); s.line(T(tc[0] + 0.30, zg - 0.02), T(xe - kb, zg - 0.02), 'MED')   # grate
-    for xb in (xw_ - 0.02, xe + 0.02): s.line(T(xb, zg - 0.05), T(xb, zb), 'HIDDEN')                    # root barrier
+    for xb in (xw_ + kb + 0.004, xe - kb - 0.004): s.line(T(xb, zg - kd), T(xb, zb), 'THICK')            # R15-A3: pit wall Ø D_in + HDPE root barrier at the inner face
+    s.dim(T(xw_ + kb, zb), T(xe - kb, zb), -4.0, value=pitD, txt=f"Ø {pitD:.2f}")
+    q_ = T(xw_ - 0.10, zur); s.line(T(xw_, zur), q_, 'XTHIN'); D.level_mark(s, q_, lv(zur), left=True)
     s.line(T(xw_, zs), T(xe, zs), 'XTHIN'); s.line(T(xw_, zb), T(xe, zb), 'THIN')                        # geotextile / gravel base
     for xp in (xw_ + 0.15, xe - 0.15): s.circle(T(xp, SD['inv_pit'] + 0.025), 0.025 * k, 'THIN')       # perforated ring
     for xt_ in (tc[0] - 0.12, tc[0] + 0.12): s.line(T(xt_, zg - 0.30), T(xt_, 1.20), 'THIN')             # trunk
     s.dim(T(xw_, zg), T(xe, zg), 8.5, value=TR['d'], txt=f"Ø {TR['d']:.2f}")
     labels(s, [(T(tc[0] + 0.55, zg - 0.02), f"ตะแกรงเหล็กหล่อ 2 ซีก เสมอผิว {lv(zg)} ช่องลำต้น Ø 0.60 บนเหล็กฉาก L50x50x5 ฝังขอบ"),
-               (T(xe - kb / 2, 0.75), f"วงแหวน {RG.get('mark', 'TR-C')} ค.ส.ล. {kb * 1000:.0f} x {kd * 1000:.0f} ผิวนอก Ø {2 * r:.2f} ใน Ø {RG.get('D_in', 2 * (r - kb)):.2f} หลัง {lv(zg)} ท้อง {lv(zg - kd)}: {RG.get('rebar', '2-DB12')} + {RG.get('links', 'ปลอกปิด RB6@0.20')} หุ้ม {cv * 1000:.0f} มม. บน{RG.get('base', 'คอนกรีตหยาบ 50')} (S-103)"),
-               (T(xe + CJ / 2, 0.90), f"รอยต่อแยก (isolation joint) {CJ * 1000:.0f} มม. เต็มความหนาพื้น: โฟมอัด / bitumen board + ซีล PU ที่ผิว (พื้นไม่ยึดวงแหวน)"),
-               (T(-2.0, 0.93), f"พื้นคอร์ต {CSL.get('mark', 'S3')} ค.ส.ล. ผิวทรายล้าง หนา {round((min(ct) - ZSB) * 1000):.0f} ที่ขอบหลุม {lv(min(ct))} ถึง {round((max(ct) - ZSB) * 1000):.0f} ที่ขอบคอร์ต {lv(max(ct))} / ฝา CP-C {lv(zcp)} (ต่ำกว่าพื้นข้างเคียง {(min(ct) - zcp) * 1000:.0f} มม.) ท้อง {lv(ZSB)} เสมอหลังคาน GB / {CSL.get('rebar', 'DB10@0.25')} / รอยต่อตัด + รอยต่อแยกตาม S-103 / ทรายบดอัด {CSB * 1000:.0f} / ดินถมบดอัด 95%"),
+               (T(xe - kb / 2, 0.75), f"วงแหวน {RG.get('mark', 'TR-C')} ค.ส.ล. {kb * 1000:.0f} x {kd * 1000:.0f} Ø {2 * r:.2f} / {RG.get('D_in', 2 * (r - kb)):.2f} หลัง {lv(zg)} ท้อง {lv(zg - kd)}: {RG.get('rebar', '2-DB12').split(' (')[0]} + {RG.get('links', 'ปลอกปิด RB6@0.20')} หุ้ม {cv * 1000:.0f} (S-103)"),
+               (T(xe + CJ / 2, 0.90), f"รอยต่อแยก {CJ * 1000:.0f} มม. เต็มความหนา โฟมอัด + ซีล PU (พื้นไม่ยึดวงแหวน)"),
+               (T(-2.0, 0.93), f"พื้นคอร์ต {CSL.get('mark', 'S3')} ผิวทรายล้าง หนา {round((min(ct) - ZSB) * 1000):.0f} ({lv(min(ct))} ขอบหลุม) - {round((max(ct) - ZSB) * 1000):.0f} ({lv(max(ct))} ขอบคอร์ต) ท้อง {lv(ZSB)} {CSL.get('rebar', 'DB10@0.25').split(' ')[0]} / ฝา CP-C {lv(zcp)} / รอยต่อ S-103 / ทราย {CSB * 1000:.0f} บนดินถมบดอัด"),
                (T(xA + bw / 2, 0.83), f"GB2 แนว A ห่าง {TR['tb']['clr_A']:.3f} (คานช่วงบนเสาเข็ม)"),
                (T(cx, 0.80), f"รางตะแกรง x {cx:.2f} ห่างหลุม {CH['tp_clr']:.3f}"),
-               (T(xe + 0.02, 0.35), 'แผ่นกันราก HDPE ≥ 1.0 มม. รอบผนังหลุม ทับต่อ 300'),
-               (T(tc[0] + 0.5, 0.40), f"ดินปลูกลึก {TR['soil']:.2f} จากผิวตะแกรง ถึง {lv(zs)} + ผ้าใยสังเคราะห์"),
-               (T(xe - 0.15, SD['inv_pit'] + 0.025), f"หินกรวด 100 ก้น {lv(zb)} + ท่อพรุน Ø {SD['nom']} → CP-C (D9)")],
-           ox2 + (xs1 - xs0) * k + 5, ytop, 32.0, w=60)
+               (T(xe - kb, 0.35), f"ผนังหลุม Ø {pitD:.2f} = ผิวในวงแหวน: แผ่นกันราก HDPE 1.0 มม. จากใต้วงแหวน {lv(zg - kd)} ถึงก้นหลุม {lv(zb)} ทับต่อ 300"),
+               (T(xe - kb / 2, (zur + zb) / 2), f"ใต้วงแหวน: คอนกรีตหยาบ {UR_.get('lean', 0.05) * 1000:.0f} ({lv(zur)}..{lv(zg - kd)}) บนดินถมบดอัด 95% ชั้นละ 200 / ขุดเฉพาะใน Ø {pitD:.2f} ห้ามขุดใต้วงแหวน"),
+               (T(tc[0] + 0.5, 0.40), f"ดินปลูกลึก {TR['soil']:.2f} ถึง {lv(zs)} + ผ้าใยสังเคราะห์"),
+               (T(xe - 0.15, SD['inv_pit'] + 0.025), f"หินกรวด 100 ก้น {lv(zb)} + ท่อพรุน Ø {SD['nom']} → CP-C")],
+           ox2 + (xs1 - xs0) * k + 4, ytop, 32.0, w=53)
     s.view_title(ox2 - 6, 44.0, f"D10 รูปตัดหลุมต้นไม้ (y {tc[1]:.2f})", '1:50', num='D10')
     s.para(ox2 - 6, 34.0, 'หมายเหตุ D10: ขุดหลุมหลังเทคาน GB2 / TB-C ครบอายุ 7 วัน ใช้แผ่นกันดินชั่วคราวข้างคาน ห้ามขุดใต้ท้องคาน / พันธุ์ไม้รากไม่ชอนไช ตามเจ้าของอาคาร / ระดับ (สามเหลี่ยม) อ้างอิงถนน ±0.00', 70, 2.0, lh=2.4, kind='note')
     s.ref('SN-103'); s.ref('S-101'); s.ref('S-103')
