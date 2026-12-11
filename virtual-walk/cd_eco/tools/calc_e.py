@@ -136,7 +136,15 @@ ROUTE_LUX = dict(avg=10.0, min=1.0, ratio=40.0, step=0.5)    # MR 39 / วสท
 
 RIB_T = dict(beam_h=0.150, beam_b=0.075, skin=0.012, frame=0.025)   # R14: same basis as A-602 (sheets_a.glass_heads / rib_xz)
 GL_FACE = -2.02
-D02_FRAME = 'วงกบ ≥ 2 มม. เสริมรับ FE/EM/EX + ร้อย EMT ในวงกบ'
+D02_FRAME = 'วงกบ ≥ 2 มม. เสริมรับ FE/EM/EX + โพรง ≥ 25 มม. ร้อย EMT ½"'
+
+def D02_ROUTE_DESC(r, em, head):
+    """R15-E3: one-line route text for E-401 / E-402 / A-701 DG2"""
+    q = r['route3']; zr = [p_[2] for p_ in q[2:-1]]
+    return (f"L ถาวร {r['src']['ckt'].split()[0]} จาก EM เสา RIB_P ({em['at'][0]:.2f}, {em['at'][1]:.2f}): {r['conduit']} {r['cable']} ออกข้าง EM ข้าง RIB_X ลอดใต้ท้องริบบิ้นใน +{q[0][2]:.2f} "
+            f"→ ผิวด้านในอาคารของริบบิ้นใน RIB_E +{max(zr):.2f} ลาดลง +{min(zr):.2f} เหนือวงกบตั้งด้านเหนือ D02 y {q[-1][1]:.2f} (ท่อสูงกว่าหัววงกบ {head:+.2f} ≥ {r['z_over_head']:.2f} ม. ภายในแนวกระจก) "
+            f"แคลมป์บนโครงคร่าวผิวริบบิ้น @ ≤ 1.0 ม. ไม่เจาะ/เชื่อม RHS → ลงผิวในวงกบตั้งถึง EM / ป้ายทางออก: ร้อยในโพรงหัววงกบ ≥ {r['frame_hollow']['min_clear_mm']} x {r['frame_hollow']['min_clear_mm']} มม. "
+            f"{r['L_frame']:.2f} ม. / ห้ามยึดบนกระจก G1 / ยาว {r['L']:.1f} ม.")
 
 def frame_head(P, y):
     """R14-A: G1 / door-frame head at y = 3.60 nominal, or 20 mm under the ribbon soffit where the ribbon crosses the glass line (A-602 table basis)."""
@@ -261,6 +269,95 @@ def room_at(P, p, level):
     for r in P['rooms']:
         if r['level'] == level and Polygon(r['poly']).buffer(0.3).contains(Point(*p)): return r
     return None
+
+# R15-E1: board ways = real DIN module widths (1 module = 18 mm) [ASSUMED device convention, E-001 ข้อ 3a / E-101]:
+#   MCB 1P 1 / MCB 3P 3 / RCBO Type A 1P+N 2 (36 mm, common Thai-market width) / Type B 3P+N = RCCB Type B 4P 40 A 30 mA (4) + MCB 3P C (3) = 7
+#   per circuit (an integrated 3P+N Type B RCBO, 4-7 modules by maker, fits the same reserve) / board main switch 4P isolator 4 (main <= 63 A;
+#   above 63 A the main is an MCCB on its own mounting plate, +0.20 m enclosure height, no DIN modules) / control MCB 1P 6 A (coils, time
+#   switches, photocell) 1 / control gear: contactor 25 A AC-1 2 + auto-off-manual selector 1 per CT / PC circuit, time switch 2 per group,
+#   photocell relay 1. Spare >= 25 % of the used modules, counted on the packed rails (a device never spans two rows).
+MOD = dict(mcb1=1, mcb3=3, rcbo_a=2, rcbo_b=7, main_sw=4, ctrl_mcb=1, k=3, ts=2, pcr=1)
+MOD_TXT = 'RCBO-B 3P+N = RCCB Type B 4P 40 A 30 mA + MCB 3P (7 โมดูล) / RCBO-A 1P+N 2 โมดูล / MCB 1P 1 3P 3 / main isolator 4P 4 (≤ 63 A; เกิน 63 A = MCCB บนแผ่นยึดแยก) / MCB ควบคุม 6 A 1 / คอนแทคเตอร์ + สวิตช์เลือก 3 / time switch 2 / photocell 1'
+# DIN wall enclosures (modules, rows, modules per row), surface mounted; outside size W = per x 18 + 120 mm, H = rows x 150 + 150 mm (+200 MCCB plate),
+# D 140 (160 with an MCCB plate) [ASSUMED typical catalogue sizes, confirm with the supplied brand]; top of every board +2.00 above its floor
+ENCL = [(12, 1, 12), (18, 1, 18), (24, 1, 24), (36, 2, 18), (48, 2, 24), (72, 3, 24), (96, 4, 24)]
+BOARD_TOP = 2.00
+WS_DEPTH = 1.00      # clear working space in front of every board (วสท.), no other equipment body inside it; spaces of boards at right angles may share floor
+
+def ckt_mod(c):
+    if c.get('rcd'): return MOD['rcbo_b'] if (c.get('rcd_type') == 'B' or c['poles'] == 3) else MOD['rcbo_a']
+    return MOD['mcb3'] if c['poles'] == 3 else MOD['mcb1']
+
+def pack_rails(devs, rows, per):
+    """devs [(label, width, kind)] -> rows [[(label, width, kind, start)]], packed in order, a device never split over two rows; None if they do not fit"""
+    R = [[] for _ in range(rows)]; used = [0] * rows; r = 0
+    for d in devs:
+        while r < rows and used[r] + d[1] > per: r += 1
+        if r >= rows: return None
+        R[r].append([d[0], d[1], d[2], used[r]]); used[r] += d[1]
+    return R
+
+def choose_encl(devs, plate=False, max_mod=96):
+    used = sum(d[1] for d in devs); need = max(4, math.ceil(used * 0.25))
+    for mod, rows, per in ENCL:
+        if mod > max_mod or mod < used + need: continue
+        R = pack_rails(devs, rows, per)
+        if R is None: continue
+        return dict(modules=mod, rows=rows, per=per, used=used, spare=mod - used, spare_req=need, spare_pct=round(100.0 * (mod - used) / used, 0), rails=R,
+                    W=round(per * 0.018 + 0.12, 3), H=round(rows * 0.15 + 0.15 + (0.20 if plate else 0.0), 2), D=0.16 if plate else 0.14, plate=plate)
+    return None
+
+def board_fit(P, B, others):
+    """R15-E1: wall space check of one board B (encl + mount): body inside its room along the wall, clear of the wall ends / columns / doors / outlets /
+    switches / FE on that wall, standoff in front of wall-plane rod braces, WS_DEPTH clear working space in front (no other body inside it)."""
+    m = B['mount']; e = B['encl']; rm = Polygon(proj.room(P, m['room'])['poly']); ax = m['axis']; nrm = m['n']
+    a0, a1 = m['c'] - e['W'] / 2, m['c'] + e['W'] / 2
+    zb, zt = LEVEL_Z['ffl'] + BOARD_TOP - e['H'], LEVEL_Z['ffl'] + BOARD_TOP
+    back = m['face']
+    for mb in P['layout']['members']:                 # wall-plane rod braces crossing the board zone: stand the board off in front of them
+        if not str(mb.get('grp', '')).startswith('ROD_WALL') or ax != 'y': continue
+        (x0, y0, z0), (x1, y1, z1) = mb['p0'], mb['p1']
+        if abs(x0 - m['face']) > 0.20 or y0 == y1: continue
+        for yy in np.linspace(a0, a1, 12):
+            t = (yy - y0) / (y1 - y0)
+            if 0 <= t <= 1 and zb - 0.05 <= z0 + t * (z1 - z0) <= zt + 0.05:
+                rr = _sec_dims(mb['sec'])[0] / 2 if not mb['sec'].startswith('RB') else float(mb['sec'][2:]) / 2000
+                back = min(back, round(min(x0, x1) - rr - 0.015, 3) if nrm < 0 else back)
+    front = round(back + nrm * e['D'], 3)
+    def bx(u0, u1, v0, v1):                           # u along the wall, v along the normal
+        return sbox(min(v0, v1), min(u0, u1), max(v0, v1), max(u0, u1)) if ax == 'y' else sbox(min(u0, u1), min(v0, v1), max(u0, u1), max(v0, v1))
+    body = bx(a0, a1, back, front); ws = bx(a0, a1, front, front + nrm * WS_DEPTH)
+    assert rm.buffer(0.005).contains(body), (B['id'], 'body outside room', body.bounds)
+    assert rm.buffer(0.005).contains(ws), (B['id'], 'working space outside room', ws.bounds)
+    for o in others:
+        assert not body.intersects(o['body']) or body.intersection(o['body']).area < 1e-6, (B['id'], 'body overlaps', o['id'])
+        assert ws.intersection(o['body']).area < 1e-6, (B['id'], 'working space blocked by', o['id'])
+        assert o['ws'].intersection(body).area < 1e-6, (B['id'], 'body inside working space of', o['id'])
+    # clearances along the wall: room ends on this face, columns, doors in the wall, outlets / switches / FE on the face
+    seg = [p_[1] if ax == 'y' else p_[0] for p_ in rm.exterior.coords if abs((p_[0] if ax == 'y' else p_[1]) - m['face']) < 0.06]
+    obs = [('ปลายผนัง', min(seg), min(seg)), ('ปลายผนัง', max(seg), max(seg))]
+    for mb in P['layout']['members']:
+        (x0, y0, z0), (x1, y1, z1) = mb['p0'], mb['p1']
+        if abs(x0 - x1) < 0.05 and abs(y0 - y1) < 0.05 and min(z0, z1) < zt and max(z0, z1) > zb and str(mb.get('grp', '')).startswith(('MF_', 'WP_')):
+            da, db_ = _sec_dims(mb['sec']); u_, v_ = (y0, x0) if ax == 'y' else (x0, y0)
+            if abs(v_ - m['face']) < da / 2 + 0.25: obs.append((f"เสา {mb.get('id', '')}", u_ - db_ / 2, u_ + db_ / 2))
+    for o in P['openings']:
+        if o.get('wall') == m['wall']: c_ = o['at'][1] if ax == 'y' else o['at'][0]; obs.append((f"ประตู {o['tag']}", c_ - o['w'] / 2, c_ + o['w'] / 2))
+    for nm_, pts_ in (('เต้ารับ', [o_['at'] for o_ in m.get('outlets', [])]), ('สวิตช์', m.get('switches', [])), ('ถังดับเพลิง', m.get('fe', []))):
+        for p_ in pts_:
+            u_, v_ = (p_[1], p_[0]) if ax == 'y' else (p_[0], p_[1])
+            if abs(v_ - m['face']) < 0.30: obs.append((nm_, u_ - 0.10, u_ + 0.10))
+    clr = []
+    for nm_, u0, u1 in obs:
+        d_ = max(u0 - a1, a0 - u1)
+        assert d_ >= 0.05 - 1e-6 or nm_ == 'ปลายผนัง' and d_ >= 0.0, (B['id'], 'no wall space', nm_, round(d_, 3))
+        clr.append((round(d_, 2), nm_))
+    def pt(v_, u_): return (v_, u_) if ax == 'y' else (u_, v_)
+    depth = min(LineString([pt(front + nrm * 0.001, u_), pt(front + nrm * 30, u_)]).intersection(rm.exterior).distance(Point(*pt(front, u_)))
+                for u_ in (a0 + 0.01, m['c'], a1 - 0.01))
+    assert depth >= WS_DEPTH - 1e-6, (B['id'], 'working depth', depth)
+    return dict(span=[round(a0, 3), round(a1, 3)], back=back, front=front, z=[round(zb, 2), round(zt, 2)], standoff=round(abs(m['face'] - back), 3),
+                body=[round(v, 3) for v in body.bounds], ws=[round(v, 3) for v in ws.bounds], ws_depth=round(depth, 2), clr=min(clr), _body=body, _ws=ws)
 
 OD_EMT = {'1/2': 17.9, '3/4': 23.4, '1': 29.5, '1 1/4': 38.4, '1 1/2': 44.2, '2': 55.8, '2 1/2': 73.0, '3': 88.9}
 OD_IMC = {'1/2': 20.7, '3/4': 26.1, '1': 32.8, '1 1/4': 41.6, '1 1/2': 47.8, '2': 60.0, '2 1/2': 72.6, '3': 88.3}
@@ -638,14 +735,20 @@ def run():
             if U.contains(Point(x, y)): worst = max(worst, min(math.hypot(x - f['at'][0], y - f['at'][1]) for f in FE if f['level'] == 'ffl' and f['kind'].startswith('ABC')))
     # outlets (counts from the BOQ)
     oc = E['outlets']; outlets = []
-    DB_AT = [[8.1, 89.6], [12.81, 86.4], [16.71, 109.0], [16.71, 80.0], [16.71, 114.5], [6.6, 89.1]]       # DB / MDB fronts: no outlet within 1.0 m
+    DB_AT = [[8.1, 89.6], [12.81, 86.4], [16.71, 109.0], [16.71, 80.0], [16.71, 114.5], [6.6, 89.1]]       # DB / MDB fronts: no outlet within 1.0 m (CP-L: in R05, fixed outlet)
     AV_DB = [[d[0] - 1.0, d[1] - 1.0, d[0] + 1.0, d[1] + 1.0] for d in DB_AT]
     AV_CW = [[cw1['a'][0] - 2.0, 67.5, 17.5, cw1['b'][1] + 0.7],                          # CW1 face + base: outlets at y >= 78.0
              [cw2['a'][0] - 1.0, 67.5, cw2['b'][0] + 1.0, cw2['a'][1] + 0.5]]                            # behind / at the foot of CW2
     for p in perim_points(rooms['R01']['poly'], oc['climb']['n'], skip_x=-1.97, avoid=AV_CW + AV_DB): outlets.append(dict(at=list(p), room='R01', owner='G', level='ffl'))
     for p in perim_points(rooms['R12']['poly'], oc['edge']['n'], skip_x=-1.97, avoid=AV_DB): outlets.append(dict(at=list(p), room='R12', owner='E' if False else 'L', level='ffl'))
     common = [('R03', 4), ('R04', 2), ('R05', 1), ('R06', 1), ('R08', 3), ('R21', 6)]
+    # R15-E2: the two small service rooms take fixed outlets (perimeter spreading put R05's at the door corner outside the room and R06's on the
+    # R06 / R07 wall): R05 on the south wall clear of the MDB / DB-L / CP-L faces and their working spaces' bodies, R06 on W1-04 mid-room
+    FIXED_OUT = {'R05': [(7.75, 88.65)], 'R06': [(6.46, 90.38)]}
     for rid, k in common:
+        if rid in FIXED_OUT:
+            for p in FIXED_OUT[rid][:k]: assert Polygon(rooms[rid]['poly']).contains(Point(*p)); outlets.append(dict(at=list(p), room=rid, owner='L', level='ffl'))
+            continue
         for p in perim_points(rooms[rid]['poly'], k, skip_x=-1.97, avoid=AV_DB if rid not in ('R05',) else ()): outlets.append(dict(at=list(p), room=rid, owner='L', level=rooms[rid]['level']))
     for o in outlets:
         if o['room'] == 'R01': assert not (cw1['a'][1] - 0.7 < o['at'][1] < cw1['b'][1] + 0.7 and o['at'][0] > 15.0), o
@@ -968,23 +1071,71 @@ def run():
         mm, amp, vd = cable_for(brk, DB_INFO[db]['L'], 3, E['vd_limit_pct']['feeder'], min_mm=10)
         gnd = next(g for m, g in GND if mm <= m)
         poles = sum(c['poles'] for c in cs)
-        # R14-E4: the CT / PC control gear sits on the same DIN rails (E-001 note 3a), so it takes ways (1 way = 1 module 18 mm): per CT / PC circuit
-        # contactor 25 A AC-1 2 modules + auto-off-manual selector 1; per board one 24 h / 7 d digital time switch 2 per control group (CT, PC);
-        # PC group + photocell relay 1. Spare >= 25 % of (MCB poles + control modules).
+        # R14-E4 / R15-E1: ways = real DIN modules on packed rails (MOD above): main switch, control MCB, every branch device at its own width
+        # (RCBO-B 7, RCBO-A 2), the CT / PC control gear (contactor + selector 3 per circuit, time switch 2 per group, photocell relay 1); spare >= 25 %.
+        # A board whose gear would need more than 72 modules keeps the protective devices and takes its control gear in an adjacent DIN control
+        # enclosure CP-x (same wall, own door, short EMT nipple).
         n_ct = sum(1 for c in cs if c.get('ctrl') == 'CT'); n_pc = sum(1 for c in cs if c.get('ctrl') == 'PC')
-        ctrl_mod = 3 * (n_ct + n_pc) + (2 if n_ct else 0) + (3 if n_pc else 0)
-        # a board over 42 ways keeps the MCBs only and takes its control gear in an adjacent DIN control enclosure CP-x (same wall, own door)
-        spare = max(4, math.ceil((poles + ctrl_mod) * 0.25)); ctrl_box = None
-        if poles + ctrl_mod + spare <= 42: ways = next(w for w in (12, 18, 24, 30, 36, 42) if w >= poles + ctrl_mod + spare)
-        else:
-            spare = max(4, math.ceil(poles * 0.25)); ways = next(w for w in (12, 18, 24, 30, 36, 42) if w >= poles + spare)
-            cm_ = next(w for w in (12, 18, 24, 36) if w >= ctrl_mod + max(2, math.ceil(ctrl_mod * 0.25)))
-            ctrl_box = dict(id='CP-' + db.replace('DB-', ''), modules=cm_, used=ctrl_mod, desc=f"ตู้ควบคุม DIN {cm_} โมดูล ข้างตู้ {db} (คอนแทคเตอร์ สวิตช์เลือก time switch photocell relay)",
-                            where='ผนังทิศเหนือ R05 ข้างตู้ DB-L ด้านตะวันตก บนตู้ +2.90 เท่า DB-L ท่อเชื่อมสั้น EMT 1" (ช่องว่างหน้าตู้ร่วมกับ DB-L)')
+        ctrl_mod = MOD['k'] * (n_ct + n_pc) + (MOD['ts'] if n_ct else 0) + (MOD['ts'] + MOD['pcr'] if n_pc else 0)
+        plate = brk > 63
+        devs = ([(f"MAIN {brk}A", MOD['main_sw'], 'main')] if not plate else []) + ([('C6', MOD['ctrl_mcb'], 'cmcb')] if ctrl_mod else []) + \
+               [(f"{db.replace('DB-', '')}{c['no']}", ckt_mod(c), 'B' if ckt_mod(c) == MOD['rcbo_b'] else 'A' if ckt_mod(c) == MOD['rcbo_a'] else 'mcb') for c in cs]
+        gear = [(f"K {db.replace('DB-', '')}{c['no']}", MOD['k'], 'k') for c in cs if c.get('ctrl') in ('CT', 'PC')] + \
+               ([('TS CT', MOD['ts'], 'ts')] if n_ct else []) + ([('TS PC', MOD['ts'], 'ts'), ('PC', MOD['pcr'], 'pcr')] if n_pc else [])
+        enc = choose_encl(devs + gear, plate, max_mod=72) if ctrl_mod else choose_encl(devs, plate)
+        ctrl_box = None
+        if enc is None:
+            enc = choose_encl(devs, plate); cenc = choose_encl(gear)
+            ctrl_box = dict(id='CP-' + db.replace('DB-', ''), modules=cenc['modules'], used=ctrl_mod, encl=cenc,
+                            desc=f"ตู้ควบคุม DIN {cenc['modules']} โมดูล ข้างตู้ {db} (คอนแทคเตอร์ สวิตช์เลือก time switch photocell relay)")
+        assert enc and enc['spare'] >= enc['spare_req'], (db, enc)
+        mdev = sum(d[1] for d in devs)
         t_, f_, lim_ = conduit_for([OD_NYY4[mm], OD_THW[gnd]], 'EMT', '1')        # NYY 4C + G in EMT (fill check)
         feeders.append(dict(db=db, **DB_INFO[db], connected_kw=round(conn, 2), demand_kw=round(dem, 2), phase_kw=[round(p, 2) for p in ph],
-                            I=round(Id, 1), brk=brk, cable=mm, gnd=gnd, amp=amp, vd=vd, ways=ways, n=len(cs), conduit=t_, fill=f_, fill_lim=lim_,
-                            poles=poles, ctrl_mod=ctrl_mod, n_ct=n_ct, n_pc=n_pc, ctrl_box=ctrl_box, spare=ways - poles - (0 if ctrl_box else ctrl_mod)))
+                            I=round(Id, 1), brk=brk, cable=mm, gnd=gnd, amp=amp, vd=vd, ways=enc['modules'], n=len(cs), conduit=t_, fill=f_, fill_lim=lim_,
+                            poles=poles, mod_dev=mdev, ctrl_mod=ctrl_mod, n_ct=n_ct, n_pc=n_pc, ctrl_box=ctrl_box, encl=enc, spare=enc['spare'], used=enc['used']))
+    # R15-E1: board positions on their walls (axis = the wall runs along x or y, face = room-side face of the wall, n = into the room, c = centre along
+    # the wall) and the wall-space check. MDB 0.80 x 1.20 x 0.30 on W1-04 [ASSUMED panel-builder size] is checked as an obstacle / with its own space.
+    BOARD_MOUNT = {'MDB': dict(wall='W1-04', room='R05', axis='y', face=6.31, n=1, c=89.10),
+                   'DB-L': dict(wall='W1-06', room='R05', axis='x', face=89.75, n=-1, c=8.10), 'CP-L': dict(wall='W1-06', room='R05', axis='x', face=89.75, n=-1, c=7.10),
+                   'DB-G': dict(wall='W2-01', room='R01', axis='y', face=12.86, n=-1, c=86.40), 'DB-ACG': dict(wall='B', room='R01', axis='y', face=16.81, n=-1, c=80.00),
+                   'DB-E': dict(wall='B', room='R13', axis='y', face=16.81, n=-1, c=109.00), 'DB-ACE': dict(wall='B', room='R12', axis='y', face=16.81, n=-1, c=114.50)}
+    def ccode(c): return f"{c['db'].replace('DB-', '')}{c['no']}"
+    boards = [dict(id='MDB', encl=dict(W=0.80, H=1.20, D=0.30), mount=BOARD_MOUNT['MDB'])]
+    for f in feeders:
+        boards.append(dict(id=f['db'], encl=f['encl'], mount=BOARD_MOUNT[f['db']]))
+        if f['ctrl_box']: boards.append(dict(id=f['ctrl_box']['id'], encl=f['ctrl_box']['encl'], mount=BOARD_MOUNT[f['ctrl_box']['id']]))
+    fits = {}
+    for B in boards:
+        B['mount'] = dict(B['mount'], outlets=[o for o in outlets if o['level'] == 'ffl'], switches=[s_['at'] for s_ in switches if s_['level'] == 'ffl'],
+                          fe=[f_['at'] for f_ in FE if f_['level'] == 'ffl'])
+        if B['id'] == 'MDB':                           # MDB: floor-to-+2.20 panel, its own 1.0 m space toward +x
+            e_ = dict(B['encl']); B['encl'] = dict(e_, H=1.20)
+        fits[B['id']] = board_fit(P, B, [dict(id=k_, body=v_['_body'], ws=v_['_ws']) for k_, v_ in fits.items()])
+    for f in feeders:
+        f['mount'] = {k_: v_ for k_, v_ in fits[f['db']].items() if not k_.startswith('_')}; f['mount'].update(wall=BOARD_MOUNT[f['db']]['wall'], room=BOARD_MOUNT[f['db']]['room'], axis=BOARD_MOUNT[f['db']]['axis'])
+        if f['ctrl_box']:
+            cb = f['ctrl_box']; cb['mount'] = {k_: v_ for k_, v_ in fits[cb['id']].items() if not k_.startswith('_')}
+            cb['mount'].update(wall=BOARD_MOUNT[cb['id']]['wall'], room=BOARD_MOUNT[cb['id']]['room'], axis=BOARD_MOUNT[cb['id']]['axis'])
+            cb['at'] = [BOARD_MOUNT[cb['id']]['c'], round((cb['mount']['back'] + cb['mount']['front']) / 2, 3)]
+            gap = round(fits[f['db']]['span'][0] - cb['mount']['span'][1], 3)
+            # R15-E2: DB-L -> CP-L wiring. Per CT / PC circuit: L from its MCB / RCBO in DB-L + its own N (through the RCBO where there is one) to CP-L;
+            # in CP-L the L-perm (EM / EX charging, 3-wire circuits *) is tapped on the contactor LINE side, the contactor switches L-sw; the circuit
+            # leaves CP-L (L-sw [+ L-perm] + N + G) in its own EMT 1/2" from the CP-L top. Control: MCB C6 1P 6 A in DB-L -> CP-L (L + N 1.5) for the
+            # contactor coils, time switches, photocell relay. One G 4 (largest MCB 20 A) for the nipple. All in one EMT 1" nipple <= 0.60 m between
+            # the board sides (no derating for a nipple <= 0.60 m: วสท. 2564 / NEC 310.15(C)(1)(b)).
+            cc = [c for c in dbs[f['db']] if c.get('ctrl') in ('CT', 'PC')]
+            cond = [dict(what=f"{ccode(c)} L + N", n=2, mm=c['cable'], ckt=ccode(c), lp=bool(c.get('lp'))) for c in cc] + \
+                   [dict(what='ควบคุม C6 L + N', n=2, mm=1.5), dict(what='G ร่วม', n=1, mm=4)]
+            ods = [OD_THW[c_['mm']] for c_ in cond for _ in range(c_['n'])]
+            nip = 0.60; assert gap + 0.10 <= nip, ('CP-L nipple', gap)
+            fl_, lim2 = fill_pct(ods, '1', 'EMT'); assert fl_ <= lim2, ('CP-L link fill', fl_)
+            cb['link'] = dict(conduit='1', kind='EMT', L=nip, gap=gap, z=round(LEVEL_Z['ffl'] + BOARD_TOP - 0.10, 2), conductors=cond, n=len(ods), fill=fl_, fill_lim=lim2,
+                              cc=sum(c_['n'] for c_ in cond if c_['what'] != 'G ร่วม'), ckts=[ccode(c) for c in cc], lp=[ccode(c) for c in cc if c.get('lp')])
+            cb['ctrl_mcb'] = dict(A=6, poles=1, curve='C', db=f['db'], mm=1.5, what='คอยล์คอนแทคเตอร์ time switch photocell relay')
+            cb['where'] = (f"ผนัง {BOARD_MOUNT[cb['id']]['wall']} ทิศเหนือ R05 ทางตะวันตกของ {f['db']} x {cb['mount']['span'][0]:.2f}-{cb['mount']['span'][1]:.2f} "
+                           f"บนตู้ +{LEVEL_Z['ffl'] + BOARD_TOP:.2f} เท่า {f['db']} ท่อสั้น EMT 1\" ยาว ≤ {nip:.2f} ม. ระหว่างข้างตู้ (ช่องว่าง {gap:.2f} ม.)")
+    mdb_fit = {k_: v_ for k_, v_ in fits['MDB'].items() if not k_.startswith('_')}
     for e in EM + EX:                                 # R14-E1: printable circuit code on every EM / EX (S-402 / A sheets read ckt_label, not the list index)
         c_ = circuits[e['ckt'] - 1]; e['ckt_label'] = f"{c_['db'].replace('DB-', '')}{c_['no']} ({c_['db']})"
     P['_ef_open'] = [f_['at'][1] for f_ in ef if f_['mount'] == 'wall']; P['_lights'] = [l for l in lights if l['type'] in ('HB', 'PD', 'RP')]
@@ -1073,12 +1224,55 @@ def run():
             [dict(what=f['db'], kind='EMT', conduit=f['conduit'], fill=f['fill'], lim=f['fill_lim']) for f in feeders] + \
             [dict(what='service', kind='IMC', conduit=svc['conduit'], fill=svc['fill'], lim=svc['fill_lim']), dict(what='AP-1 signal', kind='IMC', conduit='1', fill=sig_fill[0], lim=sig_fill[1])]
     assert all(f_['fill'] <= f_['lim'] for f_ in fills)
+    # R15-E3: D02 EM / EX feed. G1 glass both sides of D02 (no fixings) and the ribbon soffit 0.02 above the frame head leave no room over the head,
+    # so the L-perm of E1 comes from the E1 EM on RIB_P C022 (-1.85, 104.15): EMT 1/2" (THW L-perm + N + G 2.5) off the EM side under the RIB_X /
+    # inner-ribbon soffits, up the inner (+x) face of the inner ribbon RIB_E (saddles on the cladding sub-frame <= 1.0 m, no drilling / welding of the
+    # RHS) down its slope to above the D02 north jamb, drop on the jamb inner face to the jamb EM; the exit sign is fed through the hollow of the
+    # head member (EMT 1/2" OD 17.9 through knockouts with bushings), so the head and north-jamb hollows must be >= 25 x 25 mm clear.
+    o2_ = OP['D02']; yj_n = round(o2_['at'][1] + o2_['w'] / 2, 2); yj_s = round(o2_['at'][1] - o2_['w'] / 2, 2)
+    em_r = next(e for e in EM if e['level'] == 'ffl' and e.get('ckt') and 'RIB_P' in (e.get('face') or '') and abs(e['at'][1] - 104.15) < 0.2)
+    em_j = next(e for e in EM if e.get('frame') == 'D02'); ex_j = next(e for e in EX if e.get('frame') == 'D02')
+    assert em_r['ckt'] == em_j['ckt'] == ex_j['ckt'], ('D02 feed circuit', em_r['ckt'], em_j['ckt'], ex_j['ckt'])
+    rib = sorted([m for m in P['members'] if m.get('sys') == 'RIB' and m.get('grp') == 'RIB_E' and min(m['p0'][0], m['p1'][0]) > -2.3 and
+                  max(m['p0'][1], m['p1'][1]) > em_r['at'][1] and min(m['p0'][1], m['p1'][1]) < yj_n + 0.1], key=lambda m: min(m['p0'][1], m['p1'][1]))
+    chain = []
+    for m in rib:
+        for q in sorted((m['p0'], m['p1']), key=lambda q: q[1]):
+            if not chain or abs(chain[-1][1] - q[1]) > 1e-3: chain.append(list(q))
+    def rib_at(y):
+        for a, b in zip(chain[:-1], chain[1:]):
+            if a[1] - 1e-6 <= y <= b[1] + 1e-6:
+                t = (y - a[1]) / (b[1] - a[1]); return a[0] + t * (b[0] - a[0]), a[2] + t * (b[2] - a[2])
+        return chain[-1][0], chain[-1][2]
+    rx = [m for m in P['members'] if m.get('grp') == 'RIB_X' and abs(m['p0'][1] - m['p1'][1]) < 1e-3 and abs(m['p0'][1] - 104.05) < 0.2][0]
+    OD12 = OD_EMT['1/2'] / 1000; side = RIB_T['beam_b'] / 2 + RIB_T['frame'] + RIB_T['skin']; dz_ = 0.035
+    rx_y = rx['p0'][1]; rx_soff = rx['p0'][2] - RIB_T['beam_h'] / 2 - RIB_T['frame'] - RIB_T['skin']
+    y0_ = round(rx_y + side + OD12 / 2, 3); z0_ = round(min(em_r['zt'] - 0.05, rx_soff - OD12 / 2 - 0.005), 3)
+    xr0, zr0 = rib_at(y0_)
+    r3 = [(round(em_r['at'][0] + 0.15, 3), y0_, z0_), (round(xr0 + side + OD12 / 2, 3), y0_, z0_), (round(xr0 + side + OD12 / 2, 3), y0_, round(zr0 - dz_, 3))]
+    for q in chain:
+        if y0_ < q[1] < yj_n: r3.append((round(q[0] + side + OD12 / 2, 3), round(q[1], 3), round(q[2] - dz_, 3)))
+    xe, ze = rib_at(yj_n + 0.05); r3.append((round(xe + side + OD12 / 2, 3), round(yj_n + 0.05, 3), round(ze - dz_, 3)))
+    r3.append((r3[-1][0], r3[-1][1], round(em_j['zt'] + 0.01, 3)))
+    for a_, b_ in zip(r3[:-1], r3[1:]):                # inside the glass line, clear above the door head where over the doorway, under the RIB_X soffit at the start
+        for t in np.linspace(0, 1, 11):
+            x_, y_, z_ = (a_[i] + t * (b_[i] - a_[i]) for i in range(3))
+            assert x_ - OD12 / 2 >= GL_FACE + 0.05, ('D02 route outside the glass line', x_, y_)
+            if yj_s - 0.05 <= y_ <= yj_n - 0.05 and abs(b_[2] - a_[2]) < 1e-6: assert z_ - OD12 / 2 >= d02_head + 0.05, ('D02 route over the head', z_)
+    assert r3[0][2] + OD12 / 2 <= rx_soff - 0.004, ('D02 route under RIB_X', r3[0][2], rx_soff)
+    L_in = round(sum(math.dist(a_, b_) for a_, b_ in zip(r3[:-1], r3[1:])), 2); L_fr = round(yj_n - ex_j['at'][1], 2)
+    d02_route = dict(route3=[list(q) for q in r3], route=[[q[0], q[1]] for q in r3], L=round(L_in + L_fr, 1), L_surface=L_in, L_frame=L_fr,
+                     src=dict(at=em_r['at'], z=[em_r['z'], em_r['zt']], face=em_r['face'], ckt=em_r['ckt_label'] if em_r.get('ckt_label') else ''),
+                     z_over_head=round(min(q[2] for q in r3[3:-1]) - OD12 / 2 - d02_head, 3), cable='THW 3 x 2.5 (L ถาวร + N + G)', conduit='EMT 1/2"',
+                     frame_hollow=dict(min_clear_mm=25, emt_od_mm=OD_EMT['1/2'], members='หัววงกบ + วงกบตั้งด้านเหนือ D02', note='โพรงในโล่งไม่น้อยกว่า 25 x 25 มม. ตลอดหัววงกบและช่วงบนวงกบตั้งด้านเหนือ เจาะ knockout + บุชชิ่ง'))
     out = dict(em_rule=dict(top=EM_TOP_GAP, body=EM_BODY, ex_top=EX_TOP_GAP, ex_h=EX_H, head=HEAD_EM, tol=MOUNT_TOL), em_lux=dict(routes=em_routes, crit=ROUTE_LUX, data=EMF, mf=EM_MF), clash=clash, lighting=rows, spd=spd, ud_sleeve=ud_sleeve, fills=fills, dl_water=dl_water, ef=ef, cf=[list(c_) for c_ in cf], cf_sw=cf_sw, acall=acall, alarm=al, lights=lights, switches=switches, sf_row=sf_row, cw1_ev=cw1_ev, mounts=mounts, hvls=hvls, cw_rule=dict(clear=CW_CLEAR, reach=CW_REACH), EM=EM, EX=EX, FE=FE, fe_max_dist=round(worst, 1), outlets=outlets, circuits=circuits, feeders=feeders, loads=loads,
                service=svc, vd_total=round(vd_tot, 2),
                d02_mount=dict(head=d02_head, em_z=next([e['z'], e['zt']] for e in EM if e.get('frame') == 'D02'), ex_z=next([e['zb'], e['zt']] for e in EX if e.get('frame') == 'D02'),
                               ex_h=next(e['h'] for e in EX if e.get('frame') == 'D02'), fe_z=next(f['z'] for f in FE if 'D02' in (f.get('face') or '')), frame_req=D02_FRAME,
-                              basis='หัววงกบ D02 = ใต้ท้องริบบิ้น - 0.02 (ตาราง A-602 ค่าต่ำสุดตลอดความกว้างประตู)'), grounding=grounding, lps=lps, ac=E['ac_points'],
-               mdb=dict(at=[6.6, 89.1], name='MDB', desc='ตู้ควบคุมไฟฟ้าหลัก + มิเตอร์ย่อย M-L / M-G / M-E'))
+                              basis='หัววงกบ D02 = ใต้ท้องริบบิ้น - 0.02 (ตาราง A-602 ค่าต่ำสุดตลอดความกว้างประตู)', route=d02_route, frame_hollow=d02_route['frame_hollow']['min_clear_mm'],
+                              route_desc=D02_ROUTE_DESC(d02_route, em_r, d02_head)), grounding=grounding, lps=lps, ac=E['ac_points'],
+               mdb=dict(at=[6.6, 89.1], name='MDB', desc='ตู้ควบคุมไฟฟ้าหลัก + มิเตอร์ย่อย M-L / M-G / M-E', mount=dict(mdb_fit, wall='W1-04', room='R05', axis='y', size=[0.80, 1.20, 0.30])),
+               modules=dict(rule=MOD, txt=MOD_TXT, encl=[list(e_) for e_ in ENCL], top=BOARD_TOP, ws=WS_DEPTH))
     os.makedirs(os.path.join(proj.CD, 'calc'), exist_ok=True)
     json.dump(out, open(os.path.join(proj.CD, 'calc', 'E_calc.json'), 'w'), ensure_ascii=False, indent=1)
     md(out); P['E'] = out
@@ -1095,8 +1289,8 @@ def md(o):
     L += ['', '| ชนิด | lm (ฉุกเฉิน) | I คงที่ถึง / ศูนย์ที่ (องศา) | สูงตัวโคม ม. |', '|---|---|---|---|']
     for k_, d_ in o['em_lux']['data'].items(): L.append(f"| {k_} | {d_['lm']} | {d_['g'][0]} / {d_['g'][1]} | {d_['body']} |")
     L += ['', f"ถังดับเพลิง {len(o['FE'])} ถัง ระยะไกลสุดจากจุดใดในชั้นล่างถึงถัง {o['fe_max_dist']} ม. (เกณฑ์ ≤ 45 ม.)", '',
-          '## ตู้ไฟฟ้าย่อย', '', '| ตู้ | ต่อ kW | demand kW | I (A) | เบรกเกอร์ | สาย (มม.²) | ดิน | VD % | ช่อง |', '|---|---|---|---|---|---|---|---|---|']
-    for f in o['feeders']: L.append(f"| {f['db']} | {f['connected_kw']} | {f['demand_kw']} | {f['I']} | {f['brk']} AT 3P | 4x{f['cable']} | {f['gnd']} | {f['vd']} | {f['ways']} |")
+          '## ตู้ไฟฟ้าย่อย', '', '| ตู้ | ต่อ kW | demand kW | I (A) | เบรกเกอร์ | สาย (มม.²) | ดิน | VD % | โมดูล DIN |', '|---|---|---|---|---|---|---|---|---|']
+    for f in o['feeders']: L.append(f"| {f['db']} | {f['connected_kw']} | {f['demand_kw']} | {f['I']} | {f['brk']} AT 3P | 4x{f['cable']} | {f['gnd']} | {f['vd']} | {f['ways']} ({f['encl']['rows']}x{f['encl']['per']}) ใช้ {f['used']} สำรอง {f['spare']} |")
     s = o['service']
     L += ['', f"ความต้องการไฟฟ้ารวม {s['demand_kw']} kW = {s['kva']} kVA, I {s['I']} A, เบรกเกอร์เมน {s['main_brk']} AT, สายเมน {s['parallel']}x(4x{s['cable']}) มม.² + G {s['gnd']} มม.², VD {s['vd']} %", '',
           f"แรงดันตกรวมสูงสุด {o['vd_total']} % (เกณฑ์ ≤ 5 %)", '', s['transformer'], '']
