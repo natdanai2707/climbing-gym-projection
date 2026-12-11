@@ -3,7 +3,7 @@ import sys; sys.dont_write_bytecode = True
 import math
 import proj, draw_common as D
 from sheetlib import Sheet
-from sheets_a import notes, legend_owner, _guard_band, GR_WALK, labels
+from sheets_a import notes, legend_owner, _guard_band, GR_WALK, labels, rp1_bottom_landing, leader
 from sheets_s import place
 
 DISC_NAME = {'G': 'ทั่วไป', 'A': 'สถาปัตยกรรม', 'S': 'โครงสร้าง', 'E': 'ไฟฟ้า', 'SN': 'สุขาภิบาล'}
@@ -130,6 +130,8 @@ def g003(P):
     # front works
     D.site_front(s, V, P)
     Pst = dict(P); Pst['stairs'] = [x for x in P['stairs'] if 'box' in x]; D.stairs(s, V, Pst, labels=True)
+    blb = rp1_bottom_landing(s, V, P)                                                  # R17-A6: RP1 bottom landing +0.20 (A-502)
+    q0 = V.P(((blb[0] + blb[2]) / 2 - 0.3, blb[1] + 0.15)); leader(s, q0, (q0[0] - 3.0, q0[1] + 9.0), f"ชานพักล่าง RP1 {D.fmt_lv(0.20)}", ha='r', mask=True)
     w = S['walkway']['box']; place(s, V.P(((w[0] + w[2]) / 2, 77.0)), 'ทางเดินหน้ามีหลังคา +1.00', 2.0, pl, [(0, 0)], kind='note')
     c = S['court']; place(s, V.P((-6.8, (c['box'][1] + c['box'][3]) / 2)), 'คอร์ตทางเข้า', 2.0, pl, [(0, 0)], kind='note')
     for a, b in GR_WALK: _guard_band(V, a, b)                 # GR1-W guard: walkway +1.00 drops 0.80 to the court / site +0.20 (A-502)

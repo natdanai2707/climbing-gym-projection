@@ -660,6 +660,32 @@ def foundations(P, f4res):
                 y_end_ = min(sy_[1], dp_['openings'][0]['y'][0]) if dp_['openings'] else sy_[1]
                 dp_['openings'].append(dict(id=f"{d_['tag']}-SL", what='ร่องราง slot drain', x=[round(sl_[0][0] - sw_, 3), round(sl_[0][0] + sw_, 3)], y=[sy_[0], round(y_end_, 3)],
                                             trim='2-DB10 ยาว ร่อง + 0.80 แต่ละข้าง + ปลายร่อง 2-DB10 ขวาง'))
+            # R17-S2: trim bars as segments. S2 edge (GB1 / glass line x wk2) is only (wk2 - pit east face) away from the pit -> the x-trims stop 40 short of the
+            # S2 edge and are turned down there (lapped with the S2 mesh over the strip); no diagonal at the two corners on that side. The slot side trims run
+            # from 0.40 past the slot's free end to the pit wall and are anchored into the pit-wall cage (90 deg into the wall); the pit's slot-side trim is
+            # split at the slot and stops at the slot trims. c = 50 from the opening face, extension e = 0.40, diagonal 0.80 x 2-DB10 at the free corners.
+            cT, eT, xe_ = 0.05, 0.40, round(wk[2] - 0.04, 3)
+            cp_ = next((o_ for o_ in dp_['openings'] if o_['id'].endswith('CP')), None); sl2 = next((o_ for o_ in dp_['openings'] if o_['id'].endswith('SL')), None)
+            if cp_:
+                (bx0, bx1), (by0, by1) = cp_['x'], cp_['y']; bars = []
+                for xx in (bx0 - cT, bx1 + cT): bars.append(dict(p=[[round(xx, 3), round(by0 - eT, 3)], [round(xx, 3), round(by1 + eT, 3)]], end=['', '']))
+                for yy, side in ((by0 - cT, 'S'), (by1 + cT, 'N')):
+                    xa_, xb_ = round(bx0 - eT, 3), xe_
+                    cut = [sl2['x'][0] - cT, sl2['x'][1] + cT] if (sl2 and side == ('S' if sl2['y'][1] <= by0 + 1e-6 else 'N')) else None
+                    for a_, b_, ea, eb in (([xa_, cut[0], '', 'slot'], [cut[1], xb_, 'slot', 'down']) if cut else ([xa_, xb_, '', 'down'],)):
+                        bars.append(dict(p=[[round(a_, 3), round(yy, 3)], [round(b_, 3), round(yy, 3)]], end=[ea, eb]))
+                for xc_, yc_, sx_, sy2 in ((bx0, by0, -1, -1), (bx0, by1, -1, 1)):                         # free (west) corners only
+                    p0_ = [xc_ + sx_ * 0.08, yc_ + sy2 * 0.08]; L_ = 0.80 / math.sqrt(2)
+                    bars.append(dict(p=[[round(p0_[0], 3), round(p0_[1], 3)], [round(p0_[0] + sx_ * L_, 3), round(p0_[1] + sy2 * L_, 3)]], end=['', ''], diag=True))
+                cp_['bars'] = bars; cp_['edge_gap'] = round(wk[2] - bx1, 3); cp_['x_stop'] = xe_
+                cp_['trim'] = (f"2-DB10 รอบช่อง ห่างผิว 50: แนว y ยาวช่อง + 0.40 สองปลาย / แนว x เริ่ม 0.40 นอกช่องฝั่ง x {bx0:.2f} หยุดที่ x {xe_:.2f} (ห่างขอบ S2 40) งอฉากลง ทาบตะแกรง S2 "
+                               f"(ช่องถึงขอบ S2 เหลือ {(wk[2] - bx1):.2f}) / มุมทแยง 2-DB10 x 0.80 เฉพาะ 2 มุมฝั่ง x {bx0:.2f} (ฝั่ง GB1 ไม่ใส่) / ขอบด้านร่องราง: แบ่งท่อนหยุดที่เหล็กขอบร่อง")
+            if sl2:
+                (sx0, sx1), (sy0, sy1) = sl2['x'], sl2['y']; tow = cp_ and abs(sy1 - cp_['y'][0]) < 1e-6
+                sl2['bars'] = [dict(p=[[round(xx, 3), round(sy0 - eT, 3)], [round(xx, 3), round(sy1, 3)]], end=['', 'wall' if tow else '']) for xx in (sx0 - cT, sx1 + cT)] + \
+                              [dict(p=[[round(sx0 - 0.20, 3), round(sy0 - cT, 3)], [round(sx1 + 0.20, 3), round(sy0 - cT, 3)]], end=['', ''])]
+                sl2['trim'] = (f"2-DB10 ข้างร่อง เริ่ม y {sy0 - eT:.2f} (0.40 เลยปลายร่อง) ถึงผนังบ่อ y {sy1:.2f} เข้าผนังบ่อ 0.06 งอฉากลงในกรงผนังบ่อ (ไม่ยื่นเข้าช่องบ่อ) / ปลายร่อง y {sy0:.2f} 2-DB10 ขวาง ยาว ร่อง + 0.40"
+                               if tow else sl2['trim'])
             dps.append(dp_)
     def _jy(a, b, forced):
         cuts = [a] + sorted(f for f in forced if a + 0.3 < f < b - 0.3) + [b]; js = []
@@ -995,12 +1021,20 @@ def stair_guards(P, st, treads, R, G, th, xr, sides):
     # handrail rail SUS Ø 40x3.0 (A-502 Ø 40): span between posts + end extension (cantilever) with 0.89 kN at the end; bracket rod Ø 16 x 70 on the guard posts
     phiR = 0.9 * SUS_FY * _chs_zp(40.0, 3.0) / 1e6
     Mr_s = 1.6 * max(0.89 * sp_h / 4, 0.73 * sp_h ** 2 / 8); Mr_c = 1.6 * max(0.89 * e_h, 0.73 * e_h ** 2 / 2)
-    phiBr = 0.9 * SUS_FY * 16 ** 3 / 6 / 1e6; Mbr = 1.6 * 0.89 * 0.07
-    rail = dict(sec='SUS304 Ø 40x3.0', span=round(sp_h, 3), ext=ext, Mu=round(max(Mr_s, Mr_c), 3), phiMp=round(phiR, 3), bracket='ขายึด SUS Ø 16 ยื่น 70 + ฐานรองราว (เฉพาะเสาราวกั้น)',
+    # R17-A5: on GR-ST (GH) lines the handrail is offset toward the walkway on a Ø 16 bracket, rail_off = post axis -> rail axis (yaml, 0.08):
+    # clear rail face -> GR-ST infill bar face = off - 20 - 8 >= 50; net width between rail faces; bracket arm = off
+    off = st.get('rail_off', 0.07) if B else 0.0; mid_ = (y0 + y1) / 2
+    rail_y = [round(l_ + (off if l_ < mid_ else -off), 3) if (B and l_ in gy) else l_ for l_ in lines]
+    clr_inf = round((off - 0.020 - 0.008) * 1000) if B else None; net_r = round(max(rail_y) - min(rail_y) - 0.040, 2)
+    if B: assert clr_inf >= 50, ('R17-A5: handrail clear to the GR-ST infill < 50', st['id'], clr_inf)
+    phiBr = 0.9 * SUS_FY * 16 ** 3 / 6 / 1e6; Mbr = 1.6 * 0.89 * max(off, 0.07)
+    rail = dict(sec='SUS304 Ø 40x3.0', span=round(sp_h, 3), ext=ext, Mu=round(max(Mr_s, Mr_c), 3), phiMp=round(phiR, 3),
+                bracket=(f'ขายึด SUS Ø 16 ศูนย์เสา-ศูนย์ราว {off * 1000:.0f} เยื้องเข้าทางเดิน + ฐานรองราว (เฉพาะเสาราวกั้น) ช่องว่างผิวราวถึงซี่ {clr_inf} มม.' if B else 'ราวบนหัวเสา'),
+                off=round(off * 1000), rail_y=rail_y, clear_infill=clr_inf, net=net_r,
                 ur=round(max(Mr_s, Mr_c) / phiR, 3), ur_bracket=round(Mbr / phiBr, 3) if B else 0.0,
-                checks=[['rail span', round(Mr_s / phiR, 3)], [f'rail end cantilever {e_h:.2f}', round(Mr_c / phiR, 3)]] + ([['bracket Ø 16 x 70', round(Mbr / phiBr, 3)]] if B else []))
+                checks=[['rail span', round(Mr_s / phiR, 3)], [f'rail end cantilever {e_h:.2f}', round(Mr_c / phiR, 3)]] + ([[f'bracket Ø 16 arm {off * 1000:.0f} (centre-centre)', round(Mbr / phiBr, 3)]] if B else []))
     pm = max(posts, key=lambda p_: p_['ur'])
-    hr = dict(lines_y=lines, posts_x=xs, posts_y=py, n=len(posts), posts=posts, rail_chk=rail,
+    hr = dict(lines_y=lines, rail_y=rail_y, rail_off=round(off * 1000), rail_clear_infill=clr_inf, rail_net=net_r, posts_x=xs, posts_y=py, n=len(posts), posts=posts, rail_chk=rail,
               post='SUS304 Ø 60.5x3.0 (50A) / เสาราวกั้น Ø 60.5x3.9 (50A Sch40)' if any(p_['role'] != 'H' for p_ in posts) else 'SUS304 Ø 60.5x3.0 (50A)',
               rail='SUS304 Ø 40x3.0 (A-502 Ø 40) บน 0.90 จากแนวจมูก ปลายยื่น 0.30 เลยลูกตั้ง', plate='PL10x150x150 SUS304',
               anchors='4-M10 A4-70 พุกเคมี (epoxy) hef 80 ระยะ 100x100' + (' / เสาราวกั้น hef 100' if any(p_['role'] != 'H' for p_ in posts) else ''),
@@ -1100,7 +1134,7 @@ def front_stairs(P, out):
     """R15 follow-up S1: front stairs ST1 / ST2 (yaml stairs, A-502: 5 risers 160 from site +0.20 to FFL +1.00, treads 0.32 counted from the walkway
     edge x -4.00, bottom riser x -5.28, bottom landing x -5.59..-5.28 = yard apron). Chosen: RC stepped slab on compacted fill, waist 150, cast on
     three lines of support - toe beam ST-T under the bottom riser (bearing on fill + lean 50), GB2 A (top lowered to the tread above it, steps
-    cast on the beam) and GB2 x -4.00 (top lowered 10 to the top tread +0.84; the top riser = S2 edge). Designed also as spanning toe -> GB2 x -4.00
+    cast on the beam) and GB2 x -4.00 (R17-S3: top RAISED to the top tread +0.867, cage lifted 17 mm; the top riser = S2 edge). Designed also as spanning toe -> GB2 x -4.00
     if the fill settles. Side walls: planter ends (100, horizontal cantilever from GB2 A) / ST2 north = SW-N 150 retaining the RP1 top landing.
     Handrails (A-502: Ø 40 SUS both sides + middle) on SUS posts base-mounted on the treads. Headroom under the grid-A X-brace checked."""
     E = out['court_edge']; xo = E['x']; gxA = P['gx']['A']; xAo, xAi = round(gxA - 0.125, 3), round(gxA + 0.125, 3)
@@ -1147,10 +1181,27 @@ def front_stairs(P, out):
             steps.append(dict(y=ys_, side='S' if sg_ < 0 else 'N', ped=pd_[2]['grid'], ped_face=round(face, 3), ped_w=round(pd_[1] - pd_[0], 3), dist=dist,
                               top_low=('ldh' if hook else 'ld'), top_low_end=(round(face + sg_ * (round(pd_[1] - pd_[0], 3) - 0.05), 3) if hook else e_top),
                               b3_end=(round(face + sg_ * (round(pd_[1] - pd_[0], 3) - 0.05), 3) if b3_hook else e_b3), b3_hook=bool(b3_hook)))
+        # R17-S1: at A/4 and A/5 the steel column web (C007 / C009) spans the whole GB2 A width (R15-S1, court_tb hooks): every GB2 A bar coming from the
+        # stair bay (upper top 1, bottom 3, middle 5) stops with a 90 deg hook inside the pedestal, 25 clear of the web (no bar passes through these pedestals).
+        # R17-S1 hogging: the support moment at a pedestal close to the step (deep stub = dist) is taken - conservatively the full face moment wA LA^2 / 10 -
+        # on the LOWERED section (2-DB16 lowered top bars, d = top bar - soffit), as the stub is too short to develop the deep section.
+        hkg = {h_['grid']: h_ for h_ in out['court_tb']['hooks']}
+        dlo = (zA - 0.057 - 0.05) * 1000; Alo = 2 * 201.0; alo = Alo * FYR / (0.85 * FC * 250); phiMlo = 0.9 * Alo * FYR * (dlo - alo / 2) / 1e6
+        for sd_ in steps:
+            g_hk = 'A/' + sd_['ped'].split('/')[0]
+            if g_hk in hkg:
+                h_ = hkg[g_hk]; sg_h = 1 if sd_['side'] == 'N' else -1                           # stair-bay side of the web (court_tb hooks are the court side)
+                yh_ = round(h_['web_y'] - sg_h * (h_['tw'] / 2000 + 0.025), 3); av_ = round(abs(yh_ - sd_['ped_face']) * 1000)
+                sd_['hook'] = dict(grid=g_hk, col=h_['col'], sec=h_['sec'], web_y=h_['web_y'], tw=h_['tw'], y_hook=yh_, avail=av_,
+                                   ur16=round(h_['ur16'] * h_['avail'] / av_, 3), ur12=round(h_['ur12'] * h_['avail'] / av_, 3), bars='1 3 5 (2-DB16 บน / 2-DB16 ล่าง / 2-DB12 กลาง)')
+            Mh = MA if sd_['dist'] <= 1.0 else max(MA - VA * sd_['dist'] + wA * sd_['dist'] ** 2 / 2, 0.0)
+            sd_['hog'] = dict(Mu=round(Mh, 1), d=round(dlo / 1000, 3), As='2-DB16', phiMn=round(phiMlo, 1), ur=round(Mh / phiMlo, 3), stub=sd_['dist'],
+                              basis=('Mu ที่ผิวตอม่อ wL²/10 บนหน้าตัดต่ำ (ช่วงลึก %.2f สั้นเกิน)' % sd_['dist']) if sd_['dist'] <= 1.0 else 'M ที่ขั้น (ห่างตอม่อ %.2f)' % sd_['dist'])
         stp = dict(ld=ld16, ldh=ldh16, hook12=round(12 * 0.016, 3), n_hang=n_hang, hang='RB9 2 ขา', Vu=round(VA, 1), phiVh=round(n_hang * 0.75 * FYT * Ash / 1000, 1),
                    stir_deep=[170, 720], stir_low=[170, int(round((hA - 0.08) * 1000))], z_top_hi=round(0.85 - 0.057, 3), z_top_lo=round(zA - 0.057, 3), z_bot=round(0.05 + 0.057, 3),
                    mid_hi=0.45, mid_lo=round((0.05 + zA) / 2, 3), steps=steps)
-        # GB2 x -4.00: top tread +0.84 over its outer half -> beam top lowered to the tread (10 mm) over the stair width + 0.30
+        # GB2 x -4.00: top tread over its outer half. R17-S3: the tread +0.867 is 17 mm ABOVE the standard top +0.85 -> beam top raised to the tread over the
+        # stair width + 0.30 by lifting the whole cage 17 mm (bottom cover 57, top cover unchanged) so the top tread is cast monolithic with the beam
         z_top1 = treads[0]['z']
         # side walls
         sides = []
@@ -1218,6 +1269,8 @@ def front_stairs(P, out):
         chk = [('waist flexure (span toe - GB2 x -4.00)', Mu / phiM), ('waist shear', Vu / phiV), ('waist As min 0.0018', Amin / As), ('toe beam bearing', qT / QA_SOIL),
                ('GB2 A lowered flexure 3-DB16', MA / phiMA), ('GB2 A lowered shear', VA / phiVA), ('GB2 A tie 10 %', TuA / phiTA),
                (f"GB2 A step hanger {n_hang}-RB9 2 ขา", VA / stp['phiVh'])] + \
+              [(f"GB2 A hogging at step y {sd_['y']:.2f} ({sd_['ped']}, deep stub {sd_['dist']:.2f}): Mu {sd_['hog']['Mu']} on lowered 2-DB16 d {sd_['hog']['d']:.2f} phiMn {sd_['hog']['phiMn']}", sd_['hog']['ur']) for sd_ in steps] + \
+              [(f"GB2 A bars 1/3/5 hook in {sd_['hook']['grid']} ldh DB16 / DB12 vs {sd_['hook']['avail']} to web {sd_['hook']['col']}", max(sd_['hook']['ur16'], sd_['hook']['ur12'])) for sd_ in steps if sd_.get('hook')] + \
               [(f"side {sd['id']} y {sd['y']:.2f}", sd['ur']) for sd in sides] + [('handrail posts / anchors / rail', hr['ur'])] + \
               ([(f"{gst['id']} barrier / posts / end bracket", gst['ur'])] if gst else []) + ([(f"{gn['id']} north guard on SW-N", gn['ur'])] if gn else [])
         res.append(dict(id=st['id'], box=st['box'], risers=n, riser=round(R, 4), tread=G, width=W, pitch_x=[x1, xr[-1]], basis='กฎกระทรวงสิ่งอำนวยความสะดวก 2548: ลูกตั้ง ≤ 150 ลูกนอน ≥ 280 ราวจับสองข้าง 0.80-0.90 ยื่น 0.30', riser_x=xr, treads=treads, landing=[x0, xr[-1], zy],
@@ -1225,7 +1278,7 @@ def front_stairs(P, out):
                         rebar='ท้อง DB10@0.20 ตามแนวบันได (ล่าง หุ้ม 50) + DB10@0.20 ตามขวาง / จมูกขั้นละ 1-DB10 + ปลอกขั้น RB9@0.20 / เดือย DB10@0.20 ยาว 0.50 จาก ST-T GB2 A GB2 x -4.00',
                         footing=dict(id='ST-T', x=[xr[-1], xAo], z=[zT0, zT1], b=bT, h=round(hT, 2), bars='4-DB12 ปลอก RB9@0.20', lean=0.05,
                                      Rs=round(Rs_toe, 1), q=round(qT, 1)),
-                        top=dict(beam='GB2 x -4.00', z=z_top1, x=[xg0, round(xw + 0.125, 3)], note=f"GB2 x -4.00 ช่วงบันได y {y0 - 0.30:.2f}-{y1 + 0.30:.2f} หลังคาน {z_top1:+.2f} (ลด 10 มม. ทั้งกรง) = ลูกนอนบนสุด / ลูกตั้งบนสุด = ขอบ S2 x {xw:.2f} (+{z_top1:.2f}..+{zf:.2f}) เดือย DB10@0.20"),
+                        top=dict(beam='GB2 x -4.00', z=z_top1, raise_mm=round((z_top1 - 0.85) * 1000), x=[xg0, round(xw + 0.125, 3)], note=f"GB2 x -4.00 ช่วงบันได y {y0 - 0.30:.2f}-{y1 + 0.30:.2f} หลังคาน {z_top1:+.3f} (ยกกรง {round((z_top1 - 0.85) * 1000):.0f} มม. = ลูกนอนบนสุด) / ลูกตั้งบนสุด = ขอบ S2 x {xw:.2f} (+{z_top1:.2f}..+{zf:.2f}) เดือย DB10@0.20"),
                         gb2a=dict(top=zA, h=hA, y=[y0, y1], span=W, L_low=W, span_ped=round(LA, 2), ped_faces=[round(pa[1], 3), round(pb[0], 3)], ends=[pa[2]['grid'], pb[2]['grid']], tread_k=tA['k'],
                                   bars='2-DB16 บน (ที่ +{:.2f}) + 3-DB16 ล่าง (เพิ่ม 1-DB16 ยาว ช่วง + 0.80 สองข้าง) + 2-DB12 กลาง ปลอก RB9@0.20'.format(zA - 0.057),
                                   Mu=round(MA, 1), phiMn=round(phiMA, 1), Vu=round(VA, 1), phiVc=round(phiVA, 1), riser_face=xAo, riser_on=x_on, step=stp,
@@ -1489,6 +1542,22 @@ def r10(P):
              f"ปลอก Ø 150 สองจุด y {slv[0]['y']:.2f} / {slv[1]['y']:.2f}: ฐานหนาเฉพาะที่ถึง {zb_t:+.2f} ยาว {Lt:.2f} ม. ศก.ปลอกที่ปลายนอก {slv[0]['zc_toe']:+.2f} / {slv[1]['zc_toe']:+.2f} ระยะหุ้มบน ≥ {min(s_['top_cover'] for s_ in slv):.2f} ล่าง ≥ {min(s_['bot_cover'] for s_ in slv):.2f} ม. ดัดฐานที่ปลอก Mu {Mhe:.2f} / φMn {phiMt:.1f} / "
              f"เสา GR1-R Mu {Mpo:.2f} / φMp {phiMpo:.2f} kNm บนเสาเอ็น {tp_} มม. (ยื่นออกด้านถนน 50 มม. ยาว 0.30 ม.) แผ่นฝัง PL10x120x120 ระยะหุ้มข้าง {cov_pl:.0f} มม. + 4-DB12 แรงดึง {Tbar:.1f} / {phiTbar:.1f} kN",
         checks=[[k, round(u, 3)] for k, u in ch_rp])
+    # ---- R17-S6 RP1 bottom landing RP1-LB: slab on grade at +0.20 (site level, no retained height), x RX0..RX1 y 116.60-118.10 (A-101 / G-003 / A-502)
+    rp_ = next(x for x in P['stairs'] if x['id'] == 'RP1'); bl_ = rp_.get('bottom_landing', [rp_['box'][0], rp_['box'][3], rp_['box'][2], rp_['box'][3] + 1.50])
+    hlb = 0.15; Llb = round(bl_[2] - bl_[0], 2); wlb = 1.2 * (24 * hlb) + 1.6 * 4.0                  # simply supported across the width on subgrade loss (conservative), L 4 kPa
+    Mlb = wlb * Llb ** 2 / 8; As_lb = 78.5 / 0.20; dlb = hlb / 2 * 1000; alb = As_lb * FYR / (0.85 * FC * 1000)
+    phiMlb = 0.9 * As_lb * FYR * (dlb - alb / 2) / 1e6; Asmin_lb = 0.0018 * 1000 * hlb * 1000
+    Vlb = wlb * Llb / 2; phiVlb = 0.75 * 0.17 * math.sqrt(FC) * 1000 * dlb / 1000
+    ch_lb = [('ดัด (ช่วงเต็มกว้าง สมมุติดินทรุด)', Mlb / phiMlb), ('เฉือน', Vlb / phiVlb), ('As min 0.0018', Asmin_lb / As_lb)]
+    out['rp1_landing'] = dict(box=[round(v, 2) for v in bl_], z=0.20, h=hlb, bars='DB10@0.20 สองทาง กลางความหนา', thick=dict(h=0.30, b=0.25),
+                              edges=dict(street='ขอบนอก x %.2f คานขอบหนา 0.30 x 0.25 + 2-DB12' % bl_[0], north='ชน U-drain ข้างอาคาร (SN) รอยต่อ 12 มม. วัสดุยาแนว ไม่ยึด',
+                                         south='ต่อปลายทางลาด y %.2f เดือย DB12@0.30 ยาว 0.60' % bl_[1], east='ชนขอบ PL1 / EW-E8 รอยต่อ 12 มม.'))
+    add(id='RP1-LB', sec='ค.ส.ล.', n=0, ur=round(max(u for _, u in ch_lb), 3),
+        what=f'ชานพักล่างทางลาด RP1 +0.20 x {bl_[0]:.2f}..{bl_[2]:.2f} y {bl_[1]:.2f}-{bl_[3]:.2f} ({Llb:.2f} x {bl_[3] - bl_[1]:.2f} ม.) พื้นวางบนดิน',
+        note=f"พื้น ค.ส.ล. {hlb * 1000:.0f} มม. บนทรายรองพื้น 50 + ดินบดอัด 95 % DB10@0.20 สองทาง กลางความหนา / ขอบถนน x {bl_[0]:.2f} คานขอบ 0.25 x 0.30 + 2-DB12 / "
+             f"ขอบเหนือ y {bl_[3]:.2f} ชนผนัง U-drain ข้างอาคาร รอยต่อ 12 มม. / ขอบใต้ต่อปลายทางลาด เดือย DB12@0.30 ยาว 0.60 / "
+             f"wu {wlb:.2f} kPa ช่วง {Llb:.2f}: Mu {Mlb:.2f} / φMn {phiMlb:.1f} kNm/ม. Vu {Vlb:.1f} / φVc {phiVlb:.0f} kN/ม. / As {As_lb:.0f} ≥ {Asmin_lb:.0f} มม.²/ม.",
+        checks=[[k, round(u, 3)] for k, u in ch_lb])
     # ---- R11-S04 stand-off cleats: Z150 chain grid 5-8 raised 50 mm so its top meets the PUR9 C200 top at grid 5 (top of purlin = rafter top + 0.200 on grids 4-8)
     so = 0.050; wu_z = 1.2 * (wD + sw) + 1.6 * wLr; Rz = 1.10 * wu_z * 6.60 * 1.0 + 0.0      # interior support of a 3-span chain (lap: both Z on one cleat)
     Hz = Rz * math.sin(math.radians(P['roof']['pitch_deg'])); ecl = so + 0.075             # down-slope component, lever to the bolt centroid
@@ -1635,7 +1704,8 @@ def stair_items(out):
                        note=f"ราวจับ 0.89 kN ที่ปลายยื่น + บิด / Mu {max(p_['Mu'] for p_ in hp):.2f} kNm ระยะพุกถึงจมูก {hp[0]['ca'][0]} มม. / S-501 รูป 2"))
     rc = [st['handrail_anchor']['rail_chk'] for st in SF]; nl = sum(len(st['handrail_anchor']['lines_y']) for st in SF)
     Lr = round(sum(rc[0]['ext']) + rc[0]['span'] + 0.0, 2)
-    it.append(dict(id='HR-ST-R', what='ราวจับบันไดหน้า Ø 40 สูง 0.90 จากแนวจมูก ปลายยื่น 0.30 เลยลูกตั้งบน-ล่าง (A-502) / ขายึด Ø 16 ยื่น 70 ที่เสาราวกั้น', sec='SUS304 Ø40x3.0',
+    hb_ = next((st['handrail_anchor'] for st in SF if st['handrail_anchor'].get('rail_clear_infill')), None)
+    it.append(dict(id='HR-ST-R', what='ราวจับบันไดหน้า Ø 40 สูง 0.90 จากแนวจมูก ปลายยื่น 0.30 เลยลูกตั้งบน-ล่าง (A-502)' + (f" / ขายึด Ø 16 ศก.-ศก. {hb_['rail_off']} ห่างซี่ {hb_['rail_clear_infill']}" if hb_ else ''), sec='SUS304 Ø40x3.0',
                    ur=max(max(r_['ur'], r_['ur_bracket']) for r_ in rc), n=nl, length=Lr, kgm=sus(40.0, 3.0),
                    note=f"ช่วงเสา {rc[0]['span']:.2f} / ปลายยื่นจากเสา {max(rc[0]['ext']):.2f} ม. แรงจุด 0.89 kN ที่ปลาย Mu {rc[0]['Mu']:.2f} / {rc[0]['phiMp']:.2f} kNm"))
     for st in SF:

@@ -76,7 +76,7 @@ def court_tb(s, V, P, note):
     leader(s, q, q1, f"TB-C ({note})", ha='r', mask=True); s.tag('gbeam', 'TB-C')
     q = V.P((T['xA'] + (T['x'] - T['xA']) / 2, T['y'][0])); s.line(q, (q1[0], q1[1]), 'THIN'); s.circle(q, 0.5, 'THIN', fillc='#000')
 
-def front_edge_plan(s, V, P, note, lab=True, pkr=True, stn='S-105 รูป 2 3', ewn='S-105 รูป 4', st_y=96.0, st_ha='l', st_x=-6.35):
+def front_edge_plan(s, V, P, note, lab=True, pkr=True, stn='S-105 รูป 2 3', ewn='S-105 รูป 4', ewt='EW-E ปลายทางเดิน', st_y=96.0, st_ha='l', st_x=-6.35):
     """R15-S2: front edge along x -5.59 on S-101 / S-103 plans: heel strip (thin), EW-C 200 / EW-P 100 stems (thick), PK-R widening beside RP1,
     downpipe sleeves through the heel (o). Geometry from S_calc court_edge / planter_kerb."""
     E = P['S']['fdn']['court_edge']; h = E['heel']
@@ -111,7 +111,7 @@ def front_edge_plan(s, V, P, note, lab=True, pkr=True, stn='S-105 รูป 2 3'
     for st in P['S']['fdn']['stairs_front']:
         q = V.P((st['box'][0] + 0.15, (st['box'][1] + st['box'][3]) / 2)); s.line(q, tq, 'THIN'); s.circle(q, 0.5, 'THIN', fillc='#000')
     s.text(tq[0] + (1.0 if st_ha == 'l' else -1.0), tq[1], f"ST1 ST2 ({stn})", 2.0, ha=st_ha, va='m', kind='note', mask=True)
-    e8 = P['S']['fdn']['walk_ends'][1]; q = V.P((e8['x'][0] + 1.5, (e8['kerb']['y'][0] + e8['kerb']['y'][1]) / 2)); leader(s, q, V.P((xl, 110.6)), f"EW-E ปลายทางเดิน ({ewn})", mask=True)
+    e8 = P['S']['fdn']['walk_ends'][1]; q = V.P((e8['x'][0] + 1.5, (e8['kerb']['y'][0] + e8['kerb']['y'][1]) / 2)); leader(s, q, V.P((xl, 110.6)), f"{ewt} ({ewn})", mask=True)
     if not pkr: return
     pk = P['S']['fdn']['planter_kerb']['rp1'][0]; q = V.P((pk['x'][0], 108.5)); leader(s, q, V.P((xl, 107.8)), f"PK-R ({note})", ha='r', mask=True)
 
@@ -494,28 +494,23 @@ def s2_opening_inset(s, V, P, d):
     s.pline([Ti(-1.97, d['y'][0]), Ti(d['x'][0], d['y'][0]), Ti(d['x'][0], d['y'][1]), Ti(-1.97, d['y'][1])], 'MED')
     for y in S2['joints_y']:
         if ya < y < yb: s.line(Ti(xa, y), Ti(-1.97, y), 'HIDDEN')
-    c = 0.05; e = 0.40
-    for o_ in d['openings']:
+    for o_ in d['openings']:                                                                          # R17-S2: trim bars from S_calc (segments + end treatment)
         (x0, x1), (y0, y1) = o_['x'], o_['y']
         pts = [Ti(x0, y0), Ti(x1, y0), Ti(x1, y1), Ti(x0, y1)]; s.fill(pts, 0.85); s.pline(pts, 'MED', True)
-        if o_['id'].endswith('CP'):
-            s.line(pts[0], pts[2], 'XTHIN'); s.line(pts[1], pts[3], 'XTHIN')
-            for xx in (x0 - c, x1 + c): s.line(Ti(xx, max(y0 - e, ya)), Ti(xx, min(y1 + e, yb)), 'MED')
-            for yy in (y0 - c, y1 + c):
-                if ya < yy < yb: s.line(Ti(max(x0 - e, xa), yy), Ti(min(x1 + e, -1.97 - 0.03), yy), 'MED')
-            for (xc, yc), (sx, sy) in (((x0, y0), (-1, -1)), ((x1, y0), (1, -1)), ((x0, y1), (-1, 1)), ((x1, y1), (1, 1))):
-                p0 = (xc + sx * 0.08, yc + sy * 0.08); p1 = (min(max(p0[0] + sx * 0.28, xa), -2.0), min(max(p0[1] + sy * 0.28, ya), yb))
-                s.line(Ti(*p0), Ti(*p1), 'MED')
-        else:
-            for xx in (x0 - c, x1 + c): s.line(Ti(xx, max(y0 - e, ya)), Ti(xx, y1), 'MED')
-            s.line(Ti(x0 - e / 2, y0 - c), Ti(x1 + e / 2, y0 - c), 'MED')
+        if o_['id'].endswith('CP'): s.line(pts[0], pts[2], 'XTHIN'); s.line(pts[1], pts[3], 'XTHIN')
+        for b_ in o_.get('bars', []):
+            (pa, pb) = b_['p']; clp = lambda q: (min(max(q[0], xa), xb), min(max(q[1], ya), yb))
+            s.line(Ti(*clp(pa)), Ti(*clp(pb)), 'MED')
+            for q, en in zip((pa, pb), b_['end']):
+                if en == 'down': s.circle(Ti(*q), 0.45, 'MED', fillc='#000')                                    # turned down 40 short of the S2 edge
+                elif en == 'wall':                                                                              # 90 deg into the pit-wall cage
+                    q2 = Ti(q[0], q[1] + 0.06); s.line(Ti(*q), q2, 'MED'); s.circle(q2, 0.45, 'MED', fillc='#000')
     oc = d['openings'][0]; os_ = d['openings'][-1]
-    para = [f"บ่อดัก {oc['x'][1] - oc['x'][0]:.2f}x{oc['y'][1] - oc['y'][0]:.2f} ศูนย์ ({(oc['x'][0] + oc['x'][1]) / 2:.2f}, {(oc['y'][0] + oc['y'][1]) / 2:.2f})",
-            f"ร่องราง {(os_['x'][1] - os_['x'][0]) * 1000:.0f} x {(os_['x'][0] + os_['x'][1]) / 2:.2f} y {os_['y'][0]:.2f}-{os_['y'][1]:.2f}",
-            'เส้นหนา = เสริมขอบ 2-DB10 ยาวช่อง + 0.80 / มุม 2-DB10 0.80 ทแยง',
-            f"ยุบ {d['top']:+.2f} คลุมบ่อ / ลาดขึ้น {d['edge']:+.2f} นอกกรอบ {d['ramp']:.2f} (เส้นบาง) / รอยต่อตัด (ประ) ที่ขอบบ่อ y {d['y'][1]:.2f}"]
+    para = [f"บ่อดัก {oc['x'][1] - oc['x'][0]:.2f}x{oc['y'][1] - oc['y'][0]:.2f} ศก. ({(oc['x'][0] + oc['x'][1]) / 2:.2f}, {(oc['y'][0] + oc['y'][1]) / 2:.2f}) / ร่อง {(os_['x'][1] - os_['x'][0]) * 1000:.0f} x {(os_['x'][0] + os_['x'][1]) / 2:.2f} y {os_['y'][0]:.2f}-{os_['y'][1]:.2f}",
+            f"เส้นหนา 2-DB10 (ทแยงเฉพาะมุมฝั่ง x {oc['x'][0]:.2f}) / จุดทึบ = งอฉากลง: x {oc.get('x_stop', -2.01):.2f} ห่างขอบ S2 40 / ในผนังบ่อ",
+            f"ยุบ {d['top']:+.2f} คลุมบ่อ / ลาด {d['edge']:+.2f} นอกกรอบ {d['ramp']:.2f} (บาง) / รอยต่อ (ประ) y {d['y'][1]:.2f}"]
     yy = vt - 7.5 - Hc
-    for ln in para: yy = s.para(u0 + 0.4, yy, ln, W - 1.0, 2.0, 2.3, kind='note', mask=True) - 0.3
+    for ln in para: yy = s.para(u0 + 0.4, yy, ln, W - 1.0, 2.0, 1.9, kind='note', mask=True) - 0.3
     vb = yy - 1.0
     s.fill([(u0 - 0.6, vt + 0.6), (u0 + W + 0.6, vt + 0.6), (u0 + W + 0.6, vb), (u0 - 0.6, vb)], 1.0)
     s.rect(u0 - 0.6, vb, W + 1.2, vt + 0.6 - vb, 'THIN')
@@ -550,7 +545,16 @@ def s103(P):
         for o_ in d.get('openings', []):                                   # R16-S3: catch pit + slot trench = S2 openings (1:200 outline, 1:100 inset)
             V.fill([(o_['x'][0], o_['y'][0]), (o_['x'][1], o_['y'][0]), (o_['x'][1], o_['y'][1]), (o_['x'][0], o_['y'][1])], 0.35)
         if d.get('openings'): s2_opening_inset(s, V, P, d)
-    front_edge_plan(s, V, P, 'S-105 รูป 1', pkr=False)
+    front_edge_plan(s, V, P, 'S-105 รูป 1', pkr=False, ewt='EW-E')     # R17: short label, clear of RP1-LB
+    LB = P['S']['r10'].get('rp1_landing')                                      # R17-S6 / A6: RP1 bottom landing slab on grade RP1-LB (S_calc), thickened street edge dashed
+    if LB:
+        b_ = LB['box']; V.pline([(b_[0], b_[1]), (b_[2], b_[1]), (b_[2], b_[3]), (b_[0], b_[3])], 'MED', True)
+        V.line((b_[0] + LB['thick']['b'], b_[1]), (b_[0] + LB['thick']['b'], b_[3]), 'HIDDEN')
+        q = V.P((b_[2] - 0.30, b_[3] - 0.12)); qt = (q[0] + 4.5, q[1] + 39.0); s.line(q, qt, 'THIN'); s.circle(q, 0.5, 'THIN', fillc='#000')
+        s.mtext(qt[0] - 1.0, qt[1] + 1.0, [f"RP1-LB ชานพักล่างทางลาด {LB['z']:+.2f} พื้นวางบนดิน หนา {LB['h']:.2f} {LB['bars']} บนทราย 50 + ดินบดอัด 95 %",
+                                         f"{LB['edges']['street']} (เส้นประ) / {LB['edges']['south']}", f"ขอบเหนือ{LB['edges']['north']} / {LB['edges']['east']} (S_calc RP1-LB)"],
+                2.0, lh=1.7, ha='r', kind='note', mask=True)
+        s.tag('slab', 'RP1-LB')
     q = V.P((-4.84, 71.0)); s.text(q[0] + 2.0, q[1], 'GB2', 2.0, va='b', mask=True, kind='tag'); s.tag('gbeam', 'GB2')
     q = V.P((6.0, 74.65)); s.text(q[0], q[1] + 1.0, 'GB1', 2.0, ha='c', va='b', mask=True, kind='tag'); s.tag('gbeam', 'GB1')
     s.view_title(26, 104, 'ผังพื้นชั้นล่างและคานคอดิน', '1:200', num='1'); s.north(122, 101, ang=-90); s.scale_bar(26, 92, 200)
@@ -1100,9 +1104,11 @@ def front_guard_details(s, P):
     yy_ = lambda v: ' '.join(f'{x:.2f}' for x in v)
     ph = [p_ for st in SF for p_ in st['handrail_anchor']['posts'] if p_['role'] == 'H']; pg = [p_ for p_ in hr1['posts'] if p_['role'] != 'H']
     swn = next(sd for sd in st2['sides'] if sd.get('id') == 'SW-N')
-    rows = [['HR-ST', f"{st1['id']} y {yy_(sorted({p_['y'] for p_ in ph if p_['y'] < 90}))} / {st2['id']} y {yy_(st2['handrail_anchor']['lines_y'])}", 'Ø60.5x3.0 + PL10x150 + 4-M10 A4-70 hef 80', f"{R10['HR-ST']['ur']:.2f}"],
+    hrc = hr1['rail_chk']; pgh = sorted({p_['y'] for p_ in pg if p_['role'] == 'GH'})
+    rows = [['HR-ST', (f"{st1['id']} – บนเสา GR-ST y {yy_(pgh)} / " if not any(p_['y'] < 90 for p_ in ph) else f"{st1['id']} y {yy_(sorted({p_['y'] for p_ in ph if p_['y'] < 90}))} / ")
+             + f"{st2['id']} y {yy_(st2['handrail_anchor']['lines_y'])} x {yy_(st2['handrail_anchor']['posts_x'])}", 'Ø60.5x3.0 + PL10x150 + 4-M10 A4-70 hef 80', f"{R10['HR-ST']['ur']:.2f}"],
             ['GR-ST', f"{st1['id']} y {yy_(sorted({p_['y'] for p_ in pg}))} x {yy_(hr1['posts_x'])}", 'Ø60.5x3.9 + PL10x150 + 4-M10 A4-70 hef 100', f"{R10['GR-ST']['ur']:.2f}"],
-            ['HR-ST-R', f"ราวจับทุกแนว ยื่นจากเสา {max(hr1['rail_chk']['ext']):.2f}", 'Ø40x3.0 / ขายึด Ø16 ยื่น 70', f"{R10['HR-ST-R']['ur']:.2f}"],
+            ['HR-ST-R', f"ยื่นจากเสา {max(hrc['ext']):.2f} / {st1['id']} ศก.ราว y {yy_(hr1['rail_y'])} สุทธิ {hr1['rail_net']:.2f}", f"Ø40x3.0 / ขายึด Ø16 ศก.-ศก. {hr1['rail_off']} ห่างซี่ {hr1['rail_clear_infill']}", f"{R10['HR-ST-R']['ur']:.2f}"],
             ['GR-ST-R', f"ขอบทางเดิน y {yy_(g['walk'])} + ปิดข้าง", 'ราวบน/ล่าง Ø42.7x2.0 (ล่าง +0.10)', f"{R10['GR-ST-R']['ur']:.2f}"],
             ['GR-ST-I', f"ซี่ {g['n_bars']} ซี่", 'Ø16 @110 ช่องว่าง ≤ 94', f"{R10['GR-ST-I']['ur']:.2f}"],
             ['GR-ST-E', f"ปลายปิดข้างที่ผนัง PL1-R {g['n_end']} จุด (รูป 3)", 'FB40x8 + 1-M10 ทะลุ + PL6x60x60', f"{R10['GR-ST-E']['ur']:.2f}"],
@@ -1215,7 +1221,7 @@ def gb2st_steps(s, P):
     """R16-S (round 16 item 1): 1:25 long sections of GB2 A at the front stairs (S_calc stairs_front gb2a.step): normal +0.85 -> lowered top over the stair
     width only; upper top bars bent down 12db at the step, lower top bars run ld past the step or hook into the pedestal, 3rd bottom DB16 cut-off,
     stirrups for each depth + hanger stirrups at the re-entrant corner. Broken views (zig-zag), lengths written on the dimensions; bar marks 1-7 + legend."""
-    SF = P['S']['stairs_front']; k = 40.0; X0 = 34.0; gap = 4.0; Ys = [72.0, 19.0]; stp0 = None
+    SF = P['S']['stairs_front']; k = 40.0; X0 = 32.0; gap = 3.0; Ys = [72.0, 19.0]; stp0 = None
     def mark(p_, q_, n_):
         s.line(p_, q_, 'XTHIN'); s.circle(p_, 0.35, 'THIN', fillc='#000'); s.circle(q_, 1.7, 'THIN', fillc='#fff')
         s.text(q_[0], q_[1], str(n_), 2.0, ha='c', va='m', kind='tag', mask=True)
@@ -1225,9 +1231,12 @@ def gb2st_steps(s, P):
         stp0 = stp0 or stp
         y0, y1 = ga['y']; zA = ga['top']; SS = {d['side']: d for d in stp['steps']}; S_, N_ = SS['S'], SS['N']
         fS, fN = S_['ped_face'], N_['ped_face']; pwS, pwN = S_['ped_w'], N_['ped_w']
-        shS = min(pwS, 0.40) if (S_['top_low'] == 'ldh' or S_['b3_hook']) else 0.20; shN = min(pwN, 0.40) if (N_['top_low'] == 'ldh' or N_['b3_hook']) else 0.20
-        iv = ([[fS - shS, y0 + 0.40]] if S_['dist'] <= 1.0 else [[fS - shS, fS + 0.20], [y0 - 0.90, y0 + 0.40]]) + \
-             ([[y1 - 0.40, fN + shN]] if N_['dist'] <= 1.0 else [[y1 - 0.40, y1 + 0.90], [fN - 0.20, fN + shN]])
+        shS = min(pwS, 0.40) if (S_['top_low'] == 'ldh' or S_['b3_hook']) else (0.36 if S_.get('hook') else 0.20); shN = min(pwN, 0.40) if (N_['top_low'] == 'ldh' or N_['b3_hook']) else (0.36 if N_.get('hook') else 0.20)
+        HK = {'S': S_.get('hook'), 'N': N_.get('hook')}                                    # R17-S1: A/4 A/5 - bars 1 3 5 hook 90 deg 25 clear of the column web
+        def yend(sd, f_, sg, pw_):
+            h_ = HK[sd]; return h_['y_hook'] if h_ else f_ + sg * (pw_ - 0.05)
+        iv = ([[fS - shS, y0 + 0.36]] if S_['dist'] <= 1.0 else [[fS - shS, fS + 0.20], [y0 - 0.85, y0 + 0.36]]) + \
+             ([[y1 - 0.36, fN + shN]] if N_['dist'] <= 1.0 else [[y1 - 0.36, y1 + 0.85], [fN - 0.20, fN + shN]])
         Y0 = Ys[idx]
         def U(y):
             u = X0
@@ -1258,19 +1267,32 @@ def gb2st_steps(s, P):
                 q0, q1 = T(yv, zb_ - 0.03), T(yv, zt_ + 0.03); xm = q0[0]; ym = (q0[1] + q1[1]) / 2
                 s.pline([q0, (xm, ym - 1.2), (xm - 1.0, ym - 0.4), (xm + 1.0, ym + 0.4), (xm, ym + 1.2), q1], 'THIN')
         c = 0.04; h12 = stp['hook12']; zth, ztl, zb = stp['z_top_hi'], stp['z_top_lo'], stp['z_bot']
-        bar([(fS - pwS + 0.05, zb), (fN + pwN - 0.05, zb)], 'MED')                                          # 3: 2-DB16 bottom, continuous
+        p3b = [(yend('S', fS, -1, pwS), zb), (yend('N', fN, 1, pwN), zb)]                                    # 3: 2-DB16 bottom, through 3/A 6/A, hooked at A/4 A/5
+        if HK['S']: p3b = [(p3b[0][0], zb + h12)] + p3b
+        if HK['N']: p3b = p3b + [(p3b[-1][0], zb + h12)]
+        bar(p3b, 'MED')
         e3 = [S_['b3_end'], N_['b3_end']]; p3 = [(e3[0], zb + 0.025), (e3[1], zb + 0.025)]
         if S_['b3_hook']: p3 = [(e3[0], zb + 0.025 + h12)] + p3
         if N_['b3_hook']: p3 = p3 + [(e3[1], zb + 0.025 + h12)]
         bar(p3, 'THICK')                                                                                    # 4: 3rd bottom DB16
         for f_, ys_, sg in ((fS, y0, -1), (fN, y1, 1)):                                                     # 1: upper top bars, bent down 12db at the step
-            pw_ = pwS if sg < 0 else pwN
-            bar([(ys_ + sg * c, zth - h12), (ys_ + sg * c, zth), (f_ + sg * (pw_ - 0.05), zth)], 'MED')
+            pw_ = pwS if sg < 0 else pwN; sd = 'S' if sg < 0 else 'N'; ye_ = yend(sd, f_, sg, pw_)
+            bar([(ys_ + sg * c, zth - h12), (ys_ + sg * c, zth), (ye_, zth)] + ([(ye_, zth - h12)] if HK[sd] else []), 'MED')
         eT = [S_['top_low_end'], N_['top_low_end']]; pT = [(eT[0], ztl), (eT[1], ztl)]
         if S_['top_low'] == 'ldh': pT = [(eT[0], ztl - h12)] + pT
         if N_['top_low'] == 'ldh': pT = pT + [(eT[1], ztl - h12)]
         bar(pT, 'MED')                                                                                      # 2: lower top bars
-        for ya_, yb_ in ((fS + c, y0 - c), (y1 + c, fN - c)): bar([(ya_, stp['mid_hi']), (yb_, stp['mid_hi'])], 'THIN')    # 5: middle DB12 (deep)
+        h12m = 12 * 0.012
+        for sd, f_, sg, pw_, ys_ in (('S', fS, -1, pwS, y0), ('N', fN, 1, pwN, y1)):                       # 5: middle DB12 (deep): through 3/A 6/A, hooked at A/4 A/5
+            ye_ = yend(sd, f_, sg, pw_) - (sg * 0.02 if HK[sd] else 0.0); pm = [(ye_, stp['mid_hi']), (ys_ + sg * c, stp['mid_hi'])]   # DB12 hook 20 inside the DB16 tails
+            if HK[sd]: pm = [(ye_, stp['mid_hi'] + h12m)] + pm
+            bar(pm, 'THIN')
+        for sd, f_, sg in (('S', fS, -1), ('N', fN, 1)):                                                     # column web through the pedestal (A/4 C007 / A/5 C009)
+            h_ = HK[sd]
+            if not h_: continue
+            for yw_ in (h_['web_y'] - h_['tw'] / 2000, h_['web_y'] + h_['tw'] / 2000):
+                if clip(yw_ - 1e-6, yw_ + 1e-6): s.line(T(yw_, -0.10), T(yw_, 0.85), 'THICK')
+            q = T(h_['web_y'], 0.85); s.text(q[0], q[1] + 0.8, f"เอว {h_['col']}", 2.0, ha='c', va='b', kind='note', mask=True)
         ml = [max(fS + c, y0 - 0.60), min(fN - c, y1 + 0.60)]; bar([(ml[0], stp['mid_lo']), (ml[1], stp['mid_lo'])], 'THIN')
         for ya_, yb_, zt_ in ((fS, y0, 0.85), (y0, y1, zA), (y1, fN, 0.85)):                                # 6: stirrups RB9@0.20 (each depth)
             nn = max(1, int(round((yb_ - ya_ - 0.10) / 0.20)))
@@ -1295,24 +1317,32 @@ def gb2st_steps(s, P):
         q = T(fS - shS, 0.05); s.text(q[0] - 1.0, q[1], '+0.05', 2.0, ha='r', va='m', kind='level')
         q = T(y0 + 0.20, zA); s.text(q[0] + 1.0, q[1] + 0.6, f"{zA:+.3f}", 2.0, ha='l', va='b', kind='level', mask=True)
         for d_, f_, sg, pw_ in ((S_, fS, -1, shS), (N_, fN, 1, shN)):
-            q = T(f_ + sg * pw_ / 2, 0.40); s.text(q[0], q[1], f"ตอม่อ {d_['ped']}", 2.0, ha='c', va='m', rot=90, kind='note', mask=True)
+            yl_ = f_ + sg * (0.31 if d_.get('hook') else pw_ / 2)
+            q = T(yl_, 0.40 if not d_.get('hook') else 0.62); s.text(q[0], q[1], f"ตอม่อ {d_['ped']}", 2.0, ha='c', va='m', rot=90, kind='note', mask=True)
         q = T(fS - shS, 0.85); s.text(q[0], Y0 + 0.97 * k + 3.0, f"{st['id']} GB2 A {ga['ends'][0]}-{ga['ends'][1]}: ลดระดับเฉพาะกว้างบันได {y1 - y0:.2f} (ตอม่อ-ตอม่อ {fN - fS:.2f})", 2.0, va='b', bold=True, kind='note')
         zd = -0.10; ch = f'gst{idx}'
         s.dim(T(fS, zd), T(y0, zd), -2.5, value=S_['dist'], chain=ch, h=2.0)
         s.dim(T(y0, zd), T(y1, zd), -2.5, value=round(y1 - y0, 2), chain=ch, h=2.0)
         s.dim(T(y1, zd), T(fN, zd), -2.5, value=N_['dist'], chain=ch, h=2.0)
+        for sd, f_ in (('S', fS), ('N', fN)):                                                               # hook position: face -> hook (25 clear of the web)
+            h_ = HK[sd]
+            if h_: s.dim(T(f_, zd), T(h_['y_hook'], zd), -2.5, value=round(h_['avail'] / 1000, 2), chain=ch, h=2.0)
     if not stp0: return
     lx = 170.0; ly = 68.0
+    hg = [(st_['id'], dict(sd_['hog'], ped=sd_['ped'])) for st_ in SF for sd_ in st_['gb2a']['step']['steps'] if sd_['dist'] <= 1.0]
+    hks = [sd_['hook'] for st_ in SF for sd_ in st_['gb2a']['step']['steps'] if sd_.get('hook')]; hk0, hk1 = hks[0], hks[-1]
     s.view_title(lx - 2.0, 74.5, 'GB2-ST ขั้นหลังคานที่ขอบบันได (ตัดตามยาว)', '1:25', num='5', h=2.6)
     items = [f"1. 2-DB16 บนช่วงปกติ (+{stp0['z_top_hi']:.2f}) งอฉากลง 12db = {stp0['hook12']:.2f} ที่ขั้น",
              f"2. 2-DB16 บนช่วงต่ำ (+{stp0['z_top_lo']:.2f}) เลยขั้น ld {stp0['ld']:.2f} / ไม่ถึง: งอในตอม่อ",
-             '3. 2-DB16 ล่าง (+0.11) ต่อเนื่องผ่านตอม่อ (ตาม GB2)',
+             '3. 2-DB16 ล่าง +0.11 ผ่านตอม่อ 3/A 6/A / ที่ A/4 A/5 งอฉากตาม S-102 รูปเล็ก',
              '4. DB16 ล่างเส้นที่ 3 = กว้างบันได + 0.80 สองข้าง / งอในตอม่อ',
              f"5. 2-DB12 กลาง +{stp0['mid_hi']:.2f} หยุดที่ขั้น / ต่ำ +{stp0['mid_lo']:.2f} ทาบเลย 0.60",
              f"6. ปลอก RB9@0.20 ช่วงปกติ {stp0['stir_deep'][0]}x{stp0['stir_deep'][1]} / ช่วงต่ำ {stp0['stir_low'][0]}x{stp0['stir_low'][1]}",
              f"7. ปลอกแขวน {stp0['n_hang']}-RB9 @0.05 ข้างขั้น ฝั่งลึก (Vu {max(st_['gb2a']['step']['Vu'] for st_ in SF):.0f} ≤ {stp0['phiVh']:.0f} kN)",
-             'เส้นประ = ขั้นบันได (S-105 รูป 2)']
-    for it in items: ly = s.para(lx, ly, it, 76, 2.0, 2.3, kind='note') - 0.3
+             f"8. A/4 A/5: 1 3 5 งอฉาก 90° ห่างเอว {hk0['col']}/{hk1['col']} 25 (มี {min(hk0['avail'], hk1['avail'])} ≥ ldh)",
+             f"9. M ลบที่ขั้น " + ' / '.join(f"{i_} {sd_['ped']} {sd_['Mu']:.0f}" for i_, sd_ in hg) + f" ≤ กำลัง {hg[0][1]['phiMn']:.0f} kNm (2-DB16 ต่ำ d {hg[0][1]['d']:.2f})",
+             'เส้นประ = ขั้นบันได (S-105 รูป 2) / เส้นหนาในตอม่อ = เอวเสา']
+    for it in items: ly = s.para(lx, ly, it, 76, 2.0, 2.05, kind='note') - 0.25
     s.tag('gbeam', 'GB2-ST')
 
 def s501(P):
@@ -1572,7 +1602,7 @@ def stair_section(s, P, st, X0, Y0, k, lx, ly0, dy=4.4):
         s.rect(*T(xp - 0.030, zb + 0.01), 0.0605 * k, (ztop - zb - 0.01) * k, 'MED')
         q = T(xp, ztop); s.pline([(q[0] - 2.2, q[1]), (q[0] - 0.8, q[1] + 0.8), (q[0] + 0.8, q[1] - 0.8), (q[0] + 2.2, q[1])], 'THIN')
     # levels
-    for z_, txt in ((zf, f'S2 {zf:+.2f}'), (zt, f'{zt:+.2f}'), (ga['top'], f'{ga["top"]:+.2f}'), (0.05, '+0.05')):
+    for z_, txt in ((zf, f'S2 {zf:+.2f}'), (zt, f'{zt:+.3f}'), (ga['top'], f'{ga["top"]:+.2f}'), (0.05, '+0.05')):
         q = T(xwe, z_); s.line(q, (q[0] + 2.0, q[1]), 'XTHIN'); s.text(q[0] + 2.4, q[1], txt, 2.0, va='m', kind='level', mask=True)
     q = T(xw0, zy); s.text(q[0], q[1] + 0.8, f'ลาน {zy:+.2f}', 2.0, va='b', kind='level', mask=True)
     q = T(xw0, ft['z'][0]); s.line(q, (q[0] + 3.0, q[1]), 'XTHIN'); s.text(q[0], q[1] - 0.8, f"{ft['z'][0]:+.2f}", 2.0, va='t', kind='level', mask=True)
@@ -1589,7 +1619,7 @@ def stair_section(s, P, st, X0, Y0, k, lx, ly0, dy=4.4):
          (T(x1 + 0.10, zt + 0.08), f"S2 ขอบ = ลูกตั้งบนสุด"),
          (T(tr[-2]['x'][0] + 0.04, tr[-2]['z'] - 0.04), f"ลูกตั้ง {st['risers']}x{R * 1000:.0f} นอน {st['tread'] * 1000:.0f}"),
          (T(xg0 + 0.10, sl(xg0 + 0.10) + c), f"ท้อง {st['waist_t'] * 1000:.0f} DB10@0.20 2 ทาง"),
-         (T(xg0 + 0.12, 0.40), f"GB2 x -4.00 หลัง {zt:+.2f}"),
+         (T(xg0 + 0.12, 0.40), f"GB2 x -4.00 {zt:+.3f} ยกกรง {tp.get('raise_mm', 17)}"),
          (T(xAo + 0.125, 0.30), f"GB2-ST {ga['top']:+.2f} (S-501 รูป 5)"),
          (T(ft['x'][0] + 0.10, 0.10), f"ST-T {ft['b']:.3f}x{ft['h']:.2f} 4-DB12"),
          (T(xr[0] - 0.006, zy - 0.05), 'รอยต่อแยก 12 กับลาน'),
@@ -1688,7 +1718,7 @@ def s105(P):
          f"FS พลิก EW-C {r_['court']['fs_o']:.1f} EW-P {r_['planter']['fs_o']:.1f} / แรงแบก {r_['court']['q']:.0f} / {r_['planter']['q']:.0f} kPa / ส้น + GB2 A = คานราบ 2-DB16 Mu {E['chord']['Mu']:.0f} / {E['chord']['phiMn']:.0f} kNm FS เลื่อน ≥ {min(c_['fs'] for c_ in E['peds']):.1f} / "
          f"ส้นเป็นช่วง y " + ' / '.join(f"{a:.2f}-{b:.2f}" for a, b in E['heel']['pieces']) + f" เว้นที่ ST1 ST2 (2-DB16 งอฉาก ยื่น Mu {E['chord']['Mcant']:.1f} / {E['chord']['phiMcant']:.0f} kNm) / ท่อลอดหลัง ≤ 0.00 / ท่อลง x -5.29 ปลอก Ø 150 ({len(E['dp_sleeves'])} จุด)"),
         (f"4. รูป 2 3 บันได {' '.join(st['id'] for st in SF)}: {st0['risers']} ลูกตั้ง x {st0['riser'] * 1000:.0f} / ลูกนอน {st0['tread'] * 1000:.0f} จาก +0.20 ถึง +1.00 ค.ส.ล. บนดินถมบดอัด รองรับ ST-T (ใต้ลูกนอนล่าง) GB2-ST (GB2 A ลดหลัง {st0['gb2a']['top']:+.2f} เฉพาะช่วงกว้างบันได {st0['gb2a']['L_low']:.2f} "
-         f"ในช่วงตอม่อ {' / '.join(f'{st_['gb2a']['span_ped']:.2f}' for st_ in SF)} ขั้นเหล็กดู S-501 รูป 5) และ GB2 x -4.00 (ลดหลัง {st0['top']['z']:+.2f} ช่วงบันได + 0.30) / "
+         f"ในช่วงตอม่อ {' / '.join(f'{st_['gb2a']['span_ped']:.2f}' for st_ in SF)} ขั้นเหล็กดู S-501 รูป 5) และ GB2 x -4.00 (หลังคาน {st0['top']['z']:+.3f} ยกกรง {st0['top']['raise_mm']} มม. = ลูกนอนบนสุด ช่วงบันได + 0.30) / "
          f"ข้างบันได = ปลายกระบะ PL1 ผนัง 100 / ST2 ข้างเหนือ SW-N 150 กันดินชานพัก RP1 (ช่วงตอม่อ A/6 หล่อชนผิวตอม่อ ฐานแถบหยุดที่ตอม่อ) / เสาราว " + ' '.join(f"{st['id']} {st['handrail_anchor']['n']}" for st in SF) + " ต้น บนลูกนอนล่างสุด-บนสุด / ราวกั้น GR-ST + GR1-W-N บน SW-N ดู S-501 / ไม่มีส้น EW ใต้บันได"
          + (f" / ค้ำยันแนว A ผ่านเหนือ ST1: ระยะศีรษะจากแนวจมูก < {hd[0]['req']:.2f} ช่วง " + ' / '.join(f"y {g_['y'][0]:.2f}-{g_['y'][1]:.2f} ({g_['brace']} {g_['min_clear']:.2f})" for h_ in hd for g_ in h_['ranges']) + ' กั้นด้วย GR-ST (A-502)' if hd else '')),
         (f"5. รูป 4 ปลายทางเดิน " + ' / '.join(f"{e['id']} y {e['y']:.2f} GB2 กริด {e['grid']} ขยาย {e['widen'] * 1000:.0f} (Mu {e['Mu']:.1f} / {e['phiMn']:.1f})" for e in WE)
