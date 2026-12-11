@@ -260,7 +260,7 @@ def s102(P):
         if g['id'] == 'GB1-DK': return f"ยึด F3 BPP-026/027/028 ทิศ y ที่ x 0.05 6.08 12.10 รวม {_cs.GB1_DK_LEN:.1f} ม. Mu {g['Mu']:.1f} / {g['phiMn']:.1f} kNm (หน้าตัด GB1)"
         if g['id'] == 'TR-C': return f"วงแหวนหลุมต้นไม้คอร์ต Ø {F['tree_ring']['D']:.2f} (ใน {F['tree_ring']['D_in']:.2f}) หลัง {lv(g['top'])} หุ้ม {F['tree_ring']['cover'] * 1000:.0f} (S-103 รูป 2)"
         return g['use']
-    rows = [[g['id'], f"{g['b']:.2f} x {g['h']:.2f}", g['bars'], g['stirrups'], f"{g['ur']:.2f}", gb_use(g)] for g in F['grade_beams']]
+    rows = [[g['id'], f"{g['b']:.2f} x {g['h']:.2f}", g['bars'], g['stirrups'], (f"{g['ur']:.3f}" if g['id'] == 'GB2-ST' else f"{g['ur']:.2f}"), gb_use(g)] for g in F['grade_beams']]   # R18-S1: GB2-ST 0.997 not rounded to 1.00
     s.text(26, yy - 8, 'ตารางคานคอดิน', 2.6, bold=True, kind='title')
     yy = s.table(26, yy - 12, [('คาน', 12, 'c'), ('b x h (ม.)', 22, 'c'), ('เหล็กยืน', 52, 'l'), ('ปลอก', 22, 'c'), ('UR', 12, 'c'), ('ตำแหน่ง', 128, 'l')], rows, h=2.0, wrap=True)
     # typical pile cap section
@@ -502,12 +502,12 @@ def s2_opening_inset(s, V, P, d):
             (pa, pb) = b_['p']; clp = lambda q: (min(max(q[0], xa), xb), min(max(q[1], ya), yb))
             s.line(Ti(*clp(pa)), Ti(*clp(pb)), 'MED')
             for q, en in zip((pa, pb), b_['end']):
-                if en == 'down': s.circle(Ti(*q), 0.45, 'MED', fillc='#000')                                    # turned down 40 short of the S2 edge
+                if en == 'down': s.line(Ti(q[0], q[1] - 0.06), Ti(q[0], q[1] + 0.06), 'MED')                     # R18-S2: straight end 40 short of the S2 edge (end tick)
                 elif en == 'wall':                                                                              # 90 deg into the pit-wall cage
                     q2 = Ti(q[0], q[1] + 0.06); s.line(Ti(*q), q2, 'MED'); s.circle(q2, 0.45, 'MED', fillc='#000')
     oc = d['openings'][0]; os_ = d['openings'][-1]
     para = [f"บ่อดัก {oc['x'][1] - oc['x'][0]:.2f}x{oc['y'][1] - oc['y'][0]:.2f} ศก. ({(oc['x'][0] + oc['x'][1]) / 2:.2f}, {(oc['y'][0] + oc['y'][1]) / 2:.2f}) / ร่อง {(os_['x'][1] - os_['x'][0]) * 1000:.0f} x {(os_['x'][0] + os_['x'][1]) / 2:.2f} y {os_['y'][0]:.2f}-{os_['y'][1]:.2f}",
-            f"เส้นหนา 2-DB10 (ทแยงเฉพาะมุมฝั่ง x {oc['x'][0]:.2f}) / จุดทึบ = งอฉากลง: x {oc.get('x_stop', -2.01):.2f} ห่างขอบ S2 40 / ในผนังบ่อ",
+            f"เส้นหนา 2-DB10 (ทแยงเฉพาะมุมฝั่ง x {oc['x'][0]:.2f}) / ขีดปลาย = ปลายตรง x {oc.get('x_stop', -2.01):.2f} ห่างขอบ S2 40 / จุดทึบ = งอฉากเข้าผนังบ่อ",
             f"ยุบ {d['top']:+.2f} คลุมบ่อ / ลาด {d['edge']:+.2f} นอกกรอบ {d['ramp']:.2f} (บาง) / รอยต่อ (ประ) y {d['y'][1]:.2f}"]
     yy = vt - 7.5 - Hc
     for ln in para: yy = s.para(u0 + 0.4, yy, ln, W - 1.0, 2.0, 1.9, kind='note', mask=True) - 0.3
@@ -1539,9 +1539,9 @@ def ew_schedule(s, P, x, y):
     SF = P['S']['fdn']['stairs_front']; WE = P['S']['fdn']['walk_ends']; st0 = SF[0]; ft = st0['footing']; hr = st0['handrail_anchor']
     swn = [sd for st in SF for sd in st['sides'] if sd['id'] == 'SW-N']
     rows += [[' '.join(st['id'] for st in SF), 'y ' + ' / '.join(f"{st['box'][1]:.2f}-{st['box'][3]:.2f}" for st in SF),
-              f"{st0['risers']} x {st0['riser'] * 1000:.0f} / {st0['tread'] * 1000:.0f} ท้อง {st0['waist_t'] * 1000:.0f}", 'DB10@0.20 2 ทาง + จมูก DB10', f"{max(st['ur'] for st in SF):.2f}"],
+              f"{st0['risers']} x {st0['riser'] * 1000:.0f} / {st0['tread'] * 1000:.0f} ท้อง {st0['waist_t'] * 1000:.0f}", 'DB10@0.20 2 ทาง + จมูก DB10', f"{max(u for st in SF for k, u in st['checks'] if not k.startswith(('GB2 A', 'handrail', 'GR-ST'))):.2f}"],   # R18-S1: stair slab / ST-T / sides only
              ['ST-T', f"x {ft['x'][0]:.2f}..{ft['x'][1]:.3f} ชิด GB2 A", f"{ft['b']:.3f} x {ft['h']:.2f} ท้อง {ft['z'][0]:+.2f}", ft['bars'], f"{ft['q'] / 100:.2f}"],
-             ['GB2-ST', f"GB2 A ใต้บันได หลัง {st0['gb2a']['top']:+.2f} (S-102)", f"0.25 x {st0['gb2a']['h']:.2f}", '2+3-DB16 + 2-DB12', f"{max(st['gb2a']['Mu'] / st['gb2a']['phiMn'] for st in SF):.2f}"]]
+             ['GB2-ST', f"GB2 A หลัง {st0['gb2a']['top']:+.2f} (S-501 รูป 5)", f"0.25 x {st0['gb2a']['h']:.2f}", '2+3-DB16 + 2-DB12', f"{max(u for st in SF for k, u in st['checks'] if k.startswith('GB2 A')):.3f}"]]
     if swn: w_ = swn[0]; rows.append(['SW-N', f"y {w_['y_wall'][0]:.2f}-{w_['y_wall'][1]:.2f} x {w_['x'][0]:.2f}..{w_['x'][1]:.3f}", f"0.15 หลัง +1.00 ฐาน 0.30x0.20", 'DB12 นอน + DB10 ตั้ง @0.20 2 ด้าน', f"{w_['ur']:.2f}"])
     gs_ = [st['barrier'] for st in SF if st.get('barrier')] + [st['guard_n'] for st in SF if st.get('guard_n')]
     rows += [['ราวบันได', 'เสา ' + ' / '.join(f"{st['id']} {st['handrail_anchor']['n']}" for st in SF) + ' ต้น (S-501)', "Ø 60.5x3.0 / 3.9 + PL10x150", '4-M10 A4-70 hef 80 / 100',

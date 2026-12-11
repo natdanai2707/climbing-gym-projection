@@ -117,7 +117,7 @@ def g003(P):
     V = D.plan_view(s, 250, oy=262, x_top=-14.6)
     S = P['site']; e = P['grid']['envelope']; lv = P['levels']; pl = []
     x0, x1, y0, y1 = e['x0'], e['x1'], e['y0'], e['y1']
-    D.grids(s, V, xr=(x0 - 1.6, x1 + 0.4))
+    D.grids(s, V, xr=(min(x0 - 1.6, -7.9), x1 + 0.4))   # R18-A1: bubbles clear of RP1 bottom landing x -6.84
     # building footprint + roof zones
     rect_m(V, (x0, y0, x1, y1), 'THICK')
     zs = P['grid']['y']['4']
@@ -131,7 +131,7 @@ def g003(P):
     D.site_front(s, V, P)
     Pst = dict(P); Pst['stairs'] = [x for x in P['stairs'] if 'box' in x]; D.stairs(s, V, Pst, labels=True)
     blb = rp1_bottom_landing(s, V, P)                                                  # R17-A6: RP1 bottom landing +0.20 (A-502)
-    q0 = V.P(((blb[0] + blb[2]) / 2 - 0.3, blb[1] + 0.15)); leader(s, q0, (q0[0] - 3.0, q0[1] + 9.0), f"ชานพักล่าง RP1 {D.fmt_lv(0.20)}", ha='r', mask=True)
+    q0 = V.P(((blb[0] + blb[2]) / 2 - 0.3, blb[1] + 0.15)); leader(s, q0, (q0[0] + 9.0, q0[1] - 7.0), f"ชานพักล่าง RP1 {D.fmt_lv(0.20)}", ha="l", mask=True)
     w = S['walkway']['box']; place(s, V.P(((w[0] + w[2]) / 2, 77.0)), 'ทางเดินหน้ามีหลังคา +1.00', 2.0, pl, [(0, 0)], kind='note')
     c = S['court']; place(s, V.P((-6.8, (c['box'][1] + c['box'][3]) / 2)), 'คอร์ตทางเข้า', 2.0, pl, [(0, 0)], kind='note')
     for a, b in GR_WALK: _guard_band(V, a, b)                 # GR1-W guard: walkway +1.00 drops 0.80 to the court / site +0.20 (A-502)

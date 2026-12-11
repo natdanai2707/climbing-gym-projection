@@ -678,7 +678,7 @@ def foundations(P, f4res):
                     p0_ = [xc_ + sx_ * 0.08, yc_ + sy2 * 0.08]; L_ = 0.80 / math.sqrt(2)
                     bars.append(dict(p=[[round(p0_[0], 3), round(p0_[1], 3)], [round(p0_[0] + sx_ * L_, 3), round(p0_[1] + sy2 * L_, 3)]], end=['', ''], diag=True))
                 cp_['bars'] = bars; cp_['edge_gap'] = round(wk[2] - bx1, 3); cp_['x_stop'] = xe_
-                cp_['trim'] = (f"2-DB10 รอบช่อง ห่างผิว 50: แนว y ยาวช่อง + 0.40 สองปลาย / แนว x เริ่ม 0.40 นอกช่องฝั่ง x {bx0:.2f} หยุดที่ x {xe_:.2f} (ห่างขอบ S2 40) งอฉากลง ทาบตะแกรง S2 "
+                cp_['trim'] = (f"2-DB10 รอบช่อง ห่างผิว 50: แนว y ยาวช่อง + 0.40 สองปลาย / แนว x เริ่ม 0.40 นอกช่องฝั่ง x {bx0:.2f} หยุดที่ x {xe_:.2f} (ห่างขอบ S2 40) ปลายตรง (S2 ช่วงยุบหนา 0.13 งอไม่ได้) ทาบตะแกรง S2 "
                                f"(ช่องถึงขอบ S2 เหลือ {(wk[2] - bx1):.2f}) / มุมทแยง 2-DB10 x 0.80 เฉพาะ 2 มุมฝั่ง x {bx0:.2f} (ฝั่ง GB1 ไม่ใส่) / ขอบด้านร่องราง: แบ่งท่อนหยุดที่เหล็กขอบร่อง")
             if sl2:
                 (sx0, sx1), (sy0, sy1) = sl2['x'], sl2['y']; tow = cp_ and abs(sy1 - cp_['y'][0]) < 1e-6
@@ -1292,7 +1292,8 @@ def front_stairs(P, out):
     out['stairs_front'] = res
     g_ = max(res, key=lambda r_: r_['gb2a']['Mu'] / r_['gb2a']['phiMn'])['gb2a']
     out['grade_beams'].append(dict(id='GB2-ST', b=0.25, h=g_['h'], span=g_['span'], span_ped=g_['span_ped'], L_total=round(sum(r_['gb2a']['L_low'] for r_ in res), 2), top=g_['top'], bars='2-DB16 บน + 3-DB16 ล่าง + 2-DB12 กลาง', stirrups='RB9@0.20',
-                                   Mu=g_['Mu'], phiMn=g_['phiMn'], Vu=g_['Vu'], phiVc=g_['phiVc'], ur=round(max(g_['Mu'] / g_['phiMn'], g_['Vu'] / g_['phiVc']), 3),
+                                   Mu=g_['Mu'], phiMn=g_['phiMn'], Vu=g_['Vu'], phiVc=g_['phiVc'], ur=round(max(u for r_ in res for k, u in r_['checks'] if k.startswith('GB2 A')), 3),   # R18-S1: governing incl. hogging at step / hook / hanger
+                                   ur_gov=max(((k, u) for r_ in res for k, u in r_['checks'] if k.startswith('GB2 A')), key=lambda c: c[1])[0],
                                    use=f"GB2 แนว A ใต้บันได " + ' '.join(r_['id'] for r_ in res) + f" ช่วงลดระดับ = กว้างบันได {g_['L_low']:.2f} หลัง {g_['top']:+.2f} ท้อง +0.05 (S-105 รูป 2 / ขั้นเหล็ก S-501 รูป 5)"))
 
 def walk_ends(P, out):
