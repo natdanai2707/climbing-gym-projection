@@ -300,7 +300,8 @@ def stairs(s, V, P=None, level='ffl', labels=True):
             V.pline([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], 'MED', True)
             if 'risers' in st:
                 n = st['risers']; w = (x1 - x0) / n
-                for i in range(1, n): V.line((x0 + i * w, y0), (x0 + i * w, y1), 'THIN')
+                xr_ = [x1 - i * st['tread'] for i in range(1, n)] if st.get('tread') else [x0 + i * w for i in range(1, n)]   # R16: risers at the tread go from the top
+                for xr in xr_: V.line((xr, y0), (xr, y1), 'THIN')
                 V.line(((x0 + x1) / 2, (y0 + y1) / 2), (x1 - 0.15, (y0 + y1) / 2), 'THIN')
             else:
                 V.line(((x0 + x1) / 2, y0 + 0.3), ((x0 + x1) / 2, y1 - 0.3), 'THIN')
