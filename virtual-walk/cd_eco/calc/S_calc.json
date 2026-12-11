@@ -2979,55 +2979,618 @@
     ],
     "handrail_anchor": {
      "lines_y": [
-      82.55,
-      84.5,
-      86.45
+      83.7,
+      85.0,
+      86.3
      ],
      "posts_x": [
       -5.12,
       -4.16
      ],
-     "n": 6,
-     "post": "SUS304 Ø 60.5x3.0 (50A)",
-     "rail": "SUS304 Ø 40 (A-502) บน 0.90 จากแนวจมูก",
+     "posts_y": [
+      82.55,
+      83.7,
+      85.0,
+      86.3
+     ],
+     "n": 8,
+     "posts": [
+      {
+       "x": -5.12,
+       "y": 82.55,
+       "role": "G",
+       "sec": "SUS304 Ø 60.5x3.9",
+       "hef": 100.0,
+       "h": 1.18,
+       "Mu": 1.89,
+       "Tu": 0.0,
+       "phiMp": 2.31,
+       "Ta": 9.44,
+       "ca": [
+        110,
+        100
+       ],
+       "ur": 0.941,
+       "checks": [
+        [
+         "post SUS304 Ø 60.5x3.9 (M + T)",
+         0.818
+        ],
+        [
+         "anchor steel A4-70 M10",
+         0.31
+        ],
+        [
+         "anchor bond (cracked 7 MPa)",
+         0.66
+        ],
+        [
+         "anchor pair breakout (nosing 110 / side 100)",
+         0.941
+        ],
+        [
+         "anchor shear / breakout to nosing",
+         0.054
+        ],
+        [
+         "tension-shear interaction 17.8",
+         0.941
+        ],
+        [
+         "base plate PL10 SUS",
+         0.539
+        ],
+        [
+         "post weld FW5 all round",
+         0.794
+        ]
+       ]
+      },
+      {
+       "x": -4.16,
+       "y": 82.55,
+       "role": "G",
+       "sec": "SUS304 Ø 60.5x3.9",
+       "hef": 100.0,
+       "h": 1.18,
+       "Mu": 1.89,
+       "Tu": 0.0,
+       "phiMp": 2.31,
+       "Ta": 9.44,
+       "ca": [
+        110,
+        100
+       ],
+       "ur": 0.941,
+       "checks": [
+        [
+         "post SUS304 Ø 60.5x3.9 (M + T)",
+         0.818
+        ],
+        [
+         "anchor steel A4-70 M10",
+         0.31
+        ],
+        [
+         "anchor bond (cracked 7 MPa)",
+         0.66
+        ],
+        [
+         "anchor pair breakout (nosing 110 / side 100)",
+         0.941
+        ],
+        [
+         "anchor shear / breakout to nosing",
+         0.054
+        ],
+        [
+         "tension-shear interaction 17.8",
+         0.941
+        ],
+        [
+         "base plate PL10 SUS",
+         0.539
+        ],
+        [
+         "post weld FW5 all round",
+         0.794
+        ]
+       ]
+      },
+      {
+       "x": -5.12,
+       "y": 83.7,
+       "role": "GH",
+       "sec": "SUS304 Ø 60.5x3.9",
+       "hef": 100.0,
+       "h": 1.18,
+       "Mu": 1.89,
+       "Tu": 0.68,
+       "phiMp": 2.31,
+       "Ta": 9.44,
+       "ca": [
+        110,
+        999
+       ],
+       "ur": 0.818,
+       "checks": [
+        [
+         "post SUS304 Ø 60.5x3.9 (M + T)",
+         0.818
+        ],
+        [
+         "anchor steel A4-70 M10",
+         0.31
+        ],
+        [
+         "anchor bond (cracked 7 MPa)",
+         0.66
+        ],
+        [
+         "anchor pair breakout (nosing 110 / side 999)",
+         0.797
+        ],
+        [
+         "anchor shear / breakout to nosing",
+         0.374
+        ],
+        [
+         "tension-shear interaction 17.8",
+         0.797
+        ],
+        [
+         "base plate PL10 SUS",
+         0.539
+        ],
+        [
+         "post weld FW5 all round",
+         0.794
+        ]
+       ]
+      },
+      {
+       "x": -4.16,
+       "y": 83.7,
+       "role": "GH",
+       "sec": "SUS304 Ø 60.5x3.9",
+       "hef": 100.0,
+       "h": 1.18,
+       "Mu": 1.89,
+       "Tu": 0.68,
+       "phiMp": 2.31,
+       "Ta": 9.44,
+       "ca": [
+        110,
+        999
+       ],
+       "ur": 0.818,
+       "checks": [
+        [
+         "post SUS304 Ø 60.5x3.9 (M + T)",
+         0.818
+        ],
+        [
+         "anchor steel A4-70 M10",
+         0.31
+        ],
+        [
+         "anchor bond (cracked 7 MPa)",
+         0.66
+        ],
+        [
+         "anchor pair breakout (nosing 110 / side 999)",
+         0.797
+        ],
+        [
+         "anchor shear / breakout to nosing",
+         0.374
+        ],
+        [
+         "tension-shear interaction 17.8",
+         0.797
+        ],
+        [
+         "base plate PL10 SUS",
+         0.539
+        ],
+        [
+         "post weld FW5 all round",
+         0.794
+        ]
+       ]
+      },
+      {
+       "x": -5.12,
+       "y": 85.0,
+       "role": "H",
+       "sec": "SUS304 Ø 60.5x3.0",
+       "hef": 80.0,
+       "h": 0.98,
+       "Mu": 1.4,
+       "Tu": 0.68,
+       "phiMp": 1.83,
+       "Ta": 6.98,
+       "ca": [
+        110,
+        999
+       ],
+       "ur": 0.919,
+       "checks": [
+        [
+         "post SUS304 Ø 60.5x3.0 (M + T)",
+         0.919
+        ],
+        [
+         "anchor steel A4-70 M10",
+         0.229
+        ],
+        [
+         "anchor bond (cracked 7 MPa)",
+         0.61
+        ],
+        [
+         "anchor pair breakout (nosing 110 / side 999)",
+         0.661
+        ],
+        [
+         "anchor shear / breakout to nosing",
+         0.374
+        ],
+        [
+         "tension-shear interaction 17.8",
+         0.696
+        ],
+        [
+         "base plate PL10 SUS",
+         0.398
+        ],
+        [
+         "post weld FW5 all round",
+         0.587
+        ]
+       ]
+      },
+      {
+       "x": -4.16,
+       "y": 85.0,
+       "role": "H",
+       "sec": "SUS304 Ø 60.5x3.0",
+       "hef": 80.0,
+       "h": 0.98,
+       "Mu": 1.4,
+       "Tu": 0.68,
+       "phiMp": 1.83,
+       "Ta": 6.98,
+       "ca": [
+        110,
+        999
+       ],
+       "ur": 0.919,
+       "checks": [
+        [
+         "post SUS304 Ø 60.5x3.0 (M + T)",
+         0.919
+        ],
+        [
+         "anchor steel A4-70 M10",
+         0.229
+        ],
+        [
+         "anchor bond (cracked 7 MPa)",
+         0.61
+        ],
+        [
+         "anchor pair breakout (nosing 110 / side 999)",
+         0.661
+        ],
+        [
+         "anchor shear / breakout to nosing",
+         0.374
+        ],
+        [
+         "tension-shear interaction 17.8",
+         0.696
+        ],
+        [
+         "base plate PL10 SUS",
+         0.398
+        ],
+        [
+         "post weld FW5 all round",
+         0.587
+        ]
+       ]
+      },
+      {
+       "x": -5.12,
+       "y": 86.3,
+       "role": "GH",
+       "sec": "SUS304 Ø 60.5x3.9",
+       "hef": 100.0,
+       "h": 1.18,
+       "Mu": 1.89,
+       "Tu": 0.68,
+       "phiMp": 2.31,
+       "Ta": 9.44,
+       "ca": [
+        110,
+        250
+       ],
+       "ur": 0.818,
+       "checks": [
+        [
+         "post SUS304 Ø 60.5x3.9 (M + T)",
+         0.818
+        ],
+        [
+         "anchor steel A4-70 M10",
+         0.31
+        ],
+        [
+         "anchor bond (cracked 7 MPa)",
+         0.66
+        ],
+        [
+         "anchor pair breakout (nosing 110 / side 250)",
+         0.797
+        ],
+        [
+         "anchor shear / breakout to nosing",
+         0.374
+        ],
+        [
+         "tension-shear interaction 17.8",
+         0.797
+        ],
+        [
+         "base plate PL10 SUS",
+         0.539
+        ],
+        [
+         "post weld FW5 all round",
+         0.794
+        ]
+       ]
+      },
+      {
+       "x": -4.16,
+       "y": 86.3,
+       "role": "GH",
+       "sec": "SUS304 Ø 60.5x3.9",
+       "hef": 100.0,
+       "h": 1.18,
+       "Mu": 1.89,
+       "Tu": 0.68,
+       "phiMp": 2.31,
+       "Ta": 9.44,
+       "ca": [
+        110,
+        250
+       ],
+       "ur": 0.818,
+       "checks": [
+        [
+         "post SUS304 Ø 60.5x3.9 (M + T)",
+         0.818
+        ],
+        [
+         "anchor steel A4-70 M10",
+         0.31
+        ],
+        [
+         "anchor bond (cracked 7 MPa)",
+         0.66
+        ],
+        [
+         "anchor pair breakout (nosing 110 / side 250)",
+         0.797
+        ],
+        [
+         "anchor shear / breakout to nosing",
+         0.374
+        ],
+        [
+         "tension-shear interaction 17.8",
+         0.797
+        ],
+        [
+         "base plate PL10 SUS",
+         0.539
+        ],
+        [
+         "post weld FW5 all round",
+         0.794
+        ]
+       ]
+      }
+     ],
+     "rail_chk": {
+      "sec": "SUS304 Ø 40x3.0",
+      "span": 1.073,
+      "ext": [
+       0.48,
+       0.46
+      ],
+      "Mu": 0.684,
+      "phiMp": 0.759,
+      "bracket": "ขายึด SUS Ø 16 ยื่น 70 + ฐานรองราว (เฉพาะเสาราวกั้น)",
+      "ur": 0.9,
+      "ur_bracket": 0.791,
+      "checks": [
+       [
+        "rail span",
+        0.503
+       ],
+       [
+        "rail end cantilever 0.48",
+        0.9
+       ],
+       [
+        "bracket Ø 16 x 70",
+        0.791
+       ]
+      ]
+     },
+     "post": "SUS304 Ø 60.5x3.0 (50A) / เสาราวกั้น Ø 60.5x3.9 (50A Sch40)",
+     "rail": "SUS304 Ø 40x3.0 (A-502 Ø 40) บน 0.90 จากแนวจมูก ปลายยื่น 0.30 เลยลูกตั้ง",
      "plate": "PL10x150x150 SUS304",
-     "anchors": "4-M10 A4-70 พุกเคมี (epoxy) hef 80 ระยะ 100x100",
+     "anchors": "4-M10 A4-70 พุกเคมี (epoxy) hef 80 ระยะ 100x100 / เสาราวกั้น hef 100",
      "at": "กลางลูกนอนขั้นล่างสุดและขั้นบนสุด (ห่างจมูก 0.16)",
-     "Mu": 1.4,
-     "phiMp": 1.83,
-     "Ta": 6.98,
+     "Mu": 1.89,
+     "phiMp": 2.31,
+     "Ta": 9.44,
      "ca": [
       110,
       100
      ],
-     "ur": 0.762,
+     "ur": 0.941,
      "checks": [
       [
-       "post SUS304 Ø 60.5x3.0",
-       0.762
+       "post (-5.12, 82.55) G",
+       0.941
       ],
       [
-       "anchor steel A4-70 M10",
-       0.229
+       "post (-4.16, 82.55) G",
+       0.941
       ],
       [
-       "anchor bond (cracked 7 MPa)",
-       0.61
+       "post (-5.12, 83.70) GH",
+       0.818
       ],
       [
-       "anchor pair breakout (edge = nosing / side wall)",
-       0.721
+       "post (-4.16, 83.70) GH",
+       0.818
       ],
       [
-       "base plate PL10 SUS",
-       0.398
+       "post (-5.12, 85.00) H",
+       0.919
       ],
       [
-       "post weld FW5 all round",
-       0.587
+       "post (-4.16, 85.00) H",
+       0.919
+      ],
+      [
+       "post (-5.12, 86.30) GH",
+       0.818
+      ],
+      [
+       "post (-4.16, 86.30) GH",
+       0.818
+      ],
+      [
+       "rail span",
+       0.503
+      ],
+      [
+       "rail end cantilever 0.48",
+       0.9
+      ],
+      [
+       "bracket Ø 16 x 70",
+       0.791
       ]
      ]
     },
+    "barrier": {
+     "id": "GR-ST",
+     "h": 1.1,
+     "walk": [
+      83.7,
+      86.3
+     ],
+     "closures_x": [
+      -5.12,
+      -4.16
+     ],
+     "post_y_s": 82.55,
+     "top_rail": "SUS304 Ø 42.7x2.0",
+     "bottom_rail": "SUS304 Ø 42.7x2.0 (+0.10 จากจมูก)",
+     "bars": "SUS304 Ø 16 @ 110 (ช่องว่าง ≤ 94)",
+     "post": "SUS304 Ø 60.5x3.9 (50A Sch40) + PL10x150x150 + 4-M10 A4-70 hef 100",
+     "end": "FB40x8 SUS ปิดปลายราว ห่างผิวผนัง 20 + แผ่นหู PL6 รูยาวแนวราบ ±10 + 1-M10 A4-70 ทะลุผนัง 100 ที่ +0.95 + แผ่นหลัง SUS PL6x60x60 ด้านกระบะ (เหนือดิน +0.90)",
+     "end_z": 0.95,
+     "n_end": 4,
+     "rails_L": 10.69,
+     "n_bars": 50,
+     "bar_L": 1.03,
+     "rejected": {
+      "desc": "PL + 2-M10 พุกเคมีที่ผิวผนัง 100 (A)",
+      "edge": 50,
+      "ca_min": 60.0,
+      "Vu": 10.7,
+      "phiVcb": 3.3,
+      "ur": 3.26,
+      "note": "ระยะขอบถึงหลังผนัง +1.00 ≤ 50 < 6da = 60 (ACI 17.9.2.1) / แรงคู่ในระนาบ 10.7 kN ต่อพุก vs breakout ขอบบน 3.3 kN (UR 3.3) / ใต้ +0.90 ด้านหลังเป็นดินกระบะ -> ไม่ใช้"
+     },
+     "Mu_rail": 0.48,
+     "phiMp_rail": 0.612,
+     "ur_end": 0.087,
+     "ur": 0.941,
+     "checks": [
+      [
+       "top rail SUS Ø 42.7x2.0 walk edge span 1.07",
+       0.702
+      ],
+      [
+       "top rail SUS Ø 42.7x2.0 closure span 1.15",
+       0.752
+      ],
+      [
+       "top rail SUS Ø 42.7x2.0 closure cantilever S 0.15",
+       0.392
+      ],
+      [
+       "top rail SUS Ø 42.7x2.0 closure cantilever N 0.30",
+       0.785
+      ],
+      [
+       "bar SUS Ø 16 @110 (0.22 kN)",
+       0.72
+      ],
+      [
+       "post G (-5.12, 82.55)",
+       0.941
+      ],
+      [
+       "post G (-4.16, 82.55)",
+       0.941
+      ],
+      [
+       "post GH (-5.12, 83.70)",
+       0.818
+      ],
+      [
+       "post GH (-4.16, 83.70)",
+       0.818
+      ],
+      [
+       "post GH (-5.12, 86.30)",
+       0.818
+      ],
+      [
+       "post GH (-4.16, 86.30)",
+       0.818
+      ],
+      [
+       "end bracket: through-bolt M10 A4-70 tension",
+       0.053
+      ],
+      [
+       "end bracket: breakout (back plate, hef 100, edge 50 to top)",
+       0.087
+      ],
+      [
+       "end bracket: back plate punching (wall 100)",
+       0.06
+      ],
+      [
+       "end bracket: bolt shear (self weight)",
+       0.015
+      ]
+     ],
+     "note": "GR-ST สูง 1.10 จากแนวจมูก ขอบทางเดิน y 83.70 / 86.30 ระหว่างเสา x -5.12..-4.16 (ช่วงเอียง 1.07) + ปิดข้าง x -5.12 / -4.16 y 82.40-83.70 (เสา 82.55 / 83.70 ยื่น 0.15 ถึงผนัง) และ y 86.30-86.60 (ยื่น 0.30 จากเสา 86.30) / แรงราวกันตกลงเสาทั้งหมด ปลายผนังยึดตำแหน่งเท่านั้น"
+    },
+    "guard_n": null,
     "headroom": {
      "x": -4.683,
      "tread": 0.52,
@@ -3103,11 +3666,15 @@
       0.275
      ],
      [
-      "handrail post / anchors",
-      0.762
+      "handrail posts / anchors / rail",
+      0.941
+     ],
+     [
+      "GR-ST barrier / posts / end bracket",
+      0.941
      ]
     ],
-    "ur": 0.762,
+    "ur": 0.941,
     "note": "ST1 บันได ค.ส.ล. วางบนดินถมบดอัด 5 x 160 / ลูกนอน 0.32 กว้าง 4.20 ท้องหนา 150 (ตั้งฉาก) รองรับ 3 แนว: ST-T 0.315 x 0.46 ใต้ลูกนอนล่าง x -5.28..-4.965 ชิด GB2 A q 31 kPa / GB2 A หลัง +0.52 / GB2 x -4.00 หลัง +0.84 / ช่วงพาด 1.12 (ถ้าดินทรุด) Mu 2.4 / φMn 12.6 kNm/ม."
    },
    {
@@ -3264,13 +3831,14 @@
         0.25
        ]
       },
-      "bars": "DB12@0.20 นอน สองด้าน (ฝาก GB2 A 0.50 / ทาบ RP1-EW 0.60) + DB10@0.20 ตั้ง",
+      "bars": "DB12@0.20 นอน สองด้าน (ฝาก GB2 A 0.50 / ทาบ RP1-EW 0.60) + DB10@0.20 ตั้ง สองด้าน (เดือยเข้าฐานแถบ 0.30) / แผ่นฝัง GR1-W-N",
       "Mu_c": 2.45,
       "Mu_s": 0.55,
       "phiMn": 17.6,
       "q": 13.8,
-      "ur": 0.14,
-      "desc": "SW-N ผนัง 150 y 103.60-103.75 x -5.59..-4.125 หลัง +1.00 กันดินชานพัก RP1 (ต่อแนวผนัง RP1-EW) ยื่นช่วงนอนจาก GB2 A 0.625 / ช่วง GB2 A-GB2 x -4.00 0.59 บนฐานแถบ 0.30 x 0.20 ท้อง +0.05 ฝั่งชานพัก"
+      "ur": 0.343,
+      "desc": "SW-N ผนัง 150 y 103.60-103.75 x -5.59..-4.125 หลัง +1.00 กันดินชานพัก RP1 (ต่อแนวผนัง RP1-EW) ยื่นช่วงนอนจาก GB2 A 0.625 / ช่วง GB2 A-GB2 x -4.00 0.59 บนฐานแถบ 0.30 x 0.20 ท้อง +0.05 ฝั่งชานพัก",
+      "guard": "GR1-W"
      }
     ],
     "handrail_anchor": {
@@ -3283,9 +3851,345 @@
       -5.12,
       -4.16
      ],
+     "posts_y": [
+      99.55,
+      101.5,
+      103.45
+     ],
      "n": 6,
+     "posts": [
+      {
+       "x": -5.12,
+       "y": 99.55,
+       "role": "H",
+       "sec": "SUS304 Ø 60.5x3.0",
+       "hef": 80.0,
+       "h": 0.98,
+       "Mu": 1.4,
+       "Tu": 0.68,
+       "phiMp": 1.83,
+       "Ta": 6.98,
+       "ca": [
+        110,
+        100
+       ],
+       "ur": 0.919,
+       "checks": [
+        [
+         "post SUS304 Ø 60.5x3.0 (M + T)",
+         0.919
+        ],
+        [
+         "anchor steel A4-70 M10",
+         0.229
+        ],
+        [
+         "anchor bond (cracked 7 MPa)",
+         0.61
+        ],
+        [
+         "anchor pair breakout (nosing 110 / side 100)",
+         0.731
+        ],
+        [
+         "anchor shear / breakout to nosing",
+         0.374
+        ],
+        [
+         "tension-shear interaction 17.8",
+         0.787
+        ],
+        [
+         "base plate PL10 SUS",
+         0.398
+        ],
+        [
+         "post weld FW5 all round",
+         0.587
+        ]
+       ]
+      },
+      {
+       "x": -4.16,
+       "y": 99.55,
+       "role": "H",
+       "sec": "SUS304 Ø 60.5x3.0",
+       "hef": 80.0,
+       "h": 0.98,
+       "Mu": 1.4,
+       "Tu": 0.68,
+       "phiMp": 1.83,
+       "Ta": 6.98,
+       "ca": [
+        110,
+        100
+       ],
+       "ur": 0.919,
+       "checks": [
+        [
+         "post SUS304 Ø 60.5x3.0 (M + T)",
+         0.919
+        ],
+        [
+         "anchor steel A4-70 M10",
+         0.229
+        ],
+        [
+         "anchor bond (cracked 7 MPa)",
+         0.61
+        ],
+        [
+         "anchor pair breakout (nosing 110 / side 100)",
+         0.731
+        ],
+        [
+         "anchor shear / breakout to nosing",
+         0.374
+        ],
+        [
+         "tension-shear interaction 17.8",
+         0.787
+        ],
+        [
+         "base plate PL10 SUS",
+         0.398
+        ],
+        [
+         "post weld FW5 all round",
+         0.587
+        ]
+       ]
+      },
+      {
+       "x": -5.12,
+       "y": 101.5,
+       "role": "H",
+       "sec": "SUS304 Ø 60.5x3.0",
+       "hef": 80.0,
+       "h": 0.98,
+       "Mu": 1.4,
+       "Tu": 0.68,
+       "phiMp": 1.83,
+       "Ta": 6.98,
+       "ca": [
+        110,
+        999
+       ],
+       "ur": 0.919,
+       "checks": [
+        [
+         "post SUS304 Ø 60.5x3.0 (M + T)",
+         0.919
+        ],
+        [
+         "anchor steel A4-70 M10",
+         0.229
+        ],
+        [
+         "anchor bond (cracked 7 MPa)",
+         0.61
+        ],
+        [
+         "anchor pair breakout (nosing 110 / side 999)",
+         0.661
+        ],
+        [
+         "anchor shear / breakout to nosing",
+         0.374
+        ],
+        [
+         "tension-shear interaction 17.8",
+         0.696
+        ],
+        [
+         "base plate PL10 SUS",
+         0.398
+        ],
+        [
+         "post weld FW5 all round",
+         0.587
+        ]
+       ]
+      },
+      {
+       "x": -4.16,
+       "y": 101.5,
+       "role": "H",
+       "sec": "SUS304 Ø 60.5x3.0",
+       "hef": 80.0,
+       "h": 0.98,
+       "Mu": 1.4,
+       "Tu": 0.68,
+       "phiMp": 1.83,
+       "Ta": 6.98,
+       "ca": [
+        110,
+        999
+       ],
+       "ur": 0.919,
+       "checks": [
+        [
+         "post SUS304 Ø 60.5x3.0 (M + T)",
+         0.919
+        ],
+        [
+         "anchor steel A4-70 M10",
+         0.229
+        ],
+        [
+         "anchor bond (cracked 7 MPa)",
+         0.61
+        ],
+        [
+         "anchor pair breakout (nosing 110 / side 999)",
+         0.661
+        ],
+        [
+         "anchor shear / breakout to nosing",
+         0.374
+        ],
+        [
+         "tension-shear interaction 17.8",
+         0.696
+        ],
+        [
+         "base plate PL10 SUS",
+         0.398
+        ],
+        [
+         "post weld FW5 all round",
+         0.587
+        ]
+       ]
+      },
+      {
+       "x": -5.12,
+       "y": 103.45,
+       "role": "H",
+       "sec": "SUS304 Ø 60.5x3.0",
+       "hef": 80.0,
+       "h": 0.98,
+       "Mu": 1.4,
+       "Tu": 0.68,
+       "phiMp": 1.83,
+       "Ta": 6.98,
+       "ca": [
+        110,
+        100
+       ],
+       "ur": 0.919,
+       "checks": [
+        [
+         "post SUS304 Ø 60.5x3.0 (M + T)",
+         0.919
+        ],
+        [
+         "anchor steel A4-70 M10",
+         0.229
+        ],
+        [
+         "anchor bond (cracked 7 MPa)",
+         0.61
+        ],
+        [
+         "anchor pair breakout (nosing 110 / side 100)",
+         0.731
+        ],
+        [
+         "anchor shear / breakout to nosing",
+         0.374
+        ],
+        [
+         "tension-shear interaction 17.8",
+         0.787
+        ],
+        [
+         "base plate PL10 SUS",
+         0.398
+        ],
+        [
+         "post weld FW5 all round",
+         0.587
+        ]
+       ]
+      },
+      {
+       "x": -4.16,
+       "y": 103.45,
+       "role": "H",
+       "sec": "SUS304 Ø 60.5x3.0",
+       "hef": 80.0,
+       "h": 0.98,
+       "Mu": 1.4,
+       "Tu": 0.68,
+       "phiMp": 1.83,
+       "Ta": 6.98,
+       "ca": [
+        110,
+        100
+       ],
+       "ur": 0.919,
+       "checks": [
+        [
+         "post SUS304 Ø 60.5x3.0 (M + T)",
+         0.919
+        ],
+        [
+         "anchor steel A4-70 M10",
+         0.229
+        ],
+        [
+         "anchor bond (cracked 7 MPa)",
+         0.61
+        ],
+        [
+         "anchor pair breakout (nosing 110 / side 100)",
+         0.731
+        ],
+        [
+         "anchor shear / breakout to nosing",
+         0.374
+        ],
+        [
+         "tension-shear interaction 17.8",
+         0.787
+        ],
+        [
+         "base plate PL10 SUS",
+         0.398
+        ],
+        [
+         "post weld FW5 all round",
+         0.587
+        ]
+       ]
+      }
+     ],
+     "rail_chk": {
+      "sec": "SUS304 Ø 40x3.0",
+      "span": 1.073,
+      "ext": [
+       0.48,
+       0.46
+      ],
+      "Mu": 0.684,
+      "phiMp": 0.759,
+      "bracket": "ขายึด SUS Ø 16 ยื่น 70 + ฐานรองราว (เฉพาะเสาราวกั้น)",
+      "ur": 0.9,
+      "ur_bracket": 0.0,
+      "checks": [
+       [
+        "rail span",
+        0.503
+       ],
+       [
+        "rail end cantilever 0.48",
+        0.9
+       ]
+      ]
+     },
      "post": "SUS304 Ø 60.5x3.0 (50A)",
-     "rail": "SUS304 Ø 40 (A-502) บน 0.90 จากแนวจมูก",
+     "rail": "SUS304 Ø 40x3.0 (A-502 Ø 40) บน 0.90 จากแนวจมูก ปลายยื่น 0.30 เลยลูกตั้ง",
      "plate": "PL10x150x150 SUS304",
      "anchors": "4-M10 A4-70 พุกเคมี (epoxy) hef 80 ระยะ 100x100",
      "at": "กลางลูกนอนขั้นล่างสุดและขั้นบนสุด (ห่างจมูก 0.16)",
@@ -3296,33 +4200,128 @@
       110,
       100
      ],
-     "ur": 0.762,
+     "ur": 0.919,
      "checks": [
       [
-       "post SUS304 Ø 60.5x3.0",
-       0.762
+       "post (-5.12, 99.55) H",
+       0.919
       ],
       [
-       "anchor steel A4-70 M10",
-       0.229
+       "post (-4.16, 99.55) H",
+       0.919
       ],
       [
-       "anchor bond (cracked 7 MPa)",
-       0.61
+       "post (-5.12, 101.50) H",
+       0.919
       ],
       [
-       "anchor pair breakout (edge = nosing / side wall)",
-       0.721
+       "post (-4.16, 101.50) H",
+       0.919
       ],
       [
-       "base plate PL10 SUS",
-       0.398
+       "post (-5.12, 103.45) H",
+       0.919
       ],
       [
-       "post weld FW5 all round",
-       0.587
+       "post (-4.16, 103.45) H",
+       0.919
+      ],
+      [
+       "rail span",
+       0.503
+      ],
+      [
+       "rail end cantilever 0.48",
+       0.9
       ]
      ]
+    },
+    "barrier": null,
+    "guard_n": {
+     "id": "GR1-W",
+     "y": 103.6,
+     "x": [
+      -5.59,
+      -4.96
+     ],
+     "posts_x": [
+      -5.3,
+      -4.99
+     ],
+     "post_y": 103.565,
+     "top": 2.1,
+     "post": "SHS50x50x3.2 ยาว 1.33 (+0.775..+2.10) ฝาปิดบน-ล่าง",
+     "plate": "PL10x150x220 ติดข้างผนัง SW-N ด้านบันได (+0.775..+0.995)",
+     "anchors": "4-M12 (4.6) หัวน็อต/แหวน ฝังหล่อพร้อม SW-N hef 90 ระยะ 100 (นอน) x 140 (ตั้ง) แถวบน +0.945",
+     "rail": "CHS48.6x3.2 ราวบน +2.10 / ราวล่าง +1.10 ต่อเนื่องจาก GR1-R ซี่ RB16 @110 / ปลาย x -4.96",
+     "zplate": [
+      0.775,
+      0.995
+     ],
+     "zrow": [
+      0.945,
+      0.805
+     ],
+     "Mu": 1.77,
+     "phiMp": 2.32,
+     "Tpair": 12.5,
+     "phiNcbg": 23.2,
+     "Mv": 4.22,
+     "phiMv": 12.3,
+     "beff": 1.0,
+     "rejected": {
+      "desc": "PL8x150x150 + 4-M10 @100 บนหลังผนัง 150 (A)",
+      "edge": 25,
+      "Tpair": 17.6,
+      "phiNcbg": 16.6,
+      "ur": 1.06,
+      "note": "ระยะขอบ 25 มม. ถึงผิวผนังทั้งสองด้าน (< 6da 60) breakout คู่ 17.6 / 16.6 kN -> ไม่ใช้"
+     },
+     "length": 1.325,
+     "ur": 0.761,
+     "checks": [
+      [
+       "post SHS50x50x3.2 at the plate top",
+       0.761
+      ],
+      [
+       "anchor M12 4.6 tension",
+       0.247
+      ],
+      [
+       "anchor pullout (head)",
+       0.232
+      ],
+      [
+       "top pair breakout (edge to wall top 55)",
+       0.537
+      ],
+      [
+       "in-plane shear breakout to wall end",
+       0.503
+      ],
+      [
+       "anchor shear steel",
+       0.281
+      ],
+      [
+       "side plate PL10 bending",
+       0.566
+      ],
+      [
+       "post-to-plate fillet FW6 2 x 220",
+       0.129
+      ],
+      [
+       "SW-N vertical bending at +0.25 (guard + earth)",
+       0.343
+      ],
+      [
+       "SW-N horizontal cantilever + guard",
+       0.18
+      ]
+     ],
+     "note": "GR1-W ST2 เหนือ y 103.60 x -5.59..-4.96: เสา x -5.30 / -4.99 ติดข้าง SW-N (ศูนย์เสา y 103.565) แรง 1.0 kN ที่ +2.10 / แถวพุกบนดึง 12.5 / 23.2 kN / SW-N ดัดแนวตั้ง 4.22 / 12.3 kNm/ม. (b 1.00)"
     },
     "headroom": null,
     "vol": 1.83,
@@ -3363,14 +4362,18 @@
      ],
      [
       "side SW-N y 103.60",
-      0.14
+      0.343
      ],
      [
-      "handrail post / anchors",
-      0.762
+      "handrail posts / anchors / rail",
+      0.919
+     ],
+     [
+      "GR1-W north guard on SW-N",
+      0.761
      ]
     ],
-    "ur": 0.762,
+    "ur": 0.919,
     "note": "ST2 บันได ค.ส.ล. วางบนดินถมบดอัด 5 x 160 / ลูกนอน 0.32 กว้าง 4.20 ท้องหนา 150 (ตั้งฉาก) รองรับ 3 แนว: ST-T 0.315 x 0.46 ใต้ลูกนอนล่าง x -5.28..-4.965 ชิด GB2 A q 31 kPa / GB2 A หลัง +0.52 / GB2 x -4.00 หลัง +0.84 / ช่วงพาด 1.12 (ถ้าดินทรุด) Mu 2.4 / φMn 12.6 kNm/ม."
    }
   ],
@@ -4160,6 +5163,76 @@
       0.779
      ]
     ]
+   },
+   {
+    "id": "HR-ST",
+    "what": "เสาราวจับบันไดหน้า ST1 ST2 (ราวกลาง ST1 / ST2 ทุกแนว) SUS304 บน PL10x150x150 + 4-M10 A4-70 พุกเคมี hef 80 กลางลูกนอนขั้นล่าง-บนสุด",
+    "sec": "SUS304 Ø60.5x3.0",
+    "ur": 0.919,
+    "n": 8,
+    "length": 0.99,
+    "kgm": 4.3,
+    "note": "ราวจับ 0.89 kN ที่ปลายยื่น + บิด / Mu 1.40 kNm ระยะพุกถึงจมูก 110 มม. / S-402 รูป 5"
+   },
+   {
+    "id": "HR-ST-R",
+    "what": "ราวจับบันไดหน้า Ø 40 สูง 0.90 จากแนวจมูก ปลายยื่น 0.30 เลยลูกตั้งบน-ล่าง (A-502) / ขายึด Ø 16 ยื่น 70 ที่เสาราวกั้น",
+    "sec": "SUS304 Ø40x3.0",
+    "ur": 0.9,
+    "n": 6,
+    "length": 2.01,
+    "kgm": 2.77,
+    "note": "ช่วงเสา 1.07 / ปลายยื่นจากเสา 0.48 ม. แรงจุด 0.89 kN ที่ปลาย Mu 0.68 / 0.76 kNm"
+   },
+   {
+    "id": "GR-ST",
+    "what": "เสาราวกั้น GR-ST ST1 (ขอบทางเดิน y 83.70 / 86.30 + ปิดข้าง y 82.55) รับราวจับด้วย บน PL10x150x150 + 4-M10 A4-70 พุกเคมี hef 100",
+    "sec": "SUS304 Ø60.5x3.9",
+    "ur": 0.941,
+    "n": 6,
+    "length": 1.19,
+    "kgm": 5.5,
+    "note": "ราวกันตก 1.0 kN / 0.75 kN/ม. ที่ +1.10 Mu 1.89 kNm / breakout ขอบจมูก 110 ข้างผนัง 100 / S-402 รูป 5"
+   },
+   {
+    "id": "GR-ST-R",
+    "what": "ราวบน + ราวล่าง GR-ST (ล่าง +0.10 จากจมูก) ขอบทางเดินเอียง + ปิดข้างแนวราบถึงผนัง PL1-R",
+    "sec": "SUS304 Ø42.7x2.0",
+    "ur": 0.785,
+    "n": 2,
+    "length": 5.34,
+    "kgm": 2.03,
+    "note": "Mu 0.48 / 0.61 kNm (ช่วง / ยื่น 0.30 จากเสา 86.30)"
+   },
+   {
+    "id": "GR-ST-I",
+    "what": "ซี่ราว GR-ST @ 110 (ช่องว่าง ≤ 94)",
+    "sec": "SUS304 Ø16",
+    "ur": 0.72,
+    "n": 50,
+    "length": 1.03,
+    "kgm": 1.58,
+    "note": "แรง 0.22 kN กลางซี่"
+   },
+   {
+    "id": "GR-ST-E",
+    "what": "ปลาย GR-ST ที่ผนัง PL1-R 100: FB40x8 SUS ปิดปลายราว ห่างผิวผนัง 20 + แผ่นหู PL6 รูยาวแนวราบ ±10 + 1-M10 A4-70 ทะลุผนัง 100 ที่ +0.95 + แผ่นหลัง SUS PL6x60x60 ด้านกระบะ (เหนือดิน +0.90)",
+    "sec": "FB40x8 SUS + 1-M10 A4-70",
+    "ur": 0.087,
+    "n": 4,
+    "length": 1.0,
+    "kgm": 2.54,
+    "note": "ยึดตำแหน่งเท่านั้น (รูยาวแนวราบ) แรงราวลงเสา / แบบ A แผ่น + 2-M10 พุกที่ผิวผนัง: ระยะขอบถึงหลังผนัง +1.00 ≤ 50 < 6da = 60 (ACI 17.9.2.1) / แรงคู่ในระนาบ 10.7 kN ต่อพุก vs breakout ขอบบน 3.3 kN (UR 3.3) / ใต้ +0.90 ด้านหลังเป็นดินกระบะ -> ไม่ใช้ / S-402 รูป 6"
+   },
+   {
+    "id": "GR1-W-N",
+    "what": "GR1-W ST2 เหนือ y 103.60 x -5.59..-4.96: เสา x -5.30 / -4.99 ติดข้างผนัง SW-N ด้านบันได PL10x150x220 ติดข้างผนัง SW-N ด้านบันได (+0.775..+0.995) 4-M12 (4.6) หัวน็อต/แหวน ฝังหล่อพร้อม SW-N hef 90 ระยะ 100 (นอน) x 140 (ตั้ง) แถวบน +0.945",
+    "sec": "SHS50x50x3.2",
+    "ur": 0.761,
+    "n": 2,
+    "length": 1.325,
+    "kgm": 4.55,
+    "note": "แบบ A (แผ่นบนหลังผนัง 150) ระยะขอบ 25: ระยะขอบ 25 มม. ถึงผิวผนังทั้งสองด้าน (< 6da 60) breakout คู่ 17.6 / 16.6 kN -> ไม่ใช้ / ราว CHS48.6x3.2 ราวบน +2.10 / ราวล่าง +1.10 ต่อเนื่องจาก GR1-R ซี่ RB16 @110 / ปลาย x -4.96 / S-402 รูป 4"
    }
   ],
   "rp1_edge": {
@@ -5288,55 +6361,618 @@
    ],
    "handrail_anchor": {
     "lines_y": [
-     82.55,
-     84.5,
-     86.45
+     83.7,
+     85.0,
+     86.3
     ],
     "posts_x": [
      -5.12,
      -4.16
     ],
-    "n": 6,
-    "post": "SUS304 Ø 60.5x3.0 (50A)",
-    "rail": "SUS304 Ø 40 (A-502) บน 0.90 จากแนวจมูก",
+    "posts_y": [
+     82.55,
+     83.7,
+     85.0,
+     86.3
+    ],
+    "n": 8,
+    "posts": [
+     {
+      "x": -5.12,
+      "y": 82.55,
+      "role": "G",
+      "sec": "SUS304 Ø 60.5x3.9",
+      "hef": 100.0,
+      "h": 1.18,
+      "Mu": 1.89,
+      "Tu": 0.0,
+      "phiMp": 2.31,
+      "Ta": 9.44,
+      "ca": [
+       110,
+       100
+      ],
+      "ur": 0.941,
+      "checks": [
+       [
+        "post SUS304 Ø 60.5x3.9 (M + T)",
+        0.818
+       ],
+       [
+        "anchor steel A4-70 M10",
+        0.31
+       ],
+       [
+        "anchor bond (cracked 7 MPa)",
+        0.66
+       ],
+       [
+        "anchor pair breakout (nosing 110 / side 100)",
+        0.941
+       ],
+       [
+        "anchor shear / breakout to nosing",
+        0.054
+       ],
+       [
+        "tension-shear interaction 17.8",
+        0.941
+       ],
+       [
+        "base plate PL10 SUS",
+        0.539
+       ],
+       [
+        "post weld FW5 all round",
+        0.794
+       ]
+      ]
+     },
+     {
+      "x": -4.16,
+      "y": 82.55,
+      "role": "G",
+      "sec": "SUS304 Ø 60.5x3.9",
+      "hef": 100.0,
+      "h": 1.18,
+      "Mu": 1.89,
+      "Tu": 0.0,
+      "phiMp": 2.31,
+      "Ta": 9.44,
+      "ca": [
+       110,
+       100
+      ],
+      "ur": 0.941,
+      "checks": [
+       [
+        "post SUS304 Ø 60.5x3.9 (M + T)",
+        0.818
+       ],
+       [
+        "anchor steel A4-70 M10",
+        0.31
+       ],
+       [
+        "anchor bond (cracked 7 MPa)",
+        0.66
+       ],
+       [
+        "anchor pair breakout (nosing 110 / side 100)",
+        0.941
+       ],
+       [
+        "anchor shear / breakout to nosing",
+        0.054
+       ],
+       [
+        "tension-shear interaction 17.8",
+        0.941
+       ],
+       [
+        "base plate PL10 SUS",
+        0.539
+       ],
+       [
+        "post weld FW5 all round",
+        0.794
+       ]
+      ]
+     },
+     {
+      "x": -5.12,
+      "y": 83.7,
+      "role": "GH",
+      "sec": "SUS304 Ø 60.5x3.9",
+      "hef": 100.0,
+      "h": 1.18,
+      "Mu": 1.89,
+      "Tu": 0.68,
+      "phiMp": 2.31,
+      "Ta": 9.44,
+      "ca": [
+       110,
+       999
+      ],
+      "ur": 0.818,
+      "checks": [
+       [
+        "post SUS304 Ø 60.5x3.9 (M + T)",
+        0.818
+       ],
+       [
+        "anchor steel A4-70 M10",
+        0.31
+       ],
+       [
+        "anchor bond (cracked 7 MPa)",
+        0.66
+       ],
+       [
+        "anchor pair breakout (nosing 110 / side 999)",
+        0.797
+       ],
+       [
+        "anchor shear / breakout to nosing",
+        0.374
+       ],
+       [
+        "tension-shear interaction 17.8",
+        0.797
+       ],
+       [
+        "base plate PL10 SUS",
+        0.539
+       ],
+       [
+        "post weld FW5 all round",
+        0.794
+       ]
+      ]
+     },
+     {
+      "x": -4.16,
+      "y": 83.7,
+      "role": "GH",
+      "sec": "SUS304 Ø 60.5x3.9",
+      "hef": 100.0,
+      "h": 1.18,
+      "Mu": 1.89,
+      "Tu": 0.68,
+      "phiMp": 2.31,
+      "Ta": 9.44,
+      "ca": [
+       110,
+       999
+      ],
+      "ur": 0.818,
+      "checks": [
+       [
+        "post SUS304 Ø 60.5x3.9 (M + T)",
+        0.818
+       ],
+       [
+        "anchor steel A4-70 M10",
+        0.31
+       ],
+       [
+        "anchor bond (cracked 7 MPa)",
+        0.66
+       ],
+       [
+        "anchor pair breakout (nosing 110 / side 999)",
+        0.797
+       ],
+       [
+        "anchor shear / breakout to nosing",
+        0.374
+       ],
+       [
+        "tension-shear interaction 17.8",
+        0.797
+       ],
+       [
+        "base plate PL10 SUS",
+        0.539
+       ],
+       [
+        "post weld FW5 all round",
+        0.794
+       ]
+      ]
+     },
+     {
+      "x": -5.12,
+      "y": 85.0,
+      "role": "H",
+      "sec": "SUS304 Ø 60.5x3.0",
+      "hef": 80.0,
+      "h": 0.98,
+      "Mu": 1.4,
+      "Tu": 0.68,
+      "phiMp": 1.83,
+      "Ta": 6.98,
+      "ca": [
+       110,
+       999
+      ],
+      "ur": 0.919,
+      "checks": [
+       [
+        "post SUS304 Ø 60.5x3.0 (M + T)",
+        0.919
+       ],
+       [
+        "anchor steel A4-70 M10",
+        0.229
+       ],
+       [
+        "anchor bond (cracked 7 MPa)",
+        0.61
+       ],
+       [
+        "anchor pair breakout (nosing 110 / side 999)",
+        0.661
+       ],
+       [
+        "anchor shear / breakout to nosing",
+        0.374
+       ],
+       [
+        "tension-shear interaction 17.8",
+        0.696
+       ],
+       [
+        "base plate PL10 SUS",
+        0.398
+       ],
+       [
+        "post weld FW5 all round",
+        0.587
+       ]
+      ]
+     },
+     {
+      "x": -4.16,
+      "y": 85.0,
+      "role": "H",
+      "sec": "SUS304 Ø 60.5x3.0",
+      "hef": 80.0,
+      "h": 0.98,
+      "Mu": 1.4,
+      "Tu": 0.68,
+      "phiMp": 1.83,
+      "Ta": 6.98,
+      "ca": [
+       110,
+       999
+      ],
+      "ur": 0.919,
+      "checks": [
+       [
+        "post SUS304 Ø 60.5x3.0 (M + T)",
+        0.919
+       ],
+       [
+        "anchor steel A4-70 M10",
+        0.229
+       ],
+       [
+        "anchor bond (cracked 7 MPa)",
+        0.61
+       ],
+       [
+        "anchor pair breakout (nosing 110 / side 999)",
+        0.661
+       ],
+       [
+        "anchor shear / breakout to nosing",
+        0.374
+       ],
+       [
+        "tension-shear interaction 17.8",
+        0.696
+       ],
+       [
+        "base plate PL10 SUS",
+        0.398
+       ],
+       [
+        "post weld FW5 all round",
+        0.587
+       ]
+      ]
+     },
+     {
+      "x": -5.12,
+      "y": 86.3,
+      "role": "GH",
+      "sec": "SUS304 Ø 60.5x3.9",
+      "hef": 100.0,
+      "h": 1.18,
+      "Mu": 1.89,
+      "Tu": 0.68,
+      "phiMp": 2.31,
+      "Ta": 9.44,
+      "ca": [
+       110,
+       250
+      ],
+      "ur": 0.818,
+      "checks": [
+       [
+        "post SUS304 Ø 60.5x3.9 (M + T)",
+        0.818
+       ],
+       [
+        "anchor steel A4-70 M10",
+        0.31
+       ],
+       [
+        "anchor bond (cracked 7 MPa)",
+        0.66
+       ],
+       [
+        "anchor pair breakout (nosing 110 / side 250)",
+        0.797
+       ],
+       [
+        "anchor shear / breakout to nosing",
+        0.374
+       ],
+       [
+        "tension-shear interaction 17.8",
+        0.797
+       ],
+       [
+        "base plate PL10 SUS",
+        0.539
+       ],
+       [
+        "post weld FW5 all round",
+        0.794
+       ]
+      ]
+     },
+     {
+      "x": -4.16,
+      "y": 86.3,
+      "role": "GH",
+      "sec": "SUS304 Ø 60.5x3.9",
+      "hef": 100.0,
+      "h": 1.18,
+      "Mu": 1.89,
+      "Tu": 0.68,
+      "phiMp": 2.31,
+      "Ta": 9.44,
+      "ca": [
+       110,
+       250
+      ],
+      "ur": 0.818,
+      "checks": [
+       [
+        "post SUS304 Ø 60.5x3.9 (M + T)",
+        0.818
+       ],
+       [
+        "anchor steel A4-70 M10",
+        0.31
+       ],
+       [
+        "anchor bond (cracked 7 MPa)",
+        0.66
+       ],
+       [
+        "anchor pair breakout (nosing 110 / side 250)",
+        0.797
+       ],
+       [
+        "anchor shear / breakout to nosing",
+        0.374
+       ],
+       [
+        "tension-shear interaction 17.8",
+        0.797
+       ],
+       [
+        "base plate PL10 SUS",
+        0.539
+       ],
+       [
+        "post weld FW5 all round",
+        0.794
+       ]
+      ]
+     }
+    ],
+    "rail_chk": {
+     "sec": "SUS304 Ø 40x3.0",
+     "span": 1.073,
+     "ext": [
+      0.48,
+      0.46
+     ],
+     "Mu": 0.684,
+     "phiMp": 0.759,
+     "bracket": "ขายึด SUS Ø 16 ยื่น 70 + ฐานรองราว (เฉพาะเสาราวกั้น)",
+     "ur": 0.9,
+     "ur_bracket": 0.791,
+     "checks": [
+      [
+       "rail span",
+       0.503
+      ],
+      [
+       "rail end cantilever 0.48",
+       0.9
+      ],
+      [
+       "bracket Ø 16 x 70",
+       0.791
+      ]
+     ]
+    },
+    "post": "SUS304 Ø 60.5x3.0 (50A) / เสาราวกั้น Ø 60.5x3.9 (50A Sch40)",
+    "rail": "SUS304 Ø 40x3.0 (A-502 Ø 40) บน 0.90 จากแนวจมูก ปลายยื่น 0.30 เลยลูกตั้ง",
     "plate": "PL10x150x150 SUS304",
-    "anchors": "4-M10 A4-70 พุกเคมี (epoxy) hef 80 ระยะ 100x100",
+    "anchors": "4-M10 A4-70 พุกเคมี (epoxy) hef 80 ระยะ 100x100 / เสาราวกั้น hef 100",
     "at": "กลางลูกนอนขั้นล่างสุดและขั้นบนสุด (ห่างจมูก 0.16)",
-    "Mu": 1.4,
-    "phiMp": 1.83,
-    "Ta": 6.98,
+    "Mu": 1.89,
+    "phiMp": 2.31,
+    "Ta": 9.44,
     "ca": [
      110,
      100
     ],
-    "ur": 0.762,
+    "ur": 0.941,
     "checks": [
      [
-      "post SUS304 Ø 60.5x3.0",
-      0.762
+      "post (-5.12, 82.55) G",
+      0.941
      ],
      [
-      "anchor steel A4-70 M10",
-      0.229
+      "post (-4.16, 82.55) G",
+      0.941
      ],
      [
-      "anchor bond (cracked 7 MPa)",
-      0.61
+      "post (-5.12, 83.70) GH",
+      0.818
      ],
      [
-      "anchor pair breakout (edge = nosing / side wall)",
-      0.721
+      "post (-4.16, 83.70) GH",
+      0.818
      ],
      [
-      "base plate PL10 SUS",
-      0.398
+      "post (-5.12, 85.00) H",
+      0.919
      ],
      [
-      "post weld FW5 all round",
-      0.587
+      "post (-4.16, 85.00) H",
+      0.919
+     ],
+     [
+      "post (-5.12, 86.30) GH",
+      0.818
+     ],
+     [
+      "post (-4.16, 86.30) GH",
+      0.818
+     ],
+     [
+      "rail span",
+      0.503
+     ],
+     [
+      "rail end cantilever 0.48",
+      0.9
+     ],
+     [
+      "bracket Ø 16 x 70",
+      0.791
      ]
     ]
    },
+   "barrier": {
+    "id": "GR-ST",
+    "h": 1.1,
+    "walk": [
+     83.7,
+     86.3
+    ],
+    "closures_x": [
+     -5.12,
+     -4.16
+    ],
+    "post_y_s": 82.55,
+    "top_rail": "SUS304 Ø 42.7x2.0",
+    "bottom_rail": "SUS304 Ø 42.7x2.0 (+0.10 จากจมูก)",
+    "bars": "SUS304 Ø 16 @ 110 (ช่องว่าง ≤ 94)",
+    "post": "SUS304 Ø 60.5x3.9 (50A Sch40) + PL10x150x150 + 4-M10 A4-70 hef 100",
+    "end": "FB40x8 SUS ปิดปลายราว ห่างผิวผนัง 20 + แผ่นหู PL6 รูยาวแนวราบ ±10 + 1-M10 A4-70 ทะลุผนัง 100 ที่ +0.95 + แผ่นหลัง SUS PL6x60x60 ด้านกระบะ (เหนือดิน +0.90)",
+    "end_z": 0.95,
+    "n_end": 4,
+    "rails_L": 10.69,
+    "n_bars": 50,
+    "bar_L": 1.03,
+    "rejected": {
+     "desc": "PL + 2-M10 พุกเคมีที่ผิวผนัง 100 (A)",
+     "edge": 50,
+     "ca_min": 60.0,
+     "Vu": 10.7,
+     "phiVcb": 3.3,
+     "ur": 3.26,
+     "note": "ระยะขอบถึงหลังผนัง +1.00 ≤ 50 < 6da = 60 (ACI 17.9.2.1) / แรงคู่ในระนาบ 10.7 kN ต่อพุก vs breakout ขอบบน 3.3 kN (UR 3.3) / ใต้ +0.90 ด้านหลังเป็นดินกระบะ -> ไม่ใช้"
+    },
+    "Mu_rail": 0.48,
+    "phiMp_rail": 0.612,
+    "ur_end": 0.087,
+    "ur": 0.941,
+    "checks": [
+     [
+      "top rail SUS Ø 42.7x2.0 walk edge span 1.07",
+      0.702
+     ],
+     [
+      "top rail SUS Ø 42.7x2.0 closure span 1.15",
+      0.752
+     ],
+     [
+      "top rail SUS Ø 42.7x2.0 closure cantilever S 0.15",
+      0.392
+     ],
+     [
+      "top rail SUS Ø 42.7x2.0 closure cantilever N 0.30",
+      0.785
+     ],
+     [
+      "bar SUS Ø 16 @110 (0.22 kN)",
+      0.72
+     ],
+     [
+      "post G (-5.12, 82.55)",
+      0.941
+     ],
+     [
+      "post G (-4.16, 82.55)",
+      0.941
+     ],
+     [
+      "post GH (-5.12, 83.70)",
+      0.818
+     ],
+     [
+      "post GH (-4.16, 83.70)",
+      0.818
+     ],
+     [
+      "post GH (-5.12, 86.30)",
+      0.818
+     ],
+     [
+      "post GH (-4.16, 86.30)",
+      0.818
+     ],
+     [
+      "end bracket: through-bolt M10 A4-70 tension",
+      0.053
+     ],
+     [
+      "end bracket: breakout (back plate, hef 100, edge 50 to top)",
+      0.087
+     ],
+     [
+      "end bracket: back plate punching (wall 100)",
+      0.06
+     ],
+     [
+      "end bracket: bolt shear (self weight)",
+      0.015
+     ]
+    ],
+    "note": "GR-ST สูง 1.10 จากแนวจมูก ขอบทางเดิน y 83.70 / 86.30 ระหว่างเสา x -5.12..-4.16 (ช่วงเอียง 1.07) + ปิดข้าง x -5.12 / -4.16 y 82.40-83.70 (เสา 82.55 / 83.70 ยื่น 0.15 ถึงผนัง) และ y 86.30-86.60 (ยื่น 0.30 จากเสา 86.30) / แรงราวกันตกลงเสาทั้งหมด ปลายผนังยึดตำแหน่งเท่านั้น"
+   },
+   "guard_n": null,
    "headroom": {
     "x": -4.683,
     "tread": 0.52,
@@ -5412,11 +7048,15 @@
      0.275
     ],
     [
-     "handrail post / anchors",
-     0.762
+     "handrail posts / anchors / rail",
+     0.941
+    ],
+    [
+     "GR-ST barrier / posts / end bracket",
+     0.941
     ]
    ],
-   "ur": 0.762,
+   "ur": 0.941,
    "note": "ST1 บันได ค.ส.ล. วางบนดินถมบดอัด 5 x 160 / ลูกนอน 0.32 กว้าง 4.20 ท้องหนา 150 (ตั้งฉาก) รองรับ 3 แนว: ST-T 0.315 x 0.46 ใต้ลูกนอนล่าง x -5.28..-4.965 ชิด GB2 A q 31 kPa / GB2 A หลัง +0.52 / GB2 x -4.00 หลัง +0.84 / ช่วงพาด 1.12 (ถ้าดินทรุด) Mu 2.4 / φMn 12.6 kNm/ม."
   },
   {
@@ -5573,13 +7213,14 @@
        0.25
       ]
      },
-     "bars": "DB12@0.20 นอน สองด้าน (ฝาก GB2 A 0.50 / ทาบ RP1-EW 0.60) + DB10@0.20 ตั้ง",
+     "bars": "DB12@0.20 นอน สองด้าน (ฝาก GB2 A 0.50 / ทาบ RP1-EW 0.60) + DB10@0.20 ตั้ง สองด้าน (เดือยเข้าฐานแถบ 0.30) / แผ่นฝัง GR1-W-N",
      "Mu_c": 2.45,
      "Mu_s": 0.55,
      "phiMn": 17.6,
      "q": 13.8,
-     "ur": 0.14,
-     "desc": "SW-N ผนัง 150 y 103.60-103.75 x -5.59..-4.125 หลัง +1.00 กันดินชานพัก RP1 (ต่อแนวผนัง RP1-EW) ยื่นช่วงนอนจาก GB2 A 0.625 / ช่วง GB2 A-GB2 x -4.00 0.59 บนฐานแถบ 0.30 x 0.20 ท้อง +0.05 ฝั่งชานพัก"
+     "ur": 0.343,
+     "desc": "SW-N ผนัง 150 y 103.60-103.75 x -5.59..-4.125 หลัง +1.00 กันดินชานพัก RP1 (ต่อแนวผนัง RP1-EW) ยื่นช่วงนอนจาก GB2 A 0.625 / ช่วง GB2 A-GB2 x -4.00 0.59 บนฐานแถบ 0.30 x 0.20 ท้อง +0.05 ฝั่งชานพัก",
+     "guard": "GR1-W"
     }
    ],
    "handrail_anchor": {
@@ -5592,9 +7233,345 @@
      -5.12,
      -4.16
     ],
+    "posts_y": [
+     99.55,
+     101.5,
+     103.45
+    ],
     "n": 6,
+    "posts": [
+     {
+      "x": -5.12,
+      "y": 99.55,
+      "role": "H",
+      "sec": "SUS304 Ø 60.5x3.0",
+      "hef": 80.0,
+      "h": 0.98,
+      "Mu": 1.4,
+      "Tu": 0.68,
+      "phiMp": 1.83,
+      "Ta": 6.98,
+      "ca": [
+       110,
+       100
+      ],
+      "ur": 0.919,
+      "checks": [
+       [
+        "post SUS304 Ø 60.5x3.0 (M + T)",
+        0.919
+       ],
+       [
+        "anchor steel A4-70 M10",
+        0.229
+       ],
+       [
+        "anchor bond (cracked 7 MPa)",
+        0.61
+       ],
+       [
+        "anchor pair breakout (nosing 110 / side 100)",
+        0.731
+       ],
+       [
+        "anchor shear / breakout to nosing",
+        0.374
+       ],
+       [
+        "tension-shear interaction 17.8",
+        0.787
+       ],
+       [
+        "base plate PL10 SUS",
+        0.398
+       ],
+       [
+        "post weld FW5 all round",
+        0.587
+       ]
+      ]
+     },
+     {
+      "x": -4.16,
+      "y": 99.55,
+      "role": "H",
+      "sec": "SUS304 Ø 60.5x3.0",
+      "hef": 80.0,
+      "h": 0.98,
+      "Mu": 1.4,
+      "Tu": 0.68,
+      "phiMp": 1.83,
+      "Ta": 6.98,
+      "ca": [
+       110,
+       100
+      ],
+      "ur": 0.919,
+      "checks": [
+       [
+        "post SUS304 Ø 60.5x3.0 (M + T)",
+        0.919
+       ],
+       [
+        "anchor steel A4-70 M10",
+        0.229
+       ],
+       [
+        "anchor bond (cracked 7 MPa)",
+        0.61
+       ],
+       [
+        "anchor pair breakout (nosing 110 / side 100)",
+        0.731
+       ],
+       [
+        "anchor shear / breakout to nosing",
+        0.374
+       ],
+       [
+        "tension-shear interaction 17.8",
+        0.787
+       ],
+       [
+        "base plate PL10 SUS",
+        0.398
+       ],
+       [
+        "post weld FW5 all round",
+        0.587
+       ]
+      ]
+     },
+     {
+      "x": -5.12,
+      "y": 101.5,
+      "role": "H",
+      "sec": "SUS304 Ø 60.5x3.0",
+      "hef": 80.0,
+      "h": 0.98,
+      "Mu": 1.4,
+      "Tu": 0.68,
+      "phiMp": 1.83,
+      "Ta": 6.98,
+      "ca": [
+       110,
+       999
+      ],
+      "ur": 0.919,
+      "checks": [
+       [
+        "post SUS304 Ø 60.5x3.0 (M + T)",
+        0.919
+       ],
+       [
+        "anchor steel A4-70 M10",
+        0.229
+       ],
+       [
+        "anchor bond (cracked 7 MPa)",
+        0.61
+       ],
+       [
+        "anchor pair breakout (nosing 110 / side 999)",
+        0.661
+       ],
+       [
+        "anchor shear / breakout to nosing",
+        0.374
+       ],
+       [
+        "tension-shear interaction 17.8",
+        0.696
+       ],
+       [
+        "base plate PL10 SUS",
+        0.398
+       ],
+       [
+        "post weld FW5 all round",
+        0.587
+       ]
+      ]
+     },
+     {
+      "x": -4.16,
+      "y": 101.5,
+      "role": "H",
+      "sec": "SUS304 Ø 60.5x3.0",
+      "hef": 80.0,
+      "h": 0.98,
+      "Mu": 1.4,
+      "Tu": 0.68,
+      "phiMp": 1.83,
+      "Ta": 6.98,
+      "ca": [
+       110,
+       999
+      ],
+      "ur": 0.919,
+      "checks": [
+       [
+        "post SUS304 Ø 60.5x3.0 (M + T)",
+        0.919
+       ],
+       [
+        "anchor steel A4-70 M10",
+        0.229
+       ],
+       [
+        "anchor bond (cracked 7 MPa)",
+        0.61
+       ],
+       [
+        "anchor pair breakout (nosing 110 / side 999)",
+        0.661
+       ],
+       [
+        "anchor shear / breakout to nosing",
+        0.374
+       ],
+       [
+        "tension-shear interaction 17.8",
+        0.696
+       ],
+       [
+        "base plate PL10 SUS",
+        0.398
+       ],
+       [
+        "post weld FW5 all round",
+        0.587
+       ]
+      ]
+     },
+     {
+      "x": -5.12,
+      "y": 103.45,
+      "role": "H",
+      "sec": "SUS304 Ø 60.5x3.0",
+      "hef": 80.0,
+      "h": 0.98,
+      "Mu": 1.4,
+      "Tu": 0.68,
+      "phiMp": 1.83,
+      "Ta": 6.98,
+      "ca": [
+       110,
+       100
+      ],
+      "ur": 0.919,
+      "checks": [
+       [
+        "post SUS304 Ø 60.5x3.0 (M + T)",
+        0.919
+       ],
+       [
+        "anchor steel A4-70 M10",
+        0.229
+       ],
+       [
+        "anchor bond (cracked 7 MPa)",
+        0.61
+       ],
+       [
+        "anchor pair breakout (nosing 110 / side 100)",
+        0.731
+       ],
+       [
+        "anchor shear / breakout to nosing",
+        0.374
+       ],
+       [
+        "tension-shear interaction 17.8",
+        0.787
+       ],
+       [
+        "base plate PL10 SUS",
+        0.398
+       ],
+       [
+        "post weld FW5 all round",
+        0.587
+       ]
+      ]
+     },
+     {
+      "x": -4.16,
+      "y": 103.45,
+      "role": "H",
+      "sec": "SUS304 Ø 60.5x3.0",
+      "hef": 80.0,
+      "h": 0.98,
+      "Mu": 1.4,
+      "Tu": 0.68,
+      "phiMp": 1.83,
+      "Ta": 6.98,
+      "ca": [
+       110,
+       100
+      ],
+      "ur": 0.919,
+      "checks": [
+       [
+        "post SUS304 Ø 60.5x3.0 (M + T)",
+        0.919
+       ],
+       [
+        "anchor steel A4-70 M10",
+        0.229
+       ],
+       [
+        "anchor bond (cracked 7 MPa)",
+        0.61
+       ],
+       [
+        "anchor pair breakout (nosing 110 / side 100)",
+        0.731
+       ],
+       [
+        "anchor shear / breakout to nosing",
+        0.374
+       ],
+       [
+        "tension-shear interaction 17.8",
+        0.787
+       ],
+       [
+        "base plate PL10 SUS",
+        0.398
+       ],
+       [
+        "post weld FW5 all round",
+        0.587
+       ]
+      ]
+     }
+    ],
+    "rail_chk": {
+     "sec": "SUS304 Ø 40x3.0",
+     "span": 1.073,
+     "ext": [
+      0.48,
+      0.46
+     ],
+     "Mu": 0.684,
+     "phiMp": 0.759,
+     "bracket": "ขายึด SUS Ø 16 ยื่น 70 + ฐานรองราว (เฉพาะเสาราวกั้น)",
+     "ur": 0.9,
+     "ur_bracket": 0.0,
+     "checks": [
+      [
+       "rail span",
+       0.503
+      ],
+      [
+       "rail end cantilever 0.48",
+       0.9
+      ]
+     ]
+    },
     "post": "SUS304 Ø 60.5x3.0 (50A)",
-    "rail": "SUS304 Ø 40 (A-502) บน 0.90 จากแนวจมูก",
+    "rail": "SUS304 Ø 40x3.0 (A-502 Ø 40) บน 0.90 จากแนวจมูก ปลายยื่น 0.30 เลยลูกตั้ง",
     "plate": "PL10x150x150 SUS304",
     "anchors": "4-M10 A4-70 พุกเคมี (epoxy) hef 80 ระยะ 100x100",
     "at": "กลางลูกนอนขั้นล่างสุดและขั้นบนสุด (ห่างจมูก 0.16)",
@@ -5605,33 +7582,128 @@
      110,
      100
     ],
-    "ur": 0.762,
+    "ur": 0.919,
     "checks": [
      [
-      "post SUS304 Ø 60.5x3.0",
-      0.762
+      "post (-5.12, 99.55) H",
+      0.919
      ],
      [
-      "anchor steel A4-70 M10",
-      0.229
+      "post (-4.16, 99.55) H",
+      0.919
      ],
      [
-      "anchor bond (cracked 7 MPa)",
-      0.61
+      "post (-5.12, 101.50) H",
+      0.919
      ],
      [
-      "anchor pair breakout (edge = nosing / side wall)",
-      0.721
+      "post (-4.16, 101.50) H",
+      0.919
      ],
      [
-      "base plate PL10 SUS",
-      0.398
+      "post (-5.12, 103.45) H",
+      0.919
      ],
      [
-      "post weld FW5 all round",
-      0.587
+      "post (-4.16, 103.45) H",
+      0.919
+     ],
+     [
+      "rail span",
+      0.503
+     ],
+     [
+      "rail end cantilever 0.48",
+      0.9
      ]
     ]
+   },
+   "barrier": null,
+   "guard_n": {
+    "id": "GR1-W",
+    "y": 103.6,
+    "x": [
+     -5.59,
+     -4.96
+    ],
+    "posts_x": [
+     -5.3,
+     -4.99
+    ],
+    "post_y": 103.565,
+    "top": 2.1,
+    "post": "SHS50x50x3.2 ยาว 1.33 (+0.775..+2.10) ฝาปิดบน-ล่าง",
+    "plate": "PL10x150x220 ติดข้างผนัง SW-N ด้านบันได (+0.775..+0.995)",
+    "anchors": "4-M12 (4.6) หัวน็อต/แหวน ฝังหล่อพร้อม SW-N hef 90 ระยะ 100 (นอน) x 140 (ตั้ง) แถวบน +0.945",
+    "rail": "CHS48.6x3.2 ราวบน +2.10 / ราวล่าง +1.10 ต่อเนื่องจาก GR1-R ซี่ RB16 @110 / ปลาย x -4.96",
+    "zplate": [
+     0.775,
+     0.995
+    ],
+    "zrow": [
+     0.945,
+     0.805
+    ],
+    "Mu": 1.77,
+    "phiMp": 2.32,
+    "Tpair": 12.5,
+    "phiNcbg": 23.2,
+    "Mv": 4.22,
+    "phiMv": 12.3,
+    "beff": 1.0,
+    "rejected": {
+     "desc": "PL8x150x150 + 4-M10 @100 บนหลังผนัง 150 (A)",
+     "edge": 25,
+     "Tpair": 17.6,
+     "phiNcbg": 16.6,
+     "ur": 1.06,
+     "note": "ระยะขอบ 25 มม. ถึงผิวผนังทั้งสองด้าน (< 6da 60) breakout คู่ 17.6 / 16.6 kN -> ไม่ใช้"
+    },
+    "length": 1.325,
+    "ur": 0.761,
+    "checks": [
+     [
+      "post SHS50x50x3.2 at the plate top",
+      0.761
+     ],
+     [
+      "anchor M12 4.6 tension",
+      0.247
+     ],
+     [
+      "anchor pullout (head)",
+      0.232
+     ],
+     [
+      "top pair breakout (edge to wall top 55)",
+      0.537
+     ],
+     [
+      "in-plane shear breakout to wall end",
+      0.503
+     ],
+     [
+      "anchor shear steel",
+      0.281
+     ],
+     [
+      "side plate PL10 bending",
+      0.566
+     ],
+     [
+      "post-to-plate fillet FW6 2 x 220",
+      0.129
+     ],
+     [
+      "SW-N vertical bending at +0.25 (guard + earth)",
+      0.343
+     ],
+     [
+      "SW-N horizontal cantilever + guard",
+      0.18
+     ]
+    ],
+    "note": "GR1-W ST2 เหนือ y 103.60 x -5.59..-4.96: เสา x -5.30 / -4.99 ติดข้าง SW-N (ศูนย์เสา y 103.565) แรง 1.0 kN ที่ +2.10 / แถวพุกบนดึง 12.5 / 23.2 kN / SW-N ดัดแนวตั้ง 4.22 / 12.3 kNm/ม. (b 1.00)"
    },
    "headroom": null,
    "vol": 1.83,
@@ -5672,14 +7744,18 @@
     ],
     [
      "side SW-N y 103.60",
-     0.14
+     0.343
     ],
     [
-     "handrail post / anchors",
-     0.762
+     "handrail posts / anchors / rail",
+     0.919
+    ],
+    [
+     "GR1-W north guard on SW-N",
+     0.761
     ]
    ],
-   "ur": 0.762,
+   "ur": 0.919,
    "note": "ST2 บันได ค.ส.ล. วางบนดินถมบดอัด 5 x 160 / ลูกนอน 0.32 กว้าง 4.20 ท้องหนา 150 (ตั้งฉาก) รองรับ 3 แนว: ST-T 0.315 x 0.46 ใต้ลูกนอนล่าง x -5.28..-4.965 ชิด GB2 A q 31 kPa / GB2 A หลัง +0.52 / GB2 x -4.00 หลัง +0.84 / ช่วงพาด 1.12 (ถ้าดินทรุด) Mu 2.4 / φMn 12.6 kNm/ม."
   }
  ],
