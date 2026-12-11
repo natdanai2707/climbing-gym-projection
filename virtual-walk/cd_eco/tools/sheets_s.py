@@ -814,10 +814,9 @@ def emt_text(P, ds):
     ex = [e for e in (P.get('E') or {}).get('EX', []) if [round(v, 3) for v in e.get('at', [])[:2]] == [round(v, 3) for v in ds['sign_at'][:2]]]
     e = ex[0] if ex else {}
     lab = e.get('ckt_label') or ds.get('ckt_label'); rd = e.get('route_desc') or ds.get('route_desc')
-    t = 'ท่อ EMT 1/2" รัด @ 0.50 ลงใต้ลาน'
+    t = 'ท่อ EMT 1/2" รัด @ 0.50 ขึ้นผิวนอกเสา ไม่เจาะเสา'
     if lab: t += f' วงจร {lab}'
-    if rd: t += f' {rd}'
-    return t if lab else t + ' (วงจร ดู E-402)'
+    return t + ' เส้นทางดู E-402 ผัง 2'
 
 def sign_post_detail(s, P):
     """R13-S4: deck exit sign on a guard-post extension (GR1-DS) + FE hook bracket on guard posts (GR1-FE), side elevation 1:20 with breaks.
