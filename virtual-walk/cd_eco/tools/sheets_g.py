@@ -117,7 +117,9 @@ def g003(P):
     V = D.plan_view(s, 250, oy=262, x_top=-14.6)
     S = P['site']; e = P['grid']['envelope']; lv = P['levels']; pl = []
     x0, x1, y0, y1 = e['x0'], e['x1'], e['y0'], e['y1']
-    D.grids(s, V, xr=(min(x0 - 1.6, -7.9), x1 + 0.4))   # R18-A1: bubbles clear of RP1 bottom landing x -6.84
+    gk_ = list(proj.load()['gy'].keys())
+    D.grids(s, V, xr=(x0 - 1.6, x1 + 0.4), labels_y=[k for k in gk_ if k not in ('6', '7', '8')])
+    D.grids(s, V, xr=(-7.9, x1 + 0.4), labels_y=['6', '7', '8'], bubbles=('top',))   # R18-A1 / R19-A1: only 6-8 pushed out past RP1 bottom landing x -6.84
     # building footprint + roof zones
     rect_m(V, (x0, y0, x1, y1), 'THICK')
     zs = P['grid']['y']['4']
