@@ -1568,7 +1568,7 @@ def stair_items(out):
     if hp:
         it.append(dict(id='HR-ST', what='เสาราวจับบันไดหน้า ' + ' '.join(st['id'] for st in SF) + ' (ราวกลาง ST1 / ST2 ทุกแนว) SUS304 บน PL10x150x150 + 4-M10 A4-70 พุกเคมี hef 80 กลางลูกนอนขั้นล่าง-บนสุด',
                        sec='SUS304 Ø60.5x3.0', ur=max(p_['ur'] for p_ in hp), n=len(hp), length=round(max(p_['h'] for p_ in hp) + 0.01, 2), kgm=sus(60.5, 3.0),
-                       note=f"ราวจับ 0.89 kN ที่ปลายยื่น + บิด / Mu {max(p_['Mu'] for p_ in hp):.2f} kNm ระยะพุกถึงจมูก {hp[0]['ca'][0]} มม. / S-402 รูป 5"))
+                       note=f"ราวจับ 0.89 kN ที่ปลายยื่น + บิด / Mu {max(p_['Mu'] for p_ in hp):.2f} kNm ระยะพุกถึงจมูก {hp[0]['ca'][0]} มม. / S-501 รูป 2"))
     rc = [st['handrail_anchor']['rail_chk'] for st in SF]; nl = sum(len(st['handrail_anchor']['lines_y']) for st in SF)
     Lr = round(sum(rc[0]['ext']) + rc[0]['span'] + 0.0, 2)
     it.append(dict(id='HR-ST-R', what='ราวจับบันไดหน้า Ø 40 สูง 0.90 จากแนวจมูก ปลายยื่น 0.30 เลยลูกตั้งบน-ล่าง (A-502) / ขายึด Ø 16 ยื่น 70 ที่เสาราวกั้น', sec='SUS304 Ø40x3.0',
@@ -1579,20 +1579,20 @@ def stair_items(out):
         if not g: continue
         it.append(dict(id='GR-ST', what=f"เสาราวกั้น {g['id']} {st['id']} (ขอบทางเดิน y {g['walk'][0]:.2f} / {g['walk'][1]:.2f} + ปิดข้าง y {g['post_y_s']:.2f}) รับราวจับด้วย บน PL10x150x150 + 4-M10 A4-70 พุกเคมี hef 100",
                        sec='SUS304 Ø60.5x3.9', ur=max(p_['ur'] for p_ in gp), n=len(gp), length=round(max(p_['h'] for p_ in gp) + 0.01, 2), kgm=sus(60.5, 3.9),
-                       note=f"ราวกันตก 1.0 kN / 0.75 kN/ม. ที่ +1.10 Mu {max(p_['Mu'] for p_ in gp):.2f} kNm / breakout ขอบจมูก 110 ข้างผนัง 100 / S-402 รูป 5"))
+                       note=f"ราวกันตก 1.0 kN / 0.75 kN/ม. ที่ +1.10 Mu {max(p_['Mu'] for p_ in gp):.2f} kNm / breakout ขอบจมูก 110 ข้างผนัง 100 / S-501 รูป 2"))
         it.append(dict(id='GR-ST-R', what=f"ราวบน + ราวล่าง {g['id']} (ล่าง +0.10 จากจมูก) ขอบทางเดินเอียง + ปิดข้างแนวราบถึงผนัง PL1-R", sec='SUS304 Ø42.7x2.0',
                        ur=round(max(u for k, u in g['checks'] if k.startswith('top rail')), 3), n=2, length=round(g['rails_L'] / 2, 2), kgm=sus(42.7, 2.0),
                        note=f"Mu {g['Mu_rail']:.2f} / {g['phiMp_rail']:.2f} kNm (ช่วง / ยื่น 0.30 จากเสา {g['walk'][1]:.2f})"))
         it.append(dict(id='GR-ST-I', what=f"ซี่ราว {g['id']} @ 110 (ช่องว่าง ≤ 94)", sec='SUS304 Ø16', ur=round(max(u for k, u in g['checks'] if k.startswith('bar')), 3),
                        n=g['n_bars'], length=g['bar_L'], kgm=1.58, note='แรง 0.22 kN กลางซี่'))
         it.append(dict(id='GR-ST-E', what=f"ปลาย {g['id']} ที่ผนัง PL1-R 100: {g['end']}", sec='FB40x8 SUS + 1-M10 A4-70', ur=g['ur_end'], n=g['n_end'], length=1.0, kgm=2.54,
-                       note=f"ยึดตำแหน่งเท่านั้น (รูยาวแนวราบ) แรงราวลงเสา / แบบ A แผ่น + 2-M10 พุกที่ผิวผนัง: {g['rejected']['note']} / S-402 รูป 6"))
+                       note=f"ยึดตำแหน่งเท่านั้น (รูยาวแนวราบ) แรงราวลงเสา / แบบ A แผ่น + 2-M10 พุกที่ผิวผนัง: {g['rejected']['note']} / S-501 รูป 3"))
     for st in SF:
         g = st.get('guard_n')
         if not g: continue
         it.append(dict(id='GR1-W-N', what=f"{g['id']} {st['id']} เหนือ y {g['y']:.2f} x {g['x'][0]:.2f}..{g['x'][1]:.2f}: เสา x {' / '.join(f'{v:.2f}' for v in g['posts_x'])} ติดข้างผนัง SW-N ด้านบันได {g['plate']} {g['anchors']}",
                        sec='SHS50x50x3.2', ur=g['ur'], n=len(g['posts_x']), length=g['length'], kgm=4.55,
-                       note=f"แบบ A (แผ่นบนหลังผนัง 150) ระยะขอบ 25: {g['rejected']['note']} / ราว {g['rail']} / S-402 รูป 4"))
+                       note=f"แบบ A (แผ่นบนหลังผนัง 150) ระยะขอบ 25: {g['rejected']['note']} / ราว {g['rail']} / S-501 รูป 4"))
 
 def run():
     P = proj.load()
