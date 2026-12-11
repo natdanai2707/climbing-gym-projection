@@ -14,6 +14,7 @@ PVC = [(15, 0.0167), (20, 0.0218), (25, 0.0274), (32, 0.0351), (40, 0.0408), (50
 # building drain capacity (DFU) at 1:50 (IPC 710.1(1) 1/4"/ft): 100 mm 216, 150 mm 720; horizontal branch 100 mm 160
 DRAIN_DFU = {(100, 50): 216, (150, 50): 720, (100, 100): 180, (150, 100): 700}
 
+STAIR_DP_GAP = 0.45                 # R16-SN6: line-A downpipe centre >= 0.45 m from a stair-side heel end (ST1 / ST2), was 0.30
 FRONT_X = -7.50                     # front storm collector centre line (R10: moved from -7.10; RP1 retaining edge footing outer face <= RP_FTG, S-101)
 def _rp1_edge():
     """R12-S1: RP1 retaining edge footing extent / underside from S_calc r10.rp1_edge (toe x, heel x, footing bottom); lean concrete 50 under it."""
@@ -379,7 +380,11 @@ def run():
         za, zb = (P['grid']['envelope']['y0'], gy['4']) if 'สูง' in name else (gy['4'], P['grid']['envelope']['y1'])
         cand = sorted(set([float(v) for v in ys] + [round((a_ + b_) / 2, 2) for a_, b_ in zip(sorted(ys)[:-1], sorted(ys)[1:])] + ([round((za + min(ys)) / 2 + 0.0, 2)] if min(ys) - za > 4.0 else [])))
         if side == 'A':     # front: downpipes only in the planter strips (not in the entrance court, on the stairs or the ramp)
-            pls = [(b_[1] + 0.3, b_[3] - 0.3) for b_ in P['site']['planters']]
+            # R16-SN6: a planter end that is a stair-side return (ST1 / ST2 box edge, where the EW heel stops: S-105) keeps the downpipe 0.45 off it
+            # (0.30 elsewhere) so the Ø 150 heel sleeve stays clear of the heel end / return corner
+            stb_ = [s_['box'] for s_ in P['stairs'] if 'risers' in s_ and 'box' in s_]
+            def _end_m(yv_, b_): return STAIR_DP_GAP if any(abs(yv_ - y_) < 0.01 and sb_[0] < b_[2] and sb_[2] > b_[0] for sb_ in stb_ for y_ in (sb_[1], sb_[3])) else 0.3
+            pls = [(b_[1] + _end_m(b_[1], b_), b_[3] - _end_m(b_[3], b_)) for b_ in P['site']['planters']]
             cand = sorted({round(y_, 2) for lo_, hi_ in pls for y_ in [lo_ + 0.5 * k_ for k_ in range(int((hi_ - lo_) / 0.5) + 1)] + [hi_] if za - 0.01 <= y_ <= zb + 0.01
                            and all(abs(y_ - yr_) >= 1.0 for yr_ in (71.20, 100.75))})     # laterals >= 1.0 m from the front LPS earth rods (E calc, x -6.20)
         for ndp in range(2, len(cand) + 1):
@@ -507,6 +512,12 @@ def run():
     front = dict(x=FRONT_X, nom=200, slope='1:200', Q_side=[round(q_, 2) for q_ in qsd], Q_half=round(max(qsd), 2), cap=round(capf, 1), ur=round(max(qsd) / capf, 3), il_start=-0.35, il_end=round(-0.35 - 25.5 / 200, 2), n_dp=len(fr),
                  desc=f'ท่อรวมน้ำฝนหน้าอาคาร PVC 8.5 Ø 200 มม. แนว x {FRONT_X:.2f} นอกฐานราก F1 และนอกฐานขอบกันดินทางลาด RP1 (ขอบทางลาด x {rp_x:.2f} ผิวนอกฐาน ≤ {RP_FTG:.2f} ผิวท่อห่าง ≥ {RP_FTG - FRONT_X - 0.11:.2f} ม.) ดินกลบ ≥ 0.30 ม. จุดสูงกลางอาคาร ลาด 1:200 ลงบ่อพักมุมอาคาร x {FRONT_X:.2f} → ท่อ Ø 200 ลอดลานหน้า')
     assert RP_FTG - (FRONT_X + 0.11) >= 0.15 - 1e-6, 'front collector vs RP1 edge footing'
+    # R16-SN6: line-A downpipes through the EW heel (S-105): one PVC Ø 150 sleeve each at the DP plan point; S reads front_dp_sleeves (y, x)
+    stb_ = [s_['box'] for s_ in P['stairs'] if 'risers' in s_ and 'box' in s_]
+    fsl = [dict(y=p[1], x=p[0], dp_nom=100, sleeve_nom=150, stair_gap=round(min(min(abs(p[1] - sb_[1]), abs(p[1] - sb_[3])) for sb_ in stb_), 2))
+           for p in sorted(fr, key=lambda q_: q_[1]) if not (103.5 <= p[1] <= 118.2)]
+    assert all(f_['stair_gap'] >= STAIR_DP_GAP - 1e-6 for f_ in fsl), fsl
+    front['dp_sleeves'] = fsl
     # laterals DP -> collector that run under the ramp RP1 (incl. its top landing): concrete surround under the ramp, PVC Ø 150 sleeve through the
     # retaining edge footing, inspection pit 0.40 x 0.40 at the collector junction outside the ramp (rodding access), cleanout at the DP foot
     rp_ = next(r for r in P['stairs'] if r['id'] == 'RP1'); ry0 = min(rp_['box'][1], rp_['top_landing'][1]); ry1 = rp_['box'][3]
@@ -642,7 +653,7 @@ def run():
     yard_clear = dict(pad_drain=round(min(sbox(*pb).distance(ud_b) for d_ in yard for pb in d_.get('parts', [])), 2),
                       pad_exc=round(min(sbox(*pb).distance(exb) for d_ in yard for pb in d_.get('parts', [])), 2),
                       blower_exc=round(sbox(*yard[-4]['box']).distance(exb), 2))
-    out = dict(rain_i=i, units=units, yard=yard, yard_clear=yard_clear, ceiling=CC, area=round(area, 1), fixture_count=cnt, fixture_check=fixture_check, demand_m3d=Qd, tank=tank, wsfu=W, peak=round(q, 2),
+    out = dict(front_dp_sleeves=[dict(y=f_['y'], x=f_['x'], dp_nom=f_['dp_nom'], sleeve_nom=f_['sleeve_nom'], stair_gap=f_['stair_gap']) for f_ in storm['front']['dp_sleeves']], rain_i=i, units=units, yard=yard, yard_clear=yard_clear, ceiling=CC, area=round(area, 1), fixture_count=cnt, fixture_check=fixture_check, demand_m3d=Qd, tank=tank, wsfu=W, peak=round(q, 2),
                pump=pump, supply=supply, branches=branches, dfu=dict(soil=dfu_soil, waste=dfu_waste, building_drain_nom=100 if dfu_soil <= 216 else 150),
                soil=soil, waste=waste, gb_check=gb_check, septic=septic, rain=rain, storm=storm, vent=vent_txt, vent_stack=vent,
                water_heater='ไม่มี (ประหยัด, ไม่ใช่ข้อบังคับ)')

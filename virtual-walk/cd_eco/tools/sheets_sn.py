@@ -317,6 +317,8 @@ def sn103(P):
     q = V.P(tuple(chn['route'][0])); leader(s, q, (q[0] + 8, q[1] + 22), f"รางตะแกรง 100 มม. x {chn['route'][0][0]:.2f} (พ้น GB1) D01 → CP-C ยาว {chn['L']:.1f} ม. ({chn['Q']:.2f} ล./วินาที UR {chn['ur']:.2f})", mask=True)
     q = V.P(tuple(pc)); leader(s, q, (q[0] + 10, q[1] - 16), f"บ่อพัก CP-C ใน {ct['pit_size']:.2f} / นอก {ct['pit_out']:.2f} (ออกด้านตะวันตก) + DP-C → PVC Ø 100 1:100 ลงท่อรวมหน้า ({ct['Q']:.2f} ล./วินาที UR {ct['lat']['ur']:.2f})", mask=True)
     for pt in ((px, y0 - e0), (px, y1 + e1)): q = V.P(pt); s.rect(q[0] - 1.5, q[1] - 1.5, 3, 3, 'MED')
+    dsl = SN.get('front_dp_sleeves') or fr.get('dp_sleeves', [])      # R16-SN6: Ø 150 heel sleeves (S-105) at the line-A downpipes
+    for d_ in dsl: q = V.P((d_['x'], d_['y'])); s.rect(q[0] - 2.1, q[1] - 2.1, 4.2, 4.2, 'THIN')
     for rl in fr['ramp_laterals']:                     # laterals under RP1: inspection pit 0.40 at the collector, outside the ramp + its edge footing
         q = V.P(tuple(rl['pit'])); s.rect(q[0] - 1.0, q[1] - 1.0, 2.0, 2.0, 'MED'); pl.append((q[0] - 1.5, q[1] - 1.5, q[0] + 1.5, q[1] + 1.5))
         place(s, q, 'IP', 2.0, pl, [(-3.5, 0), (3.5, 0), (0, 3.0)], kind='tag')
@@ -335,8 +337,10 @@ def sn103(P):
     ft = fr['ftg']
     notes(s, 26, 82, ['หมายเหตุ (ต่อ)', f"6. ท่อแยกใต้ทางลาด RP1 ({' '.join('y %.2f' % r_['y'] for r_ in fr['ramp_laterals'])}): PVC Ø 100 ยาว {fr['ramp_laterals'][0]['L']:.2f} ม. ใต้ทางลาด {fr['ramp_laterals'][0]['L_under']:.2f} ม. หุ้มคอนกรีตหยาบ 0.10 ม. ลอดฐานขอบกันดินในปลอก PVC Ø 150 / บ่อตรวจ IP {fr['ramp_laterals'][0]['pit_size']:.2f} x {fr['ramp_laterals'][0]['pit_size']:.2f} ฝาเหล็กหล่อที่ท่อรวม (นอกทางลาด) + ช่องล้างที่โคนท่อลง / ท้องท่อ: " + ' / '.join(f"y {r_['y']:.2f} โคนท่อลง {D.fmt_lv(r_['inv_dp'])} ส้นฐาน {D.fmt_lv(r_['inv_heel'])} ปลายฐาน {D.fmt_lv(r_['toe'])} ที่ IP {D.fmt_lv(r_['col'])}" for r_ in fr['ramp_laterals']) + f" / ฐานหนาถึง {D.fmt_lv(fr['ramp_laterals'][0]['ftg_bot'])} ช่วง " + ' '.join(f"y {r_['thick'][0]:.2f}-{r_['thick'][1]:.2f}" for r_ in fr['ramp_laterals']),
         f"7. ท่อรวม Ø 200 ข้างฐานขอบกันดิน RP1 (x {ft['x'][0]:.2f} ถึง {ft['x'][1]:.2f} ใต้ฐาน {D.fmt_lv(ft['bot'])} บนคอนกรีตหยาบ 50 ท้อง {D.fmt_lv(ft['lean_bot'])} A-502 รายละเอียด 3): ผิวท่อ x {ft['pipe_edge']:.2f} / ร่องกว้าง {ft['trench_w']:.2f} ขอบร่อง x {ft['tr_edge']:.2f} / ท้องท่อช่วงทางลาด {D.fmt_lv(ft['il'][0])} ถึง {D.fmt_lv(ft['il'][1])} ก้นร่อง {D.fmt_lv(ft['tb'][0])} ถึง {D.fmt_lv(ft['tb'][1])} / เส้น 1:1 จากมุมใต้คอนกรีตหยาบที่ปลายฐาน ถึงขอบร่อง {D.fmt_lv(ft['line_z'])}"
-        + (f" ก้นร่องต่ำกว่าเส้น: เทคอนกรีตหยาบใต้ฐานขอบกันดินถึงก้นร่อง {D.fmt_lv(ft['lean_to'])}" if ft['lean_extra'] else ' ก้นร่องอยู่เหนือเส้น ไม่ต้องเทคอนกรีตหยาบเพิ่ม') + ' / วางท่อก่อนหล่อฐาน (ระดับท่อ ดู A-502 รายละเอียด 3)'], w=96)
-    s.ref('S-101')
+        + (f" ก้นร่องต่ำกว่าเส้น: เทคอนกรีตหยาบใต้ฐานขอบกันดินถึงก้นร่อง {D.fmt_lv(ft['lean_to'])}" if ft['lean_extra'] else ' ก้นร่องอยู่เหนือเส้น ไม่ต้องเทคอนกรีตหยาบเพิ่ม') + ' / วางท่อก่อนหล่อฐาน (ระดับท่อ ดู A-502 รายละเอียด 3)']
+        + ([f"8. ท่อลงแนว A ผ่านส้นผนังกันดิน EW (S-105): ปลอก PVC Ø {dsl[0]['sleeve_nom']} {len(dsl)} จุด x {dsl[0]['x']:.2f} y " + ' '.join(f"{d_['y']:.2f}" for d_ in dsl)
+             + f" ฝังก่อนเท / ห่างปลายส้นด้านบันได ST1 ST2 ≥ {min(d_['stair_gap'] for d_ in dsl):.2f} ม."] if dsl else []), w=96)
+    s.ref('S-101'); s.ref('S-105')
     s.ref('A-601')
     return s
 
