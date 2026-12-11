@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461386.75724537
+2461386.7759722224
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461386.75724537
+2461386.7759722224
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{085F7FCA-093F-478A-97F1-9E44F66D9085}
+{957CAEEB-A90F-4E7D-8930-7216CE55EF84}
   9
 $VERSIONGUID
   2
-{ECB6F483-B0AE-4E3A-985F-CDC9A2BA4B77}
+{3485FC14-3E5F-4452-B311-AF370884B954}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -11683,7 +11683,7 @@ AcDbText
  40
 2.0
   1
-D02 เท่านั้น: slot drain กว้าง 150 มม. x -2.35 y
+D02 เท่านั้น: slot drain กว้าง 150 มม. x -2.43 y
   7
 SARABUN
  11
@@ -11717,7 +11717,7 @@ AcDbText
  40
 2.0
   1
-111.00-112.35 (หน้า GB1 ด้านคอร์ต) → กล่องดัก 0.30
+111.00-112.35 (หน้า GB1 ด้านคอร์ต) → กล่องดัก 0.80
   7
 SARABUN
  11
@@ -11751,7 +11751,7 @@ AcDbText
  40
 2.0
   1
-x 0.30 (-2.35, 112.50) รับน้ำ +0.45 ก้นกล่อง -0.27
+x 0.80 (-2.60, 112.75) รับน้ำ +0.45 ก้นกล่อง -0.27
   7
 SARABUN
  11
@@ -11819,7 +11819,7 @@ AcDbText
  40
 2.0
   1
-ยาว 3.28 ม. แนว (-4.30, 112.50) ลอดใต้ GB2 x -4.00
+ยาว 2.79 ม. แนว (-4.30, 112.75) ลอดใต้ GB2 x -4.00
   7
 SARABUN
  11
@@ -11853,7 +11853,7 @@ AcDbText
  40
 2.0
   1
-หลังท่อ -0.02 < ท้องคาน +0.05 ไม่มีปลอก → DP y
+หลังท่อ -0.01 < ท้องคาน +0.05 ไม่มีปลอก → DP y
   7
 SARABUN
  11
@@ -11887,7 +11887,7 @@ AcDbText
  40
 2.0
   1
-113.80 x -4.60 ท้อง -0.15 / D01 ดู D8 (SN-103)
+113.80 x -4.60 ท้อง -0.14 / D01 ดู D8 (SN-103)
   7
 SARABUN
  11
@@ -19739,7 +19739,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-11T18:10:26.478149+00:00
+1.4.5 @ 2026-12-11T18:37:24.135347+00:00
   0
 VISUALSTYLE
   5
@@ -26301,7 +26301,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-11T18:10:26.488890+00:00
+1.4.5 @ 2026-12-11T18:37:24.145421+00:00
   0
 ENDSEC
   0

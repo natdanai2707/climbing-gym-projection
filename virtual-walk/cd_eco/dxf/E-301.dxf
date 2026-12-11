@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461386.7572685187
+2461386.7760069445
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461386.7572800927
+2461386.7760069445
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{21898327-17A3-4272-88A2-CEAC38AEBBB5}
+{E14C3EB3-E5F1-4148-B8BE-A7104082B71B}
   9
 $VERSIONGUID
   2
-{1938EB0C-F683-486E-8346-9B5B21C08BC6}
+{769B558E-36FC-471B-AC04-EEC173A8F28F}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -37665,7 +37665,7 @@ AcDbText
  40
 2.0
   1
-6. เรียกฉุกเฉิน R07 สูงจากพื้น: ปุ่มกดข้างโถ 0.45 / ปลายสายดึง 0.10 / ปุ่มยกเลิก 0.90 ม. /
+6. เรียกฉุกเฉิน R07: ปุ่มข้างโถ 0.45 / ปลายสายดึง 0.10 / ปุ่มยกเลิก 0.90 ม. / ไฟ+เสียงเหนือ D05 +
   7
 SARABUN
  11
@@ -37699,7 +37699,7 @@ AcDbText
  40
 2.0
   1
-ไฟ+เสียงเหนือ D05 + เคาน์เตอร์ / 24 V จาก L7 สาย 2C 1.0 EMT 1/2" 26 ม.
+เคาน์เตอร์ / 24 V จาก L ถาวร L7 (3 x 2.5) + ฟิวส์ 3 A / 2C 1.0 EMT 1/2" 26 ม.
   7
 SARABUN
  11
@@ -41267,7 +41267,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-11T18:10:28.993939+00:00
+1.4.5 @ 2026-12-11T18:37:27.477558+00:00
   0
 VISUALSTYLE
   5
@@ -47829,7 +47829,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-11T18:10:29.026017+00:00
+1.4.5 @ 2026-12-11T18:37:27.515939+00:00
   0
 ENDSEC
   0
