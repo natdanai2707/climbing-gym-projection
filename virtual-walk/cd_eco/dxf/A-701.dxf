@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461386.7919560187
+2461386.8164467593
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461386.7919560187
+2461386.8164467593
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{C45D1D3B-471D-4DC7-8D78-6C138C9A89EA}
+{4C278621-26B9-4A76-A43C-E242B08E9C16}
   9
 $VERSIONGUID
   2
-{5BD6ECAE-6F0B-4F7B-BEA7-29651666CDBA}
+{688B7802-A338-442B-BB11-F4849066B536}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -17051,7 +17051,7 @@ AcDbText
  40
 2.0
   1
-เทมเปอร์ใส 10 มม. กรอบอลูมิเนียม โช้คพื้น มือจับก้านผลัก เปิดออกทางหนีไฟ / D02 หัววงกบ +3.18 (A-602) วงกบ ≥ 2 มม. เสริมรับ FE/EM/EX + ร้อย
+เทมเปอร์ใส 10 มม. กรอบอลูมิเนียม โช้คพื้น มือจับก้านผลัก เปิดออกทางหนีไฟ / D02 หัววงกบ +3.18 (A-602) วงกบ ≥ 2 มม. เสริมรับ FE/EM/EX + โพรง
   7
 SARABUN
  11
@@ -17085,7 +17085,7 @@ AcDbText
  40
 2.0
   1
-EMT ในวงกบ (E-401)
+≥ 25 มม. ร้อย EMT ½" (E-401)
   7
 SARABUN
  11
@@ -24609,7 +24609,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-11T19:00:25.446612+00:00
+1.4.5 @ 2026-12-11T19:35:41.340391+00:00
   0
 VISUALSTYLE
   5
@@ -31171,7 +31171,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-11T19:00:25.458477+00:00
+1.4.5 @ 2026-12-11T19:35:41.353570+00:00
   0
 ENDSEC
   0
