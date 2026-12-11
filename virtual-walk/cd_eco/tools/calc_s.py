@@ -456,7 +456,7 @@ def foundations(P, f4res):
     out['ped_b5'] = dict(id='PED-B5', x5=f4res['c5_cant']['x'], cant=[t['design']['cant'] for t in out['types'] if t['design'].get('cant')][0], box=[round(X0, 3), round(f2['y'] - Yh, 3), round(X1, 3), round(f2['y'] + Yh, 3)], size=[a_, b_], top=0.85, bars=f'{nb}-DB16 ปลอก RB9@0.15', bases=['BPP-002', 'BPP-C5'],
                          note=f'ตอม่อรวมเสา B/5 (BPP-002) + เสา CM_C5 (BPP-C5) บนฐาน F3 เดียวกัน x {X0:.2f}-{X1:.2f} ผิวตะวันตกตรงขอบฐาน F3 / แผ่นฐานทั้งสอง -0.20 หุ้มถึง +0.85')
     out['pedestals'].append(dict(id='PED-B5', size=[a_, b_], count=1, bars=f'{nb}-DB16 ปลอก RB9@0.15', bases=['BPP-002', 'BPP-C5'], note=out['ped_b5']['note']))
-    # R14-S2 PED-C: court corner posts BPP-043 (-4.56, 90.30) / BPP-045 (-4.56, 95.60) PL225 on pads F5. A centred 500 x 500 pedestal would overlap
+    # R14-S2 PED-C: court corner posts BPP-043 (-4.56, 90.30) / BPP-045 (-4.56, 95.60) PL225 on pads (P3 0.60x0.60x0.40, R15-S3). A centred 500 x 500 pedestal would overlap
     # GB2 A (x -4.965..-4.715) by 95 mm inside the torsion zone (its DB16 verticals / RB9 ties clash with the GB2 A east-face ties + side bars).
     # Fix: pedestal set with its WEST face ON the GB2 A east face (x -4.715) and cast with the beam; the two cages stay separate (pedestal ties
     # x >= -4.675, GB2 A ties x <= -4.755: 80 mm gap). Plate stays centred on its pedestal axis (plate west edge cover 42 >= 40); west-face
@@ -474,10 +474,12 @@ def foundations(P, f4res):
     yv = round(pcs[0]['box'][1] + 0.040 + 0.009 + 0.008 - pcs[0]['at'][1], 3)                     # corner bar offset from the post axis
     assert abs(yv) > (pcs[0]['yplate'][1] - pcs[0]['at'][1]) + 0.008 + 0.025, 'PED-C west corner bars must clear the plate'
     assert pcs[0]['cov_plate'] >= 40.0, ('PED-C plate cover', pcs[0]['cov_plate'])
-    out['ped_c'] = dict(id='PED-C', size=[round(a_c * 1000), round(b_c * 1000)], count=len(pcs), bars=f'{nbc}-DB16 ปลอก RB9@0.15', posts=pcs, top=0.85, x0=round(xe_A, 3),
+    # R15-S3: pad mark of the PED-C posts read from the pad schedule (S-102 numbers pads P1.. by size, largest first), not hard-coded
+    pmk = [f'P{i + 1}' for i, pd in enumerate(sorted(out['pads'], key=lambda p: -p['size'][0])) if abs(pd['size'][0] - pcs[0]['pad'][0]) < 1e-6 and abs(pd['size'][2] - pcs[0]['pad'][2]) < 1e-6][0]
+    out['ped_c'] = dict(id='PED-C', pad_mark=pmk, size=[round(a_c * 1000), round(b_c * 1000)], count=len(pcs), bars=f'{nbc}-DB16 ปลอก RB9@0.15', posts=pcs, top=0.85, x0=round(xe_A, 3),
                         gap=round(((xe_A + 0.040) - (gA + 0.125 - 0.040)) * 1000), ubar='U DB10@0.20 ช่วง +0.05..+0.85 คล้องเหล็กข้าง GB2 A ด้านตะวันออก ฝากตอม่อ 0.30',
                         layout=dict(corner=4, west=0, north=(nbc - 4) // 3, south=(nbc - 4) // 3, east=(nbc - 4) - 2 * ((nbc - 4) // 3)), note=(f"ตอม่อ PED-C {round(a_c * 1000)} x {round(b_c * 1000)} ผิวตะวันตกชิดผิวตะวันออก GB2 A x {xe_A:.3f} เทพร้อมคาน "
-                        f"(กรงเหล็กแยก ห่าง {round(((xe_A + 0.040) - (gA + 0.125 - 0.040)) * 1000)} มม.) / แผ่นฐานหุ้ม {pcs[0]['cov_plate']:.0f} มม. ด้านตะวันตก / เหล็กยืนด้านตะวันตกเฉพาะมุม (นอกแนวแผ่น) / พุกฝังในฐาน F5"))
+                        f"(กรงเหล็กแยก ห่าง {round(((xe_A + 0.040) - (gA + 0.125 - 0.040)) * 1000)} มม.) / แผ่นฐานหุ้ม {pcs[0]['cov_plate']:.0f} มม. ด้านตะวันตก / เหล็กยืนด้านตะวันตกเฉพาะมุม (นอกแนวแผ่น) / พุกฝังในฐาน {pmk} {pcs[0]['pad'][0]:.2f}x{pcs[0]['pad'][1]:.2f}x{pcs[0]['pad'][2]:.2f}"))
     out['pedestals'].append(dict(id='PED-C', size=out['ped_c']['size'], count=len(pcs), bars=out['ped_c']['bars'], bases=list(PED_C_BASES), note=out['ped_c']['note']))
     bpd = out['brace_ped']
     out['pedestals'].append(dict(id='VB019-PED', size=[round(bpd['size'][0] * 1000), round(bpd['size'][1] * 1000)], count=1, bars=bpd['bars'], bases=['BPP-009', 'VB019'], note=bpd['note'], up=bpd['up']))
@@ -584,12 +586,36 @@ def foundations(P, f4res):
              ('GB2 grid A torsion Tu / phiTn (DB10@0.15 closed)', Tu / phiTn), ('GB2 grid A ties (At/s + Av/2s) / provided', trq / (tA / sT)),
              ('GB2 grid A shear + torsion stress', vcomb / vlim), ('GB2 grid A Al sides / 6-DB12', Al_side / Alp_side), ('GB2 grid A top/bottom As flex + Al / 2-DB16', (AsF + Al_tb) / 402.0),
              ('GB2 grid A bearing under TB-C', qA / QA_SOIL)] + [(f"{c['grid']} pedestal {c['size'][0]}x{c['size'][1]} torque transfer Mu / phiMn", c['ur']) for c in pt] + [(f"{c['grid']} {c['mark']} piles + torque", c['ur_pile']) for c in pc] + [(f"{c['grid']} {c['mark']} cap flexure + Tu/2", c['ur_cap']) for c in pc]
+    # R15-S1: the steel columns pass THROUGH the pedestals A/4 (C007 H400x200, web along x at y 88.45) and A/5 (C009 BH600x200, y 97.45): the web spans
+    # the whole GB2 A width (x -4.98..-4.58 / -4.98..-4.38 vs beam -4.965..-4.715), so NO GB2 A longitudinal bar can run straight through or pass
+    # beside the web. Every GB2 A bar (2-DB16 top / bottom, 2-DB12 mid, 4-DB12 torsion) ends in a standard 90 deg hook (tail vertical) inside the
+    # pedestal between its inner face and the web (25 mm clear to the web); bars of the outer bays hook into the other half the same way.
+    # ACI 318-19 25.4.3: psi_e 1.0, psi_o 1.0 (side cover to the pedestal x faces >= 6db), psi_c fc/105+0.6; psi_r 1.6 kept for DB12 (conservative),
+    # psi_r 1.0 for DB16 (hooked bars c/c 150 >= 6db = 96, Table 25.4.3.2). Al (torsion) developed by the hook at the pedestal face.
+    def _col(g):
+        m_ = [m for m in P['members'] if m['grp'].endswith('COL') and abs(m['p0'][1] - gy_[g]) < 0.02 and abs(m['p0'][0] - P['gx']['A']) < 0.30 and m['p0'][2] < 0.0][0]
+        d_, b_, tw_, tf_ = (float(v) for v in re.findall(r'[\d.]+', m_['sec'])[:4])
+        return dict(id=m_['id'], sec=m_['sec'], x=m_['p0'][0], y=gy_[g], tw=tw_, web=[round(m_['p0'][0] - d_ / 2000, 3), round(m_['p0'][0] + d_ / 2000, 3)])
+    import re
+    ldh16r = FYR * 1.0 * psic / (23 * math.sqrt(FC)) * 16 ** 1.5                                 # psi_r 1.0 (s >= 6db)
+    hk = []
+    for g, yf_, sgn in (('4', yf4, +1), ('5', yf5, -1)):
+        c_ = _col(g); yw = c_['y'] + sgn * (c_['tw'] / 2000 + 0.025)                            # hook outer face limit, 25 clear to the web
+        avh = abs(yf_ - yw) * 1000
+        assert c_['web'][0] <= P['gx']['A'] - 0.125 + 0.01 and c_['web'][1] >= P['gx']['A'] + 0.125 - 0.01, ('web spans GB2 A', c_)
+        hk.append(dict(grid=f'A/{g}', col=c_['id'], sec=c_['sec'], web_x=c_['web'], web_y=c_['y'], tw=c_['tw'], face=round(yf_, 3), y_hook=round(yw, 3), avail=round(avh),
+                       ur12=round(ldh12 / avh, 3), ur16=round(ldh16r / avh, 3)))
+    avh_min = min(h_['avail'] for h_ in hk)
+    ch_tb += [(f"{h_['grid']} DB12 hook ldh {ldh12:.0f} / {h_['avail']} inner face -> web ({h_['col']} {h_['sec']})", h_['ur12']) for h_ in hk]
+    ch_tb += [(f"{h_['grid']} DB16 top/bottom hook ldh {ldh16r:.0f} (psi_r 1.0) / {h_['avail']}", h_['ur16']) for h_ in hk]
+    Al_y = [hk[0]['y_hook'], hk[1]['y_hook']]; Al_L = round(Al_y[1] - Al_y[0] + 2 * 12 * 12 / 1000, 2)
     nties = math.floor((yt5 - yt4) / (sT / 1000) + 1e-9) + 1; Ltie = (2 * (x1_ + y1_) + 2 * 12 * tdb) / 1000      # 135 deg hooks 6db >= 75 -> 2 x 12db allowance
     out['court_tb'] = dict(y=CT['y'], x=CT['x'], xA=P['gx']['A'], clr=CT['clr'], clr_A=CT['clr_A'], tree=CT['c'], d=2 * CT['r'], Ls=round(Ls, 2), Rs=round(Rs, 1), Lc=round(Lc, 2),
                            Mt=round(Mt, 1), Vt=round(Vt, 1), Tu=round(Tu, 1), phiTn=round(phiTn, 1), phiTth=round(phiTth, 1), ur_T=round(Tu / phiTn, 3),
                            ties=f'DB10@{sT / 1000:.2f} งอ 135°', tie_n=nties, tie_L=round(Ltie, 2), zone=[round(yf4, 2), round(yf5, 2)], Lz=round(Lz, 2),
                            tie_zone=[round(yt4, 2), round(yt5, 2)], zone_from='ผิวตอม่อ A/4 (BPF-007) ถึง ผิวตอม่อ A/5 (BPP-001)', peds=pt, ld12=ld12,
-                           Al=round(Alr), Al_bars='4-DB12 เพิ่ม (รวม 2-DB12 กลางเดิม = 3 เส้นต่อข้าง)', Al_L=round(Lz + 2 * ld12 / 1000, 2), Al_y=[round(yf4 - ld12 / 1000, 2), round(yf5 + ld12 / 1000, 2)],
+                           Al=round(Alr), Al_bars='4-DB12 เพิ่ม (รวม 2-DB12 กลางเดิม = 3 เส้นต่อข้าง)', Al_L=Al_L, Al_y=[round(v, 2) for v in Al_y], hooks=hk, ldh16r=round(ldh16r), hook_txt=(f"เหล็กยืน GB2 A ทุกเส้น (2-DB16 บน/ล่าง 2-DB12 กลาง 4-DB12 รับบิด) ผ่านเอวเสาไม่ได้ (เอว {hk[0]['sec']} / {hk[1]['sec']} กว้างเต็มคาน): "
+                           f"หยุดงอฉาก 90° หางตั้ง ในตอม่อ ระหว่างผิวตอม่อถึงห่างเอวเสา 25 มม. (มีระยะ {avh_min} มม. ≥ ldh DB12 {ldh12:.0f} / DB16 {ldh16r:.0f}) เหล็กช่วงนอกงอเข้าอีกครึ่งตอม่อแบบเดียวกัน"),
                            ldh=round(ldh), ldh12=round(ldh12), ldh16=round(ldh16), l_av=round(l_av), tb_top='2-DB10', tb_db=dbT, AsTr=round(AsTr), AsT=round(AsT),
                            phiMT=round(phiMT, 1), Ats=round(Ats, 3), VuA=round(VuA, 1), caps=pc, qA=round(qA, 1), tb_bars='2-DB10 บน + 2-DB12 ล่าง + 2-DB12 กลาง',
                            checks=[[k, round(u, 3)] for k, u in ch_tb])
@@ -610,9 +636,31 @@ def foundations(P, f4res):
     ext2 = [[wk[0], wk[1], wk[2], cb[1]], [wk[0], cb[3], wk[2], wk[3]]]
     out['slab_s2'] = dict(id='S2', t=t2, span=sp2, mesh='DB10@0.20 สองทาง กลางความหนา', Mu=round(Mu2, 2), phiMn=round(phiM2, 2), ur=round(max(Mu2 / phiM2, Amin2 / As2), 3),
                           note=f'พื้นทางเดินหน้า S2 หนา {t2:.2f} ม. ท้อง +0.85 หลัง +1.00 วางบนดินถมบดอัดระหว่าง GB2 x {wk[0]:.2f} และ GB1 x {wk[2]:.2f} (ตรวจช่วงลอย {sp2:.2f} ม. L 4 kPa + วัสดุผิว 1.0 kPa)')
-    out['s2'] = dict(mark='S2', t=t2, soffit=0.85, top=1.00, rebar='DB10@0.20 สองทาง กลางความหนา', extent=ext2,
-                     extent_txt=f"x {wk[0]:.2f} ถึง {wk[2]:.2f} / y {wk[1]:.2f}-{cb[1]:.2f} และ {cb[3]:.2f}-{wk[3]:.2f} (เว้นคอร์ต S3)", joint=f"รอยต่อตัดลึก 40 มม. @ ≤ 3.00 ม. ตามแนว y / รอยต่อเทกับ S3 ที่ y {cb[1]:.2f} / {cb[3]:.2f}",
-                     ur=out['slab_s2']['ur'], checks=[['As min 0.0018bh', round(Amin2 / As2, 3)], [f'span {sp2:.2f} if fill settles', round(Mu2 / phiM2, 3)]])
+    # R15-S4: S2 saw-cut joints (40 deep, within 24 h) across the strip (lines of constant y, x wk0..wk2) at <= 3.00 m, equal panels per run,
+    # forced at the D02 depression edges. R15-A1: local depression +0.98 in front of D02 (A-601 D4 / SN d02 slot x -2.43): y = door width,
+    # 0.75 m out from the glass; slab falls from the glass to the slot, edges ramp back to +1.00 within 0.40 (1:20) outside the box.
+    # D01 (y 93.85-95.35) is on S3 (court), see court_slab.levels.
+    dps = []
+    for d_ in [d for d in P['openings'] if d.get('tag') in ('D01', 'D02')]:
+        yy0, yy1 = round(d_['at'][1] - d_['w'] / 2, 2), round(d_['at'][1] + d_['w'] / 2, 2)
+        if any(e[1] - 1e-6 <= yy0 and yy1 <= e[3] + 1e-6 for e in ext2):
+            sl_ = P['site'].get(d_['tag'].lower(), {}).get('slot')
+            dps.append(dict(door=d_['tag'], y=[yy0, yy1], x=[round(wk[2] - 0.75, 2), wk[2]], top=0.98, edge=1.00, ramp=0.40, t_min=round(0.98 - 0.85, 2),
+                            fall_to=(f"slot drain x {sl_[0][0]:.2f}" if sl_ else 'ขอบ'), slot=sl_))
+    def _jy(a, b, forced):
+        cuts = [a] + sorted(f for f in forced if a + 0.3 < f < b - 0.3) + [b]; js = []
+        for u, v in zip(cuts[:-1], cuts[1:]):
+            n_ = max(1, math.ceil((v - u) / 3.0 - 1e-9)); js += [round(u + (v - u) * i / n_, 2) for i in range(1, n_)]
+            if v != b: js.append(round(v, 2))
+        return js
+    fy_ = [v for d in dps for v in d['y']]
+    j2 = [y for e in ext2 for y in _jy(e[1], e[3], fy_)]
+    pan2 = max(max(b_ - a_ for a_, b_ in zip([e[1]] + [y for y in j2 if e[1] < y < e[3]], [y for y in j2 if e[1] < y < e[3]] + [e[3]])) for e in ext2)
+    out['s2'] = dict(mark='S2', t=t2, soffit=0.85, top=1.00, rebar='DB10@0.20 สองทาง กลางความหนา', extent=ext2, joints_y=j2, joint_x=[wk[0], wk[2]], panel_max=round(pan2, 2),
+                     depressions=dps, dep_txt=' / '.join(f"หน้า {d['door']} ยุบ {d['top']:+.2f} x {d['x'][0]:.2f}..{d['x'][1]:.2f} y {d['y'][0]:.2f}-{d['y'][1]:.2f} ลาดจากแนวกระจกลง {d['fall_to']} ขอบกรอบลาดขึ้น {d['edge']:+.2f} ภายใน {d['ramp']:.2f} ม. (1:20) หนาเหลือ {d['t_min'] * 1000:.0f}" for d in dps),
+                     extent_txt=f"x {wk[0]:.2f} ถึง {wk[2]:.2f} / y {wk[1]:.2f}-{cb[1]:.2f} และ {cb[3]:.2f}-{wk[3]:.2f} (เว้นคอร์ต S3)", joint=f"รอยต่อตัดลึก 40 มม. ภายใน 24 ชม. ขวางแนวทางเดิน @ ≤ 3.00 ม. (แผงยาวสุด {pan2:.2f} ม.) ที่ y " + ' '.join(f'{y:.2f}' for y in j2) + f" / รอยต่อเทกับ S3 ที่ y {cb[1]:.2f} / {cb[3]:.2f}",
+                     ur=out['slab_s2']['ur'], checks=[['As min 0.0018bh', round(Amin2 / As2, 3)], [f'span {sp2:.2f} if fill settles', round(Mu2 / phiM2, 3)],
+                                                      ['joint spacing <= 3.00', round(pan2 / 3.0, 3)]] + [[f"{d['door']} depression t {d['t_min'] * 1000:.0f}: As min / span", round(max(0.0018 * d['t_min'] * 1e6 / As2, Mu2 / (0.9 * As2 * FYR * (d['t_min'] * 500 - a2_ / 2) / 1e6)), 3)] for d in dps])
     # R14-S4: court slab S3 (yaml site.court box, A-702 D10): slab on compacted fill, soffit +0.85 (flush with the GB2 A / TB-C tops), top +1.00 at
     # the court edges -> +0.98 at the tree-pit ring (grate +0.98 flush) and around CP-C (rim / grate +0.96 = 20 mm drop), t 0.13-0.15.
     # DB10@0.25 at mid depth: As 314 >= 0.0018 x 1000 x 150 = 270 (the old WM 6@0.20 = 141 < 234 fails). Free edges at the ring / CP-C
@@ -632,7 +680,17 @@ def foundations(P, f4res):
     pan = max(max(jy - cb[1], cb[3] - jy), max(jx - cb[0], cb[2] - jx))
     ch3 = [('As min 0.0018bh (t 150 edge)', Amin3 / As3), ('Westergaard free edge at ring / CP-C 4.5 kN (t 130)', se3 / ft3), ('Westergaard interior 4.5 kN', si3 / ft3),
            ('panel <= 30 t (sawcut spacing)', pan / (30 * t3s)), ('soil 5 kPa + slab', q3 / QA_SOIL)]
-    out['court_slab'] = dict(mark='S3', t=[t3s, t3e], top=[zg_t, C_['z_edge']], soffit=0.85, z_cp=z_cp, z_ring=zg_t, rebar='DB10@0.25 กลางความหนา', As=round(As3), Asmin=round(Amin3),
+    # R15-A2: S3 levels at the glass line / D01. Channel (SN storm.court.channel) x -2.35 y ch[1]..ch[0], grate top z_d01 at the D01 end -> z_cp at
+    # the CP-C end. Glass strip x (ch - w_out/2)..-1.97 over the channel length: +0.98 at the glass = D01 sill (flush, no step), falls >= 0 to the grate;
+    # outside the channel length the glass edge stays +1.00. Rest of S3: +1.00 at the outer edges -> ring +0.98 / CP-C +0.96 (unchanged).
+    chn = SNc.get('channel', {}); chy = sorted([C_['ch'][0][1], C_['ch'][1][1]]); chx = C_['ch'][0][0]; cw_ = chn.get('w_out', 0.15)
+    d01 = [d for d in P['openings'] if d.get('tag') == 'D01'][0]; d01y = [round(d01['at'][1] - d01['w'] / 2, 2), round(d01['at'][1] + d01['w'] / 2, 2)]
+    lev3 = dict(edge=C_['z_edge'], glass_edge=C_['z_edge'], glass_strip=C_['z_d01'], glass_strip_x=[round(chx + cw_ / 2, 3), cb[2]], glass_strip_y=chy, d01_sill=C_['z_d01'], d01_y=d01y,
+                ring=zg_t, cp=z_cp, channel=dict(x=chx, y=chy, top=[chn.get('z_cp', z_cp), chn.get('z_d01', C_['z_d01'])], w=round(cw_, 3)),
+                falls_desc=(f"ขอบนอกคอร์ต (x {cb[0]:.2f} / y {cb[1]:.2f} / y {cb[3]:.2f}) {C_['z_edge']:+.2f} ลาดลงวงแหวนหลุม {zg_t:+.2f} และบ่อ CP-C {z_cp:+.2f} / "
+                            f"แถบหน้ากระจก x {chx + cw_ / 2:.3f}..{cb[2]:.2f} ช่วงราง y {chy[0]:.3f}-{chy[1]:.2f}: {C_['z_d01']:+.2f} ที่แนวกระจก = ธรณี D01 (y {d01y[0]:.2f}-{d01y[1]:.2f} เสมอธรณี ไม่มีขั้น) "
+                            f"ลาดลงขอบรางรับน้ำ x {chx:.2f} (ตะแกรง {chn.get('z_d01', C_['z_d01']):+.2f} ปลาย D01 → {chn.get('z_cp', z_cp):+.2f} ปลาย CP-C) / แนวกระจกนอกช่วงราง {C_['z_edge']:+.2f}"))
+    out['court_slab'] = dict(mark='S3', levels=lev3, t=[t3s, t3e], top=[zg_t, C_['z_edge']], soffit=0.85, z_cp=z_cp, z_ring=zg_t, rebar='DB10@0.25 กลางความหนา', As=round(As3), Asmin=round(Amin3),
                              extent=list(cb), joint=('รอยต่อตัดลึก 1/4 ความหนา (30 มม.) ภายใน 24 ชม. แนว ' + f"y {jy:.2f} และ x {jx:.2f} จากขอบหลุมถึงขอบคอร์ต (แผงใหญ่สุด {pan:.2f} ม.) / "
                                                      'รอยต่อแยก 12 มม. เต็มความหนารอบวงแหวนหลุม CP-C เสา และแนวกระจก / รอยต่อเทกับ S2 ' + f"y {cb[1]:.2f} / {cb[3]:.2f}"),
                              joints=joints3, cp=[cp_[0], cp_[1]], cp_out=cpo, sig_e=round(se3, 2), sig_i=round(si3, 2), phi_ft=round(ft3, 2), lrs=round(l3),
@@ -648,12 +706,163 @@ def foundations(P, f4res):
     lapR = math.ceil(1.3 * FYR / (2.1 * math.sqrt(FC)) * 12 / 50) * 50; fitR = bR * 1000 - 2 * cR - 2 * 6
     chR = [('flexure 1.5 m soft spot 1-DB12', MuR / phiMR), ('As min 0.0018bh / 1-DB12', 0.0018 * bR * hR * 1e6 / 113.1), ('bearing on fill', wRs / bR / QA_SOIL), ('bar fit DB12 in 150 (cover 40)', 12 / fitR)]
     out['tree_ring'] = dict(mark='TR-C', b=bR, h=hR, D=C_['tree_d'], D_in=round(C_['tree_d'] - 2 * bR, 2), top=zg_t, bottom=round(zg_t - hR, 2), rebar='2-DB12 (บน 1 ล่าง 1) ทาบ ' + f'{lapR / 1000:.2f}',
-                            links='ปลอกปิด RB6@0.20', cover=cR / 1000, lap=lapR / 1000, base='คอนกรีตหยาบ 50 บนดินถมบดอัด', ur=round(max(u for _, u in chR), 3), checks=[[k, round(u, 3)] for k, u in chR],
+                            links='ปลอกปิด RB6@0.20', cover=cR / 1000, lap=lapR / 1000, base='คอนกรีตหยาบ 50 บนดินถมบดอัด',
+                            pit_D=round(C_['tree_d'] - 2 * bR, 2), pit_wall=f"ผนังหลุม + แผ่นกันราก (root barrier HDPE 1.0 มม.) ที่ผิวใน Ø {C_['tree_d'] - 2 * bR:.2f} จากใต้วงแหวนลงถึงก้นหลุม",
+                            under_ring=dict(base=round(zg_t - hR - 0.05, 2), lean=0.05, fill='ดินถมบดอัด 95% Standard Proctor ใต้รอยวงแหวน (Ø ใน {:.2f} ถึง Ø นอก {:.2f}) ชั้นละ 200 มม. ถึง {:+.2f}'.format(C_['tree_d'] - 2 * bR, C_['tree_d'], zg_t - hR - 0.05),
+                                            excav=f"ขุดหลุมดินปลูกในผิวใน Ø {C_['tree_d'] - 2 * bR:.2f} เท่านั้น ห้ามขุดใต้รอยวงแหวน (ถ้าขุดเกิน ถมบดอัดคืน)"), ur=round(max(u for _, u in chR), 3), checks=[[k, round(u, 3)] for k, u in chR],
                             note=f"วงแหวนหลุม ค.ส.ล. {bR * 1000:.0f} x {hR * 1000:.0f} ผิวนอก Ø {C_['tree_d']:.2f} (กว้างเข้าด้านใน) หลัง {zg_t:+.2f} ท้อง {zg_t - hR:+.2f} หุ้ม 40 / w {wR:.1f} kN/ม. Mu {MuR:.2f} / φMn {phiMR:.1f} kNm / q {wRs / bR:.0f} kPa")
     out['grade_beams'].append(dict(id='TR-C', b=bR, h=hR, span=1.5, top=zg_t, bars=out['tree_ring']['rebar'], stirrups='RB6@0.20 ปิด', Mu=round(MuR, 2), phiMn=round(phiMR, 1),
                                    Vu=round(wR * 0.75, 1), phiVc=round(0.75 * 0.17 * math.sqrt(FC) * bR * 1000 * dR / 1000, 1), ur=out['tree_ring']['ur'],
                                    use=f"วงแหวนหลุมต้นไม้คอร์ต ผิวนอก Ø {C_['tree_d']:.2f} ใน Ø {C_['tree_d'] - 2 * bR:.2f} หลัง {zg_t:+.2f} บนคอนกรีตหยาบ / แยกจากพื้น S3 ด้วยรอยต่อ 12 มม. (S-103 รูป 2)"))
+    front_edge(P, out)
     return out
+
+def front_edge(P, out):
+    """R15-S2: court street edge + PL1 planter kerbs along x -5.59 (0.80 m drop to the yard +0.20, GR1-W on the court edge).
+    Chosen (minimum buildable, no new piles): an RC L-edge whose base (heel) is cast monolithic with the OUTER face of GB2 A at the GB2 soffit level
+    (+0.05..+0.25, x -5.59..GB2 A outer face), stem on its outer edge up to +1.00 (court: 200 with the GR1-W plates / planters: 100 single layer).
+    Overturning: the L alone (about the outer bottom edge). Sliding: friction under heel + GB2 A, the thrust spans horizontally (heel + GB2 A =
+    deep horizontal beam, 2-DB16 chord at the outer edge) to the grid-A pedestals -> half passive on the caps. Alternative (cut S3 back to GB2 A,
+    rail on GB2 A) rejected: the planters on the same line need the edge anyway and the court would step back 0.625 from the planter line.
+    Beside RP1 (planter x -5.09) GB2 A is widened 125 outward full depth (PK-R) with a 100 kerb to +1.00. Ends / returns of the planters: 100 walls
+    spanning horizontally between the edge wall, GB2 A and GB2 x -4.00 on a 0.30 x 0.20 strip. All pipes pass under the heel (crown <= 0.00, as GB2);
+    the line-A downpipes at x -5.29 pass through the heel in sleeves."""
+    ka, gs, gp, mu, Kp = 0.33, 18.0, 20.0, 0.45, 3.0
+    S_ = P['site']; cb = S_['court']['box']; gxA = P['gx']['A']; xAo = round(gxA - 0.125, 3); xAi = round(gxA + 0.125, 3); gy_ = P['gy']
+    xo = min([b[0] for b in S_['planters']] + [cb[0]]); B = round(xAo - xo, 3); zs, th, zt, zy = 0.05, 0.20, 1.00, P['levels']['site']['z']
+    zh = zs + th; H = zt - zs
+    pl_out = [b for b in S_['planters'] if abs(b[0] - xo) < 1e-6]; pl_in = [b for b in S_['planters'] if b[0] > xo + 1e-6]
+    rp = [r for r in P['stairs'] if r['id'] == 'RP1'][0]; y_end = round(rp['top_landing'][1] - 0.20 - 0.05, 2)     # RP1 edge footing toe 0.20 south of y 103.60, 50 clear
+    y0 = min(b[1] for b in pl_out + [cb])
+    segs = sorted([dict(kind='court', id='EW-C', y=[cb[1], cb[3]], ts=0.20, fill=0.85, gam=gs, qD=GAMMA_C * 0.15, qL=5.0)] +
+                  [dict(kind='planter', id='EW-P', y=[b[1], b[3]], ts=0.10, fill=0.90, gam=gp, qD=0.0, qL=1.0) for b in pl_out], key=lambda d: d['y'][0])
+    res = {}
+    for sg in segs:
+        k = sg['kind']
+        if k in res: continue
+        ts, gam, qD, qL, zf = sg['ts'], sg['gam'], sg['qD'], sg['qL'], sg['fill']
+        Pa1 = 0.5 * ka * gam * H ** 2; Pa2 = ka * (qD + qL) * H; PaD = Pa1 + ka * qD * H
+        Mo = Pa1 * H / 3 + ka * (qD + qL) * H ** 2 / 2
+        Ws = GAMMA_C * ts * (zt - zh); Wh = GAMMA_C * B * th; Wf = gam * (B - ts) * (zf - zh); Wd = qD * (B - ts); Wl = qL * (B - ts)
+        a_s, a_h, a_f = ts / 2, B / 2, ts + (B - ts) / 2
+        WD = Ws + Wh + Wf + Wd; MrD = Ws * a_s + Wh * a_h + (Wf + Wd) * a_f
+        fs_o = MrD / Mo; fs_s1 = mu * WD / (Pa1 + Pa2)
+        Wt = WD + Wl; Mr_t = MrD + Wl * a_f; e = B / 2 - (Mr_t - Mo) / Wt
+        qmax = Wt / B * (1 + 6 * abs(e) / B) if abs(e) <= B / 6 else 2 * Wt / (3 * (B / 2 - e))
+        hs = zt - zh
+        Mst = 1.6 * ka * gam * hs ** 3 / 6 + (1.6 * qL + 1.2 * qD) * ka * hs ** 2 / 2
+        Vst = 1.6 * 0.5 * ka * gam * hs ** 2 + (1.6 * qL + 1.2 * qD) * ka * hs
+        if ts >= 0.2:
+            db, Ab, cv = 12, 113.1, 40.0; ds = ts * 1000 - cv - db / 2
+        else:
+            db, Ab, cv = 10, 78.5, 0.0; ds = ts * 1000 / 2                                        # single central layer (cover 45)
+        As_ = 1000 / 200 * Ab; a_ = As_ * FYR / (0.85 * FC * 1000); phiMs = 0.9 * As_ * FYR * (ds - a_ / 2) / 1e6
+        phiVs = 0.75 * 0.17 * math.sqrt(FC) * 1000 * ds / 1000
+        Hu = 1.6 * Pa1 + (1.6 * qL + 1.2 * qD) * ka * H
+        res[k] = dict(ts=ts, gam=gam, qD=round(qD, 2), qL=qL, fill=zf, Pa=round(Pa1 + Pa2, 2), Hs=round(Pa1 + Pa2, 2), Hu=round(Hu, 2), Mo=round(Mo, 2), WD=round(WD, 1), Wt=round(Wt, 1),
+                      fs_o=round(fs_o, 2), fs_s1=round(fs_s1, 2), e=round(e, 3), q=round(qmax, 1), Mst=round(Mst, 2), phiMs=round(phiMs, 2), Vst=round(Vst, 2), phiVs=round(phiVs, 1),
+                      stem_bars=(f'DB12@0.20 ตั้งด้านดิน + DB10@0.20 ตั้งด้านนอก / นอน DB10@0.20 สองด้าน' if ts >= 0.2 else 'DB10@0.20 สองทาง ชั้นเดียวกลางผนัง (หุ้ม 45)'))
+    # GR1-W post on the court stem (200): SHS50x50x3.2 @ <= 1.20, 0.75 kN/m at 1.10 above the court, PL8x150x150 + 4-M10 (4.6) cast-in headed, hef 80, 100 c/c
+    pc_ = 1.20; hr_ = 1.10; Mpo = 1.6 * 0.75 * pc_ * hr_; Vpo = 1.6 * 0.75 * pc_
+    Zp = (50 ** 3 - (50 - 2 * 3.2) ** 3) / 4; phiMpo = 0.9 * FY * Zp / 1e6
+    sb, hef, ca = 100.0, 80.0, (200 - 100) / 2; Tb = Mpo / (sb / 1000) / 2; phiNsa = 0.75 * 58.0 * 400 / 1000
+    Nb = 10 * math.sqrt(FC) * hef ** 1.5 / 1000; ANc = (ca + min(200 - ca, 1.5 * hef)) * (1.5 * hef + sb + 1.5 * hef); ANco = 9 * hef ** 2
+    psied = 0.7 + 0.3 * ca / (1.5 * hef); phiNcbg = 0.70 * min(ANc / ANco, 2.0) * psied * 1.0 * Nb
+    Mpl = 2 * Tb * (sb / 2 - 25) / 1000; phiMpl = 0.9 * FY * 150 * 8 ** 2 / 4 / 1e6
+    phiVsa = 0.65 * 0.6 * 58.0 * 400 / 1000 * 4
+    gr = dict(post='SHS50x50x3.2 @ ≤ 1.20', plate='PL8x150x150', anchors='4-M10 (4.6) หัวหมุด/งอ ฝังหล่อ hef 80 ระยะ 100x100', at_x=round(xo + 0.10, 2), edge=ca,
+              Mu=round(Mpo, 2), phiMp=round(phiMpo, 2), Tb=round(Tb, 2), phiNsa=round(phiNsa, 1), phiNcbg=round(phiNcbg, 1), Mpl=round(Mpl, 3), phiMpl=round(phiMpl, 3),
+              ur=round(max(Mpo / phiMpo, Tb / phiNsa, 2 * Tb / phiNcbg, Mpl / phiMpl, Vpo / phiVsa), 3))
+    res['court']['Mst'] = round(res['court']['Mst'] + Mpo / pc_, 2)                               # post moment spread over the post spacing
+    # horizontal action: heel + GB2 A spanning between the grid-A pedestal faces (2-DB16 chord 50 in from the outer face, lever 0.9 x (GB2 A centre - chord))
+    peds = sorted([(f['y'] - f['ped'][1] / 2000, f['y'] + f['ped'][1] / 2000, f) for f in P['footings'] if f.get('grid', '') and f['grid'].endswith('/A') and f.get('ped')], key=lambda t: t[0])
+    peds = [p for p in peds if p[0] < y_end]
+    def Hu_at(y):
+        for sg in segs:
+            if sg['y'][0] - 1e-6 <= y <= sg['y'][1] + 1e-6: return res[sg['kind']]['Hu'], res[sg['kind']]['Hs']
+        return 0.0, 0.0
+    def load_int(a, b, n=200):                                                                    # factored / service resultant and moment about a (simple span a..b)
+        dy = (b - a) / n; R = Rs = M = 0.0
+        for i in range(n):
+            y_ = a + (i + 0.5) * dy; hu, hs_ = Hu_at(y_); R += hu * dy; Rs += hs_ * dy; M += hu * dy * (y_ - a)
+        return R, Rs, M
+    xc = xo + 0.05; jd = 0.9 * (gxA - xc); Ach = 2 * 201.0; phiMch = 0.9 * Ach * FYR * jd / 1e3     # kNm
+    dV = (xAi - xo) * 1000 - 50; phiVh = 0.75 * 0.17 * math.sqrt(FC) * th * 1000 * dV / 1000
+    bays = []
+    for (a0, a1, fa), (b0, b1, fb) in zip(peds[:-1], peds[1:]):
+        L_ = b0 - a1; R, Rs, Ma = load_int(a1, b0)
+        Rb = Ma / L_; Ra = R - Rb; Mmax = 0.0; V = Ra; dy = L_ / 200
+        for i in range(200):
+            y_ = a1 + (i + 0.5) * dy; V -= Hu_at(y_)[0] * dy; Mmax = max(Mmax, Ra * (y_ - a1) - sum(Hu_at(a1 + (j + 0.5) * dy)[0] * dy * (y_ - (a1 + (j + 0.5) * dy)) for j in range(i + 1)))
+        bays.append(dict(span=[round(a1, 2), round(b0, 2)], L=round(L_, 2), Mu=round(Mmax, 1), Vu=round(max(Ra, Rb), 1), Rs=round(Rs, 1), ends=[fa['grid'], fb['grid']]))
+    # cantilevers past the last pedestal (to y_end) and before the first (from y0)
+    for side, (a_, b_) in (('N', (peds[-1][1], y_end)), ('S', (y0, peds[0][0]))):
+        if b_ - a_ <= 0: continue
+        R, Rs, Ma = load_int(a_, b_); Mc = Ma if side == 'N' else R * (b_ - a_) - Ma
+        bays.append(dict(span=[round(a_, 2), round(b_, 2)], L=round(b_ - a_, 2), Mu=round(Mc, 1), Vu=round(R, 1), Rs=round(Rs, 1), ends=['cant ' + side], cant=True))
+    Mch = max(b_['Mu'] for b_ in bays); Vch = max(b_['Vu'] for b_ in bays)
+    # pedestal / cap lateral: service reaction (half bays + cantilevers) vs friction on the tributary heel + GB2 A strip and half passive on the cap face
+    WG = GAMMA_C * 0.25 * 0.80
+    rc = []
+    for i_, (p0, p1, f) in enumerate(peds):
+        lo = (peds[i_ - 1][1] + p0) / 2 if i_ > 0 else y0; hi = (p1 + peds[i_ + 1][0]) / 2 if i_ < len(peds) - 1 else y_end
+        _, Rs, _ = load_int(lo, hi); WDt = 0.0; n = 100; dy = (hi - lo) / n
+        for j in range(n):
+            y_ = lo + (j + 0.5) * dy; kk = [sg['kind'] for sg in segs if sg['y'][0] <= y_ <= sg['y'][1]]
+            WDt += ((res[kk[0]]['WD'] if kk else GAMMA_C * B * th + gs * B * (0.85 - zh)) + WG) * dy
+        cap = f['cap']; d1, d2 = zy - (-0.25), zy - (-0.25 - cap[2])
+        Pp = 0.5 * 0.5 * Kp * gs * (d2 ** 2 - d1 ** 2) * cap[1]
+        fs = (mu * WDt + Pp) / Rs if Rs > 0 else 99.0
+        rc.append(dict(grid=f['grid'], base=f['base'], trib=[round(lo, 2), round(hi, 2)], Rs=round(Rs, 1), fric=round(mu * WDt, 1), Pp_half=round(Pp, 1), fs=round(fs, 2)))
+    # beside RP1: GB2 A widened 125 to x b[0] full depth + kerb 100 to +1.00 (PK-R); differential fill planter +0.90 vs ramp down to +0.20 over GB2 A
+    pk = []
+    for b in pl_in:
+        w_ = round(xAo - b[0], 3); hk_ = 0.90 - zs; Hu_k = 1.6 * 0.5 * ka * gp * hk_ ** 2; Lk = max(y2 - y1 for (y1, y2) in zip([gy_[g] for g in ('6', '7')], [gy_[g] for g in ('7', '8')]))
+        Mk = Hu_k * Lk ** 2 / 8; dk = (xAi - b[0]) * 1000 - 50; Ask = 3 * 113.1; phiMk = 0.9 * Ask * FYR * 0.9 * dk / 1e6
+        Mkerb = 1.6 * ka * gp * 0.10 ** 3 / 6 + 1.6 * 1.0 * ka * 0.15 ** 2 / 2; phiMkerb = 0.9 * 392.5 * FYR * (50 - 3.8) / 1e6
+        pk.append(dict(id='PK-R', y=[b[1], b[3]], x=[b[0], xAo], widen=w_, z=[zs, 0.85], kerb=dict(x=[b[0], round(b[0] + 0.10, 2)], top=zt, t=0.10),
+                       Hu=round(Hu_k, 2), L=round(Lk, 2), Mu=round(Mk, 1), phiMn=round(phiMk, 1), ur=round(max(Mk / phiMk, Mkerb / phiMkerb), 3),
+                       bars='GB2 A ขยายด้านนอก 125: 3-DB12 ตามยาว (บน กลาง ล่าง) ผิวนอก + U DB10@0.20 คล้องเหล็ก GB2 A / ขอบ 100 DB10@0.20 ชั้นเดียว',
+                       note=f"GB2 A ขยายออก {w_ * 1000:.0f} มม. เต็มความลึก +0.05..+0.85 x {b[0]:.2f}..{xAo:.3f} y {b[1]:.2f}-{b[3]:.2f} + ขอบ 100 ถึง +1.00 (ผิวนอกกระบะข้างทางลาด RP1) / ดินกระบะ +0.90 ต่างทางลาดถึง {0.90 - zy:.2f} ม. Mu {Mk:.1f} / φMn {phiMk:.1f} kNm (ช่วง {Lk:.2f})"))
+    # planter ends / returns: 100 wall spanning horizontally <= Lr between the edge stem, GB2 A, GB2 x -4.00 on a 0.30 x 0.20 strip at +0.05
+    xw_ = P['site']['walkway']['box'][0]; Lr = max(xAo - (xo + 0.10), (xw_ - 0.125) - xAi, 0.0)
+    wr = 1.6 * ka * gp * (0.90 - zs); Mr_ = wr * Lr ** 2 / 8; phiMr = 0.9 * 392.5 * FYR * (50 - 3.8) / 1e6
+    qr = (GAMMA_C * 0.10 * (zt - zs - 0.20) + GAMMA_C * 0.30 * 0.20) / 0.30
+    yr_ = sorted({round(v, 2) for b in S_['planters'] for v in (b[1], b[3])})
+    ret = dict(y=yr_, t=0.10, L=round(Lr, 2), Mu=round(Mr_, 2), phiMn=round(phiMr, 2), strip='ฐานแถบ 0.30 x 0.20 ท้อง +0.05 (ส่วนนอกส้น EW)', q=round(qr, 1),
+               bars='DB10@0.20 สองทาง ชั้นเดียว เหล็กนอนฝากเข้า EW / GB2 A / GB2 x -4.00 ระยะ 0.30', ur=round(max(Mr_ / phiMr, qr / QA_SOIL), 3))
+    ch = []
+    for k, r in res.items():
+        ch += [(f'{k} overturning FS >= 1.5 (L alone, about outer edge)', 1.5 / r['fs_o']), (f'{k} bearing', r['q'] / QA_SOIL), (f'{k} stem flexure', r['Mst'] / r['phiMs']), (f'{k} stem shear', r['Vst'] / r['phiVs'])]
+    ch += [('heel + GB2 A horizontal chord 2-DB16', Mch / phiMch), ('heel horizontal shear', Vch / phiVh)]
+    ch += [(f"{c['grid']} sliding FS >= 1.5 (friction + 1/2 passive on cap)", 1.5 / c['fs']) for c in rc]
+    ch += [('GR1-W post / anchors / plate', gr['ur'])] + [('PK-R GB2 A widened + kerb', p_['ur']) for p_ in pk] + [('planter ends / returns 100', ret['ur'])]
+    dps_ = []; snp = os.path.join(proj.CD, 'calc', 'SN_calc.json')
+    if os.path.exists(snp):
+        dps_ = [p for r in json.load(open(snp))['rain'] if r['side'] == 'A' for p in r['dps'] if xo < p[0] < xAo and y0 <= p[1] <= y_end]
+    vol = dict(stem_c=round(0.20 * (zt - zh) * (cb[3] - cb[1]), 2), stem_p=round(0.10 * (zt - zh) * sum(b[3] - b[1] for b in pl_out), 2), heel=round(B * th * (y_end - y0), 2),
+               pkr=round(sum(p_['widen'] * 0.80 * (p_['y'][1] - p_['y'][0]) + 0.10 * 0.15 * (p_['y'][1] - p_['y'][0]) for p_ in pk), 2),
+               ret=round(len(yr_) * Lr * (0.10 * (zt - zs - 0.20) + 0.30 * 0.20), 2))
+    ur_ = round(max(u for _, u in ch), 3)
+    Lc_ = sum(sg['y'][1] - sg['y'][0] for sg in segs if sg['kind'] == 'court'); gr['n'] = int(math.ceil(Lc_ / pc_ - 1e-6)) + 1   # GR1-W posts on EW-C
+    E = dict(x=xo, x_in=dict(court=round(xo + 0.20, 2), planter=round(xo + 0.10, 2)), gb2_face=xAo, extent=[round(y0, 2), y_end], heel=dict(x=[xo, xAo], z=[zs, zh], t=th, B=B, y=[round(y0, 2), y_end], lean=0.05),
+             segs=[dict(id=sg['id'], kind=sg['kind'], y=sg['y'], wall_t=sg['ts'], top=zt) for sg in segs], wall_t=dict(court=0.20, planter=0.10), h=round(zt - zy, 2), H=round(H, 2), top=zt, yard=zy,
+             footing=f"ส้น ค.ส.ล. {B:.3f} x {th:.2f} ม. ท้อง {zs:+.2f} หลัง {zh:+.2f} x {xo:.2f}..{xAo:.3f} เทพร้อม GB2 A (ต่อเนื่อง y {y0:.2f}-{y_end:.2f} ผ่านใต้บันได ST1 ST2) บนคอนกรีตหยาบ 50",
+             rebar=dict(court=res['court']['stem_bars'], planter=res['planter']['stem_bars'], heel='DB12@0.20 ตามขวาง บน-ล่าง งอฉากเข้า GB2 A (ฝาก 12db ในกรงคาน) + DB10@0.25 ตามยาว / ขอบนอก 2-DB16 ต่อเนื่อง (ทาบ 0.80) ผ่านนอกตอม่อ A',
+                        chord='2-DB16'),
+             res=res, bays=bays, chord=dict(bars='2-DB16', x=round(xc, 2), jd=round(jd, 3), Mu=round(Mch, 1), phiMn=round(phiMch, 1), Vu=round(Vch, 1), phiVc=round(phiVh, 1)), peds=rc,
+             gr1w_anchor=gr, dp_sleeves=[[round(p[0], 2), round(p[1], 2)] for p in dps_], sleeve='ปลอก PVC Ø 150 ผ่านส้น (ท่อลง Ø 100) เสริมรอบปลอก 2-DB12 ยาว 0.80 บน/ล่าง',
+             pipes='ท่อลอดใต้ส้น หลังท่อ ≤ 0.00 (เหมือน GB2) ห้ามเจาะส้น/ผนังนอกจากปลอกที่ระบุ / รูระบายกระบะ PVC Ø 50 @ 1.50 ผ่านผนัง 100 ที่ +0.35',
+             returns=ret, planter_kerb=pk, vol=vol, ur=ur_, checks=[[k, round(u, 3)] for k, u in ch],
+             note=(f"ผนังกันดินขอบหน้า x {xo:.2f} (ต่างระดับ {zt - zy:.2f} ม. ถึงลาน {zy:+.2f}): ผนัง ค.ส.ล. หลัง {zt:+.2f} บนส้น {B:.3f} x {th:.2f} ท้อง {zs:+.2f} เทพร้อม GB2 A / คอร์ต EW-C หนา 200 (GR1-W) "
+                   f"กระบะ EW-P หนา 100 / FS พลิก {res['court']['fs_o']:.1f} / {res['planter']['fs_o']:.1f} แรงแบก {max(r['q'] for r in res.values()):.0f} kPa / แรงราบรับโดยส้น + GB2 A เป็นคานราบ "
+                   f"2-DB16 Mu {Mch:.1f} / φMn {phiMch:.1f} kNm ส่งตอม่อ A FS เลื่อน ≥ {min(c['fs'] for c in rc):.1f}"))
+    out['court_edge'] = E
+    out['planter_kerb'] = dict(outer=dict(id='EW-P', x=xo, t=0.10, segs=[s_ for s_ in E['segs'] if s_['kind'] == 'planter'], rebar=res['planter']['stem_bars'], top=zt, soil=0.90),
+                               rp1=pk, returns=ret, note='ขอบกระบะ PL1: ด้านนอก x {:.2f} = EW-P (ผนัง 100 บนส้น EW) / ข้างทางลาด RP1 = PK-R (GB2 A ขยาย + ขอบ 100) / ปลายและด้านข้าง = ผนัง 100 ช่วงนอนบนฐานแถบ'.format(xo))
+    out['court_slab']['joints']['iso'].append(f'ผิวในผนังขอบคอร์ต EW-C x {xo + 0.20:.2f} (S3 ชนผนัง)')
+    out['court_slab']['x_in'] = round(xo + 0.20, 2)
+    # schedule rows: S-105 (EW-C / EW-P / PK-R / returns), not in the S-102 grade-beam table
 
 # ------------------------------------------------------------------ round-10 additions (members / details not in structure/out_eco)
 def r10(P):
@@ -998,7 +1207,8 @@ def run():
     Vw_t = 0.469 * 1.3 * 1.6 * 49.5 * 11.5; Vw_l = 0.469 * 1.3 * 1.6 * 21.7 * 12.0
     out_seis = dict(W=round(W), V=round(0.05 * W), Vw_t=round(Vw_t), Vw_l=round(Vw_l))
     out = dict(steel=steel, f4=f, fdn=fd, seismic=out_seis, r10=r10(P))
-    out.update(s2=fd['s2'], court_slab=fd['court_slab'], tree_ring=fd['tree_ring'])          # R14: top-level keys read by the A / SN sheets
+    out.update(s2=fd['s2'], court_slab=fd['court_slab'], tree_ring=fd['tree_ring'],          # R14: top-level keys read by the A / SN sheets
+               court_edge=fd['court_edge'], planter_kerb=fd['planter_kerb'])                  # R15-S2: court / planter edge along x -5.59 (A-101 A-502 A-702 D10)
     # anchor / base plate list
     out['bases'] = [dict(id=c['id'], at=c['at'], note=c['note'], plate=c.get('spec', {}).get('plate'), anchors=c.get('spec', {}).get('anchors'),
                          ur=max(x[1] for x in c['checks'])) for c in P['conn']['connections'] if c['type'] in ('BPF', 'BPP')]
@@ -1042,8 +1252,13 @@ def write_md(o):
     q = fd['court_slab']; L += [f"S3 พื้นคอร์ต: {q['note']} / {q['joint']} / " + ' / '.join(f'{k} {u:.3f}' for k, u in q['checks']), '']
     q = fd['tree_ring']; L += [f"TR-C วงแหวนหลุมต้นไม้: {q['note']} / {q['rebar']} {q['links']} / " + ' / '.join(f'{k} {u:.3f}' for k, u in q['checks']), '']
     q = fd['ped_c']; L += [f"PED-C ตอม่อเสามุมคอร์ต BPP-043 / BPP-045: {q['note']} / {q['bars']} / {q['ubar']}", '']
-    q = fd['court_tb']; L += [f"GB2 A แรงบิด (R14-S1): เขต {q['zone_from']} y {q['zone'][0]:.2f}-{q['zone'][1]:.2f} ปลอกเข้าตอม่อ y {q['tie_zone'][0]:.2f}-{q['tie_zone'][1]:.2f} ({q['tie_n']} ปลอก) / 4-DB12 ยาว {q['Al_L']:.2f} ม. (ld {q['ld12']} เลยผิวตอม่อ) / "
+    q = fd['court_tb']; L += [f"GB2 A แรงบิด (R14-S1): เขต {q['zone_from']} y {q['zone'][0]:.2f}-{q['zone'][1]:.2f} ปลอกเข้าตอม่อ y {q['tie_zone'][0]:.2f}-{q['tie_zone'][1]:.2f} ({q['tie_n']} ปลอก) / 4-DB12 ยาว {q['Al_L']:.2f} ม. y {q['Al_y'][0]:.2f}-{q['Al_y'][1]:.2f} งอฉากในตอม่อ / {q['hook_txt']} / "
                               + ' / '.join(f"{c['grid']} ตอม่อ {c['size'][0]}x{c['size'][1]} Mu {c['Mu']} / φMn {c['phiMn']}" for c in q['peds']) + f" / TB-C เหล็กบน {q['tb_top']} ldh {q['ldh']} ≤ {q['l_av']}", '']
+    q = fd['court_edge']; L += [f"EW ผนังกันดินขอบหน้า (R15-S2): {q['note']} / {q['footing']} / คอร์ต {q['rebar']['court']} / กระบะ {q['rebar']['planter']} / ส้น {q['rebar']['heel']} / "
+                               f"GR1-W {q['gr1w_anchor']['plate']} {q['gr1w_anchor']['anchors']} UR {q['gr1w_anchor']['ur']:.2f} / ปลอกท่อลง {len(q['dp_sleeves'])} จุด / " + ' / '.join(f'{k} {u:.3f}' for k, u in q['checks']), '']
+    q = fd['s2']; L += [f"S2 รอยต่อ: {q['joint']} / {q['dep_txt']}", '']
+    q = fd['court_slab']['levels']; L += [f"S3 ระดับ (R15): {q['falls_desc']}", '']
+    q = fd['tree_ring']; L += [f"TR-C ใต้วงแหวน: {q['pit_wall']} / {q['under_ring']['fill']} / {q['under_ring']['excav']}", '']
     L += ['## 4. รายการเพิ่มรอบ R10 (ชิ้นส่วน / รายละเอียดนอกโมเดล)', '', '| รหัส | รายการ | หน้าตัด | UR | หมายเหตุ |', '|---|---|---|---|---|']
     for i in o['r10']['items']: L.append(f"| {i['id']} | {i['what']} | {i['sec']} | {i['ur']:.3f} | {i.get('note', '')} |")
     L.append('')
