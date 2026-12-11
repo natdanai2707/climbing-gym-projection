@@ -305,9 +305,11 @@ def sn103(P):
     hb2 = d2['box_out'] / 2; sl2 = d2['slot']
     V.pline([(sl2[0][0] - d2['slot_w'] / 2, sl2[0][1]), (sl2[0][0] + d2['slot_w'] / 2, sl2[0][1]), (sl2[0][0] + d2['slot_w'] / 2, sl2[-1][1]), (sl2[0][0] - d2['slot_w'] / 2, sl2[-1][1])], 'THIN', True)
     V.pline([tuple(p_) for p_ in d2['route']], 'HIDDEN'); q = V.P(tuple(d2['box'])); bx_ = d2['box']
-    V.pline([(bx_[0] - hb2, bx_[1] - hb2), (bx_[0] + hb2, bx_[1] - hb2), (bx_[0] + hb2, bx_[1] + hb2), (bx_[0] - hb2, bx_[1] + hb2)], 'MED', True); pl.append((q[0] - 1.5, q[1] - 1.5, q[0] + 1.5, q[1] + 1.5))
+    V.pline([(bx_[0] - hb2, bx_[1] - hb2), (bx_[0] + hb2, bx_[1] - hb2), (bx_[0] + hb2, bx_[1] + hb2), (bx_[0] - hb2, bx_[1] + hb2)], 'MED', True); pl.append((q[0] - 2.5, q[1] - 2.5, q[0] + 2.5, q[1] + 2.5))
+    hi2 = d2.get('box_in', d2['box_out']) / 2                                       # R14-SN2: inner face of the cast-in-situ box
+    V.pline([(bx_[0] - hi2, bx_[1] - hi2), (bx_[0] + hi2, bx_[1] - hi2), (bx_[0] + hi2, bx_[1] + hi2), (bx_[0] - hi2, bx_[1] + hi2)], 'THIN', True)
     qd = (q[0] - 8, q[1] - 32); s.line(q, qd, 'THIN'); s.circle(q, 0.5, 'THIN', fillc='#000'); s.line(qd, (qd[0] - 4, qd[1]), 'THIN')
-    s.para(qd[0] - 128, qd[1] + 1.8, f"slot drain + กล่องดัก D02 ({d2['box'][0]:.2f}, {d2['box'][1]:.2f}) {d2['box_out']:.2f} x {d2['box_out']:.2f} ห่าง GB1 {fr['gb_clash']['D02 box']:.2f} slot ลง {D.fmt_lv(d2['inv0'])} ท่อออก {D.fmt_lv(d2['inv_out'])} + flap valve ก้นกล่อง {D.fmt_lv(d2['box_bot'])} → "
+    s.para(qd[0] - 128, qd[1] + 1.8, f"slot drain x {sl2[0][0]:.2f} ลึก {d2['slot_depth']:.2f} (ท้อง {D.fmt_lv(d2['inv0'])}) → บ่อดัก D02 ค.ส.ล. ({d2['box'][0]:.2f}, {d2['box'][1]:.2f}) ใน {d2['box_in']:.2f} x {d2['box_in']:.2f} นอก {d2['box_out']:.2f} ผนัง {d2['wall_t'] * 1000:.0f} พื้น {d2['floor_t'] * 1000:.0f} ฝาตะแกรง A15 ห่าง GB1 {fr['gb_clash']['D02 box']:.2f} ท่อออก {D.fmt_lv(d2['inv_out'])} + flap valve ถอดจากปากบ่อ (ลึกถึงท่อ {d2['reach']:.2f} ม.) ก้นบ่อ {D.fmt_lv(d2['box_bot'])} (A-601 D4) → "
            f"PVC Ø {d2['nom']} 1:100 ยาว {d2['L']:.2f} ม. ลอดใต้ GB2 x {d2['sleeve_x']:.2f} หลังท่อ {D.fmt_lv(d2['crown_gb2'])} ≤ {D.fmt_lv(d2['lim_gb2'])} ไม่มีปลอก ไม่เจาะคาน (S-101 ข้อ 9) → Y ขาท่อลง y {d2['route'][-1][1]:.2f} ท้อง {D.fmt_lv(d2['inv_dp'])}", 124, 2.0, kind='note', mask=True)
     chn = ct['channel']                                # grated channel 100 mm along the glass line D01 -> CP-C (double line)
     for d_ in (-chn['w'] / 2, chn['w'] / 2):

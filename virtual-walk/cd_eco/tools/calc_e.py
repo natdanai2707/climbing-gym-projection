@@ -134,6 +134,28 @@ EM_MF = 0.80        # maintenance factor on the emergency lumens
 EM_FRONT_R01_GABLE, EM_FRONT_R12_GABLE = (-1.60, 68.25), (-1.75, 116.95)    # R13-E03: glass-corner units on the gable inner faces
 ROUTE_LUX = dict(avg=10.0, min=1.0, ratio=40.0, step=0.5)    # MR 39 / วสท. 2004 avg >= 10 lux on the escape route floor, any point >= 1 lux, Emax/Emin <= 40 (EN 1838)
 
+RIB_T = dict(beam_h=0.150, beam_b=0.075, skin=0.012, frame=0.025)   # R14: same basis as A-602 (sheets_a.glass_heads / rib_xz)
+GL_FACE = -2.02
+D02_FRAME = 'วงกบ ≥ 2 มม. เสริมรับ FE/EM/EX + ร้อย EMT ในวงกบ'
+
+def frame_head(P, y):
+    """R14-A: G1 / door-frame head at y = 3.60 nominal, or 20 mm under the ribbon soffit where the ribbon crosses the glass line (A-602 table basis)."""
+    nom = LEVEL_Z['ffl'] + G1_H; hits = []
+    for m in P['members']:
+        if m.get('sys') != 'RIB' or not m['sec'].startswith('RHS') or abs(m['p0'][1] - m['p1'][1]) <= 0.2: continue
+        a, b = m['p0'], m['p1']; y0, y1 = sorted((a[1], b[1]))
+        if y0 - 1e-6 <= y <= y1 + 1e-6:
+            f = (y - a[1]) / (b[1] - a[1]); hits.append((a[0] + f * (b[0] - a[0]), a[2] + f * (b[2] - a[2])))
+    if not hits: return 3.21
+    xs = sorted(hits); xo, xi, zi = xs[0][0], xs[-1][0], max(h[1] for h in hits)
+    soff = zi - RIB_T['beam_h'] / 2 - RIB_T['frame'] - RIB_T['skin']
+    cross = xo - RIB_T['beam_b'] / 2 - RIB_T['frame'] < GL_FACE + 0.10 and xi + RIB_T['beam_b'] / 2 + RIB_T['frame'] > GL_FACE
+    return round(min(nom, soff - 0.02), 2) if cross else nom
+
+def door_head(P, o):
+    """lowest frame head across the door width (jambs + centre)"""
+    return min(frame_head(P, o['at'][1] + d_ * o['w'] / 2) for d_ in (-1, 0, 1))
+
 def _sec_dims(sec):
     import re
     m_ = re.match(r'[A-Z]+(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)', sec)
@@ -159,14 +181,13 @@ def mount_face(P, level, p, z):
         for w in P['walls']:
             if w['type'] in ('G1', 'G2'): continue
             cands.append((LineString([w['a'], w['b']]).distance(q), 'ผนัง ' + w['id']))
-        gh = LEVEL_Z['ffl'] + G1_H
         for o in P['openings']:
             if o.get('wall', '').startswith('G1') and o['tag'] in ('D01', 'D02'):
-                ya, yb = o['at'][1] - o['w'] / 2, o['at'][1] + o['w'] / 2; xg = o['at'][0]
+                ya, yb = o['at'][1] - o['w'] / 2, o['at'][1] + o['w'] / 2; xg = o['at'][0]; gh = door_head(P, o)       # R14-A: real frame head (A-602), not +3.60
                 if z <= gh + 1e-6:
                     for yj in (ya, yb): cands.append((sbox(xg - 0.05, yj - 0.05, xg + 0.05, yj + 0.05).distance(q), f"วงกบตั้งประตู {o['tag']} y {yj:.2f}"))
-                if LEVEL_Z['ffl'] + o['h'] <= z <= gh + 0.30:
-                    cands.append((LineString([(xg, ya), (xg, yb)]).distance(q), f"คานทับหน้าประตู {o['tag']} (แขนยึด รายละเอียด B E-401)"))
+                if LEVEL_Z['ffl'] + o['h'] <= z <= gh + 1e-6:
+                    cands.append((LineString([(xg, ya), (xg, yb)]).distance(q), f"หัววงกบประตู {o['tag']} ผิวใน (รายละเอียด B E-402)"))
     for m in P['layout']['members']:
         (x0, y0, z0), (x1, y1, z1) = m['p0'], m['p1']
         if abs(x0 - x1) < 0.05 and abs(y0 - y1) < 0.05 and min(z0, z1) <= max(fz, z - 0.30) and max(z0, z1) >= z:
@@ -465,7 +486,7 @@ def run():
               EM_FRONT_R01_GABLE, (-1.85, 81.65), (-1.85, 88.30), (-1.85, 93.0), (-1.85, 104.15), (-1.85, 112.58), EM_FRONT_R12_GABLE,
               (16.40, 81.55),                                   # R01: inner flange of frame column B/3, 4.25 m past the CW1 end (auto-belay lanes y 70.1-76.5)
               (10.53, 90.0), (10.53, 96.6),                     # R04: corridor face of W1-01
-              (7.40, 89.68), (10.80, 90.5), (10.80, 98.5), (14.70, 108.35),   # R05 on W1-06 / R09 R10 on W1-01 / R11 on W1-17
+              (7.40, 89.68), (10.80, 91.2), (10.80, 98.5), (14.70, 108.35),   # R05 on W1-06 / R09 R10 on W1-01 / R11 on W1-17 (R14-E6: R09 unit y 91.20, clear of the R04 unit back-to-back at y 90.00 and of D07)
               (4.40, 97.42), (12.0, 116.95), (8.0, 116.95))]   # R03 on W2-05 / R12 on the grid-8 gable
     EM += [emh('R01', (7.42, 75.71), -0.60), emh('R01', (13.68, 80.79), 0.60), emh('R01', (1.16, 85.86), 0.60),
            emh('R12', (7.42, 107.34), -0.60), emh('R12', (7.42, 113.83), -0.60), emh('R12', (1.16, 113.83), -0.60)]
@@ -480,6 +501,10 @@ def run():
         else:
             z_ = round(fz + EM_ABOVE, 2); e['z'] = min(z_, round(c_ - EM_TOP_GAP - EM_BODY, 2)) if c_ else min(z_, round(roof_under(P, *e['at']) - 0.10 - EM_BODY, 2))
         e['zt'] = round(e['z'] + EMF[e['kind']]['body'], 2)
+    OP = {o['tag']: o for o in P['openings']}; o2 = OP['D02']; d02_head = door_head(P, o2)
+    for e in EM:                                  # R14-A: EM on the D02 jamb: top <= real frame head - EM_TOP_GAP (A-602 head, ribbon soffit above)
+        if e['mount'] == 'wall' and e['level'] == 'ffl' and abs(e['at'][0] - o2['at'][0]) < 0.20 and abs(abs(e['at'][1] - o2['at'][1]) - o2['w'] / 2) < 0.20:
+            e['zt'] = round(min(e['zt'], d02_head - EM_TOP_GAP), 2); e['z'] = round(e['zt'] - EMF[e['kind']]['body'], 2); e['frame'] = 'D02'
     # exit signs: above the two exits + directional at the corridor / mezz / deck stair heads. R12-E04: level = sign underside (headroom), sign 0.20 high
     # (0.15 ceiling-flush double-sided); directional signs on walls / guard posts / ceiling / pendant rods, never free-standing
     EX = [dict(at=[-1.37, 94.6], level='ffl', kind='ทางออก', dir='-'), dict(at=[-1.85, 111.75], level='ffl', kind='ทางออก', dir='-'),
@@ -487,9 +512,8 @@ def run():
           dict(at=[7.4, 88.33], level='ffl', kind='ลูกศร', dir='ไป D01', to=[3.0, 88.33], mount='wall'),
           dict(at=[5.0, 116.95], level='ffl', kind='ลูกศร', dir='ไป D02', to=[1.0, 116.95], mount='wall'),
           dict(at=[5.4, 97.0], level='mezz', kind='ลูกศร', dir='ลง SP2', to=[2.0, 96.8], mount='pd'),
-          dict(at=[0.9, 74.0], level='deck', kind='ลูกศร', dir='ลง SP1', to=[0.0, 74.3], mount='post'),
+          dict(at=[0.9, 74.0], level='deck', kind='ลูกศร', dir='ลง SP1', to=[0.0, 74.3], mount='post', feed=['R01', 'SF']),   # R14-E1: fed from G5 (SF under the deck, 3-wire)
           dict(at=[14.735, 103.6], level='ffl', kind='ลูกศร', dir='ไป D11 → R10', to=[14.735, 101.95], mount='ceiling')]
-    OP = {o['tag']: o for o in P['openings']}
     for e in EX:
         dr = [o for o in ('D01', 'D02') if e['kind'] == 'ทางออก' and abs(OP[o]['at'][1] - e['at'][1]) < 0.3]; e['door'] = dr[0] if dr else ''
         r_ = room_at(P, e['at'], e['level']); c_ = room_ceil(r_) if r_ else None; e['room'] = r_['id'] if r_ else ''; e['ceil'] = c_; fz = LEVEL_Z[e['level']]
@@ -497,6 +521,9 @@ def run():
             e['mount'] = 'wall'; e['h'] = EX_H['wall']; zb = round(LEVEL_Z['ffl'] + OP[dr[0]]['h'] + EX_ABOVE_HEAD, 2)
             if c_ and zb + e['h'] > c_ - EX_TOP_GAP:
                 e['mount'] = 'ceiling'; assert abs(e['at'][0] - OP[dr[0]]['at'][0]) >= 0.50, e
+            elif not c_ and zb + e['h'] > door_head(P, OP[dr[0]]):    # R14-A: no room above the door head under the frame head: slim sign (0.15) on the inside face
+                e['h'] = EX_H['ceiling']; zb = round(door_head(P, OP[dr[0]]) - e['h'], 2); e['frame'] = dr[0]     # of the head member, top = frame head (outward-swing leaves)
+                assert zb - LEVEL_Z['ffl'] >= HEAD_EM - 1e-6, ('D02 sign headroom', zb)
         if e['mount'] == 'ceiling':
             assert c_, ('ceiling-flush sign in a room without a ceiling', e); e['h'] = EX_H['ceiling']; zb = round(c_ - e['h'], 2)
         elif not dr:
@@ -510,6 +537,24 @@ def run():
           dict(at=[9.6, 88.6], level='ffl', kind='CO2 5 ปอนด์ (หน้าห้องไฟฟ้า)'), dict(at=[16.66, 115.0], level='ffl', kind='ABC 4 กก.'),
           dict(at=[5.8, 95.62], level='mezz', kind='ABC 4 กก.'), dict(at=[-1.25, 73.6], level='deck', kind='ABC 4 กก.')]
     for f in FE: f['mount'] = 'post' if f['level'] in ('mezz', 'deck') else 'wall'; f['z'] = round(LEVEL_Z[f['level']] + (1.00 if f['mount'] == 'post' else 1.50), 2)
+    # R14-E5: the post-hung extinguishers sit ON the S-402 guard posts (GR1-FE hook + U-bolts): plan point = post centre (S_calc GR1-FE post_at when
+    # available, else the nearest MISC_HP post of the level), mounting face = that post
+    sp_ = os.path.join(proj.CD, 'calc', 'S_calc.json'); FEP = {}
+    if os.path.exists(sp_):
+        def _walk(o):
+            if isinstance(o, dict):
+                if o.get('id') == 'GR1-FE':
+                    for f_ in o.get('fes', []): FEP[f_['level']] = (f_['post'], f_['post_at'])
+                for v_ in o.values(): _walk(v_)
+            elif isinstance(o, list):
+                for v_ in o: _walk(v_)
+        _walk(json.load(open(sp_)))
+    HP_ = [m for m in P['layout']['members'] if m.get('grp') == 'MISC_HP']
+    for f in FE:
+        if f['mount'] != 'post': continue
+        m_ = min((m for m in HP_ if abs(min(m['p0'][2], m['p1'][2]) - LEVEL_Z[f['level']]) < 0.5), key=lambda m: math.hypot(m['p0'][0] - f['at'][0], m['p0'][1] - f['at'][1]))
+        pid, pat = FEP.get(f['level'], (m_['id'], [round(m_['p0'][0], 3), round(m_['p0'][1], 3)]))
+        f['at'] = [round(pat[0], 3), round(pat[1], 3)]; f['post'] = pid
     # ---- checks: mounting face, ceiling caps, headroom, climbing-wall clearance, roof / HVLS for the hung units
     deck_pg = Polygon(rooms['R31']['poly'])
     def cw_item(p, z0, z1, level):
@@ -534,7 +579,7 @@ def run():
             if e['mount'] in ('wall', 'post') and not e.get('ceil'): assert z1 <= roof_under(P, *e['at']) - 0.10 + 1e-6, ('wall unit into the rafter / haunch', e)
             bad = cw_item(e['at'], z0, z1, e['level']); assert not bad, ('climbing-wall clearance', k_, e, bad)
             if e['mount'] in ('wall', 'post'):
-                d_, what = mount_face(P, e['level'], e['at'], z1); e['face'] = what; e['face_d'] = round(d_, 3)
+                d_, what = mount_face(P, e['level'], e['at'], z1); e['face'] = what if not e.get('post') else f"เสาราว {e['post']}"; e['face_d'] = round(d_, 3)
                 assert d_ <= MOUNT_TOL, ('no mounting face within', MOUNT_TOL, k_, e, what, round(d_, 2))
             elif e['mount'] == 'ceiling': assert e['ceil'], e; e['face'] = 'ฝ้า ' + e['room']
             elif e['mount'] == 'hb':
@@ -578,7 +623,7 @@ def run():
     MX = {'wall': 'ติดผนัง', 'ceiling': 'แนบฝ้า', 'post': 'เสาบนราวกันตก', 'pd': 'แขวนก้านจากแป'}
     for e in EX:
         if e['door']: mounts.append(dict(type='EX', room=e['door'], level='ffl', z=e['zb'], above=round(e['zb'] - 1.0, 2), n=1, roof_under=None, top=e['zt'],
-                                         where=(f"แนบฝ้า {e['room']} สูง {e['h']:.2f}") if e['mount'] == 'ceiling' else f"เหนือวงกบ สูง {e['h']:.2f}"))
+                                         where=(f"แนบฝ้า {e['room']} สูง {e['h']:.2f}") if e['mount'] == 'ceiling' else (f"ผิวในหัววงกบ (หัววงกบ {e['zt']:+.2f} ใต้ริบบิ้น) สูง {e['h']:.2f}" if e.get('frame') else f"เหนือวงกบ สูง {e['h']:.2f}")))
     for lv in ('ffl', 'mezz', 'deck'):
         for z_, mt_ in sorted({(e['zb'], e['mount']) for e in EX if not e['door'] and e['level'] == lv}, reverse=True):
             g_ = [e for e in EX if not e['door'] and e['level'] == lv and e['zb'] == z_ and e['mount'] == mt_]; rms = sorted({e['room'] for e in g_ if e['ceil']})
@@ -653,13 +698,35 @@ def run():
     # L-sw (through the contactor / switch) + L-perm (tapped on the MCB load side AHEAD of the contactor / switch, never switched) + N. The EM / EX
     # units take L-perm (charge + mains sensing); the circuit MCB tripping or a supply failure drops L-perm and the units light; the time switch /
     # room switch only drops L-sw.
+    # R14-E7: a unit is monitored by the lighting circuit of the room it stands in (room_at: inside first, then 0.3 m buffer) so a local trip of that
+    # room's circuit lights it; only a unit with no lit circuit in its own room falls back to the rooms within 0.3 m / the level. R14-E1: the deck
+    # exit sign (on guard post HP007) is fed from G5 (SF row under the deck, 3-wire), the SF in the joist bay of the post: EMT up the post (route_desc)
+    def _ok(l): return l.get('ckt') and l['room'] != 'EXT' and not (l['room'] == 'R01' and l['type'] == 'DL')      # never the exterior (photocell) circuit
     for e in EM + EX:
-        inroom = [rid for rid, r in rooms.items() if r['level'] == e['level'] and Polygon(r['poly']).buffer(0.3).contains(Point(*e['at']))]
-        cand = [l for l in lights if l.get('ckt') and l['room'] in inroom and l['room'] != 'EXT' and not (l['room'] == 'R01' and l['type'] == 'DL')] or \
-               [l for l in lights if l['level'] == e['level'] and l.get('ckt') and l['room'] != 'EXT']      # never the exterior (photocell) circuit
-        l = min(cand, key=lambda l: abs(l['at'][0] - e['at'][0]) + abs(l['at'][1] - e['at'][1]))
+        q_ = e['at']
+        if e.get('feed'):
+            cand = [l for l in lights if _ok(l) and [l['room'], l['type']] == list(e['feed'])]
+            hp_ = min((m for m in P['layout']['members'] if m.get('grp') == 'MISC_HP' and abs(m['p0'][2] - LEVEL_Z[e['level']]) < 0.5),
+                      key=lambda m: math.hypot(m['p0'][0] - e['at'][0], m['p0'][1] - e['at'][1]))
+            e['post'] = hp_['id']; q_ = [hp_['p0'][0], hp_['p0'][1]]
+            m_bd = min((m for m in P['layout']['members'] if m.get('grp') == 'BD_G'), key=lambda m: LineString([m['p0'][:2], m['p1'][:2]]).distance(Point(q_)))
+            bay = max(j for j in joists if j <= q_[0]), min(j for j in joists if j > q_[0])
+            cand = [l for l in cand if bay[0] < l['at'][0] < bay[1]] or cand
+        else:
+            cand = [l for l in lights if _ok(l) and l['room'] == e['room'] and l['level'] == e['level']]
+            if not cand:
+                inroom = [rid for rid, r in rooms.items() if r['level'] == e['level'] and Polygon(r['poly']).buffer(0.3).contains(Point(*e['at']))]
+                cand = [l for l in lights if _ok(l) and l['room'] in inroom] or [l for l in lights if l['level'] == e['level'] and _ok(l)]
+        l = min(cand, key=lambda l: abs(l['at'][0] - q_[0]) + abs(l['at'][1] - q_[1]))
         c = circuits[l['ckt'] - 1]; c['kw'] = round(c['kw'] + (EMF[e['kind']]['W'] / 1000 if e['kind'] in EMF else 0.003), 3); c['pts'].append(list(e['at'])); e['ckt'] = l['ckt']
-        c['em'] = c.get('em', 0) + 1
+        c['em'] = c.get('em', 0) + 1; c['rise'] = round(max(c['rise'], e.get('zt', e['z']) - LEVEL_Z['ffl']), 2)       # route rise to the highest unit
+        if e.get('feed'):
+            zs_ = round(m_bd['p0'][2] - P['layout']['sections'][m_bd['sec']]['h'] / 2000.0 - 0.035, 2)            # under the deck-edge girder bottom flange
+            r3 = [(l['at'][0], l['at'][1], round(l['z'] + 0.25, 2)), (q_[0], l['at'][1], round(l['z'] + 0.25, 2)), (q_[0], l['at'][1], zs_), (q_[0], round(q_[1] + 0.15, 2), zs_),
+                  (q_[0], round(q_[1] + 0.15, 2), e['zb'])]
+            e['route3'] = [list(p_) for p_ in r3]; e['route'] = plan2(r3); e['feed_from'] = list(l['at']); e['route_L'] = len3(r3)
+            e['route_desc'] = (f"EMT ½\" จากกล่องต่อสายข้างโคม SF x {l['at'][0]:.2f} (ท้องพื้นลาน ช่องตงเดียวกับเสา) ไป x {q_[0]:.2f} ลงอ้อมใต้ปีกล่างคานขอบลาน {m_bd['id']} ({zs_:+.2f}) "
+                               f"ขึ้นผิวนอกคานและเสาราว {e['post']} / เสาต่อ GR1-DS ถึงป้าย {e['zb']:+.2f} รัด @ 0.50 ไม่เจาะคาน/เสา ยาว ≈ {len3(r3):.1f} ม.")
     ob = {}
     for o in outlets: ob.setdefault((o['owner'], o['room']), []).append(o)
     for (own, rid), os_ in sorted(ob.items()):
@@ -803,6 +870,9 @@ def run():
     # emergency call (R07 lighting circuit, unswitched) / alarm panel AP-1 (R03 outlet circuit, fused spur 3 A): add their loads + points
     c7 = next(c for c in circuits if c['kind'] == 'L' and c.get('room') == 'R07'); c7['kw'] = round(c7['kw'] + acall['kw'], 3); c7['pts'] += [acall['cu'], acall['rep']]
     c7['desc'] += ' + ชุดเรียกฉุกเฉิน 24 V'; acall['ckt'] = circuits.index(c7) + 1
+    # R14-E3: the 24 V call unit must never lose its charger when the R07 room switch is off: L7 is run 3-wire (L-sw + L-perm + N), the unit is
+    # taken from L-perm (tapped ahead of the room switch) through a 3 A fused connection unit beside the control unit (above the R07 ceiling)
+    c7['perm'] = 'acall'; acall['supply'] = 'L ถาวร (ต่อก่อนสวิตช์ห้อง) ผ่านฟิวส์ 3 A ในกล่องต่อสายมีฟิวส์ข้างชุดควบคุม'; acall['fuse_A'] = 3
     c8 = next(c for c in circuits if c['kind'] == 'R' and c.get('room') == 'R03'); c8['kw'] = round(c8['kw'] + al['kw'], 3); c8['pts'].append(al['at'])
     c8['desc'] += ' + แผงเตือน AP-1'; al['ckt'] = circuits.index(c8) + 1
     for a in E['ac_points']:
@@ -876,7 +946,7 @@ def run():
             t_, f_, lim_ = conduit_for(ods, 'IMC', '1')
             c.update(cable_type=f"NYY {4 if c['phase'] == 3 else 2}C x {mm} + G {g_}", conduit=t_, conduit_kind='IMC', fill=f_, fill_lim=lim_, gnd=g_)
         else:                                          # THW in EMT: 1 phase L N + G / 3 phase L1 L2 L3 N + G
-            lp_ = c['kind'] == 'L' and c.get('em', 0) > 0 and c.get('ctrl') in ('CT', 'SW')      # R13-E01: + L-perm for the EM / EX units
+            lp_ = c['kind'] == 'L' and (c.get('em', 0) > 0 or c.get('perm')) and c.get('ctrl') in ('CT', 'SW')      # R13-E01: + L-perm for the EM / EX units (R14-E3: + the R07 call unit)
             assert not (c['kind'] == 'L' and c.get('em', 0) > 0) or lp_, ('EM on an unswitchable circuit type', c['desc'])
             nc_ = (3 if lp_ else 2) if c['phase'] == 1 else 4
             ods = [OD_THW[mm]] * nc_ + [OD_THW[g_]]
@@ -898,12 +968,25 @@ def run():
         mm, amp, vd = cable_for(brk, DB_INFO[db]['L'], 3, E['vd_limit_pct']['feeder'], min_mm=10)
         gnd = next(g for m, g in GND if mm <= m)
         poles = sum(c['poles'] for c in cs)
-        spare = max(4, math.ceil(poles * 0.25))                 # >= 20 % of the ways spare (E-102 note)
-        ways = poles + spare
-        ways = next(w for w in (12, 18, 24, 30, 36, 42) if w >= ways)
+        # R14-E4: the CT / PC control gear sits on the same DIN rails (E-001 note 3a), so it takes ways (1 way = 1 module 18 mm): per CT / PC circuit
+        # contactor 25 A AC-1 2 modules + auto-off-manual selector 1; per board one 24 h / 7 d digital time switch 2 per control group (CT, PC);
+        # PC group + photocell relay 1. Spare >= 25 % of (MCB poles + control modules).
+        n_ct = sum(1 for c in cs if c.get('ctrl') == 'CT'); n_pc = sum(1 for c in cs if c.get('ctrl') == 'PC')
+        ctrl_mod = 3 * (n_ct + n_pc) + (2 if n_ct else 0) + (3 if n_pc else 0)
+        # a board over 42 ways keeps the MCBs only and takes its control gear in an adjacent DIN control enclosure CP-x (same wall, own door)
+        spare = max(4, math.ceil((poles + ctrl_mod) * 0.25)); ctrl_box = None
+        if poles + ctrl_mod + spare <= 42: ways = next(w for w in (12, 18, 24, 30, 36, 42) if w >= poles + ctrl_mod + spare)
+        else:
+            spare = max(4, math.ceil(poles * 0.25)); ways = next(w for w in (12, 18, 24, 30, 36, 42) if w >= poles + spare)
+            cm_ = next(w for w in (12, 18, 24, 36) if w >= ctrl_mod + max(2, math.ceil(ctrl_mod * 0.25)))
+            ctrl_box = dict(id='CP-' + db.replace('DB-', ''), modules=cm_, used=ctrl_mod, desc=f"ตู้ควบคุม DIN {cm_} โมดูล ข้างตู้ {db} (คอนแทคเตอร์ สวิตช์เลือก time switch photocell relay)",
+                            where='ผนังทิศเหนือ R05 ข้างตู้ DB-L ด้านตะวันตก บนตู้ +2.90 เท่า DB-L ท่อเชื่อมสั้น EMT 1" (ช่องว่างหน้าตู้ร่วมกับ DB-L)')
         t_, f_, lim_ = conduit_for([OD_NYY4[mm], OD_THW[gnd]], 'EMT', '1')        # NYY 4C + G in EMT (fill check)
         feeders.append(dict(db=db, **DB_INFO[db], connected_kw=round(conn, 2), demand_kw=round(dem, 2), phase_kw=[round(p, 2) for p in ph],
-                            I=round(Id, 1), brk=brk, cable=mm, gnd=gnd, amp=amp, vd=vd, ways=ways, n=len(cs), conduit=t_, fill=f_, fill_lim=lim_))
+                            I=round(Id, 1), brk=brk, cable=mm, gnd=gnd, amp=amp, vd=vd, ways=ways, n=len(cs), conduit=t_, fill=f_, fill_lim=lim_,
+                            poles=poles, ctrl_mod=ctrl_mod, n_ct=n_ct, n_pc=n_pc, ctrl_box=ctrl_box, spare=ways - poles - (0 if ctrl_box else ctrl_mod)))
+    for e in EM + EX:                                 # R14-E1: printable circuit code on every EM / EX (S-402 / A sheets read ckt_label, not the list index)
+        c_ = circuits[e['ckt'] - 1]; e['ckt_label'] = f"{c_['db'].replace('DB-', '')}{c_['no']} ({c_['db']})"
     P['_ef_open'] = [f_['at'][1] for f_ in ef if f_['mount'] == 'wall']; P['_lights'] = [l for l in lights if l['type'] in ('HB', 'PD', 'RP')]
     clash = clash3d(P, SNc, [(f['db'], f['route3'], (OD_EMT.get(f['conduit']) or 30.0) / 1000) for f in feeders if f.get('route3')] +
                     [(f"{c['db'].replace('DB-', '')}{c['no']}", c['route3'], 0.0328) for c in circuits if c.get('route3')] + [('AP-1', al['route3'], 0.0328)])
@@ -991,7 +1074,10 @@ def run():
             [dict(what='service', kind='IMC', conduit=svc['conduit'], fill=svc['fill'], lim=svc['fill_lim']), dict(what='AP-1 signal', kind='IMC', conduit='1', fill=sig_fill[0], lim=sig_fill[1])]
     assert all(f_['fill'] <= f_['lim'] for f_ in fills)
     out = dict(em_rule=dict(top=EM_TOP_GAP, body=EM_BODY, ex_top=EX_TOP_GAP, ex_h=EX_H, head=HEAD_EM, tol=MOUNT_TOL), em_lux=dict(routes=em_routes, crit=ROUTE_LUX, data=EMF, mf=EM_MF), clash=clash, lighting=rows, spd=spd, ud_sleeve=ud_sleeve, fills=fills, dl_water=dl_water, ef=ef, cf=[list(c_) for c_ in cf], cf_sw=cf_sw, acall=acall, alarm=al, lights=lights, switches=switches, sf_row=sf_row, cw1_ev=cw1_ev, mounts=mounts, hvls=hvls, cw_rule=dict(clear=CW_CLEAR, reach=CW_REACH), EM=EM, EX=EX, FE=FE, fe_max_dist=round(worst, 1), outlets=outlets, circuits=circuits, feeders=feeders, loads=loads,
-               service=svc, vd_total=round(vd_tot, 2), grounding=grounding, lps=lps, ac=E['ac_points'],
+               service=svc, vd_total=round(vd_tot, 2),
+               d02_mount=dict(head=d02_head, em_z=next([e['z'], e['zt']] for e in EM if e.get('frame') == 'D02'), ex_z=next([e['zb'], e['zt']] for e in EX if e.get('frame') == 'D02'),
+                              ex_h=next(e['h'] for e in EX if e.get('frame') == 'D02'), fe_z=next(f['z'] for f in FE if 'D02' in (f.get('face') or '')), frame_req=D02_FRAME,
+                              basis='หัววงกบ D02 = ใต้ท้องริบบิ้น - 0.02 (ตาราง A-602 ค่าต่ำสุดตลอดความกว้างประตู)'), grounding=grounding, lps=lps, ac=E['ac_points'],
                mdb=dict(at=[6.6, 89.1], name='MDB', desc='ตู้ควบคุมไฟฟ้าหลัก + มิเตอร์ย่อย M-L / M-G / M-E'))
     os.makedirs(os.path.join(proj.CD, 'calc'), exist_ok=True)
     json.dump(out, open(os.path.join(proj.CD, 'calc', 'E_calc.json'), 'w'), ensure_ascii=False, indent=1)

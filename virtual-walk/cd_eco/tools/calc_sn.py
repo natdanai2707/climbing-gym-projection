@@ -532,7 +532,15 @@ def run():
     # the IP y 113.80 would need a 2nd Ø 150 sleeve through the RP1 edge footing: S/A scope, not taken). Slot + box wholly west of GB1.
     wk_ = P['site']['walkway']['box']; d02 = next(d for d in P['openings'] if isinstance(d, dict) and d.get('tag') == 'D02'); DD = P['site']['d02']
     A02 = d02['w'] * (wk_[2] - wk_[0]); Q02 = i / 1000 * A02 / 3600 * 1000
-    bx0 = list(DD['box']); hb = DD['box_out'] / 2; xs_ = -4.00
+    # R14-SN2: the 0.30 box (1.25 deep) left no hand access to the flap valve. Box now cast in situ: inside D2_IN square (arm reach to the outlet
+    # <= 1.2 m), walls D2_WALL, floor D2_FLOOR on 50 lean; east outside face kept >= D2_GB1 off the glass-line GB1 (same 0.105 as before), so the
+    # slot drain moves 0.10 west (x -2.45) to enter the box through its south wall inside the east inner face (>= 0.05 margin).
+    D2_IN, D2_WALL, D2_FLOOR, D2_LEAN = 0.60, 0.10, 0.15, 0.05
+    gb1_face = DD['box'][0] + DD['box_out'] / 2 + 0.105                                    # glass-line GB1 west face (yaml box face 0.105 clear)
+    D2_OUT = D2_IN + 2 * D2_WALL; hb = D2_OUT / 2
+    bxc = round(gb1_face - 0.105 - hb, 3); sx_ = round(bxc + D2_IN / 2 - 0.05 - DD['slot_w'] / 2, 2)      # box centre x / slot centre x
+    DD = dict(DD, slot=[[sx_, DD['slot'][0][1]], [sx_, DD['slot'][-1][1]]], box=[bxc, round(DD['slot'][-1][1] + hb, 2)], box_out=D2_OUT)
+    bx0 = list(DD['box']); xs_ = -4.00
     dr = [bx0, [-4.30, bx0[1]], [-4.60, 113.80]]; L02 = route_len(dr)            # R13-SN1: straight through under GB2, bend 0.18 past its face
     gbx = [g for g in grade_beam_lines(P) if g['id'] == 'GB2' and abs(g['a'][0] - xs_) < 1e-6 and abs(g['b'][0] - xs_) < 1e-6 and min(g['a'][1], g['b'][1]) <= bx0[1] <= max(g['a'][1], g['b'][1])][0]
     lim02 = round(gbx['bottom'] - CLR, 3) or 0.0                                              # crown limit under GB2 (S-101 note 9: <= 0.00)
@@ -547,7 +555,10 @@ def run():
     inv_dp2 = inv02(L02); inv_s = cx02['inv']; sl_c = round(inv02(cx02['d']) + OD_SOIL / 2, 3)
     box_bot = round(inv_out - 0.15, 2)                                                 # 150 silt / trap sump below the outlet
     slot = [list(p_) for p_ in DD['slot']]; assert slot[0][1] <= d02['at'][1] - d02['w'] / 2 + 0.01 and abs(slot[-1][1] - (bx0[1] - hb)) < 0.01, slot
-    assert abs(slot[0][0] - bx0[0]) < 0.01 and DD['slot_w'] / 2 <= hb - 0.05 and DD['inv'] - inv_out >= 0.30
+    assert bx0[0] - D2_IN / 2 + 0.05 - 1e-6 <= slot[0][0] - DD['slot_w'] / 2 and slot[0][0] + DD['slot_w'] / 2 <= bx0[0] + D2_IN / 2 - 0.05 + 1e-6 and DD['inv'] - inv_out >= 0.30
+    z_top = P['site']['court']['z_d01']; reach = round(z_top - inv_out, 2)
+    assert D2_IN >= 0.60 - 1e-6 or reach <= 0.90, ('flap valve out of reach', D2_IN, reach)       # >= 0.60 inside: kneeling arm reach to the outlet <= 1.2 m
+    assert reach <= 1.20 + 1e-6, ('flap valve deeper than arm reach', reach)
     rl13 = next(r_ for r_ in front['ramp_laterals'] if abs(r_['y'] - 113.80) < 0.01)
     assert abs(dr[-1][1] - rl13['y']) < 0.01 and abs(dr[-1][0] - rl13['x_dp']) < 0.01 and inv_dp2 > rl13['inv_dp'] + 0.20, (inv_dp2, rl13['inv_dp'])
     rl13['q_d02'] = round(Q02, 2); rl13['q'] = round(rl13['q'] + Q02, 2)
@@ -555,7 +566,12 @@ def run():
                         sleeve='ไม่มี (ลอดใต้ GB2)',                                    # R13-SN1: GB2 sleeve deleted; sleeve_c / inv_sleeve = pipe centre / invert under GB2
                         no_sleeve=True, inv_out=inv_out, box_bot=box_bot, box_depth=round(P['site']['court']['z_d01'] - box_bot, 2),
                         cross=[dict(c) for c in cr02], crown_gb2=cx02['crown'], lim_gb2=lim02, j_above=round(inv_dp2 - rl13['inv_dp'], 3),
-                        flap='วาล์วกันน้ำย้อน (flap valve) PVC Ø 100 ที่ปากท่อออกในกล่องดัก ถอดล้างได้จากฝาตะแกรง', into='DP y 113.80 (Y ขาท่อลง ใต้กระบะต้นไม้)')
+                        flap='วาล์วกันน้ำย้อน (flap valve) PVC Ø 100 สวมปากท่อออกผนังตะวันตกในบ่อดัก (ข้อต่อสวมถอดได้ + ห่วงดึงสแตนเลส) ถอดล้างจากปากบ่อ ไม่ต้องลงบ่อ', into='DP y 113.80 (Y ขาท่อลง ใต้กระบะต้นไม้)',
+                        box_in=D2_IN, wall_t=D2_WALL, floor_t=D2_FLOOR, lean_t=D2_LEAN, reach=reach, z_top=z_top, gb1_face=round(gb1_face, 3),
+                        box_desc=f"บ่อดัก ค.ส.ล. หล่อในที่ ภายใน {D2_IN:.2f} x {D2_IN:.2f} ผนัง {D2_WALL * 1000:.0f} พื้น {D2_FLOOR * 1000:.0f} บนคอนกรีตหยาบ {D2_LEAN * 1000:.0f} เหล็ก DB12@0.20 สองทาง / ก้นบ่อ sump 0.15 ใต้ท่อออก",
+                        grate=f"ฝาตะแกรงเหล็กชุบกัลวาไนซ์ {D2_IN + 0.04:.2f} x {D2_IN + 0.04:.2f} ช่อง ≤ 13 มม. (กันส้นรองเท้า) บนกรอบเหล็กฉาก L50x50x5 หล่อฝังขอบบ่อ ยึดสลักกันขโมย ถอดได้ รับน้ำหนักคนเดิน (EN 1433 A15) ผิวเรียบระดับทางเดิน",
+                        slot_product='ราง slot drain สำเร็จรูป (polymer concrete / สแตนเลส) กว้างภายใน 100 ตัวราง ' + f"{DD['slot_w'] * 1000:.0f}" + ' ร่องรับน้ำ 12-15 มม. ปลายรางทะลุผนังใต้บ่อดัก (ปลายเปิด + ยางกันซึม) รับน้ำหนักคนเดิน A15',
+                        slot_depth=round(z_top - DD['inv'], 2), slot_inv=DD['inv'])
     for rl in front['ramp_laterals']: rl['ur'] = round(rl['q'] / cap100, 3); assert rl['ur'] <= 1.0, rl
     # R12-A2: grade-beam clash check (plan) for every pit / box / channel / buried route of the front + court drainage
     ch_ = court['channel']; cx_ = ch_['route'][0][0]; po_ = court['pit_out'] / 2; pc_ = court['pit']
