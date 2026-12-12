@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461387.1764814816
+2461387.1784490743
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461387.1764814816
+2461387.1784490743
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{B7DAE32D-A58C-47AA-A3A3-F87A40ED9C17}
+{D0376F7B-E035-4215-A89C-B2EAF7F0EDF7}
   9
 $VERSIONGUID
   2
-{A2F4C0E9-BE08-4E9B-9704-03BB211E2493}
+{1B2E040C-E967-462A-B9D2-224CBF1F50A9}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -8865,7 +8865,7 @@ AcDbText
  40
 2.0
   1
-ตอม่อเยื้อง: 7/A 8/A x -5.09..-4.19 (ชิด PK-R พ้น RP1) / กริด B ผิวตะวันออก ≤ x 17.20 (พ้นราง U ≥ 50) / หาง GB บน กลาง ล่าง งอลงทุกชั้น ล่างถึง -0.15 เหนือแผ่นฐาน -0.20 (S-103 รูป 3 4)
+ตอม่อเยื้อง: 7/A 8/A x -5.09..-4.19 (ชิด PK-R / ด้านตะวันตกเหล็กยืนเฉพาะมุม นอกแผ่น) / กริด B ผิวตะวันออก ≤ x 17.20 (พ้นราง U ≥ 50) / หาง GB บน กลาง ล่าง งอลงทุกชั้น ล่างถึง -0.15 เหนือแผ่นฐาน -0.20 (S-103 รูป 3 4)
   7
 SARABUN
  11
@@ -21495,7 +21495,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-12T04:14:08.549253+00:00
+1.4.5 @ 2026-12-12T04:16:58.836731+00:00
   0
 VISUALSTYLE
   5
@@ -28057,7 +28057,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-12T04:14:08.561721+00:00
+1.4.5 @ 2026-12-12T04:16:58.850298+00:00
   0
 ENDSEC
   0

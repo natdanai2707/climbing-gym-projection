@@ -259,7 +259,7 @@ def s102(P):
     s.text(26, yy - 13, 'แผ่นฐานต่ำกว่าพื้น (เสาโครงหลัก + wind post): ตอม่อหุ้มเสาจากหลังฐานรากถึง +0.85 ใต้พื้น เป็นตอม่อรับแรง ขนาดและเหล็กยืนตามตารางนี้ ปลอก RB9@0.10 ช่วงคานคอดิน / '
            'เสาโครง A B + wind post BPP-009..016: เหล็ก GB ไม่ผ่านเอว/ปีกเสา งอฉากในตอม่อ (S-103 รูป 3)', 2.0, kind='note')     # R19-S1 / S3
     EC = F.get('ped_ecc', []); TL = F['ped_tails']['GB2']; eA = [e for e in EC if e['grid'] and e['grid'].endswith('/A')]; eB = [e for e in EC if e['grid'] and e['grid'].endswith('/B')]
-    s.text(26, yy - 17.8, (f"ตอม่อเยื้อง: {' '.join(e['grid'] for e in eA)} x {eA[0]['box'][0]:.2f}..{eA[0]['box'][2]:.2f} (ชิด PK-R พ้น RP1) / กริด B ผิวตะวันออก ≤ x {max(e['box'][2] for e in eB):.2f} (พ้นราง U ≥ 50) / "
+    s.text(26, yy - 17.8, (f"ตอม่อเยื้อง: {' '.join(e['grid'] for e in eA)} x {eA[0]['box'][0]:.2f}..{eA[0]['box'][2]:.2f} (ชิด PK-R / ด้านตะวันตกเหล็กยืนเฉพาะมุม นอกแผ่น) / กริด B ผิวตะวันออก ≤ x {max(e['box'][2] for e in eB):.2f} (พ้นราง U ≥ 50) / "
                            f"หาง GB บน กลาง ล่าง งอลงทุกชั้น ล่างถึง {TL['bars'][-1]['end']:+.2f} เหนือแผ่นฐาน {TL['plate_top']:+.2f} (S-103 รูป 3 4)"), 2.0, kind='note')     # R20-A1 / SN1 / S1
     yy = s.table(26, yy - 21.8, [('ขนาด', 22, 'c'), ('เหล็กเสริม', 40, 'l'), ('ระดับ / ความสูง', 96, 'l'), ('ฐานเสา', 74, 'l'), ('จำนวน', 14, 'c')], rows, h=2.0, wrap=True)
     import calc_s as _cs

@@ -656,7 +656,7 @@ def foundations(P, f4res):
         k = (a, b)
         peds.setdefault(k, []).append(f['base'])
         f['ped'] = [a, b]; f['ped_box'] = box; out.setdefault('ped_boxes', {})[f['base']] = box
-        if abs((box[0] + box[2]) / 2 - f['x']) > 1e-3: out.setdefault('ped_ecc', []).append(dict(base=f['base'], grid=f.get('grid'), box=box, size=[a, b], dx=round((box[0] + box[2]) / 2 - f['x'], 3)))
+        if abs((box[0] + box[2]) / 2 - f['x']) > 1e-3: out.setdefault('ped_ecc', []).append(dict(base=f['base'], grid=f.get('grid'), box=box, size=[a, b], dx=round((box[0] + box[2]) / 2 - f['x'], 3), west_bars='corner_only' if str(f.get('grid', '')).endswith('/A') else 'normal'))   # R21-S1: held west face -> plate cover 60, intermediate bars would hit the plate edge
     for k, v in sorted(peds.items(), key=lambda kv: -kv[0][0] * kv[0][1]):
         As = 0.01 * k[0] * k[1]; nb = max(4, math.ceil(As / 201) // 2 * 2)
         out['pedestals'].append(dict(size=list(k), count=len(v), bars=f'{nb}-DB16 ปลอก RB9@0.15', bases=v,
