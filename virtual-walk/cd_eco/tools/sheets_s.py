@@ -1158,6 +1158,39 @@ def g2_head_detail(s, P, ox, oy):
     s.group()
     return yy
 
+def slab_core_detail(s, P, ox, oy):
+    """R28-S2: typical Ø100 core of the poke-through floor boxes FB (E-402) in the R21 mezz slab, section across the deck span 1:10 + notes from calc slab_cores."""
+    sc = P['S'].get('slab_cores')
+    if not sc: return
+    k = 0.1; t, hr, dc = sc['t'], sc['hr'], sc['dc']
+    X = lambda u: ox + u * k; Z = lambda v: oy + v * k
+    W = 600.0; c = 300.0
+    pts = []
+    for i in range(3):                                              # deck 0.75, pitch 200: trough 70 / web 25 / crest 80 / web 25
+        b = i * 200.0; pts += [(b, 0), (b + 70, 0), (b + 95, hr), (b + 175, hr), (b + 200, 0)]
+    pts = [(u, v) for u, v in pts if not (c - dc / 2 < u < c + dc / 2)]
+    left = [q for q in pts if q[0] <= c - dc / 2]; right = [q for q in pts if q[0] >= c + dc / 2]
+    s.pline([(X(u), Z(v)) for u, v in left] + [(X(c - dc / 2), Z(0))], 'MED')
+    s.pline([(X(c + dc / 2), Z(0))] + [(X(u), Z(v)) for u, v in right], 'MED')
+    s.line((X(0), Z(t)), (X(c - dc / 2), Z(t)), 'MED'); s.line((X(c + dc / 2), Z(t)), (X(W), Z(t)), 'MED')
+    for u in (c - dc / 2, c + dc / 2): s.line((X(u), Z(0)), (X(u), Z(t)), 'THICK')                # sleeve / core face
+    for u0, u1 in ((0, c - dc / 2 - 25), (c + dc / 2 + 25, W)): s.line((X(u0), Z(hr + 22)), (X(u1), Z(hr + 22)), 'HIDDEN')     # mesh 4 @ 0.20 cut 25 off the core
+    s.line((X(c - 300), Z(hr + 12)), (X(c - dc / 2 - 25), Z(hr + 12)), 'THIN'); s.line((X(c + dc / 2 + 25), Z(hr + 12)), (X(c + 300), Z(hr + 12)), 'THIN')
+    for u in (c - dc / 2 - 30, c + dc / 2 + 30): s.circle((X(u), Z(hr + 5)), 0.5, 'THIN', fillc='#000')
+    for u in (0, W): s.line((X(u), Z(-8)), (X(u), Z(t + 8)), 'THIN')                               # breaks
+    s.text(X(c), Z(t) + 1.2, f"Ø{dc:.0f}", 2.0, ha='c', kind='note')
+    s.text(X(W) + 1.5, Z(t) - 1.0, f"{t:.0f}", 2.0, va='m', kind='note'); s.text(X(W) + 1.5, Z(0) + 1.0, f"ลอน {hr:.0f}", 2.0, va='m', kind='note')
+    s.view_title(ox, oy - 9.0, 'ช่องเจาะพื้น FB1-FB3', '1:10', num='3')
+    cs = sc['cores']
+    L_ = [f"1 ช่อง Ø{dc:.0f} " + ' / '.join(f"{q['tag']} ({q['at'][0]:.2f}, {q['at'][1]:.2f})" for q in cs) + f" กลางช่วงตง x {cs[0]['span'][0]:.2f}-{cs[0]['span'][1]:.2f}",
+          f"2 ห่างปีกเหล็ก ≥ {min(q['steel_clr'] for q in cs):.2f} (≥ 0.30) ขอบพื้น ≥ {min(q['edge_clr'] for q in cs):.2f} (≥ 0.50) ห่างกัน ≥ {min(q['spacing'] for q in cs):.2f} (≥ 1.00) ไม่มี shear stud",
+          f"3 {sc['sleeve']}",
+          f"4 เหล็กเสริมรอบช่อง {sc['trim']}",
+          f"5 แถบพื้น 1.0 ม. หักช่อง {sc['b_loss']:.2f} ม. UR {sc['ur']:.2f} (S_calc 3a) / ตำแหน่งอื่นต้องตรวจใหม่"]
+    y = oy + 22.0; x0 = ox + 74
+    for ln in L_: y = s.para(x0, y, ln, 110, 2.0, kind='note') - 0.6
+    assert y > 14, y
+
 def s401(P):
     s = Sheet('S-401', 'ผังโครงสร้างชั้นลอยและส่วนขยาย F4', 'S', '1:100')
     V = View(s, 40, 268, 100, w0=(88.0, 1.0), axes=('y', '-x'))
@@ -1171,7 +1204,11 @@ def s401(P):
     V.pline([(16.17, 97.40), (16.27, 97.40), (16.27, 97.50), (16.17, 97.50)], 'MED', True)
     for x in (10.66, 16.30): V.pline([(x - 0.05, 101.9), (x + 0.05, 101.9), (x + 0.05, 102.0), (x - 0.05, 102.0)], 'MED', True)
     s.clip = None
-    pl = label_groups(s, V, P, G, skip=('CM_N',))
+    fbb = []                                                                            # R28-S2: floor box cores FB1-FB3 (S_calc 3a / fig 3)
+    for q_ in (P['S'].get('slab_cores') or {}).get('cores', []):
+        c_ = V.P(tuple(q_['at'])); s.circle(c_, 0.6, 'MED'); tb_ = s.text(c_[0] + 1.2, c_[1] + 0.6, q_['tag'], 2.0, kind='note')
+        fbb.append((c_[0] - 1.0, c_[1] - 1.2, c_[0] + 8.0, c_[1] + 3.2))
+    pl = label_groups(s, V, P, G, skip=('CM_N',), placed=fbb)
     conn_tags(s, V, P, lambda c: 3.5 < c['at'][2] < 4.6 and c['type'] in ('FP', 'EP', 'CP', 'SB'), placed=pl)
     D.x_chain(s, V, 104.4, [6.27, 8.56, 10.66, 12.57, 14.49, 16.86], off=8.0, chain='s401x')
     s.dim(V.P((16.30, 102.3)), V.P((16.86, 102.3)), 3.0, value=0.56, chain='s401c4', h=2.0)
@@ -1194,6 +1231,7 @@ def s401(P):
     for g_ in ('GR1-R', 'GR1-I'): s.tag('member', g_)
     yy = s.table(200, 280, [('รหัส', 28, 'l'), ('รายการ', 78, 'l'), ('หน้าตัด', 30, 'l'), ('UR', 12, 'c')], rows, h=2.0, wrap=True)
     g2_head_detail(s, P, 226, 60)                                                       # R25-S2
+    slab_core_detail(s, P, 30, 40)                                                      # R28-S2
     notes(s, 240, yy - 8, ['หมายเหตุ', '1. พื้น metal deck ลอนสูง 50-55 มม. หนา 0.75 มม. (G550 เคลือบสังกะสี Z275) + คอนกรีตรวม 100 มม. wire mesh 4 มม.@0.20 ช่วง 1.91-2.29 ม. ค้ำยันกลางช่วงระหว่างเทเมื่อช่วง > 2.0 ม. (ตามตารางผู้ผลิต) / ขอบ y 101.95 ใช้แผ่นปิดขอบ pour stop หนา 1.5 มม. สูง 100 มม. ยิงยึดปีกบนคาน CM_E4 @ 0.30 / ไม่ใช้ shear stud: คานออกแบบแบบ non-composite (น้ำหนักพื้นคิดตามข้อ 2)', '2. ' + P['S']['f4']['basis'],
                           '3. เสา CM_CS SHS100 + แผ่นฐาน 200 มม. หุ้มด้วยผนังเบาหนา 0.25 ม. เฉพาะช่วงเสา (ผนังทั่วไป 100 มม.) ฐาน F4 (S-101)', '4. ราวกันตก GR1 ที่ขอบเปิด ดู A-501', '5. ส่วนขยาย F4 ไม่อยู่ในโมเดล / shop drawing เดิม: ผู้รับเหมาทำ shop drawing เพิ่มจาก S-401 S-402 S-601 ส่งตรวจก่อนผลิต (CM_N4 ใช้ ' + F4['CM_N4']['sec'] + ' แทน BH300)',
                           (lambda L: f"6. ระดับ: หลังเหล็กชั้นลอยทุกคาน (TOS) {lv(L['tos'])} / หลังแผ่นหัวเสา CM_C5 {lv(L['c5_cap'])} (แผ่นฐาน {lv(L['c5_base'])} ยาว {F4['CM_C5']['length']:.2f} ม.) / CM_C4 {lv(L['c4_cap'])} (แผ่นฐาน {lv(L['c4_base'])} ยาว {F4['CM_C4']['length']:.2f} ม.) / C039 {lv(L['c39_cap'])} ตัดหัวเสาถึง {lv(L['c39_top'])} + แผ่นรอง {L['c39_pack'] * 1000:.0f} มม. ใต้ CM_K (F4C-4)")(P['S']['f4']['lev'])], w=100)

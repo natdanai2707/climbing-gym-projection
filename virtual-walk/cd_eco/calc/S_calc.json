@@ -10736,6 +10736,166 @@
    "L_add": 18.03
   }
  },
+ "slab_cores": {
+  "cores": [
+   {
+    "tag": "FB1",
+    "at": [
+     9.6,
+     90.05
+    ],
+    "span": [
+     8.56,
+     10.66
+    ],
+    "Ls": 2.1,
+    "a_s": 1.04,
+    "steel": "J009",
+    "steel_clr": 0.94,
+    "edge_clr": 1.55,
+    "spacing": 3.2,
+    "Mu": 7.45,
+    "phiMn_net": 9.9,
+    "Vu": 0.81,
+    "phiVc": 22.5,
+    "ur": 0.753,
+    "checks": [
+     [
+      "deck slab flexure, net strip (1.0 - 0.20) m",
+      0.753
+     ],
+     [
+      "one-way shear at the core edge (topping, net strip)",
+      0.036
+     ],
+     [
+      "core edge to steel flange edge >= 0.30",
+      0.319
+     ],
+     [
+      "core centre in the middle half of the deck span",
+      0.505
+     ],
+     [
+      "core spacing on one deck span >= 1.0 m",
+      0.312
+     ],
+     [
+      "core edge to slab edge >= 0.50",
+      0.323
+     ]
+    ]
+   },
+   {
+    "tag": "FB2",
+    "at": [
+     9.6,
+     93.25
+    ],
+    "span": [
+     8.56,
+     10.66
+    ],
+    "Ls": 2.1,
+    "a_s": 1.04,
+    "steel": "J015",
+    "steel_clr": 0.94,
+    "edge_clr": 3.28,
+    "spacing": 2.7,
+    "Mu": 7.45,
+    "phiMn_net": 9.9,
+    "Vu": 0.81,
+    "phiVc": 22.5,
+    "ur": 0.753,
+    "checks": [
+     [
+      "deck slab flexure, net strip (1.0 - 0.20) m",
+      0.753
+     ],
+     [
+      "one-way shear at the core edge (topping, net strip)",
+      0.036
+     ],
+     [
+      "core edge to steel flange edge >= 0.30",
+      0.319
+     ],
+     [
+      "core centre in the middle half of the deck span",
+      0.505
+     ],
+     [
+      "core spacing on one deck span >= 1.0 m",
+      0.37
+     ],
+     [
+      "core edge to slab edge >= 0.50",
+      0.152
+     ]
+    ]
+   },
+   {
+    "tag": "FB3",
+    "at": [
+     9.6,
+     95.95
+    ],
+    "span": [
+     8.56,
+     10.66
+    ],
+    "Ls": 2.1,
+    "a_s": 1.04,
+    "steel": "J021",
+    "steel_clr": 0.94,
+    "edge_clr": 1.45,
+    "spacing": 2.7,
+    "Mu": 7.45,
+    "phiMn_net": 9.9,
+    "Vu": 0.81,
+    "phiVc": 22.5,
+    "ur": 0.753,
+    "checks": [
+     [
+      "deck slab flexure, net strip (1.0 - 0.20) m",
+      0.753
+     ],
+     [
+      "one-way shear at the core edge (topping, net strip)",
+      0.036
+     ],
+     [
+      "core edge to steel flange edge >= 0.30",
+      0.319
+     ],
+     [
+      "core centre in the middle half of the deck span",
+      0.505
+     ],
+     [
+      "core spacing on one deck span >= 1.0 m",
+      0.37
+     ],
+     [
+      "core edge to slab edge >= 0.50",
+      0.345
+     ]
+    ]
+   }
+  ],
+  "ur": 0.753,
+  "t": 100.0,
+  "hr": 55.0,
+  "dc": 100.0,
+  "b_loss": 0.2,
+  "wu": 13.52,
+  "phiMn": 12.38,
+  "trim": "2-DB10 ยาว 0.60 ทั้งสองทิศ วางบนลอน deck ใต้ wire mesh ห่างขอบช่อง 25 มม.",
+  "As_cut": 25.1,
+  "As_trim": 157.1,
+  "sleeve": "ปลอก PVC Ø100 วางบน deck ก่อนเท (ตัดแผ่น deck ในปลอกหลังคอนกรีตได้กำลัง) หรือเจาะแกนหลังเทเฉพาะในวงที่กำหนด ห้ามตัดเหล็กเสริมรอบช่อง",
+  "note": "พื้นชั้นลอย R21 คอนกรีตรวม 100 มม. บน deck ลอน 55 ทางเดียวข้ามตง: As deck 900 มม.2/ม. fy 400 d 72.5 x shear-bond 0.6 → กำลัง 12.38 kNm/ม. / ช่อง Ø100 หักแถบ 0.20 ม. จากแถบ 1.0 ม. (ตัดลอน 1 ลอน pitch 200) / wu 13.52 kPa (D 4.6 L 5.0) / ตะแกรง 4 มม.@0.20 ถูกตัด ≤ 1 เส้นต่อทิศ → เหล็กเสริมรอบช่อง 2-DB10 x 0.60 ต่อทิศ (เพื่อคุมรอยร้าว)"
+ },
  "s2": {
   "mark": "S2",
   "t": 0.15,

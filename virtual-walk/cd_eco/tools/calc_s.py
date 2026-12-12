@@ -143,6 +143,65 @@ def g2_head_r25(P, out):
                 r32=r32, r32f=r32f, mem=rs, con=con, z21=round(b21['p0'][2] - 0.075, 3), z62=round(b62['p0'][2] - 0.1125, 3), c40=c40['sec'], c21=c21['sec'],
                 b22=[b22x[0], b22x[1]], b22_core=[round(b22['p0'][0] - bl / 2, 4), round(b22['p0'][0] + bl / 2, 4)], z_clad=zcl, x41=b41['p1'][0])
 
+def slab_cores_r28(P):
+    """R28-S2: poke-through floor boxes FB (calc/E_calc.json outlets, mount 'floor') = Ø100 cores through the mezz slab R21 (100 mm concrete total on
+    50-55 mm metal deck 0.75, A-102 ข้อ 2 / S-401 ข้อ 1, non-composite beams, no shear studs). One-way deck slab spanning across the joists (joists run in y,
+    deck ribs span in x between the nearest joist lines). ASSUMPTIONS S40: deck tension area 900 mm2/m at fy 400 (cap), centroid h_r/2 above the soffit,
+    shear-bond factor 0.60 on the plastic moment (in lieu of the supplier m-k table), rib pitch 200: lost width = max(core + 2 x 25 tolerance, 1 rib pitch)
+    taken off a 1.0 m design strip centred on the core (simple span, D 4.6 / L 5.0 kPa as F4). Rules: core edge >= 0.30 from any steel flange edge
+    (deck bearing / fastener / end-lap zone; no studs in the model), core centre in the middle half of the deck span, core edge >= 0.50 from the slab edge
+    (room R21 outline), cores on the same deck span >= 1.0 m apart (one opening per design strip)."""
+    ep = os.path.join(proj.CD, 'calc', 'E_calc.json'); EC = json.load(open(ep)) if os.path.exists(ep) else {}
+    fbs = [o for o in EC.get('outlets', []) if o.get('mount') == 'floor']
+    if not fbs: return None
+    t, hr, dc = 100.0, 55.0, 100.0                                       # slab total, rib height (upper bound), core diameter mm
+    Asd, fyd, kap, pitch, tol = 900.0, 400.0, 0.60, 200.0, 25.0
+    D, L = 2.6 + 1.0 + 1.0, 5.0; wu = 1.2 * D + 1.6 * L                 # kPa
+    b_loss = max(dc + 2 * tol, pitch) / 1000; bs = 1.0
+    d = t - hr / 2; a = Asd * fyd / (0.85 * FC * 1000); phiMn = kap * 0.9 * Asd * fyd * (d - a / 2) / 1e6     # kNm/m
+    phiVc = 0.75 * 0.17 * math.sqrt(FC) * (t - hr) * 1000 * (bs - b_loss) / 1000                                    # kN per strip, topping only above the ribs
+    zl = P['levels']['mezz']['z']
+    mezz = [m for m in P['members'] if m.get('p0') and abs(m['p0'][2] - m['p1'][2]) < 0.05 and zl - 0.6 < m['p0'][2] < zl and m['sec'].startswith(('BH', 'H', 'SHS', 'RHS'))]
+    def bf(sec):
+        q = re.findall(r'[\d.]+', sec); return float(q[1]) / 1000 if len(q) > 1 else 0.10
+    def seg_d(pt, m):
+        (x0, y0), (x1, y1) = m['p0'][:2], m['p1'][:2]; dx, dy = x1 - x0, y1 - y0; L2 = dx * dx + dy * dy
+        u = max(0.0, min(1.0, ((pt[0] - x0) * dx + (pt[1] - y0) * dy) / L2)) if L2 else 0.0
+        return math.hypot(pt[0] - x0 - u * dx, pt[1] - y0 - u * dy)
+    def poly_d(pt, poly):
+        return min(seg_d(pt, dict(p0=poly[i], p1=poly[(i + 1) % len(poly)])) for i in range(len(poly)))
+    rooms = {r['id']: r for r in P['rooms']}
+    res = []
+    for fb in fbs:
+        x, y = fb['at'][:2]; r = dc / 2000
+        joist = [m for m in mezz if abs(m['p0'][0] - m['p1'][0]) < 0.01 and min(m['p0'][1], m['p1'][1]) - 0.1 <= y <= max(m['p0'][1], m['p1'][1]) + 0.1]
+        xw = max((m['p0'][0] for m in joist if m['p0'][0] < x), default=None); xe = min((m['p0'][0] for m in joist if m['p0'][0] > x), default=None)
+        assert xw is not None and xe is not None, f"{fb['tag']} ({x}, {y}): no joist line each side -> move the core into a bay between two joists"
+        Ls = xe - xw; a_s = min(x - xw, xe - x)
+        near = min(mezz, key=lambda m: seg_d((x, y), m) - bf(m['sec']) / 2); clr = seg_d((x, y), near) - bf(near['sec']) / 2 - r
+        poly = rooms[fb['room']]['poly'] if fb.get('room') in rooms else None
+        e_clr = (poly_d((x, y), poly) - r) if poly else None
+        Mu = wu * Ls ** 2 / 8 * bs; Vu = max(0.0, wu * (Ls / 2 - (a_s - r))) * bs
+        sib = [o for o in fbs if o is not fb and abs(o['at'][0] - x) < Ls / 2]
+        sp = min((abs(o['at'][1] - y) for o in sib), default=99.0)
+        chk = [('deck slab flexure, net strip (1.0 - %.2f) m' % b_loss, Mu / (phiMn * (bs - b_loss))), ('one-way shear at the core edge (topping, net strip)', Vu / phiVc),
+               ('core edge to steel flange edge >= 0.30', 0.30 / max(clr, 1e-3)), ('core centre in the middle half of the deck span', (Ls / 4) / max(a_s, 1e-3)),
+               ('core spacing on one deck span >= 1.0 m', 1.0 / max(sp, 1e-3))] + ([('core edge to slab edge >= 0.50', 0.50 / max(e_clr, 1e-3))] if e_clr is not None else [])
+        ur = max(u for _, u in chk)
+        mv = f"ย้ายไป x {(xw + xe) / 2:.2f} (กลางช่วงตง {xw:.2f}-{xe:.2f}) ห่างปีกคาน/ขอบพื้น ≥ 0.30 / 0.50"
+        assert ur <= 1.0, f"{fb['tag']} ({x}, {y}) fails {max(chk, key=lambda c: c[1])}: {mv}"
+        res.append(dict(tag=fb['tag'], at=[x, y], span=[xw, xe], Ls=round(Ls, 2), a_s=round(a_s, 2), steel=near['id'], steel_clr=round(clr, 2), edge_clr=round(e_clr, 2) if e_clr is not None else None,
+                        spacing=round(sp, 2), Mu=round(Mu, 2), phiMn_net=round(phiMn * (bs - b_loss), 2), Vu=round(Vu, 2), phiVc=round(phiVc, 1), ur=round(ur, 3), checks=[[k, round(u, 3)] for k, u in chk]))
+    # trimming bars: the core cuts at most 1 wire of the 4 mm @ 0.20 mesh each way (pitch 200 > core 100) -> 2-DB10 x 0.60 each way (crack control at the
+    # re-entrant edges; the net strip carries the load without them): As 157 >= cut mesh 2 x 12.6 mm2 each way
+    As_cut = 2 * math.pi * 4 ** 2 / 4; As_tb = 2 * math.pi * 10 ** 2 / 4
+    assert As_tb >= As_cut
+    ur = max(q['ur'] for q in res)
+    return dict(cores=res, ur=ur, t=t, hr=hr, dc=dc, b_loss=b_loss, wu=round(wu, 2), phiMn=round(phiMn, 2), trim='2-DB10 ยาว 0.60 ทั้งสองทิศ วางบนลอน deck ใต้ wire mesh ห่างขอบช่อง 25 มม.',
+                As_cut=round(As_cut, 1), As_trim=round(As_tb, 1), sleeve='ปลอก PVC Ø100 วางบน deck ก่อนเท (ตัดแผ่น deck ในปลอกหลังคอนกรีตได้กำลัง) หรือเจาะแกนหลังเทเฉพาะในวงที่กำหนด ห้ามตัดเหล็กเสริมรอบช่อง',
+                note=(f"พื้นชั้นลอย R21 คอนกรีตรวม {t:.0f} มม. บน deck ลอน {hr:.0f} ทางเดียวข้ามตง: As deck {Asd:.0f} มม.2/ม. fy {fyd:.0f} d {d:.1f} x shear-bond {kap} → กำลัง {phiMn:.2f} kNm/ม. / "
+                      f"ช่อง Ø{dc:.0f} หักแถบ {b_loss:.2f} ม. จากแถบ 1.0 ม. (ตัดลอน 1 ลอน pitch {pitch:.0f}) / wu {wu:.2f} kPa (D {D} L {L}) / ตะแกรง 4 มม.@0.20 ถูกตัด ≤ 1 เส้นต่อทิศ → เหล็กเสริมรอบช่อง 2-DB10 x 0.60 ต่อทิศ (เพื่อคุมรอยร้าว)"))
+
 def f4(P):
     import re
     b = P['calc_s']['basis']['loads']
@@ -2253,6 +2312,7 @@ def run():
     Vw_t = 0.469 * 1.3 * 1.6 * 49.5 * 11.5; Vw_l = 0.469 * 1.3 * 1.6 * 21.7 * 12.0
     out_seis = dict(W=round(W), V=round(0.05 * W), Vw_t=round(Vw_t), Vw_l=round(Vw_l))
     out = dict(steel=steel, f4=f, fdn=fd, seismic=out_seis, r10=r10(P))
+    out['slab_cores'] = slab_cores_r28(P)                                                   # R28-S2
     out.update(s2=fd['s2'], court_slab=fd['court_slab'], tree_ring=fd['tree_ring'],          # R14: top-level keys read by the A / SN sheets
                court_edge=fd['court_edge'], planter_kerb=fd['planter_kerb'])                  # R15-S2: court / planter edge along x -5.59 (A-101 A-502 A-702 D10)
     out.update(stairs_front=fd['stairs_front'], walk_ends=fd['walk_ends'], brace_gb2a=fd['brace_gb2a'])   # R15 follow-up: ST1 ST2 / walkway ends / VB011 VB013 (A-101 A-502)
@@ -2342,6 +2402,14 @@ def write_md(o):
     L += [f"ค้ำยันแนว A กับ GB2 A: {fd['brace_gb2a']['note']}", '']
     q = fd['court_slab']['levels']; L += [f"S3 ระดับ (R15): {q['falls_desc']}", '']
     q = fd['tree_ring']; L += [f"TR-C ใต้วงแหวน: {q['pit_wall']} / {q['under_ring']['fill']} / {q['under_ring']['excav']}", '']
+    sc = o.get('slab_cores')
+    if sc:                                                                              # R28-S2
+        L += ['## 3a. ช่องเจาะพื้นชั้นลอย R21 สำหรับกล่องเต้ารับพื้น FB (R28-S2, ตำแหน่งจาก E_calc.json)', '', sc['note'], '',
+              '| ช่อง | ศก. (x, y) | ช่วง deck (ตง x) | ห่างตง | ห่างปีกเหล็ก | ห่างขอบพื้น | ห่างช่องอื่น | Mu kNm | กำลังแถบสุทธิ kNm | Vu / กำลัง kN | UR | การตรวจ |', '|---|---|---|---|---|---|---|---|---|---|---|---|']
+        for q in sc['cores']:
+            L.append(f"| {q['tag']} | ({q['at'][0]:.2f}, {q['at'][1]:.2f}) | {q['span'][0]:.2f}-{q['span'][1]:.2f} ({q['Ls']:.2f}) | {q['a_s']:.2f} | {q['steel_clr']:.2f} ({q['steel']}) | {q['edge_clr']} | {q['spacing']:.2f} | "
+                     f"{q['Mu']} | {q['phiMn_net']} | {q['Vu']} / {q['phiVc']} | {q['ur']:.3f} | " + ' / '.join(f'{k} {u:.3f}' for k, u in q['checks']) + ' |')
+        L += ['', f"เหล็กเสริมรอบช่อง: {sc['trim']} (As {sc['As_trim']} ≥ ตะแกรงที่ถูกตัด {sc['As_cut']} มม.2 ต่อทิศ) / {sc['sleeve']}", '']
     L += ['## 4. รายการเพิ่มรอบ R10 (ชิ้นส่วน / รายละเอียดนอกโมเดล)', '', '| รหัส | รายการ | หน้าตัด | UR | หมายเหตุ |', '|---|---|---|---|---|']
     for i in o['r10']['items']: L.append(f"| {i['id']} | {i['what']} | {i['sec']} | {i['ur']:.3f} | {i.get('note', '')} |")
     L.append('')

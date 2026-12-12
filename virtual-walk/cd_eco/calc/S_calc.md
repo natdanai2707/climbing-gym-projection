@@ -348,6 +348,18 @@ S3 ระดับ (R15): ขอบนอกคอร์ต (x -5.59 / y 90.40 /
 
 TR-C ใต้วงแหวน: ผนังหลุม + แผ่นกันราก (root barrier HDPE 1.0 มม.) ที่ผิวใน Ø 1.70 จากใต้วงแหวนลงถึงก้นหลุม / ดินถมบดอัด 95% Standard Proctor ใต้รอยวงแหวน (Ø ใน 1.70 ถึง Ø นอก 2.00) ชั้นละ 200 มม. ถึง +0.63 / ขุดหลุมดินปลูกในผิวใน Ø 1.70 เท่านั้น ห้ามขุดใต้รอยวงแหวน (ถ้าขุดเกิน ถมบดอัดคืน)
 
+## 3a. ช่องเจาะพื้นชั้นลอย R21 สำหรับกล่องเต้ารับพื้น FB (R28-S2, ตำแหน่งจาก E_calc.json)
+
+พื้นชั้นลอย R21 คอนกรีตรวม 100 มม. บน deck ลอน 55 ทางเดียวข้ามตง: As deck 900 มม.2/ม. fy 400 d 72.5 x shear-bond 0.6 → กำลัง 12.38 kNm/ม. / ช่อง Ø100 หักแถบ 0.20 ม. จากแถบ 1.0 ม. (ตัดลอน 1 ลอน pitch 200) / wu 13.52 kPa (D 4.6 L 5.0) / ตะแกรง 4 มม.@0.20 ถูกตัด ≤ 1 เส้นต่อทิศ → เหล็กเสริมรอบช่อง 2-DB10 x 0.60 ต่อทิศ (เพื่อคุมรอยร้าว)
+
+| ช่อง | ศก. (x, y) | ช่วง deck (ตง x) | ห่างตง | ห่างปีกเหล็ก | ห่างขอบพื้น | ห่างช่องอื่น | Mu kNm | กำลังแถบสุทธิ kNm | Vu / กำลัง kN | UR | การตรวจ |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| FB1 | (9.60, 90.05) | 8.56-10.66 (2.10) | 1.04 | 0.94 (J009) | 1.55 | 3.20 | 7.45 | 9.9 | 0.81 / 22.5 | 0.753 | deck slab flexure, net strip (1.0 - 0.20) m 0.753 / one-way shear at the core edge (topping, net strip) 0.036 / core edge to steel flange edge >= 0.30 0.319 / core centre in the middle half of the deck span 0.505 / core spacing on one deck span >= 1.0 m 0.312 / core edge to slab edge >= 0.50 0.323 |
+| FB2 | (9.60, 93.25) | 8.56-10.66 (2.10) | 1.04 | 0.94 (J015) | 3.28 | 2.70 | 7.45 | 9.9 | 0.81 / 22.5 | 0.753 | deck slab flexure, net strip (1.0 - 0.20) m 0.753 / one-way shear at the core edge (topping, net strip) 0.036 / core edge to steel flange edge >= 0.30 0.319 / core centre in the middle half of the deck span 0.505 / core spacing on one deck span >= 1.0 m 0.370 / core edge to slab edge >= 0.50 0.152 |
+| FB3 | (9.60, 95.95) | 8.56-10.66 (2.10) | 1.04 | 0.94 (J021) | 1.45 | 2.70 | 7.45 | 9.9 | 0.81 / 22.5 | 0.753 | deck slab flexure, net strip (1.0 - 0.20) m 0.753 / one-way shear at the core edge (topping, net strip) 0.036 / core edge to steel flange edge >= 0.30 0.319 / core centre in the middle half of the deck span 0.505 / core spacing on one deck span >= 1.0 m 0.370 / core edge to slab edge >= 0.50 0.345 |
+
+เหล็กเสริมรอบช่อง: 2-DB10 ยาว 0.60 ทั้งสองทิศ วางบนลอน deck ใต้ wire mesh ห่างขอบช่อง 25 มม. (As 157.1 ≥ ตะแกรงที่ถูกตัด 25.1 มม.2 ต่อทิศ) / ปลอก PVC Ø100 วางบน deck ก่อนเท (ตัดแผ่น deck ในปลอกหลังคอนกรีตได้กำลัง) หรือเจาะแกนหลังเทเฉพาะในวงที่กำหนด ห้ามตัดเหล็กเสริมรอบช่อง
+
 ## 4. รายการเพิ่มรอบ R10 (ชิ้นส่วน / รายละเอียดนอกโมเดล)
 
 | รหัส | รายการ | หน้าตัด | UR | หมายเหตุ |
