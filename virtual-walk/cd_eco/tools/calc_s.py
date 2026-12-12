@@ -628,6 +628,12 @@ def anchors_r23(P, out):
         L, Bc, Dc = f['cap']; capbot = -0.25 - Dc; zhk = capbot + 0.075 + 0.032 + db / 2000                         # hook on the bottom mat (2 x DB16)
         box = out['ped_boxes'][c['id']]; nb = int([p['bars'] for p in out['pedestals'] if c['id'] in p['bases']][0].split('-')[0])
         bars, lay = ped_bar_xy(box, nb)
+        # R25-S1: cap-end anchorage of the anchor-reinforcement bars. Hook psi_r 1.0 only at c/c >= 6db (Table 25.4.3.2, no confining ties around the hooks);
+        # closer bars -> psi_r 1.6 (ldh 294 > 242..253 available) -> headed DB16 instead (S33 product, Abrg >= 4Ab, head on the bottom mat, bearing face 12 above
+        # the bar end): ldt 25.4.4.2 psi_p 1.6 (c/c < 8db, no Att), psi_o 1.0 (side cover in the cap >= 6db), psi_e 1.0
+        s_cc = min(lay['s_x'], lay['s_y']); psir = 1.0 if s_cc >= 6 * db else 1.6; ldh_r = LDH(db, psir); end = 'hook' if psir == 1.0 else 'head'
+        ldt_p = LDT(db, 1.0 if s_cc >= 8 * db else 1.6); t_hd = 12
+        l_req = ldh_r if end == 'hook' else ldt_p; off = 0 if end == 'hook' else t_hd
         sides = []
         for sg in (-1, 1):
             ta = [(p[0], p[1]) for p in bl if (p[0] - xc) * sg > 0]
@@ -636,15 +642,16 @@ def anchors_r23(P, out):
                 r = min(math.hypot(bx_ - ax, by_ - ay) for ax, ay in ta) * 1000
                 if r > 0.5 * hef: continue
                 zc = zh + max(0.0, r - wb / 2) / 1.5 / 1000                                                          # 35 deg cone from the washer edge
-                below = round((zc - (zhk - db / 2000)) * 1000); above = round((0.80 - zc) * 1000)
+                below = round((zc - (zhk - db / 2000)) * 1000) - off; above = round((0.80 - zc) * 1000)
                 cnt.append(dict(r=round(r), below=below, above=above))
-            ok = [q for q in cnt if q['below'] >= ldh16 and q['above'] >= ld16]
+            ok = [q for q in cnt if q['below'] >= l_req and q['above'] >= ld16]
+            n_h16 = len([q for q in cnt if q['below'] + off >= LDH(db, 1.6) and q['above'] >= ld16])            # what a psi_r 1.6 hook would develop (reference)
             ys_ = sorted(p[1] for p in ta); sy = (ys_[-1] - ys_[0]) * 1000
             xa = ta[0][0]; ccap = [(xa - (f['x'] - L / 2)) * 1000, (f['x'] + L / 2 - xa) * 1000, (ys_[0] - (f['y'] - Bc / 2)) * 1000, (f['y'] + Bc / 2 - ys_[-1]) * 1000]
             cped = [(xa - box[0]) * 1000, (box[2] - xa) * 1000, (ys_[0] - box[1]) * 1000, (box[3] - ys_[-1]) * 1000]
             if sg < 0: ccap[1] = cped[1] = 1e9                                                                       # inner side: no edge
             else: ccap[0] = cped[0] = 1e9
-            sides.append(dict(side='W' if sg < 0 else 'E', n=len(ok), r_max=max(q['r'] for q in ok) if ok else None, below_min=min(q['below'] for q in ok) if ok else None,
+            sides.append(dict(side='W' if sg < 0 else 'E', n=len(ok), n_hook16=n_h16, r_max=max(q['r'] for q in ok) if ok else None, below_min=min(q['below'] for q in ok) if ok else None,
                               above_min=min(q['above'] for q in ok) if ok else None, brk_cap=_ncbg(hef, 0.0, sy, ccap, FC), brk_ped=_ncbg(hef, 0.0, sy, cped, FC)))
         gov = min(sides, key=lambda s_: s_['n']); n_req = math.ceil(Tg / pbar - 1e-9); hp = max(0, math.ceil((n_req - gov['n']) / 2))
         n_tot = gov['n'] + 2 * hp; phiAs = round(n_tot * pbar, 1)
@@ -652,11 +659,13 @@ def anchors_r23(P, out):
         rows.append(dict(id=c['id'], grid=f['grid'], anchors=f"{2 * nside}-M{d}", hef=hef, Tb28=Tb28, rT=round(rT, 3), Tb=round(Tb, 1), Tg=round(Tg, 1), ur_steel=round(ur_steel, 3), ur_plate=round(ur_plate, 3),
                          phiNp=round(phiNp, 1), ur_pull=round(Tb / phiNp, 3), ped=list(round(v * 1000) for v in (box[2] - box[0], box[3] - box[1])), nb=nb, layout=lay,
                          n_bars=gov['n'], side=gov['side'], sides=[{k: v for k, v in s_.items() if not k.startswith('brk')} for s_ in sides], n_req=n_req, hairpins=hp, n_tot=n_tot, phiAs_fy=phiAs,
-                         ur_ar=round(Tg / phiAs, 3), below_min=gov['below_min'], above_min=gov['above_min'], ldh=round(ldh16), ld=ld16, z_head=round(zh, 3), z_hook=round(zhk, 3), cap=[L, Bc, Dc],
+                         ur_ar=round(Tg / phiAs, 3), below_min=gov['below_min'], above_min=gov['above_min'], ldh=round(ldh16), ld=ld16, end=end, s_cc=s_cc, psir=psir, l_req=round(l_req), ldh_r=round(ldh_r), ldt=round(ldt_p), n_hook16=min(s_['n_hook16'] for s_ in sides), z_head=round(zh, 3), z_hook=round(zhk, 3), cap=[L, Bc, Dc],
                          brk_cap=dict(brk['brk_cap'], phiN=round(0.70 * brk['brk_cap']['Ncbg'], 1), ur=round(Tg / (0.70 * brk['brk_cap']['Ncbg']), 2)),
                          brk_ped=dict(brk['brk_ped'], phiN=round(0.70 * brk['brk_ped']['Ncbg'], 1), ur=round(Tg / (0.70 * brk['brk_ped']['Ncbg']), 2))))
         assert rows[-1]['ur_pull'] <= 1.0 and rows[-1]['ur_ar'] <= 1.0 and rows[-1]['ur_steel'] <= 1.0 and rows[-1]['ur_plate'] <= 1.0, ('R23 BPF anchorage', rows[-1])
-        assert gov['n'] == 0 or (gov['below_min'] >= ldh16 and gov['above_min'] >= ld16), ('R23 bar development', c['id'])
+        assert gov['n'] == 0 or (gov['below_min'] >= l_req and gov['above_min'] >= ld16), ('R23 bar development', c['id'])
+        assert end == 'head' or s_cc >= 6 * db, ('R25-S1 hooked anchor bars at c/c < 6db need psi_r 1.6 or a head', c['id'], s_cc)
+        assert end == 'hook' or l_req == ldt_p, ('R25-S1 headed bar ldt', c['id'])
         # R23-S3: shear lug bearing at f'c 24 on the 100 mm below the grout bed, lug in a grouted pocket (lug + 50 each side, >= 110 deep)
         tl, wl, hl = (int(v) for v in re.findall(r'\d+', sp['lug'])[:3])
         phiB = 0.65 * 0.85 * FC * wl * LUG_DEPTH / 1000
@@ -695,6 +704,8 @@ def anchors_r23(P, out):
     nmin = {r['id']: r['n_tot'] for r in rows}
     return dict(bpf=rows, lug=lug, topmat=topmat, bpp_gov=bg, bpp_brk=dict(id=bk['id'], **bk['brk']), bpp_n=len(bpp), bpp_ur_brg=max(r['ur_brg'] for r in bpp),
                 ldh=round(ldh16), ld=ld16, phi_bar=round(pbar, 1), rT_max=max(r['rT'] for r in rows),
+                ldh16r=round(LDH(16.0, 1.6)), ldt16=round(LDT(16.0, 1.6)), head_ids=[r['id'] for r in rows if r['end'] == 'head'], hook_ids=[r['id'] for r in rows if r['end'] == 'hook'],
+                below_head=min([r['below_min'] for r in rows if r['end'] == 'head'] or [0]), below_hook=min([r['below_min'] for r in rows if r['end'] == 'hook'] or [0]),
                 note=(f"BPF ทุกตัว (M24 M36) ปลายฝังแผ่นยึด PL12x80x80 + น็อต / BPP (M20 M24) งอปลาย 4d / เหล็กยืนตอม่อ DB16 ภายใน 0.5hef รอบสลักฝั่งดึง = anchor reinforcement "
                       f"(ACI 17.5.2.1a φ 0.75) ลงฐานรากงอฉากบนเหล็กล่าง"))
 
@@ -2186,12 +2197,15 @@ def write_md(o):
     L += ['', fd['gb1_end']['note']]
     A = fd['anchors']                                                                   # R23-S1..S3
     L += ['', f"สลักยึดฐานเสา ฝั่งคอนกรีต (R23, ACI 318-19 บทที่ 17, f'c {FC:.0f}): {A['note']} / Tu ต่อสลักจาก connections.json (f'c {FC_CONN:.0f}) คูณอัตราส่วน DG1 ที่ f'c {FC:.0f} ≤ {A['rT_max']:.3f}", '',
-          "| ฐาน | สลัก | hef | Tu/สลัก kN | Tu กลุ่มฝั่งดึง kN | φNp หัว 17.6.3.2.1 | UR | ตอม่อ | เหล็กยืน DB16 ใน 0.5hef (W/E) | ต้องการ | เพิ่ม hairpin | φ0.75 As fy kN | UR | ใต้/บนระนาบแตก มม. (ldh/ld) | breakout อ้างอิง ฐานราก / ตอม่อ (hef') UR |",
-          '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|']
+          "| ฐาน | สลัก | hef | Tu/สลัก kN | Tu กลุ่มฝั่งดึง kN | φNp หัว 17.6.3.2.1 | UR | ตอม่อ | เหล็กยืน DB16 ใน 0.5hef (W/E) | ต้องการ | เพิ่ม hairpin | φ0.75 As fy kN | UR | ปลายล่าง (c/c มม.) | ใต้/บนระนาบแตก มม. (ldh หรือ ldt/ld) | งอ ψr 1.6 ได้ W/E | breakout อ้างอิง ฐานราก / ตอม่อ (hef') UR |",
+          '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|']
     for r in A['bpf']:
         L.append(f"| {r['id']} | {r['anchors']} | {r['hef']} | {r['Tb']} | {r['Tg']} | {r['phiNp']} | {r['ur_pull']:.3f} | {r['ped'][0]}x{r['ped'][1]} {r['nb']}-DB16 | "
-                 + '/'.join(str(q['n']) for q in r['sides']) + f" | {r['n_req']} | {r['hairpins']} | {r['phiAs_fy']} | {r['ur_ar']:.3f} | {r['below_min']}/{r['above_min']} ({r['ldh']}/{r['ld']}) | "
+                 + '/'.join(str(q['n']) for q in r['sides']) + f" | {r['n_req']} | {r['hairpins']} | {r['phiAs_fy']} | {r['ur_ar']:.3f} | {dict(head='หัวสมอ', hook='งอฉาก')[r['end']]} ({r['s_cc']:.0f}) | {r['below_min']}/{r['above_min']} ({r['l_req']}/{r['ld']}) | "
+                 + '/'.join(str(q['n_hook16']) for q in r['sides']) + " | "
                  f"{r['brk_cap']['ur']:.2f} / {r['brk_ped']['ur']:.2f} ({r['brk_ped']['hef']}) |")
+    L += ['', f"ปลายล่างเหล็กยืน (R25-S1): งอฉาก ψr 1.0 (ldh {A['ldh']}) เฉพาะระยะศูนย์ ≥ 6db = 96 (ตาราง 25.4.3.2 ไม่มีปลอกรัดขอ) / {' '.join(A['head_ids'])} ด้าน 600 ระยะ 81 < 6db: ขอ ψr 1.6 ldh {A['ldh16r']} > ใต้ระนาบแตก "
+              f"จึงใช้หัวสมอ DB16 (S33 / headed ปลายตอม่อ) ldt 25.4.4.2 ψp 1.6 ψo 1.0 ψe 1.0 = {A['ldt16']} ≤ ใต้ {A['below_head']} (วัดถึงผิวรับแรงหัว 12 เหนือปลายเหล็ก) ระยะว่าง 65 ≥ 3db / งอ {A['below_hook']} ≥ {A['ldh']}"]
     L += ['', 'breakout 17.6.2 (φ 0.70 ไม่นับเหล็ก) แสดงอ้างอิงเท่านั้น: ไม่ผ่าน จึงออกแบบด้วย anchor reinforcement 17.5.2.1(a) (ไม่ต้องตรวจ breakout) / ตอม่อ = หน้าตอม่อเป็นขอบ ใช้ hef ลด 17.6.2.1.2',
           '', '| ฐาน | shear lug | Vu kN | φBn (0.65·0.85·fc·w·100) kN | UR f\'c 24 | UR เดิม f\'c 28 | ช่องฝัง ยาว x กว้าง x ลึก มม. |', '|---|---|---|---|---|---|---|']
     for r in A['lug']: L.append(f"| {r['id']} | {r['lug']} | {r['Vu']} | {r['phiBn']} | {r['ur']:.3f} | {r['ur28']:.3f} | {r['pocket'][0]}x{r['pocket'][1]}x{r['pocket'][2]} |")

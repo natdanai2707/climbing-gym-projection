@@ -5149,6 +5149,7 @@
       {
        "side": "W",
        "n": 7,
+       "n_hook16": 7,
        "r_max": 151,
        "below_min": 486,
        "above_min": 1347
@@ -5156,6 +5157,7 @@
       {
        "side": "E",
        "n": 7,
+       "n_hook16": 7,
        "r_max": 151,
        "below_min": 486,
        "above_min": 1347
@@ -5170,6 +5172,13 @@
      "above_min": 1347,
      "ldh": 184,
      "ld": 607,
+     "end": "hook",
+     "s_cc": 96,
+     "psir": 1.0,
+     "l_req": 184,
+     "ldh_r": 184,
+     "ldt": 218,
+     "n_hook16": 7,
      "z_head": -0.628,
      "z_hook": -1.035,
      "cap": [
@@ -5226,6 +5235,7 @@
       {
        "side": "W",
        "n": 6,
+       "n_hook16": 6,
        "r_max": 162,
        "below_min": 476,
        "above_min": 1344
@@ -5233,6 +5243,7 @@
       {
        "side": "E",
        "n": 9,
+       "n_hook16": 9,
        "r_max": 162,
        "below_min": 456,
        "above_min": 1344
@@ -5247,6 +5258,13 @@
      "above_min": 1344,
      "ldh": 184,
      "ld": 607,
+     "end": "hook",
+     "s_cc": 96,
+     "psir": 1.0,
+     "l_req": 184,
+     "ldh_r": 184,
+     "ldt": 218,
+     "n_hook16": 6,
      "z_head": -0.632,
      "z_hook": -1.035,
      "cap": [
@@ -5303,15 +5321,17 @@
       {
        "side": "W",
        "n": 13,
+       "n_hook16": 2,
        "r_max": 201,
-       "below_min": 247,
+       "below_min": 235,
        "above_min": 1532
       },
       {
        "side": "E",
        "n": 13,
+       "n_hook16": 2,
        "r_max": 201,
-       "below_min": 247,
+       "below_min": 235,
        "above_min": 1532
       }
      ],
@@ -5320,10 +5340,17 @@
      "n_tot": 13,
      "phiAs_fy": 764.7,
      "ur_ar": 0.769,
-     "below_min": 247,
+     "below_min": 235,
      "above_min": 1532,
      "ldh": 184,
      "ld": 607,
+     "end": "head",
+     "s_cc": 81,
+     "psir": 1.6,
+     "l_req": 218,
+     "ldh_r": 294,
+     "ldt": 218,
+     "n_hook16": 2,
      "z_head": -0.84,
      "z_hook": -1.035,
      "cap": [
@@ -5380,15 +5407,17 @@
       {
        "side": "W",
        "n": 15,
+       "n_hook16": 6,
        "r_max": 266,
-       "below_min": 253,
+       "below_min": 241,
        "above_min": 1489
       },
       {
        "side": "E",
        "n": 13,
+       "n_hook16": 2,
        "r_max": 223,
-       "below_min": 242,
+       "below_min": 230,
        "above_min": 1518
       }
      ],
@@ -5397,10 +5426,17 @@
      "n_tot": 13,
      "phiAs_fy": 764.7,
      "ur_ar": 0.826,
-     "below_min": 242,
+     "below_min": 230,
      "above_min": 1518,
      "ldh": 184,
      "ld": 607,
+     "end": "head",
+     "s_cc": 81,
+     "psir": 1.6,
+     "l_req": 218,
+     "ldh_r": 294,
+     "ldt": 218,
+     "n_hook16": 2,
      "z_head": -0.84,
      "z_hook": -1.035,
      "cap": [
@@ -5457,15 +5493,17 @@
       {
        "side": "W",
        "n": 13,
+       "n_hook16": 2,
        "r_max": 201,
-       "below_min": 247,
+       "below_min": 235,
        "above_min": 1532
       },
       {
        "side": "E",
        "n": 13,
+       "n_hook16": 2,
        "r_max": 201,
-       "below_min": 247,
+       "below_min": 235,
        "above_min": 1532
       }
      ],
@@ -5474,10 +5512,17 @@
      "n_tot": 13,
      "phiAs_fy": 764.7,
      "ur_ar": 0.777,
-     "below_min": 247,
+     "below_min": 235,
      "above_min": 1532,
      "ldh": 184,
      "ld": 607,
+     "end": "head",
+     "s_cc": 81,
+     "psir": 1.6,
+     "l_req": 218,
+     "ldh_r": 294,
+     "ldt": 218,
+     "n_hook16": 2,
      "z_head": -0.84,
      "z_hook": -1.035,
      "cap": [
@@ -5534,15 +5579,17 @@
       {
        "side": "W",
        "n": 15,
+       "n_hook16": 6,
        "r_max": 266,
-       "below_min": 253,
+       "below_min": 241,
        "above_min": 1489
       },
       {
        "side": "E",
        "n": 13,
+       "n_hook16": 2,
        "r_max": 223,
-       "below_min": 242,
+       "below_min": 230,
        "above_min": 1518
       }
      ],
@@ -5551,10 +5598,17 @@
      "n_tot": 13,
      "phiAs_fy": 764.7,
      "ur_ar": 0.809,
-     "below_min": 242,
+     "below_min": 230,
      "above_min": 1518,
      "ldh": 184,
      "ld": 607,
+     "end": "head",
+     "s_cc": 81,
+     "psir": 1.6,
+     "l_req": 218,
+     "ldh_r": 294,
+     "ldt": 218,
+     "n_hook16": 2,
      "z_head": -0.84,
      "z_hook": -1.035,
      "cap": [
@@ -5611,6 +5665,7 @@
       {
        "side": "W",
        "n": 11,
+       "n_hook16": 2,
        "r_max": 266,
        "below_min": 246,
        "above_min": 1485
@@ -5618,6 +5673,7 @@
       {
        "side": "E",
        "n": 11,
+       "n_hook16": 2,
        "r_max": 266,
        "below_min": 246,
        "above_min": 1485
@@ -5632,6 +5688,13 @@
      "above_min": 1485,
      "ldh": 184,
      "ld": 607,
+     "end": "hook",
+     "s_cc": 96,
+     "psir": 1.0,
+     "l_req": 184,
+     "ldh_r": 184,
+     "ldt": 218,
+     "n_hook16": 2,
      "z_head": -0.836,
      "z_hook": -1.035,
      "cap": [
@@ -5688,6 +5751,7 @@
       {
        "side": "W",
        "n": 11,
+       "n_hook16": 2,
        "r_max": 266,
        "below_min": 246,
        "above_min": 1485
@@ -5695,6 +5759,7 @@
       {
        "side": "E",
        "n": 11,
+       "n_hook16": 2,
        "r_max": 266,
        "below_min": 246,
        "above_min": 1485
@@ -5709,6 +5774,13 @@
      "above_min": 1485,
      "ldh": 184,
      "ld": 607,
+     "end": "hook",
+     "s_cc": 96,
+     "psir": 1.0,
+     "l_req": 184,
+     "ldh_r": 184,
+     "ldt": 218,
+     "n_hook16": 2,
      "z_head": -0.836,
      "z_hook": -1.035,
      "cap": [
@@ -5891,6 +5963,22 @@
    "ld": 607,
    "phi_bar": 58.8,
    "rT_max": 1.02,
+   "ldh16r": 294,
+   "ldt16": 218,
+   "head_ids": [
+    "BPF-003",
+    "BPF-004",
+    "BPF-005",
+    "BPF-006"
+   ],
+   "hook_ids": [
+    "BPF-001",
+    "BPF-002",
+    "BPF-007",
+    "BPF-008"
+   ],
+   "below_head": 230,
+   "below_hook": 246,
    "note": "BPF ทุกตัว (M24 M36) ปลายฝังแผ่นยึด PL12x80x80 + น็อต / BPP (M20 M24) งอปลาย 4d / เหล็กยืนตอม่อ DB16 ภายใน 0.5hef รอบสลักฝั่งดึง = anchor reinforcement (ACI 17.5.2.1a φ 0.75) ลงฐานรากงอฉากบนเหล็กล่าง"
   },
   "gb1_end": {
