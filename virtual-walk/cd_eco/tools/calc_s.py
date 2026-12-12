@@ -560,6 +560,130 @@ def court_trimmers(P, clr=0.15, bw=0.25, xw=-4.00):
     return dict(y=[ya, yb], gb2=[((xw, ys[0]), (xw, ya)), ((xw, yb), (xw, ys[-1]))], tb=[((gxA, ya), (xw, ya)), ((gxA, yb), (xw, yb))],
                 clr=[round(clear(ya, -1), 3), round(clear(yb, 1), 3)], clr_A=cA, r=r, c=list(tc), x=xw)
 
+# ------------------------------------------------------------------ R23: anchor rods, concrete side (ACI 318-19 ch. 17) at f'c 24
+FC_CONN = 28.0                     # structure/tools/connections.py concrete strength (steel-side design there); S-001 / this calc: FC 24
+PHI_AR = 0.75                      # ACI 17.5.3 anchor reinforcement (17.5.2.1(a))
+LUG_DEPTH = 100                    # lug bearing depth below the grout bed (connections.py hl - 50)
+
+def _dg1_T(N, B, f, Pu, Mu, fc):
+    """connections.py base_fixed DG1 anchor resultant re-run at fc (N, mm): returns (T, Y, fpc)."""
+    Pu_N, Mu_N = Pu * 1e3, Mu * 1e6; fp = 0.65 * 0.85 * fc * 1.5; q = fp * B
+    if Pu_N <= 0: return -Pu_N / 2 + Mu_N / (2 * f), 0.0, 0.0
+    e = Mu_N / Pu_N; ecrit = N / 2 - Pu_N / (2 * q)
+    if e <= ecrit: return 0.0, N - 2 * e, Pu_N / (B * (N - 2 * e))
+    disc = (f + N / 2) ** 2 - 2 * Pu_N * (e + f) / q
+    if disc < 0: return None, None, None
+    Y = (f + N / 2) - math.sqrt(disc); return max(0.0, q * Y - Pu_N), Y, min(Pu_N / (B * Y), fp)
+
+def ped_bar_xy(box, nb, ins=0.057):
+    """R23-S2: pedestal verticals, uniform layout: 4 corners + the rest shared by the faces in proportion to their length (cover 40 + RB9 + db/2)."""
+    x0, y0, x1, y1 = box[0] + ins, box[1] + ins, box[2] - ins, box[3] - ins; La, Lb = x1 - x0, y1 - y0
+    half = (nb - 4) // 2; na = round(half * La / (La + Lb)); nbb = half - na; pts = [(x0, y0), (x1, y0), (x0, y1), (x1, y1)]
+    for i in range(1, na + 1): pts += [(x0 + La * i / (na + 1), y0), (x0 + La * i / (na + 1), y1)]
+    for i in range(1, nbb + 1): pts += [(x0, y0 + Lb * i / (nbb + 1)), (x1, y0 + Lb * i / (nbb + 1))]
+    return pts, dict(x_face=na, y_face=nbb, s_x=round(La / (na + 1) * 1000), s_y=round(Lb / (nbb + 1) * 1000))
+
+def _ncbg(hef, s1, s2, c, fc, kc=10.0):
+    """ACI 17.6.2 breakout of a group in tension (cracked, psi_c,N 1.0, psi_cp,N 1.0, concentric). s1 / s2 = outer anchor spread in x / y,
+    c = edge distances [x-, x+, y-, y+] (mm). 17.6.2.1.2: 3 or more edges < 1.5 hef -> hef' = max(ca,max / 1.5, s / 3)."""
+    near = [v for v in c if v < 1.5 * hef]; red = len(near) >= 3
+    h = max(max(near) / 1.5, max(s1, s2) / 3) if red else hef; h = min(h, hef)
+    ANc = (min(c[0], 1.5 * h) + s1 + min(c[1], 1.5 * h)) * (min(c[2], 1.5 * h) + s2 + min(c[3], 1.5 * h)); ANco = 9 * h * h
+    psi_ed = 1.0 if min(c) >= 1.5 * h else 0.7 + 0.3 * min(c) / (1.5 * h)
+    Nb = kc * math.sqrt(fc) * h ** 1.5
+    return dict(hef=round(h), reduced=red, ANc_ANco=round(ANc / ANco, 3), psi_ed=round(psi_ed, 3), Ncbg=round(ANc / ANco * psi_ed * Nb / 1000, 1))
+
+def anchors_r23(P, out):
+    """R23-S1..S3. BPF fixed bases: every anchor headed (plate washer PL12x80x80 + nut at the embedded end) -> pullout 17.6.3.2.1;
+    BPP pinned bases: hooked rods 4d -> pullout 17.6.3.2.2; Tu per bolt from connections.json (re-run at f'c 24 for the BPF stress block).
+    BPF anchor heads sit in the pile cap (plate underside ~ -0.24, grout 50, head ~ -0.85); breakout reference 17.6.2 (cap, and the pedestal faces as
+    if the cap were no wider), design by anchor reinforcement 17.5.2.1(a): pedestal verticals DB16 within 0.5 hef of the tension anchors, carried
+    down into the cap with a 90 deg hook on the bottom mat, developed below (ldh) and above (ld) the 35 deg breakout surface."""
+    J = P['conn']; B_ = J['bolts']; fpd = {f['base']: f for f in P['footings']}
+    Ab16 = 201.1; db = 16.0; ldh16 = LDH(db); ld16 = math.ceil(FYR / (2.1 * math.sqrt(FC)) * db)           # 25.4.3.1 / 25.4.2.3 (DB19 and smaller, cover / spacing ok)
+    pbar = PHI_AR * Ab16 * FYR / 1000
+    rows, lug = [], []
+    for c in [c for c in J['connections'] if c['type'] == 'BPF']:
+        f = fpd[c['id']]; sp = c['spec']; d = int(re.search(r'M(\d+)', sp['anchors']).group(1)); emb = int(re.search(r'embed (\d+)', sp['anchors']).group(1))
+        tp, N, Bp = (float(v) for v in re.findall(r'\d+', sp['plate'])[:3]); nside = int(re.match(r'(\d+)-', sp['anchors']).group(1)) // 2
+        bl = [B_[i]['p'] for i in c['bolts']]; xc, yc, zp = c['at']; fx = max(abs(p[0] - xc) for p in bl) * 1000
+        Tb28 = float(re.search(r'Tu/bolt (\d+)', [k for k in c['checks'] if k[0] == 'anchor tension'][0][2]).group(1))
+        # f'c 24 vs 28: worst ratio of the anchor resultant over the envelope (Pu_min..Pu_max, 0.3..1.0 Mu), cases with T >= 0.5 of the governing one.
+        # Plate: tension side t ~ sqrt(T), compression side t ~ sqrt(fp Y (m - Y/2)) with fp Y B = T + Pu -> both demands grow <= rT, t by <= sqrt(rT)
+        Fo = c['forces']; rT = 1.0
+        for i in range(41):
+            Pu = Fo['Pu_min'] + (Fo['Pu_max'] - Fo['Pu_min']) * i / 40
+            for j in range(8):
+                Mu = Fo['Mu'] * (0.3 + 0.1 * j); a = _dg1_T(N, Bp, fx, Pu, Mu, FC_CONN); b = _dg1_T(N, Bp, fx, Pu, Mu, FC)
+                if a[0] is None or b[0] is None: continue
+                if a[0] >= 0.5 * nside * Tb28 * 1e3: rT = max(rT, b[0] / a[0])
+        Tb = Tb28 * rT; Tg = nside * Tb
+        ur_steel = [k for k in c['checks'] if k[0] == 'anchor tension'][0][1] * rT
+        ur_plate = [k for k in c['checks'] if k[0].startswith('plate thickness')][0][1] * rT ** 0.5
+        # headed pullout 17.6.3.2.1: plate washer 80 x 80 x 12, bearing taken to nut width + 2 t (projection <= t), net of the rod, cracked psi_c,P 1.0
+        snut = {24: 36, 36: 55}.get(d, 1.5 * d); wb = min(80.0, snut + 2 * 12); Abrg = wb * wb - math.pi * d * d / 4
+        phiNp = 0.70 * 1.0 * 8 * Abrg * FC / 1000
+        # hef: embed below the plate underside - grout 50 - nut (d) - washer 12 (bearing face = top of the washer)
+        hef = emb - 50 - d - 12; zs = zp - tp / 1000 - 0.050; zh = zs - hef / 1000
+        L, Bc, Dc = f['cap']; capbot = -0.25 - Dc; zhk = capbot + 0.075 + 0.032 + db / 2000                         # hook on the bottom mat (2 x DB16)
+        box = out['ped_boxes'][c['id']]; nb = int([p['bars'] for p in out['pedestals'] if c['id'] in p['bases']][0].split('-')[0])
+        bars, lay = ped_bar_xy(box, nb)
+        sides = []
+        for sg in (-1, 1):
+            ta = [(p[0], p[1]) for p in bl if (p[0] - xc) * sg > 0]
+            cnt = []
+            for bx_, by_ in bars:
+                r = min(math.hypot(bx_ - ax, by_ - ay) for ax, ay in ta) * 1000
+                if r > 0.5 * hef: continue
+                zc = zh + max(0.0, r - wb / 2) / 1.5 / 1000                                                          # 35 deg cone from the washer edge
+                below = round((zc - (zhk - db / 2000)) * 1000); above = round((0.80 - zc) * 1000)
+                cnt.append(dict(r=round(r), below=below, above=above))
+            ok = [q for q in cnt if q['below'] >= ldh16 and q['above'] >= ld16]
+            ys_ = sorted(p[1] for p in ta); sy = (ys_[-1] - ys_[0]) * 1000
+            xa = ta[0][0]; ccap = [(xa - (f['x'] - L / 2)) * 1000, (f['x'] + L / 2 - xa) * 1000, (ys_[0] - (f['y'] - Bc / 2)) * 1000, (f['y'] + Bc / 2 - ys_[-1]) * 1000]
+            cped = [(xa - box[0]) * 1000, (box[2] - xa) * 1000, (ys_[0] - box[1]) * 1000, (box[3] - ys_[-1]) * 1000]
+            if sg < 0: ccap[1] = cped[1] = 1e9                                                                       # inner side: no edge
+            else: ccap[0] = cped[0] = 1e9
+            sides.append(dict(side='W' if sg < 0 else 'E', n=len(ok), r_max=max(q['r'] for q in ok) if ok else None, below_min=min(q['below'] for q in ok) if ok else None,
+                              above_min=min(q['above'] for q in ok) if ok else None, brk_cap=_ncbg(hef, 0.0, sy, ccap, FC), brk_ped=_ncbg(hef, 0.0, sy, cped, FC)))
+        gov = min(sides, key=lambda s_: s_['n']); n_req = math.ceil(Tg / pbar - 1e-9); hp = max(0, math.ceil((n_req - gov['n']) / 2))
+        n_tot = gov['n'] + 2 * hp; phiAs = round(n_tot * pbar, 1)
+        brk = min(sides, key=lambda s_: s_['brk_cap']['Ncbg'])
+        rows.append(dict(id=c['id'], grid=f['grid'], anchors=f"{2 * nside}-M{d}", hef=hef, Tb28=Tb28, rT=round(rT, 3), Tb=round(Tb, 1), Tg=round(Tg, 1), ur_steel=round(ur_steel, 3), ur_plate=round(ur_plate, 3),
+                         phiNp=round(phiNp, 1), ur_pull=round(Tb / phiNp, 3), ped=list(round(v * 1000) for v in (box[2] - box[0], box[3] - box[1])), nb=nb, layout=lay,
+                         n_bars=gov['n'], side=gov['side'], sides=[{k: v for k, v in s_.items() if not k.startswith('brk')} for s_ in sides], n_req=n_req, hairpins=hp, n_tot=n_tot, phiAs_fy=phiAs,
+                         ur_ar=round(Tg / phiAs, 3), below_min=gov['below_min'], above_min=gov['above_min'], ldh=round(ldh16), ld=ld16, z_head=round(zh, 3), z_hook=round(zhk, 3), cap=[L, Bc, Dc],
+                         brk_cap=dict(brk['brk_cap'], phiN=round(0.70 * brk['brk_cap']['Ncbg'], 1), ur=round(Tg / (0.70 * brk['brk_cap']['Ncbg']), 2)),
+                         brk_ped=dict(brk['brk_ped'], phiN=round(0.70 * brk['brk_ped']['Ncbg'], 1), ur=round(Tg / (0.70 * brk['brk_ped']['Ncbg']), 2))))
+        assert rows[-1]['ur_pull'] <= 1.0 and rows[-1]['ur_ar'] <= 1.0 and rows[-1]['ur_steel'] <= 1.0 and rows[-1]['ur_plate'] <= 1.0, ('R23 BPF anchorage', rows[-1])
+        assert gov['n'] == 0 or (gov['below_min'] >= ldh16 and gov['above_min'] >= ld16), ('R23 bar development', c['id'])
+        # R23-S3: shear lug bearing at f'c 24 on the 100 mm below the grout bed, lug in a grouted pocket (lug + 50 each side, >= 110 deep)
+        tl, wl, hl = (int(v) for v in re.findall(r'\d+', sp['lug'])[:3])
+        phiB = 0.65 * 0.85 * FC * wl * LUG_DEPTH / 1000
+        lug.append(dict(id=c['id'], lug=sp['lug'], Vu=round(Fo['Vu'], 1), phiBn=round(phiB, 1), ur=round(Fo['Vu'] / phiB, 3), ur28=[k for k in c['checks'] if k[0] == 'shear lug bearing'][0][1],
+                        pocket=[wl + 100, tl + 100, LUG_DEPTH + 10]))
+        assert lug[-1]['ur'] <= 1.0
+    # BPP: hooked rods 4d, pullout 17.6.3.2.2 (eh 4 da within 3..4.5 da), cracked psi_c,P 1.0, phi 0.70; breakout of the 4-rod group in the cap / pad (reference)
+    bpp = []
+    for c in [c for c in J['connections'] if c['type'] == 'BPP']:
+        d = int(re.search(r'M(\d+)', c['spec']['anchors']).group(1)); emb = int(re.search(r'embed (\d+)', c['spec']['anchors']).group(1))
+        m_ = re.search(r'Tu/bolt ([\d.]+)', ' '.join(k[2] for k in c['checks'])); Tb = float(m_.group(1)) if m_ else 0.0
+        phiNp = 0.70 * 1.0 * 0.9 * FC * 4 * d * d / 1000
+        ur_brg = [k for k in c['checks'] if k[0] == 'concrete bearing'][0][1] * FC_CONN / FC
+        brk = None
+        if Tb > 0 and c['id'] in fpd and fpd[c['id']].get('cap'):
+            f = fpd[c['id']]; L, Bc, Dc = f['cap']; bl = [B_[i]['p'] for i in c['bolts']]; xs = [p[0] for p in bl]; ys = [p[1] for p in bl]
+            hef = emb - 50 - d; cc = [(min(xs) - (f['x'] - L / 2)) * 1000, (f['x'] + L / 2 - max(xs)) * 1000, (min(ys) - (f['y'] - Bc / 2)) * 1000, (f['y'] + Bc / 2 - max(ys)) * 1000]
+            brk = _ncbg(hef, (max(xs) - min(xs)) * 1000, (max(ys) - min(ys)) * 1000, cc, FC); brk['ur'] = round(4 * Tb / (0.70 * brk['Ncbg']), 3)
+        bpp.append(dict(id=c['id'], d=d, Tb=Tb, phiNp=round(phiNp, 1), ur_pull=round(Tb / phiNp, 3), ur_brg=round(ur_brg, 3), brk=brk))
+        assert bpp[-1]['ur_pull'] <= 1.0 and ur_brg <= 1.0 and (brk is None or brk['ur'] <= 1.0), ('R23 BPP', bpp[-1])
+    bg = max(bpp, key=lambda r: r['ur_pull']); bk = max([r for r in bpp if r['brk']], key=lambda r: r['brk']['ur'])
+    nmin = {r['id']: r['n_tot'] for r in rows}
+    return dict(bpf=rows, lug=lug, bpp_gov=bg, bpp_brk=dict(id=bk['id'], **bk['brk']), bpp_n=len(bpp), bpp_ur_brg=max(r['ur_brg'] for r in bpp),
+                ldh=round(ldh16), ld=ld16, phi_bar=round(pbar, 1), rT_max=max(r['rT'] for r in rows),
+                note=(f"BPF ทุกตัว (M24 M36) ปลายฝังแผ่นยึด PL12x80x80 + น็อต / BPP (M20 M24) งอปลาย 4d / เหล็กยืนตอม่อ DB16 ภายใน 0.5hef รอบสลักฝั่งดึง = anchor reinforcement "
+                      f"(ACI 17.5.2.1a φ 0.75) ลงฐานรากงอฉากบนเหล็กล่าง"))
+
 def foundations(P, f4res):
     import fdn
     pl = size_caps(P)
@@ -738,6 +862,7 @@ def foundations(P, f4res):
                              Abrg_pl=round(Abrg), T=round(Ab16 * FYR / 1000, 1), phiRw=round(phiRw, 1), ur_weld=round(Ab16 * FYR / 1000 / phiRw, 3))
         assert out['headed']['Abrg_pl'] >= out['headed']['Abrg_req'] and out['headed']['ur_weld'] <= 1.0 and out['headed']['avail'] >= out['headed']['ldt']
     assert {r['ped'] for r in out['ped_hooks']} >= {f['grid'] for f in P['footings'] if frame_col(P, f)}, 'R19-S1: a frame pedestal without hook rows'
+    out['anchors'] = anchors_r23(P, out)                                                 # R23-S1..S3
     g1 = [g for g in out['grade_beams'] if g['id'] == 'GB1'][0]; wu1 = (g1['Mu'] - g1['Me']) * 10 / g1['span'] ** 2
     d1 = 500 - 40 - 9 - 8; As2 = 2 * 201.0; a2 = As2 * FYR / (0.85 * FC * 250); phiM2 = 0.9 * As2 * FYR * (d1 - a2 / 2) / 1e6
     Mend = wu1 * g1['span'] ** 2 / 16                                     # ACI 6.5.2: interior face of exterior support built integrally (column) wu ln^2 / 16, ln <= span
@@ -2045,6 +2170,20 @@ def write_md(o):
         L.append(f"| {r_['ped']} | {r_['col']} {r_['sec']} | {r_['beam']} | {r_['side']} | {r_['n']}-{r_['bar']} {r_['lab']} | {r_['avail'] if r_['avail'] else '-'} | {r_['ldh'] or '-'} | {dict(head='หัวสมอ', crank='ผ่าน').get(r_['anch'], 'งอฉาก')}"
                  + (f" ดัด {r_['crank']}" if r_['crank'] else '') + f" | {r_['ur']:.3f} |")
     L += ['', fd['gb1_end']['note']]
+    A = fd['anchors']                                                                   # R23-S1..S3
+    L += ['', f"สลักยึดฐานเสา ฝั่งคอนกรีต (R23, ACI 318-19 บทที่ 17, f'c {FC:.0f}): {A['note']} / Tu ต่อสลักจาก connections.json (f'c {FC_CONN:.0f}) คูณอัตราส่วน DG1 ที่ f'c {FC:.0f} ≤ {A['rT_max']:.3f}", '',
+          "| ฐาน | สลัก | hef | Tu/สลัก kN | Tu กลุ่มฝั่งดึง kN | φNp หัว 17.6.3.2.1 | UR | ตอม่อ | เหล็กยืน DB16 ใน 0.5hef (W/E) | ต้องการ | เพิ่ม hairpin | φ0.75 As fy kN | UR | ใต้/บนระนาบแตก มม. (ldh/ld) | breakout อ้างอิง ฐานราก / ตอม่อ (hef') UR |",
+          '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|']
+    for r in A['bpf']:
+        L.append(f"| {r['id']} | {r['anchors']} | {r['hef']} | {r['Tb']} | {r['Tg']} | {r['phiNp']} | {r['ur_pull']:.3f} | {r['ped'][0]}x{r['ped'][1]} {r['nb']}-DB16 | "
+                 + '/'.join(str(q['n']) for q in r['sides']) + f" | {r['n_req']} | {r['hairpins']} | {r['phiAs_fy']} | {r['ur_ar']:.3f} | {r['below_min']}/{r['above_min']} ({r['ldh']}/{r['ld']}) | "
+                 f"{r['brk_cap']['ur']:.2f} / {r['brk_ped']['ur']:.2f} ({r['brk_ped']['hef']}) |")
+    L += ['', 'breakout 17.6.2 (φ 0.70 ไม่นับเหล็ก) แสดงอ้างอิงเท่านั้น: ไม่ผ่าน จึงออกแบบด้วย anchor reinforcement 17.5.2.1(a) (ไม่ต้องตรวจ breakout) / ตอม่อ = หน้าตอม่อเป็นขอบ ใช้ hef ลด 17.6.2.1.2',
+          '', '| ฐาน | shear lug | Vu kN | φBn (0.65·0.85·fc·w·100) kN | UR f\'c 24 | UR เดิม f\'c 28 | ช่องฝัง ยาว x กว้าง x ลึก มม. |', '|---|---|---|---|---|---|---|']
+    for r in A['lug']: L.append(f"| {r['id']} | {r['lug']} | {r['Vu']} | {r['phiBn']} | {r['ur']:.3f} | {r['ur28']:.3f} | {r['pocket'][0]}x{r['pocket'][1]}x{r['pocket'][2]} |")
+    g = A['bpp_gov']; k = A['bpp_brk']
+    L += ['', f"BPP {A['bpp_n']} ฐาน สลักงอปลาย 4d (17.6.3.2.2, eh 4da, ψc,P 1.0, φ 0.70): สูงสุด {g['id']} M{g['d']} Tu {g['Tb']} / φNp {g['phiNp']} kN UR {g['ur_pull']:.3f} / "
+          f"breakout กลุ่ม 4 ตัว สูงสุด {k['id']} hef {k['hef']} UR {k['ur']:.3f} / แรงแบกคอนกรีตที่ f'c {FC:.0f} UR ≤ {A['bpp_ur_brg']:.3f}"]
     tb_ = fd['court_tb']; L += ['', f"TB-C (R12-A1 หลุมต้นไม้คอร์ต Ø {tb_['d']:.2f} ศก. {tuple(tb_['tree'])}): GB2 x {tb_['x']:.2f} ตัดที่ y {tb_['y'][0]:.2f} / {tb_['y'][1]:.2f} ห่างหลุม {min(tb_['clr']):.3f} / GB2 แนว A ห่างหลุม {tb_['clr_A']:.3f} ม. / "
                                 + ' / '.join(f'{k} {u:.3f}' for k, u in tb_['checks'])]
     s = fd['slab']; L += ['', f"พื้น slab on grade {s['t']} ม. {s['mesh']} UR {s['ur']:.3f} ({s['note']})", '']

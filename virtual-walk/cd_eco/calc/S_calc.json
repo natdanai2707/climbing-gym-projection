@@ -5117,6 +5117,764 @@
    "phiRw": 123.3,
    "ur_weld": 0.636
   },
+  "anchors": {
+   "bpf": [
+    {
+     "id": "BPF-001",
+     "grid": "1/A",
+     "anchors": "6-M24",
+     "hef": 346,
+     "Tb28": 89.0,
+     "rT": 1.008,
+     "Tb": 89.7,
+     "Tg": 269.1,
+     "ur_steel": 0.877,
+     "ur_plate": 0.975,
+     "phiNp": 423.0,
+     "ur_pull": 0.212,
+     "ped": [
+      1100,
+      500
+     ],
+     "nb": 28,
+     "layout": {
+      "x_face": 9,
+      "y_face": 3,
+      "s_x": 99,
+      "s_y": 96
+     },
+     "n_bars": 7,
+     "side": "W",
+     "sides": [
+      {
+       "side": "W",
+       "n": 7,
+       "r_max": 151,
+       "below_min": 486,
+       "above_min": 1347
+      },
+      {
+       "side": "E",
+       "n": 7,
+       "r_max": 151,
+       "below_min": 486,
+       "above_min": 1347
+      }
+     ],
+     "n_req": 5,
+     "hairpins": 0,
+     "n_tot": 7,
+     "phiAs_fy": 411.8,
+     "ur_ar": 0.654,
+     "below_min": 486,
+     "above_min": 1347,
+     "ldh": 184,
+     "ld": 607,
+     "z_head": -0.628,
+     "z_hook": -1.035,
+     "cap": [
+      2.3,
+      1.4,
+      0.9
+     ],
+     "brk_cap": {
+      "hef": 346,
+      "reduced": false,
+      "ANc_ANco": 1.125,
+      "psi_ed": 1.0,
+      "Ncbg": 354.8,
+      "phiN": 248.4,
+      "ur": 1.08
+     },
+     "brk_ped": {
+      "hef": 137,
+      "reduced": true,
+      "ANc_ANco": 1.22,
+      "psi_ed": 0.971,
+      "Ncbg": 92.7,
+      "phiN": 64.9,
+      "ur": 4.15
+     }
+    },
+    {
+     "id": "BPF-002",
+     "grid": "1/B",
+     "anchors": "6-M24",
+     "hef": 346,
+     "Tb28": 96.0,
+     "rT": 1.009,
+     "Tb": 96.8,
+     "Tg": 290.5,
+     "ur_steel": 0.946,
+     "ur_plate": 0.9,
+     "phiNp": 423.0,
+     "ur_pull": 0.229,
+     "ped": [
+      1100,
+      500
+     ],
+     "nb": 28,
+     "layout": {
+      "x_face": 9,
+      "y_face": 3,
+      "s_x": 99,
+      "s_y": 96
+     },
+     "n_bars": 6,
+     "side": "W",
+     "sides": [
+      {
+       "side": "W",
+       "n": 6,
+       "r_max": 162,
+       "below_min": 476,
+       "above_min": 1344
+      },
+      {
+       "side": "E",
+       "n": 9,
+       "r_max": 162,
+       "below_min": 456,
+       "above_min": 1344
+      }
+     ],
+     "n_req": 5,
+     "hairpins": 0,
+     "n_tot": 6,
+     "phiAs_fy": 352.9,
+     "ur_ar": 0.823,
+     "below_min": 476,
+     "above_min": 1344,
+     "ldh": 184,
+     "ld": 607,
+     "z_head": -0.632,
+     "z_hook": -1.035,
+     "cap": [
+      2.3,
+      1.4,
+      0.9
+     ],
+     "brk_cap": {
+      "hef": 346,
+      "reduced": false,
+      "ANc_ANco": 1.125,
+      "psi_ed": 1.0,
+      "Ncbg": 354.8,
+      "phiN": 248.4,
+      "ur": 1.17
+     },
+     "brk_ped": {
+      "hef": 170,
+      "reduced": true,
+      "ANc_ANco": 0.98,
+      "psi_ed": 0.918,
+      "Ncbg": 97.7,
+      "phiN": 68.4,
+      "ur": 4.25
+     }
+    },
+    {
+     "id": "BPF-003",
+     "grid": "2/A",
+     "anchors": "6-M36",
+     "hef": 550,
+     "Tb28": 194.0,
+     "rT": 1.011,
+     "Tb": 196.1,
+     "Tg": 588.4,
+     "ur_steel": 0.856,
+     "ur_plate": 0.941,
+     "phiNp": 702.0,
+     "ur_pull": 0.279,
+     "ped": [
+      1000,
+      600
+     ],
+     "nb": 30,
+     "layout": {
+      "x_face": 8,
+      "y_face": 5,
+      "s_x": 98,
+      "s_y": 81
+     },
+     "n_bars": 13,
+     "side": "W",
+     "sides": [
+      {
+       "side": "W",
+       "n": 13,
+       "r_max": 201,
+       "below_min": 247,
+       "above_min": 1532
+      },
+      {
+       "side": "E",
+       "n": 13,
+       "r_max": 201,
+       "below_min": 247,
+       "above_min": 1532
+      }
+     ],
+     "n_req": 11,
+     "hairpins": 0,
+     "n_tot": 13,
+     "phiAs_fy": 764.7,
+     "ur_ar": 0.769,
+     "below_min": 247,
+     "above_min": 1532,
+     "ldh": 184,
+     "ld": 607,
+     "z_head": -0.84,
+     "z_hook": -1.035,
+     "cap": [
+      3.0,
+      1.4,
+      0.9
+     ],
+     "brk_cap": {
+      "hef": 550,
+      "reduced": false,
+      "ANc_ANco": 0.848,
+      "psi_ed": 0.904,
+      "Ncbg": 484.5,
+      "phiN": 339.1,
+      "ur": 1.73
+     },
+     "brk_ped": {
+      "hef": 120,
+      "reduced": true,
+      "ANc_ANco": 1.667,
+      "psi_ed": 0.967,
+      "Ncbg": 103.8,
+      "phiN": 72.7,
+      "ur": 8.1
+     }
+    },
+    {
+     "id": "BPF-004",
+     "grid": "2/B",
+     "anchors": "6-M36",
+     "hef": 550,
+     "Tb28": 208.0,
+     "rT": 1.012,
+     "Tb": 210.5,
+     "Tg": 631.6,
+     "ur_steel": 0.921,
+     "ur_plate": 0.976,
+     "phiNp": 702.0,
+     "ur_pull": 0.3,
+     "ped": [
+      1000,
+      600
+     ],
+     "nb": 30,
+     "layout": {
+      "x_face": 8,
+      "y_face": 5,
+      "s_x": 98,
+      "s_y": 81
+     },
+     "n_bars": 13,
+     "side": "E",
+     "sides": [
+      {
+       "side": "W",
+       "n": 15,
+       "r_max": 266,
+       "below_min": 253,
+       "above_min": 1489
+      },
+      {
+       "side": "E",
+       "n": 13,
+       "r_max": 223,
+       "below_min": 242,
+       "above_min": 1518
+      }
+     ],
+     "n_req": 11,
+     "hairpins": 0,
+     "n_tot": 13,
+     "phiAs_fy": 764.7,
+     "ur_ar": 0.826,
+     "below_min": 242,
+     "above_min": 1518,
+     "ldh": 184,
+     "ld": 607,
+     "z_head": -0.84,
+     "z_hook": -1.035,
+     "cap": [
+      3.0,
+      1.4,
+      0.9
+     ],
+     "brk_cap": {
+      "hef": 550,
+      "reduced": false,
+      "ANc_ANco": 0.848,
+      "psi_ed": 0.904,
+      "Ncbg": 484.5,
+      "phiN": 339.1,
+      "ur": 1.86
+     },
+     "brk_ped": {
+      "hef": 137,
+      "reduced": true,
+      "ANc_ANco": 1.463,
+      "psi_ed": 0.934,
+      "Ncbg": 107.0,
+      "phiN": 74.9,
+      "ur": 8.43
+     }
+    },
+    {
+     "id": "BPF-005",
+     "grid": "3/A",
+     "anchors": "6-M36",
+     "hef": 550,
+     "Tb28": 196.0,
+     "rT": 1.011,
+     "Tb": 198.2,
+     "Tg": 594.5,
+     "ur_steel": 0.868,
+     "ur_plate": 0.947,
+     "phiNp": 702.0,
+     "ur_pull": 0.282,
+     "ped": [
+      1000,
+      600
+     ],
+     "nb": 30,
+     "layout": {
+      "x_face": 8,
+      "y_face": 5,
+      "s_x": 98,
+      "s_y": 81
+     },
+     "n_bars": 13,
+     "side": "W",
+     "sides": [
+      {
+       "side": "W",
+       "n": 13,
+       "r_max": 201,
+       "below_min": 247,
+       "above_min": 1532
+      },
+      {
+       "side": "E",
+       "n": 13,
+       "r_max": 201,
+       "below_min": 247,
+       "above_min": 1532
+      }
+     ],
+     "n_req": 11,
+     "hairpins": 0,
+     "n_tot": 13,
+     "phiAs_fy": 764.7,
+     "ur_ar": 0.777,
+     "below_min": 247,
+     "above_min": 1532,
+     "ldh": 184,
+     "ld": 607,
+     "z_head": -0.84,
+     "z_hook": -1.035,
+     "cap": [
+      3.0,
+      1.4,
+      0.9
+     ],
+     "brk_cap": {
+      "hef": 550,
+      "reduced": false,
+      "ANc_ANco": 0.848,
+      "psi_ed": 0.904,
+      "Ncbg": 484.5,
+      "phiN": 339.1,
+      "ur": 1.75
+     },
+     "brk_ped": {
+      "hef": 120,
+      "reduced": true,
+      "ANc_ANco": 1.667,
+      "psi_ed": 0.967,
+      "Ncbg": 103.8,
+      "phiN": 72.7,
+      "ur": 8.18
+     }
+    },
+    {
+     "id": "BPF-006",
+     "grid": "3/B",
+     "anchors": "6-M36",
+     "hef": 550,
+     "Tb28": 204.0,
+     "rT": 1.011,
+     "Tb": 206.3,
+     "Tg": 619.0,
+     "ur_steel": 0.899,
+     "ur_plate": 0.964,
+     "phiNp": 702.0,
+     "ur_pull": 0.294,
+     "ped": [
+      1000,
+      600
+     ],
+     "nb": 30,
+     "layout": {
+      "x_face": 8,
+      "y_face": 5,
+      "s_x": 98,
+      "s_y": 81
+     },
+     "n_bars": 13,
+     "side": "E",
+     "sides": [
+      {
+       "side": "W",
+       "n": 15,
+       "r_max": 266,
+       "below_min": 253,
+       "above_min": 1489
+      },
+      {
+       "side": "E",
+       "n": 13,
+       "r_max": 223,
+       "below_min": 242,
+       "above_min": 1518
+      }
+     ],
+     "n_req": 11,
+     "hairpins": 0,
+     "n_tot": 13,
+     "phiAs_fy": 764.7,
+     "ur_ar": 0.809,
+     "below_min": 242,
+     "above_min": 1518,
+     "ldh": 184,
+     "ld": 607,
+     "z_head": -0.84,
+     "z_hook": -1.035,
+     "cap": [
+      3.0,
+      1.4,
+      0.9
+     ],
+     "brk_cap": {
+      "hef": 550,
+      "reduced": false,
+      "ANc_ANco": 0.848,
+      "psi_ed": 0.904,
+      "Ncbg": 484.5,
+      "phiN": 339.1,
+      "ur": 1.83
+     },
+     "brk_ped": {
+      "hef": 137,
+      "reduced": true,
+      "ANc_ANco": 1.463,
+      "psi_ed": 0.934,
+      "Ncbg": 107.0,
+      "phiN": 74.9,
+      "ur": 8.26
+     }
+    },
+    {
+     "id": "BPF-007",
+     "grid": "4/A",
+     "anchors": "4-M36",
+     "hef": 550,
+     "Tb28": 196.0,
+     "rT": 1.015,
+     "Tb": 198.9,
+     "Tg": 397.8,
+     "ur_steel": 0.867,
+     "ur_plate": 0.977,
+     "phiNp": 702.0,
+     "ur_pull": 0.283,
+     "ped": [
+      800,
+      500
+     ],
+     "nb": 20,
+     "layout": {
+      "x_face": 5,
+      "y_face": 3,
+      "s_x": 114,
+      "s_y": 96
+     },
+     "n_bars": 11,
+     "side": "W",
+     "sides": [
+      {
+       "side": "W",
+       "n": 11,
+       "r_max": 266,
+       "below_min": 246,
+       "above_min": 1485
+      },
+      {
+       "side": "E",
+       "n": 11,
+       "r_max": 266,
+       "below_min": 246,
+       "above_min": 1485
+      }
+     ],
+     "n_req": 7,
+     "hairpins": 0,
+     "n_tot": 11,
+     "phiAs_fy": 647.0,
+     "ur_ar": 0.615,
+     "below_min": 246,
+     "above_min": 1485,
+     "ldh": 184,
+     "ld": 607,
+     "z_head": -0.836,
+     "z_hook": -1.035,
+     "cap": [
+      2.3,
+      1.4,
+      0.9
+     ],
+     "brk_cap": {
+      "hef": 550,
+      "reduced": false,
+      "ANc_ANco": 0.848,
+      "psi_ed": 0.922,
+      "Ncbg": 494.2,
+      "phiN": 345.9,
+      "ur": 1.15
+     },
+     "brk_ped": {
+      "hef": 107,
+      "reduced": true,
+      "ANc_ANco": 1.538,
+      "psi_ed": 0.991,
+      "Ncbg": 82.2,
+      "phiN": 57.5,
+      "ur": 6.91
+     }
+    },
+    {
+     "id": "BPF-008",
+     "grid": "4/B",
+     "anchors": "4-M36",
+     "hef": 550,
+     "Tb28": 195.0,
+     "rT": 1.02,
+     "Tb": 198.8,
+     "Tg": 397.6,
+     "ur_steel": 0.868,
+     "ur_plate": 0.978,
+     "phiNp": 702.0,
+     "ur_pull": 0.283,
+     "ped": [
+      800,
+      500
+     ],
+     "nb": 20,
+     "layout": {
+      "x_face": 5,
+      "y_face": 3,
+      "s_x": 114,
+      "s_y": 96
+     },
+     "n_bars": 11,
+     "side": "W",
+     "sides": [
+      {
+       "side": "W",
+       "n": 11,
+       "r_max": 266,
+       "below_min": 246,
+       "above_min": 1485
+      },
+      {
+       "side": "E",
+       "n": 11,
+       "r_max": 266,
+       "below_min": 246,
+       "above_min": 1485
+      }
+     ],
+     "n_req": 7,
+     "hairpins": 0,
+     "n_tot": 11,
+     "phiAs_fy": 647.0,
+     "ur_ar": 0.615,
+     "below_min": 246,
+     "above_min": 1485,
+     "ldh": 184,
+     "ld": 607,
+     "z_head": -0.836,
+     "z_hook": -1.035,
+     "cap": [
+      2.3,
+      1.4,
+      0.9
+     ],
+     "brk_cap": {
+      "hef": 550,
+      "reduced": false,
+      "ANc_ANco": 0.848,
+      "psi_ed": 0.922,
+      "Ncbg": 494.2,
+      "phiN": 345.9,
+      "ur": 1.15
+     },
+     "brk_ped": {
+      "hef": 107,
+      "reduced": true,
+      "ANc_ANco": 1.538,
+      "psi_ed": 0.991,
+      "Ncbg": 82.2,
+      "phiN": 57.5,
+      "ur": 6.91
+     }
+    }
+   ],
+   "lug": [
+    {
+     "id": "BPF-001",
+     "lug": "PL20x200x150",
+     "Vu": 38.9,
+     "phiBn": 265.2,
+     "ur": 0.147,
+     "ur28": 0.126,
+     "pocket": [
+      300,
+      120,
+      110
+     ]
+    },
+    {
+     "id": "BPF-002",
+     "lug": "PL20x200x150",
+     "Vu": 41.0,
+     "phiBn": 265.2,
+     "ur": 0.154,
+     "ur28": 0.132,
+     "pocket": [
+      300,
+      120,
+      110
+     ]
+    },
+    {
+     "id": "BPF-003",
+     "lug": "PL28x200x150",
+     "Vu": 78.1,
+     "phiBn": 265.2,
+     "ur": 0.294,
+     "ur28": 0.252,
+     "pocket": [
+      300,
+      128,
+      110
+     ]
+    },
+    {
+     "id": "BPF-004",
+     "lug": "PL28x200x150",
+     "Vu": 82.2,
+     "phiBn": 265.2,
+     "ur": 0.31,
+     "ur28": 0.266,
+     "pocket": [
+      300,
+      128,
+      110
+     ]
+    },
+    {
+     "id": "BPF-005",
+     "lug": "PL28x200x150",
+     "Vu": 78.5,
+     "phiBn": 265.2,
+     "ur": 0.296,
+     "ur28": 0.254,
+     "pocket": [
+      300,
+      128,
+      110
+     ]
+    },
+    {
+     "id": "BPF-006",
+     "lug": "PL28x200x150",
+     "Vu": 80.6,
+     "phiBn": 265.2,
+     "ur": 0.304,
+     "ur28": 0.26,
+     "pocket": [
+      300,
+      128,
+      110
+     ]
+    },
+    {
+     "id": "BPF-007",
+     "lug": "PL20x200x150",
+     "Vu": 34.6,
+     "phiBn": 265.2,
+     "ur": 0.13,
+     "ur28": 0.112,
+     "pocket": [
+      300,
+      120,
+      110
+     ]
+    },
+    {
+     "id": "BPF-008",
+     "lug": "PL20x200x150",
+     "Vu": 34.5,
+     "phiBn": 265.2,
+     "ur": 0.13,
+     "ur28": 0.112,
+     "pocket": [
+      300,
+      120,
+      110
+     ]
+    }
+   ],
+   "bpp_gov": {
+    "id": "BPP-001",
+    "d": 24,
+    "Tb": 11.4,
+    "phiNp": 34.8,
+    "ur_pull": 0.327,
+    "ur_brg": 0.026,
+    "brk": {
+     "hef": 286,
+     "reduced": false,
+     "ANc_ANco": 0.797,
+     "psi_ed": 0.868,
+     "Ncbg": 163.9,
+     "ur": 0.397
+    }
+   },
+   "bpp_brk": {
+    "id": "BPP-001",
+    "hef": 286,
+    "reduced": false,
+    "ANc_ANco": 0.797,
+    "psi_ed": 0.868,
+    "Ncbg": 163.9,
+    "ur": 0.397
+   },
+   "bpp_n": 48,
+   "bpp_ur_brg": 0.268,
+   "ldh": 184,
+   "ld": 607,
+   "phi_bar": 58.8,
+   "rT_max": 1.02,
+   "note": "BPF ทุกตัว (M24 M36) ปลายฝังแผ่นยึด PL12x80x80 + น็อต / BPP (M20 M24) งอปลาย 4d / เหล็กยืนตอม่อ DB16 ภายใน 0.5hef รอบสลักฝั่งดึง = anchor reinforcement (ACI 17.5.2.1a φ 0.75) ลงฐานรากงอฉากบนเหล็กล่าง"
+  },
   "gb1_end": {
    "Mu": 43.7,
    "phiMn": 60.3,
