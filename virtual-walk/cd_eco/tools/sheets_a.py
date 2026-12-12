@@ -1261,7 +1261,8 @@ def a502(P):
     rp = [x for x in P['stairs'] if x['id'] == 'RP1'][0]
     RX0, RX1 = rp['box'][0], rp['box'][2]; RW = RX1 - RX0; RCL = RW - 2 * 0.10 - 0.04      # overall width / clear between Ø 40 handrails (centres 0.10 in from each edge)
     bl = rp1_bottom_landing(s, V, P, rails=False, tactile=False)[3]                     # R17-A6: bottom landing from yaml (= S_calc RP1-LB) at +0.20
-    V.fill([(-4.98, 103.95), (-4.43, 103.95), (-4.43, 104.15), (-4.98, 104.15)], 0.2); V.pline([(-5.08, 103.85), (-4.33, 103.85), (-4.33, 104.25), (-5.08, 104.25)], 'MED', True)
+    V.fill([(-4.98, 103.95), (-4.43, 103.95), (-4.43, 104.15), (-4.98, 104.15)], 0.2); pb6 = P['S']['fdn'].get('ped_boxes', {}).get('BPP-003', [-5.08, 103.85, -4.33, 104.25])   # R21-A1: real 6/A pedestal box from S_calc
+    V.pline([(pb6[0], pb6[1]), (pb6[2], pb6[1]), (pb6[2], pb6[3]), (pb6[0], pb6[3])], 'MED', True)
     leader(s, V.P((-4.70, 104.05)), (V.P((-4.70, 104.05))[0] + 8, V.P((-4.70, 104.05))[1] - 21), 'เสาโครงหลัก A/6 หุ้ม ค.ส.ล. ถึง +0.85 (S-102)')
     _guard_band(V, (RX0, 103.60), (-5.59, 103.60)); _guard_band(V, (RX0, 103.60), (RX0, rp['runs'][0][0] + 2.4))
     for xh in (RX0 + 0.10, RX1 - 0.10): V.line((xh, rp['runs'][0][0] - 0.3), (xh, rp['runs'][1][1] + 0.3), 'THIN')
