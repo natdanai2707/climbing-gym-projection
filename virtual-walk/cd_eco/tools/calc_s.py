@@ -57,80 +57,91 @@ def pick_beam(Mu, Vu, defl_fn, Lb, target=0.95):
 
 # ------------------------------------------------------------------ F4 extension
 def g2_head_r25(P, out):
-    """R25-S2: head member of the G2-01 / WG3 glass partition on grid 5 (ASSUMPTIONS A19 / S39, sheets_a.g2_head): glass +1.00..+3.60 (self weight on the
-    sill), gypsum bulkhead +3.60..+4.20 (C-stud 64, 12 mm board both faces) + ceiling edge on the member. Supports: east = seat on the north face of the
-    bridge post C040 (BR_P SHS100 at x 2.10 under the end of B062; B062 soffit +3.835 is 135 above the member top, so the post is the direct support),
-    west = vertical hanger under the ribbon stub B021 (x -2.065, y 97.45..97.62, soffit +4.038) + lateral cleat on the ribbon post C021 (x -1.85).
-    Lateral: 0.5 kPa on the glass (A19) over half its height, or a leaning line load 0.75 kN/m at 1.10 (guard load of GR1-5) shared sill / head."""
+    """R25-S2 / R26-S1..S4: head member G2-HD of the G2-01 / WG3 glass partition on grid 5 (ASSUMPTIONS A19 / S39, sheets_a.g2_head): glass +1.00..+3.60
+    (self weight on the sill), gypsum bulkhead +3.70..+4.20 (C-stud 64, 12 mm board both faces, notched round the ribbon stub B022) + ceiling edge.
+    The member stays inside the envelope: west end x -1.95 inside the G1-01 facade frame (inner face x -1.97); both supports are posts:
+    west = ribbon post C021 (x -1.85): PL12 packer welded to its north face, 2-M12 horizontal through-bolts (y) beside the post, nuts in the bulkhead lining;
+    east = bridge post C040 (x 2.10, under the end of B062, soffit +3.835): PL10 end plate on the member end x 2.04, 2-M12 through-bolts (x) across the
+    post at y 97.45 above +3.60, clear of the G2 glass / U-channel line (y 97.55, below +3.60). No hanger: B021 / B041 take no added load.
+    Lateral: 0.5 kPa on the glass (A19) over half its height, or a leaning line load 0.75 kN/m at 1.10 (guard load of GR1-5) shared sill / head.
+    Every post / bolt check takes the max over 1.4D and 1.2D + 1.6 lateral with the reactions of that case."""
     import re, steel
     mb = {m['id']: m for m in P['members']}; w = [w_ for w_ in P['walls'] if w_['id'] == 'G2-01'][0]; y = w['a'][1]
-    c40, c21, b21, b41, b62 = mb['C040'], mb['C021'], mb['B021'], mb['B041'], mb['B062']
+    g1 = [w_ for w_ in P['walls'] if w_['id'] == 'G1-01'][0]; xg1 = g1['a'][0]                      # facade glass line (inner face of the G1 frame)
+    c40, c21, b21, b22, b41, b62 = mb['C040'], mb['C021'], mb['B021'], mb['B022'], mb['B041'], mb['B062']
     assert abs(c40['p0'][0] - b62['p0'][0]) < 1e-6 and abs(c40['p0'][1] - b62['p0'][1]) < 1e-6, 'C040 under the end of B062'
-    assert min(b21['p0'][1], b21['p1'][1]) < y < max(b21['p0'][1], b21['p1'][1]), 'hanger line under B021'
-    zg0, zh = 1.00, 3.60; hg = zh - zg0; bh = 0.60                                    # glass sill / head, bulkhead height (A19)
-    xe = c40['p0'][0]; xw = b21['p0'][0]; xl = c21['p0'][0]                           # east seat / west hanger / west lateral cleat
-    x0m, x1m = round(xw - 0.025, 3), round(xe + 0.05, 3)                              # member ends: hanger west face / post east face
-    Lv = xe - xw; Ll = xe - xl                                                        # vertical span / lateral span (+ overhang to the hanger)
+    zg0, zh = 1.00, 3.60; hg = zh - zg0; bh = 0.60; hm = 0.10                         # glass sill / head, bulkhead height (A19), member depth
+    xe = c40['p0'][0]; xl = c21['p0'][0]; be = 0.100; bl = 0.075                      # post centres / post widths
+    x0m = round(xg1 + 0.02, 3); x1m = round(xe - be / 2 - 0.01, 3)                    # member: 20 inside G1 inner face .. end plate 10 off the C040 west face
+    assert x0m > xg1 and x0m < xl - bl / 2 - 0.05, (x0m, xg1)
+    Lv = xe - xl; a_ov = xl - x0m                                                     # span post to post (C040 centre, conservative) / west overhang
     qb = 0.30; qc = 0.20; tc = 0.60; wch = 0.03                                       # bulkhead kPa (2 x 12 gypsum + C-stud), ceiling kPa x edge trib, U-channel
-    wq = qp_ = 0.50 * hg / 2; wlean = 0.75 * 1.10 / hg; wH = max(wq, wlean)          # lateral kN/m on the head line (service)
+    wq = 0.50 * hg / 2; wlean = 0.75 * 1.10 / hg; wH = max(wq, wlean)                # lateral kN/m on the head line (service)
     def run(sec, flat=False):
         p = steel.LIB[sec]; wD = p['kgm'] * 9.81 / 1000 + qb * bh + qc * tc + wch; wBC = qb * bh + qc * tc
         Iv, Il, Zv, Zl = (p['Iy'], p['Ix'], p['Zy'], p['Zx']) if flat else (p['Ix'], p['Iy'], p['Zx'], p['Zy'])     # upright: h vertical / flat: h horizontal
-        Mv = max(1.4 * wD, 1.2 * wD) * Lv ** 2 / 8; Ml = 1.6 * wH * Ll ** 2 / 8; Mv2 = 1.2 * wD * Lv ** 2 / 8
         pv, pl = 0.9 * FY * Zv / 1e6, 0.9 * FY * Zl / 1e6
-        dv = 5 * wBC * (Lv * 1000) ** 4 / (384 * E * Iv); dl = 5 * wH * (Ll * 1000) ** 4 / (384 * E * Il)
-        ch = [('flexure 1.4D', 1.4 * wD * Lv ** 2 / 8 / pv), ('biaxial 1.2D + 1.6 lateral', Mv2 / pv + Ml / pl),
-              ('deflection bulkhead + ceiling L/360', dv / (Lv * 1000 / 360)), ('lateral deflection L/360', dl / (Ll * 1000 / 360))]
-        return dict(sec=sec, wD=round(wD, 3), wBC=round(wBC, 3), Mv=round(Mv, 2), Ml=round(Ml, 2), phiMv=round(pv, 2), phiMl=round(pl, 2), dv=round(dv, 1), dl=round(dl, 1),
+        Mv14 = 1.4 * wD * Lv ** 2 / 8; Mv12 = 1.2 * wD * Lv ** 2 / 8; Ml = 1.6 * wH * Lv ** 2 / 8
+        dv = 5 * wBC * (Lv * 1000) ** 4 / (384 * E * Iv); dl = 5 * wH * (Lv * 1000) ** 4 / (384 * E * Il)
+        ch = [('flexure 1.4D', Mv14 / pv), ('biaxial 1.2D + 1.6 lateral', Mv12 / pv + Ml / pl),
+              ('deflection bulkhead + ceiling L/360', dv / (Lv * 1000 / 360)), ('lateral deflection L/360', dl / (Lv * 1000 / 360))]
+        return dict(sec=sec, wD=round(wD, 3), wBC=round(wBC, 3), Mv=round(Mv14, 2), Ml=round(Ml, 2), phiMv=round(pv, 2), phiMl=round(pl, 2), dv=round(dv, 1), dl=round(dl, 1),
                     ur=round(max(u for _, u in ch), 3), checks=[[k, round(u, 3)] for k, u in ch])
     r32 = run('RHS100x50x3.2'); r32f = run('RHS100x50x3.2', True); rs = run('SHS100x100x3.2')
     assert min(r32['ur'], r32f['ur']) > 1.0 and rs['ur'] <= 1.0, (r32['ur'], r32f['ur'], rs['ur'])                  # RHS100x50x3.2 (A19) fails either way up
-    Rv = 1.4 * rs['wD'] * Lv / 2; Rv12 = 1.2 * rs['wD'] * Lv / 2                    # factored reactions kN; lateral: west cleat incl. the 0.215 overhang
-    RHw = 1.6 * wH * (xe - xw) ** 2 / (2 * Ll); RHe = 1.6 * wH * (xe - xw) - RHw; RH = max(RHw, RHe)
-    # east seat L75x75x6 x 100 on C040 north face (FW5 heel + 2 end returns), member 2-M12 8.8 down into the seat leg (lateral in shear)
-    phiVb12 = 0.75 * 0.45 * 800 * 84.3 / 1000; phiBr = lambda d, t: 0.75 * 2.4 * d * t * 400 / 1000
+    def reac(wv):                                                                     # (west, east) reactions of a uniform load on span Lv + west overhang
+        Rw = wv * (Lv + a_ov) ** 2 / (2 * Lv); return Rw, wv * (Lv + a_ov) - Rw
+    cases = {'1.4D': (1.4 * rs['wD'], 0.0), '1.2D+1.6lat': (1.2 * rs['wD'], 1.6 * wH)}
+    R = {k: (reac(v_), reac(h_)) for k, (v_, h_) in cases.items()}                 # case -> ((Vw, Ve), (Hw, He))
+    phiVb12 = 0.75 * 0.45 * 800 * 84.3 / 1000; phiTb12 = 0.75 * 0.75 * 800 * 113.1 / 1000; phiBr = lambda d, t: 0.75 * 2.4 * d * t * 400 / 1000
     fw5 = 0.75 * 0.6 * 490 * 0.707 * 5 / 1000                                         # kN/mm
-    Lw = 100 + 2 * 75; ex_ = 0.040                                                    # weld length; seat load lever from the post face
-    fwe = math.hypot(Rv / Lw + Rv * ex_ * 1000 / (100 * 75), RHe / Lw)             # kN/mm: direct + seat moment over the returns (lever 75) / lateral
-    phiK1 = 0.95 * min(10 * FY * 3.2 / (100 / 3.2) * 100, FY * 6 * 100) / 1000          # AISC K1.1 transverse plate on HSS face (seat leg 100 across the 100 face)
-    pbe = steel.LIB['SHS100x100x3.2']; u40 = P['ur']['BR_P']
-    Lc = c40['p1'][2] - c40['p0'][2]; a_ = zh + 0.05 - c40['p0'][2]; Mc = RHe * a_ * (Lc - a_) / Lc
-    Nu40 = float(re.search(r'Nu ([\d.]+)', u40['checks'][0][2]).group(1)); phiP40 = float(re.search(r'φPn ([\d.]+)', u40['checks'][0][2]).group(1))
-    pr40 = (Nu40 + Rv) / phiP40; m40 = Mc / (0.9 * FY * pbe['Zx'] / 1e6); ur40 = pr40 + 8 / 9 * m40 if pr40 >= 0.2 else pr40 / 2 + m40
-    # west hanger L50x50x5 (A 480) B021 soffit -> member top, FW5 heel/toe 2 x 50 at the top, 2-M10 8.8 to a PL8 tab on the member
-    Lh = round((b21['p0'][2] - 0.075) - (zh + 0.10), 3); phiTh = 0.9 * FY * 480 / 1000; phiVb10 = 0.75 * 0.45 * 800 * 58.0 / 1000
-    ch_w = [('hanger L50x5 tension', Rv / phiTh), ('2-M10 shear / bearing 5', Rv / (2 * min(phiVb10, phiBr(10, 5)))), ('FW5 2x50 top', Rv / (fw5 * 100))]
-    # west lateral: cleat L50x50x5 x 50 welded to C021 north face, 1-M10 in a vertical slot through a 12 packer into the member side (bears both ways)
-    phiK1w = 0.95 * min(10 * FY * 2.3 / (75 / 2.3) * 50, FY * 5 * 50) / 1000
-    ch_l = [('C021 face K1.1 (2.3 wall)', RHw / phiK1w), ('1-M10 shear', RHw / phiVb10), ('cleat FW5 2x50', RHw / (fw5 * 100))]
-    # ribbon members: added V at B021 mid-stub (0.10 from B041 face) and H into C021 at +3.65 (post +1.00 .. B041 soffit, pinned)
-    u21, u41, u_p = P['ur']['RIB_E'], P['ur']['RIB_X'], P['ur']['RIB_P']
-    phiM150 = float(re.search(r'φMn ([\d.]+)', u41['checks'][0][2]).group(1))
-    M21 = Rv12 * 0.10; M41 = Rv12 * abs(xw - xl)                                     # stub cantilever off B041 / B041 at the post C021 (V 0.215 off the post)
-    M41_0 = float(re.search(r'Mu ([\d.]+)', u41['checks'][2][2]).group(1))
-    Lp = (c21['p1'][2] - c21['p0'][2]); ap = zh + 0.05 - c21['p0'][2]; Mp = RHw * ap * (Lp - ap) / Lp
-    pp = steel.props_SHS(*(float(v) for v in re.findall(r'[\d.]+', c21['sec'])[:3])); phiMp = 0.9 * FY * pp['Zx'] / 1e6
-    Np0 = float(re.search(r'Nu ([\d.]+)', u_p['checks'][0][2]).group(1)); phiPp = float(re.search(r'φPn ([\d.]+)', u_p['checks'][0][2]).group(1))
-    prp = (Np0 + Rv) / phiPp; urp = prp + 8 / 9 * Mp / phiMp if prp >= 0.2 else prp / 2 + Mp / phiMp
-    ch_r = [('B021 stub M', (M21) / phiM150), ('B041 Mu + ΔM over C021', (M41_0 + M41) / phiM150), ('C021 N + M (H1)', urp)]
-    ch_e = [('seat FW5 heel + returns', fwe / fw5), ('C040 face K1.1', RHe / phiK1), ('2-M12 shear', RHe / (2 * phiVb12)), ('C040 N + M (H1)', ur40)]
-    con = dict(east=dict(spec=f"ปลายตะวันออก: ฉากรอง L75x75x6 ยาว 100 เชื่อม FW5 ที่ผิวเหนือเสา C040 (BR_P {c40['sec']}) ท้องคาน {zh:+.2f} / ยึด 2-M12 8.8 ลงขาฉาก (ไม่ยึด B062: ท้อง {b62['p0'][2] - 0.1125:+.3f})",
-                         R=round(Rv, 2), H=round(RHe, 2), ur=round(max(u for _, u in ch_e), 3), checks=[[k, round(u, 3)] for k, u in ch_e]),
-               west=dict(spec=f"ปลายตะวันตก: แขวน L50x50x5 ยาว {Lh:.2f} ใต้ B021 (ท้อง {b21['p0'][2] - 0.075:+.3f}) เชื่อม FW5 / 2-M10 8.8 กับแผ่น PL8 บนคาน + ฉากข้าง L50x50x5 ที่เสาริบบิ้น C021 (x {xl:.2f}) 1-M10 รูยาวแนวดิ่ง แผ่นรอง 12 รับแรงข้าง",
-                         R=round(Rv, 2), H=round(RHw, 2), Lh=Lh, ur=round(max(u for _, u in ch_w + ch_l), 3), checks=[[k, round(u, 3)] for k, u in ch_w + ch_l]),
-               ribbon=dict(ur=round(max(u for _, u in ch_r), 3), checks=[[k, round(u, 3)] for k, u in ch_r], M41=round(M41_0 + M41, 2), Mp=round(Mp, 2)))
-    assert max(con['east']['ur'], con['west']['ur'], con['ribbon']['ur']) <= 1.0, con
+    def hss_post(u, mem, V, H, ev, Mx_extra=0.0):                                     # post (pinned +1.00 .. top) with V (eccentric ev) + H at the member mid height
+        p = steel.LIB.get(mem['sec']) or steel.props_SHS(*(float(v) for v in re.findall(r'[\d.]+', mem['sec'])[:3]))
+        Lp = mem['p1'][2] - mem['p0'][2]; ap = zh + hm / 2 - mem['p0'][2]
+        M = H * ap * (Lp - ap) / Lp + V * ev + Mx_extra
+        N0 = max(float(x_) for x_ in re.findall(r'Nu ([\d.]+)', ' '.join(c_[2] for c_ in u['checks'])))         # max axial over the model's cases
+        phiP = float(re.search(r'φPn ([\d.]+)', u['checks'][0][2]).group(1)); pr = (N0 + V) / phiP; m_ = M / (0.9 * FY * p['Zx'] / 1e6)
+        return pr + 8 / 9 * m_ if pr >= 0.2 else pr / 2 + m_, M
+    # west: PL12 x 170 x 100 packer on the C021 north face (FW5 2 x 100 + 2 x 75), 2-M12 horizontal (y) through the packer + member (crush sleeve), x +-0.06 off the post
+    e_w = (y - (c21['p0'][1] + bl / 2 + 0.012))                                       # member centre to packer face: torsion on the bolt / bearing couple (lever 0.05)
+    chw = {}
+    for k, ((Vw, Ve), (Hw, He)) in R.items():
+        Tb = (Hw + Vw * e_w / 0.05) / 2; Vb = Vw / 2
+        urp, Mp = hss_post(P['ur']['RIB_P'], c21, Vw, Hw, y - c21['p0'][1])
+        chw[k] = [('2-M12 tension + shear (J3)', math.hypot(Tb / phiTb12, Vb / phiVb12)), ('member wall bearing 3.2', math.hypot(Vb, Tb) / phiBr(12, 3.2)),
+                  ('packer FW5 350', (Vw + Hw) / (fw5 * 350)), ('packer PL12 bending (17.5 lever)', (Tb * 0.0175) / (0.9 * FY * 100 * 12 ** 2 / 4 / 1e6)),
+                  ('C021 side walls (beta 1)', Hw / (2 * FY * 2.3 * (5 * 3.45 + 100) / 1000)), ('C021 N + M (H1)', urp)]
+    # east: PL10 x 200 x 100 end plate (FW5 round the member end), 2-M12 through C040 along x at y 97.45, z +3.625 / +3.675 (sleeved)
+    e_e = y - c40['p0'][1]; che = {}
+    for k, ((Vw, Ve), (Hw, He)) in R.items():
+        fz = Ve / 2; fy = He / 2 + Ve * e_e / 0.05                                    # torsion V x e over the 50 bolt pitch
+        ur40, M40 = hss_post(P['ur']['BR_P'], c40, Ve, He, e_e, Mx_extra=Ve * be / 2)
+        che[k] = [('2-M12 shear', math.hypot(fy, fz) / phiVb12), ('C040 wall bearing 3.2', math.hypot(fy, fz) / phiBr(12, 3.2)),
+                  ('end plate PL10 bending', Ve * (y - hm / 2 - c40['p0'][1]) / (0.9 * FY * 100 * 10 ** 2 / 4 / 1e6)),
+                  ('end weld FW5 400 + torsion', (Ve + He) / (fw5 * 400) + Ve * e_e * 1e3 * 70.7 / (200 ** 3 / 6) / 1000 / fw5), ('C040 N + M (H1)', ur40)]
+    mx = lambda d: [[n_, round(max(d[k][i][1] for k in d), 3)] for i, (n_, _) in enumerate(next(iter(d.values())))]
+    ch_w, ch_e = mx(chw), mx(che)
+    uC21 = [u_ for n_, u_ in ch_w if n_.startswith('C021 N')][0]
+    con = dict(east=dict(spec=f"ปลายตะวันออก x {x1m:.2f}: แผ่นปลาย PL10x200x100 เชื่อมรอบ FW5 + 2-M12 8.8 ร้อยทะลุเสา C040 ({c40['sec']}) แนว x ที่ y {c40['p0'][1]:.2f} ระดับ +3.625 / +3.675 (ปลอกกันยุบ) "
+                                   f"เหนือ +3.60 พ้นแนวกระจก/U-channel y {y:.2f} (ไม่ยึด B062 ท้อง {b62['p0'][2] - 0.1125:+.3f})",
+                         V=round(max(r_[0][1] for r_ in R.values()), 2), H=round(max(r_[1][1] for r_ in R.values()), 2), ur=round(max(u for _, u in ch_e), 3), checks=ch_e),
+               west=dict(spec=f"ปลายตะวันตก x {x0m:.2f} (ในผิวใน G1 x {xg1:.2f}): แผ่นรอง PL12x170x100 เชื่อม FW5 ผิวเหนือเสาริบบิ้น C021 ({c21['sec']} x {xl:.2f}) + 2-M12 8.8 แนวราบร้อยทะลุคาน (ปลอกกันยุบ) "
+                                   f"ที่ x {xl - 0.06:.2f} / {xl + 0.06:.2f} ข้างเสา น็อตด้านเหนือในกล่องฝ้า",
+                         V=round(max(r_[0][0] for r_ in R.values()), 2), H=round(max(r_[1][0] for r_ in R.values()), 2), ur=round(max(u for _, u in ch_w), 3), checks=ch_w),
+               ribbon=dict(ur=round(uC21, 3), checks=[['C021 N + M (H1)', round(uC21, 3)]], note='B021 B041 ไม่รับแรงเพิ่ม (ไม่มีที่แขวน) / C021 รับแรงลงฐานเสา'))
+    assert max(con['east']['ur'], con['west']['ur']) <= 1.0, con
+    b22x = (round(b22['p0'][0] - bl / 2 - 0.02, 2), round(b22['p0'][0] + bl / 2 + 0.02, 2)); zcl = 4.00          # B022 + cladding notch in the bulkhead
     out['items'].append(dict(id='G2-HD', sec=rs['sec'], ur=rs['ur'], n=1, length=round(x1m - x0m, 2), kgm=round(steel.LIB[rs['sec']]['kgm'], 2), Mu=rs['Mv'], phiMn=rs['phiMv'],
-                             what=f"คานหัวกระจก G2-01 แนวกริด 5 ท้อง {zh:+.2f} x {x0m:.2f}..{x1m:.2f}: ปลายตะวันออกบนฉากรองที่เสา C040 / ปลายตะวันตกแขวนใต้ริบบิ้น B021 + ฉากข้างที่เสา C021",
-                             note=(f"RHS100x50x3.2 (A19) ไม่ผ่าน: ตั้ง UR {r32['ur']:.2f} (แอ่นข้าง {r32['dl']} มม.) / นอน UR {r32f['ur']:.2f} (แอ่นดิ่ง {r32f['dv']} มม.) > L/360 → {rs['sec']}: น้ำหนักกล่องฝ้า {qb} kPa x {bh} + ฝ้า {qc} kPa x {tc} "
-                                   f"= {rs['wBC']} kN/m ช่วง {Lv:.2f} แอ่น {rs['dv']} มม. ≤ L/360 / แรงข้าง max(0.5 kPa x {hg:.2f}/2, 0.75 x 1.10/{hg:.2f}) = {wH:.2f} kN/m ช่วง {Ll:.2f} แอ่น {rs['dl']} มม. / "
+                             what=f"คานหัวกระจก G2-01 แนวกริด 5 ท้อง {zh:+.2f} x {x0m:.2f}..{x1m:.2f}: ยึดเสาริบบิ้น C021 (ตะวันตก) และเสาสะพาน C040 (ตะวันออก)",
+                             note=(f"RHS100x50x3.2 (A19 เดิม) ไม่ผ่าน: ตั้ง UR {r32['ur']:.2f} (แอ่นข้าง {r32['dl']} มม.) / นอน UR {r32f['ur']:.2f} (แอ่นดิ่ง {r32f['dv']} มม.) > L/360 → {rs['sec']}: น้ำหนักกล่องฝ้า {qb} kPa x {bh} + ฝ้า {qc} kPa x {tc} "
+                                   f"= {rs['wBC']} kN/m ช่วง C021-C040 {Lv:.2f} แอ่น {rs['dv']} มม. ≤ L/360 / แรงข้าง max(0.5 kPa x {hg:.2f}/2, 0.75 x 1.10/{hg:.2f}) = {wH:.2f} kN/m แอ่น {rs['dl']} มม. / "
                                    + ' / '.join(f"{k} {u:.2f}" for k, u in rs['checks'])), checks=rs['checks'], r32=r32))
-    out['items'].append(dict(id='G2-HC', sec='L75x75x6 / L50x50x5', ur=max(con['east']['ur'], con['west']['ur'], con['ribbon']['ur']), n=0,
-                             what='จุดยึดคานหัวกระจก G2-HD: ฉากรองที่เสา C040 / แขวนใต้ B021 + ฉากข้างที่เสา C021 / ตรวจริบบิ้น B021 B041 C021',
-                             note=con['east']['spec'] + ' UR ' + f"{con['east']['ur']:.2f} / " + con['west']['spec'] + f" UR {con['west']['ur']:.2f} / ริบบิ้น: "
-                                  + ' / '.join(f"{k} {u:.2f}" for k, u in ch_r)))
-    return dict(x0=x0m, x1=x1m, y=y, zb=zh, zt=round(zh + 0.10, 2), xe=xe, xw=xw, xl=xl, Lv=round(Lv, 3), Ll=round(Ll, 3), wH=round(wH, 2), sec=rs['sec'], ur=rs['ur'],
-                r32=r32, r32f=r32f, mem=rs, con=con, Lh=Lh, z21=round(b21['p0'][2] - 0.075, 3), z62=round(b62['p0'][2] - 0.1125, 3), c40=c40['sec'], c21=c21['sec'])
+    out['items'].append(dict(id='G2-HC', sec='PL10 / PL12 + M12', ur=max(con['east']['ur'], con['west']['ur']), n=0,
+                             what='จุดยึดคานหัวกระจก G2-HD: แผ่นปลาย + สลักทะลุเสา C040 / แผ่นรอง + สลักทะลุคานที่เสา C021 (กรณีวิกฤตจาก 1.4D และ 1.2D + 1.6 แรงข้าง)',
+                             note=con['east']['spec'] + f" UR {con['east']['ur']:.2f} / " + con['west']['spec'] + f" UR {con['west']['ur']:.2f} / " + con['ribbon']['note']))
+    return dict(x0=x0m, x1=x1m, xg1=xg1, y=y, zb=zh, zt=round(zh + hm, 2), xe=xe, xl=xl, Lv=round(Lv, 3), wH=round(wH, 2), sec=rs['sec'], ur=rs['ur'],
+                r32=r32, r32f=r32f, mem=rs, con=con, z21=round(b21['p0'][2] - 0.075, 3), z62=round(b62['p0'][2] - 0.1125, 3), c40=c40['sec'], c21=c21['sec'],
+                b22=[b22x[0], b22x[1]], b22_core=[round(b22['p0'][0] - bl / 2, 4), round(b22['p0'][0] + bl / 2, 4)], z_clad=zcl, x41=b41['p1'][0])
 
 def f4(P):
     import re

@@ -1115,37 +1115,41 @@ def s303(P): return portal_sheet(P, 'S-303', FR[4:6])
 
 # ------------------------------------------------------------------ mezz + deck
 def g2_head_detail(s, P, ox, oy):
-    """R25-S2: 1:50 elevation (looking north) of the G2-01 glass head member G2-HD on grid 5 with its supports: seat on the bridge post C040 (east),
-    hanger under the ribbon stub B021 + side cleat on the ribbon post C021 (west), gypsum bulkhead above. ox, oy = paper position of (x -2.25, z 3.30)."""
+    """R25-S2 / R26-S1..S4: 1:40 elevation (looking north) of the G2-01 glass head member G2-HD on grid 5: west end inside the G1-01 facade frame,
+    packer + horizontal through-bolts on the ribbon post C021, end plate through-bolted across the bridge post C040 above the glass line, gypsum
+    bulkhead notched round the ribbon stub B022. ox, oy = paper position of (x -2.25, z 3.30)."""
     G = P['S']['f4']['g2']; k = 1000 / 40; xa, za = -2.25, 3.30
     T = lambda x, z: (ox + (x - xa) * k, oy + (z - za) * k)
     s.group('g2hd')
-    zb, zt = G['zb'], G['zt']
+    zb, zt = G['zb'], G['zt']; n0, n1 = G['b22']
     s.rect(*T(G['x0'], zb), (G['x1'] - G['x0']) * k, (zt - zb) * k, 'THICK'); s.tag('member', 'G2-HD')
-    s.rect(*T(-1.97, zt), (2.10 + 1.97) * k, (4.20 - zt) * k, 'HIDDEN')                         # gypsum bulkhead
-    for x_ in (-1.97, 2.27): s.line(T(x_, 3.36), T(x_, zb), 'THIN')                            # glass ends
-    s.line(T(2.10, zb), T(2.27, zb), 'THIN')
+    s.pline([T(G['xg1'], zt), T(n0, zt), T(n0, G['z_clad']), T(n1, G['z_clad']), T(n1, zt), T(2.10, zt), T(2.10, 4.20), T(n1, 4.20)], 'HIDDEN')   # bulkhead, notched at B022
+    s.pline([T(n0, 4.20), T(G['xg1'], 4.20), T(G['xg1'], zt)], 'HIDDEN')
+    s.rect(*T(G['b22_core'][0], G['z21']), (G['b22_core'][1] - G['b22_core'][0]) * k, 0.15 * k, 'MED')          # B022 end-on
+    for x_ in (G['xg1'] - 0.10, G['xg1']): s.line(T(x_, za), T(x_, 4.00), 'THIN')                  # G1-01 facade frame (x -2.07..-1.97) to the ribbon soffit
+    s.line(T(G['x1'], zb), T(2.27, zb), 'THIN'); s.line(T(2.27, 3.36), T(2.27, zb), 'THIN')          # glass head / end beyond the member (U-channel runs on)
     s.pline([T(2.05, za), T(2.05, 3.819), T(2.15, 3.819), T(2.15, za)], 'MED')                   # C040
     s.rect(*T(2.05, G['z62']), (2.45 - 2.05) * k, 0.225 * k, 'MED')                              # B062
-    s.fill([T(2.05, zb - 0.075), T(2.15, zb - 0.075), T(2.15, zb), T(2.05, zb)], 0.6)            # seat L75x75x6
+    s.fill([T(G['x1'], zb), T(G['x1'] + 0.01, zb), T(G['x1'] + 0.01, zt), T(G['x1'], zt)], 0.0)     # end plate PL10
     s.pline([T(-1.8875, za), T(-1.8875, G['z21']), T(-1.8125, G['z21']), T(-1.8125, za)], 'MED')  # C021
-    s.rect(*T(xa, G['z21']), (-0.14 - xa) * k, 0.15 * k, 'MED')                                   # B041 (B021 behind)
-    s.fill([T(-2.09, zt), T(-2.04, zt), T(-2.04, G['z21']), T(-2.09, G['z21'])], 0.6)            # hanger L50x50x5
-    s.fill([T(-1.875, zb + 0.02), T(-1.825, zb + 0.02), T(-1.825, zt - 0.02), T(-1.875, zt - 0.02)], 0.0)   # side cleat at C021
-    for x_, z_, t_, ha_ in ((-1.2, G['z21'] + 0.075, 'B041 (B021 หลัง)', 'c'), (2.27, G['z62'] + 0.30, 'B062', 'c'), (-1.78, 3.35, 'C021', 'l'), (2.02, 3.35, 'C040', 'r')):
+    s.rect(*T(xa, G['z21']), (G['x41'] - xa) * k, 0.15 * k, 'MED')                                 # B041 (B021 behind)
+    s.fill([T(-1.935, zb), T(-1.765, zb), T(-1.765, zt), T(-1.935, zt)], 0.6)                     # packer PL12 (in front of the member)
+    for x_ in (-1.91, -1.79): s.circle(T(x_, zb + 0.05), 0.35, 'THIN', fillc='#000')
+    for x_, z_, t_, ha_ in ((-1.2, G['z21'] + 0.075, 'B041 (B021 หลัง)', 'c'), (2.27, G['z62'] + 0.30, 'B062', 'c'), (-0.115, 4.25, 'B022', 'c'),
+                            (-1.78, 3.40, 'C021', 'l'), (2.02, 3.40, 'C040', 'r'), (-1.92, 3.08, 'G1-01 กรอบกระจกหน้า x -2.07..-1.97', 'l')):
         q = T(x_, z_); s.text(q[0], q[1], t_, 2.0, ha=ha_, va='m', kind='member', mask=True)
+    s.line(T(G['xg1'] - 0.05, za), T(-1.94, 3.08), 'THIN')
     for z_, t_ in ((zb, f'{zb:+.2f}'), (G['z21'], f"{G['z21']:+.3f}")):
         q = T(xa, z_); s.text(q[0] - 0.8, q[1], t_, 2.0, ha='r', va='m', kind='note', mask=True)
-    s.dim(T(G['xw'], za + 0.02), T(G['xe'], za + 0.02), -2.5, value=G['Lv'], h=2.0)
-    tg = [((1.2, zb), (1.2, 3.42)), ((2.15, zb - 0.04), (2.35, 3.45)), ((-2.04, 3.90), (-1.45, 3.92)), ((-1.85, zb + 0.03), (-1.40, 3.46)), ((-0.6, 4.20), (-0.6, 3.92))]
+    s.dim(T(G['xl'], za + 0.02), T(G['xe'], za + 0.02), -2.5, value=G['Lv'], h=2.0)
+    tg = [((1.2, zb), (1.2, 3.46)), ((G['x1'] + 0.005, zt), (1.85, 3.90)), ((-1.79, zb + 0.05), (-1.35, 3.50)), ((-0.6, 4.20), (-0.6, 3.92))]
     for n_, (p_, q_) in enumerate(tg, 1):
         a_, b_ = T(*p_), T(*q_); s.line(a_, b_, 'THIN'); s.circle(b_, 1.4, 'THIN', fillc='#fff'); s.text(b_[0], b_[1], str(n_), 2.0, ha='c', va='m', kind='tag')
     E_, W_ = G['con']['east'], G['con']['west']
-    lg = [f"1 G2-HD {G['sec']} ท้อง {zb:+.2f} x {G['x0']:.2f}..{G['x1']:.2f} UR {G['ur']:.2f} (แทน RHS100x50x3.2)",
-          f"2 ฉากรอง L75x75x6 x 100 FW5 ผิวเหนือเสา C040 + 2-M12 (ห่าง B062 ท้อง {G['z62']:+.3f}) UR {E_['ur']:.2f}",
-          f"3 แขวน L50x50x5 ยาว {G['Lh']:.2f} ใต้ B021 เชื่อม FW5 / 2-M10 กับ PL8 บนคาน",
-          f"4 ฉากข้าง L50x50x5 ที่เสาริบบิ้น C021 + แผ่นรอง 12 + 1-M10 รูยาวดิ่ง (แรงข้าง {W_['H']:.1f} kN) UR {W_['ur']:.2f}",
-          f"5 กล่องฝ้ายิปซัม +3.70..+4.20 / แรงข้าง {G['wH']:.2f} kN/m / ริบบิ้น B021 B041 C021 UR {G['con']['ribbon']['ur']:.2f}"]
+    lg = [f"1 G2-HD {G['sec']} ท้อง {zb:+.2f} x {G['x0']:.2f}..{G['x1']:.2f} (ในผิวใน G1 {G['xg1']:.2f}) UR {G['ur']:.2f} (แทน RHS100x50x3.2)",
+          f"2 แผ่นปลาย PL10x200x100 + 2-M12 ทะลุเสา C040 (y 97.45 เหนือ +3.60 พ้นกระจก) UR {E_['ur']:.2f}",
+          f"3 แผ่นรอง PL12x170x100 ที่เสา C021 + 2-M12 แนวราบทะลุคาน UR {W_['ur']:.2f} (เสา C021 รวม / B041 ไม่รับเพิ่ม)",
+          f"4 กล่องฝ้ายิปซัม บากรอบ B022 + ผิวหุ้ม x {n0:.2f}..{n1:.2f} เหนือ {G['z_clad']:+.2f} / U-channel ถึง x 2.27 / แรงข้าง {G['wH']:.2f} kN/m"]
     yy = oy - 9.0
     for ln in lg: yy = s.para(ox - 6, yy, ln, 120, 2.0, kind='note') - 0.4
     s.view_title(ox - 6, oy + (4.30 - za) * k + 8, 'คานหัวกระจก G2-01 แนวกริด 5 (มองทิศเหนือ)', '1:40', num='2')
@@ -1187,7 +1191,7 @@ def s401(P):
     rows = [[it['id'], (it['what'].split(':')[0] if 'ที่ (' in it['what'] else it['what'].split(':')[0].split(' (')[0]), it['sec'], f"{it['ur']:.3f}"] for it in P['S']['f4']['items'] if it['id'] not in ('GR1-R', 'GR1-I', 'BR_B+GR', 'CM_K+GR')]
     for g_ in ('GR1-R', 'GR1-I'): s.tag('member', g_)
     yy = s.table(200, 280, [('รหัส', 28, 'l'), ('รายการ', 78, 'l'), ('หน้าตัด', 30, 'l'), ('UR', 12, 'c')], rows, h=2.0, wrap=True)
-    g2_head_detail(s, P, 226, 56)                                                       # R25-S2
+    g2_head_detail(s, P, 226, 60)                                                       # R25-S2
     notes(s, 240, yy - 8, ['หมายเหตุ', '1. พื้น metal deck ลอนสูง 50-55 มม. หนา 0.75 มม. (G550 เคลือบสังกะสี Z275) + คอนกรีตรวม 100 มม. wire mesh 4 มม.@0.20 ช่วง 1.91-2.29 ม. ค้ำยันกลางช่วงระหว่างเทเมื่อช่วง > 2.0 ม. (ตามตารางผู้ผลิต) / ขอบ y 101.95 ใช้แผ่นปิดขอบ pour stop หนา 1.5 มม. สูง 100 มม. ยิงยึดปีกบนคาน CM_E4 @ 0.30 / ไม่ใช้ shear stud: คานออกแบบแบบ non-composite (น้ำหนักพื้นคิดตามข้อ 2)', '2. ' + P['S']['f4']['basis'],
                           '3. เสา CM_CS SHS100 + แผ่นฐาน 200 มม. หุ้มด้วยผนังเบาหนา 0.25 ม. เฉพาะช่วงเสา (ผนังทั่วไป 100 มม.) ฐาน F4 (S-101)', '4. ราวกันตก GR1 ที่ขอบเปิด ดู A-501', '5. ส่วนขยาย F4 ไม่อยู่ในโมเดล / shop drawing เดิม: ผู้รับเหมาทำ shop drawing เพิ่มจาก S-401 S-402 S-601 ส่งตรวจก่อนผลิต (CM_N4 ใช้ ' + F4['CM_N4']['sec'] + ' แทน BH300)',
                           (lambda L: f"6. ระดับ: หลังเหล็กชั้นลอยทุกคาน (TOS) {lv(L['tos'])} / หลังแผ่นหัวเสา CM_C5 {lv(L['c5_cap'])} (แผ่นฐาน {lv(L['c5_base'])} ยาว {F4['CM_C5']['length']:.2f} ม.) / CM_C4 {lv(L['c4_cap'])} (แผ่นฐาน {lv(L['c4_base'])} ยาว {F4['CM_C4']['length']:.2f} ม.) / C039 {lv(L['c39_cap'])} ตัดหัวเสาถึง {lv(L['c39_top'])} + แผ่นรอง {L['c39_pack'] * 1000:.0f} มม. ใต้ CM_K (F4C-4)")(P['S']['f4']['lev'])], w=100)
