@@ -1117,14 +1117,16 @@ def s303(P): return portal_sheet(P, 'S-303', FR[4:6])
 def g2_head_detail(s, P, ox, oy):
     """R25-S2 / R26-S1..S4: 1:40 elevation (looking north) of the G2-01 glass head member G2-HD on grid 5: west end inside the G1-01 facade frame,
     packer + horizontal through-bolts on the ribbon post C021, end plate through-bolted across the bridge post C040 above the glass line, gypsum
-    bulkhead notched round the ribbon stub B022. ox, oy = paper position of (x -2.25, z 3.30)."""
+    bulkhead to the ribbon soffit over the ribbon box and to C1 beyond (R27-A1). ox, oy = paper position of (x -2.25, z 3.30)."""
     G = P['S']['f4']['g2']; k = 1000 / 40; xa, za = -2.25, 3.30
     T = lambda x, z: (ox + (x - xa) * k, oy + (z - za) * k)
     s.group('g2hd')
-    zb, zt = G['zb'], G['zt']; n0, n1 = G['b22']
+    zb, zt = G['zb'], G['zt']
     s.rect(*T(G['x0'], zb), (G['x1'] - G['x0']) * k, (zt - zb) * k, 'THICK'); s.tag('member', 'G2-HD')
-    s.pline([T(G['xg1'], zt), T(n0, zt), T(n0, G['z_clad']), T(n1, G['z_clad']), T(n1, zt), T(2.10, zt), T(2.10, 4.20), T(n1, 4.20)], 'HIDDEN')   # bulkhead, notched at B022
-    s.pline([T(n0, 4.20), T(G['xg1'], 4.20), T(G['xg1'], zt)], 'HIDDEN')
+    from sheets_a import g2_head
+    BK = g2_head(P); pts = [T(BK['parts'][0]['x'][0], zt)]                        # R27-A1: bulkhead to the ribbon soffit over the ribbon box, to C1 beyond
+    for q_ in BK['parts']: pts += [T(q_['x'][0], q_['top']), T(q_['x'][1], q_['top'])]
+    s.pline(pts + [T(BK['parts'][-1]['x'][1], zt)], 'HIDDEN')
     s.rect(*T(G['b22_core'][0], G['z21']), (G['b22_core'][1] - G['b22_core'][0]) * k, 0.15 * k, 'MED')          # B022 end-on
     for x_ in (G['xg1'] - 0.10, G['xg1']): s.line(T(x_, za), T(x_, 4.00), 'THIN')                  # G1-01 facade frame (x -2.07..-1.97) to the ribbon soffit
     s.line(T(G['x1'], zb), T(2.27, zb), 'THIN'); s.line(T(2.27, 3.36), T(2.27, zb), 'THIN')          # glass head / end beyond the member (U-channel runs on)
@@ -1135,21 +1137,21 @@ def g2_head_detail(s, P, ox, oy):
     s.rect(*T(xa, G['z21']), (G['x41'] - xa) * k, 0.15 * k, 'MED')                                 # B041 (B021 behind)
     s.fill([T(-1.935, zb), T(-1.765, zb), T(-1.765, zt), T(-1.935, zt)], 0.6)                     # packer PL12 (in front of the member)
     for x_ in (-1.91, -1.79): s.circle(T(x_, zb + 0.05), 0.35, 'THIN', fillc='#000')
-    for x_, z_, t_, ha_ in ((-1.2, G['z21'] + 0.075, 'B041 (B021 หลัง)', 'c'), (2.27, G['z62'] + 0.30, 'B062', 'c'), (-0.115, 4.25, 'B022', 'c'),
+    for x_, z_, t_, ha_ in ((-1.2, G['z21'] + 0.075, 'B041 (B021 หลัง)', 'c'), (2.27, G['z62'] + 0.30, 'B062', 'c'), (-0.17, 4.25, 'B022', 'r'),
                             (-1.78, 3.40, 'C021', 'l'), (2.02, 3.40, 'C040', 'r'), (-1.92, 3.08, 'G1-01 กรอบกระจกหน้า x -2.07..-1.97', 'l')):
         q = T(x_, z_); s.text(q[0], q[1], t_, 2.0, ha=ha_, va='m', kind='member', mask=True)
     s.line(T(G['xg1'] - 0.05, za), T(-1.94, 3.08), 'THIN')
     for z_, t_ in ((zb, f'{zb:+.2f}'), (G['z21'], f"{G['z21']:+.3f}")):
         q = T(xa, z_); s.text(q[0] - 0.8, q[1], t_, 2.0, ha='r', va='m', kind='note', mask=True)
     s.dim(T(G['xl'], za + 0.02), T(G['xe'], za + 0.02), -2.5, value=G['Lv'], h=2.0)
-    tg = [((1.2, zb), (1.2, 3.46)), ((G['x1'] + 0.005, zt), (1.85, 3.90)), ((-1.79, zb + 0.05), (-1.35, 3.50)), ((-0.6, 4.20), (-0.6, 3.92))]
+    tg = [((1.2, zb), (1.2, 3.46)), ((G['x1'] + 0.005, zt), (1.85, 3.90)), ((-1.79, zb + 0.05), (-1.35, 3.50)), ((-0.6, 4.00), (-0.6, 3.86))]
     for n_, (p_, q_) in enumerate(tg, 1):
         a_, b_ = T(*p_), T(*q_); s.line(a_, b_, 'THIN'); s.circle(b_, 1.4, 'THIN', fillc='#fff'); s.text(b_[0], b_[1], str(n_), 2.0, ha='c', va='m', kind='tag')
     E_, W_ = G['con']['east'], G['con']['west']
     lg = [f"1 G2-HD {G['sec']} ท้อง {zb:+.2f} x {G['x0']:.2f}..{G['x1']:.2f} (ในผิวใน G1 {G['xg1']:.2f}) UR {G['ur']:.2f} (แทน RHS100x50x3.2)",
           f"2 แผ่นปลาย PL10x200x100 + 2-M12 ทะลุเสา C040 (y 97.45 เหนือ +3.60 พ้นกระจก) UR {E_['ur']:.2f}",
           f"3 แผ่นรอง PL12x170x100 ที่เสา C021 + 2-M12 แนวราบทะลุคาน UR {W_['ur']:.2f} (เสา C021 รวม / B041 ไม่รับเพิ่ม)",
-          f"4 กล่องฝ้ายิปซัม บากรอบ B022 + ผิวหุ้ม x {n0:.2f}..{n1:.2f} เหนือ {G['z_clad']:+.2f} / U-channel ถึง x 2.27 / แรงข้าง {G['wH']:.2f} kN/m"]
+          f"4 กล่องฝ้า x {BK['x0']:.2f}..{BK['xr']:.2f} ถึงท้องริบบิ้น {BK['zr']:+.2f} / ถึง {BK['xu']:.2f} C1 {BK['top']:+.2f} / U-channel ถึง x 2.27 / แรงข้าง {G['wH']:.2f} kN/m"]
     yy = oy - 9.0
     for ln in lg: yy = s.para(ox - 6, yy, ln, 120, 2.0, kind='note') - 0.4
     s.view_title(ox - 6, oy + (4.30 - za) * k + 8, 'คานหัวกระจก G2-01 แนวกริด 5 (มองทิศเหนือ)', '1:40', num='2')
