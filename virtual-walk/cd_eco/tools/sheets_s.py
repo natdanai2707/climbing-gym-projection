@@ -253,8 +253,8 @@ def s102(P):
         return [f"{p['size'][0]} x {p['size'][1]}", p['bars'], lvl, ' '.join(p['bases']), f"{p['count']}"]
     rows = [ped_row(p) for p in F['pedestals']]
     s.text(26, yy - 8, 'ตารางตอม่อ (มม. / ม.) หลังฐานราก -0.25 ยกหรือบากเฉพาะใต้แผ่นฐาน ให้ grout 50 มม. / ตอม่อผ่านพื้นแยกรอยต่อรอบตอม่อ', 2.6, bold=True, kind='title')
-    s.text(26, yy - 13, 'แผ่นฐานต่ำกว่าพื้น (เสาโครงหลัก + wind post): ตอม่อหุ้มเสาจากหลังฐานรากถึง +0.85 ใต้พื้น (รวม wind post BPP-009..016) เป็นตอม่อรับแรง ขนาดและเหล็กยืนตามตารางนี้ ปลอก RB9@0.10 ช่วงคานคอดิน / '
-           'เสาโครง A B: เหล็ก GB ไม่ผ่านเอว/ปีกเสา งอฉากในตอม่อ (S-103 รูป 3)', 2.0, kind='note')     # R19-S1
+    s.text(26, yy - 13, 'แผ่นฐานต่ำกว่าพื้น (เสาโครงหลัก + wind post): ตอม่อหุ้มเสาจากหลังฐานรากถึง +0.85 ใต้พื้น เป็นตอม่อรับแรง ขนาดและเหล็กยืนตามตารางนี้ ปลอก RB9@0.10 ช่วงคานคอดิน / '
+           'เสาโครง A B + wind post BPP-009..016: เหล็ก GB ไม่ผ่านเอว/ปีกเสา งอฉากในตอม่อ (S-103 รูป 3)', 2.0, kind='note')     # R19-S1 / S3
     yy = s.table(26, yy - 17, [('ขนาด', 22, 'c'), ('เหล็กเสริม', 40, 'l'), ('ระดับ / ความสูง', 96, 'l'), ('ฐานเสา', 74, 'l'), ('จำนวน', 14, 'c')], rows, h=2.0, wrap=True)
     import calc_s as _cs
     def gb_use(g):                                                   # R14: compact schedule text (full text in S_calc.md)
@@ -524,7 +524,7 @@ def frame_ped_inset(s, V, P, grid='3/A'):
     encased column web / flanges stop every GB bar that would cross them -> 90 deg standard hooks (tail vertical, dot) 25 clear of the steel; GB1 middle
     bar straight (tick, not counted). All A / B pedestals alike (B mirrored), values from S_calc fdn.ped_hooks."""
     import calc_s
-    F = P['S']['fdn']; HK = F['ped_hooks']; f = [f_ for f_ in P['footings'] if f_.get('grid') == grid][0]; m_ = calc_s.frame_col(P, f)
+    F = P['S']['fdn']; HKA = F['ped_hooks']; HK = [r_ for r_ in HKA if r_['kind'] == 'frame']; f = [f_ for f_ in P['footings'] if f_.get('grid') == grid][0]; m_ = calc_s.frame_col(P, f)
     pz = [p_ for p_ in F['pedestals'] if f['base'] in p_['bases']][0]['size']
     bx = [f['x'] - pz[0] / 2000, f['y'] - pz[1] / 2000, f['x'] + pz[0] / 2000, f['y'] + pz[1] / 2000]
     st = 0.15; k = 1000 / 30; xA = P['gx']['A']; ya, xa = bx[1] - st, bx[0]
@@ -564,11 +564,24 @@ def frame_ped_inset(s, V, P, grid='3/A'):
     hd_ = sorted({r_['ped'] for r_ in HK if r_['anch'] == 'head'}); ck_ = [r_ for r_ in HK if r_['crank']]
     if hd_: para.append(f"{' '.join(hd_)} GB1 ริม หัวสมอ ldt {max(r_['ldh'] for r_ in HK if r_['anch'] == 'head')}")
     if ck_: para.append(f"{ck_[0]['ped']} GB1 ริม ดัด {ck_[0]['crank']} เลี่ยง CM_C5")
+    wp_ = [r_ for r_ in HKA if r_['kind'] == 'post' and r_['anch'] == 'hook']; sp_ = [r_ for r_ in HKA if r_['kind'] == 'post' and r_['anch'] == 'crank']      # R19-S3
+    para2 = []
+    if wp_:
+        b16 = [p_ for p_ in F['pedestals'] if 'BPP-016' in p_['bases']][0]['size']
+        para2.append(f"• wind post {min(r_['base'] for r_ in wp_)}..{max(r_['base'] for r_ in wp_)[-3:]} GB2 งอฉากหน้าเอว ห่าง 25 ระยะ ≥ {min(r_['avail'] for r_ in wp_)} ≥ ldh {max(r_['ldh'] for r_ in wp_)}"
+                     f" UR ≤ {max(r_['ur'] for r_ in wp_):.2f} / ริมดัดเข้า ≤ {max(r_['crank'] for r_ in wp_)} หลบปีก / BPP-016 ตอม่อ {b16[0]}x{b16[1]}")
+    if sp_: para2.append(f"• SHS75 BPP-{' '.join(sorted({r_['base'][-3:] for r_ in sp_}))}: เหล็กริมดัด ≤ {max(r_['crank'] for r_ in sp_)} (1:6) ผ่าน ห่าง 25")
     yy = vt - 13.5 - (bx[2] + st - xa) * k - 1.5
     for ln in para: yy = s.para(u0 + 0.4, yy, ln, W - 0.8, 2.0, 2.1, kind='note', mask=True) - 0.3
     vb = yy - 1.0
     s.fill([(u0 - 0.6, vt + 0.6), (u0 + W + 0.6, vt + 0.6), (u0 + W + 0.6, vb), (u0 - 0.6, vb)], 1.0)
     s.rect(u0 - 0.6, vb, W + 1.2, vt + 0.6 - vb, 'THIN')
+    if para2:                                                                        # R19-S3: other encased posts, note box in bay 4-5 (below the S3 leader)
+        u1 = V.P((0.0, P['gy']['4'] + 0.35))[0]; W2 = (P['gy']['5'] - P['gy']['4'] - 0.7) * 5; v1 = vt - 8.0
+        s.text(u1 + 0.4, v1 - 2.4, '3 (ต่อ) เสาอื่นในตอม่อ', 2.0, bold=True, kind='title', mask=True); y2 = v1 - 5.6
+        for ln in para2: y2 = s.para(u1 + 0.4, y2, ln, W2 - 0.8, 2.0, 2.1, kind='note', mask=True) - 0.3
+        s.fill([(u1 - 0.6, v1), (u1 + W2 + 0.6, v1), (u1 + W2 + 0.6, y2 - 1.0), (u1 - 0.6, y2 - 1.0)], 1.0)
+        s.rect(u1 - 0.6, y2 - 1.0, W2 + 1.2, v1 - y2 + 1.0, 'THIN')
     s.group(); s.top = False
 
 def s103(P):

@@ -358,10 +358,34 @@ def steel_rects(sec, x0, y0, web=(1.0, 0.0, 0.0), name=''):
     if abs(web[0]) < 0.5: r = [(c, dd, a, bb, p) for a, bb, c, dd, p in r]          # web along y
     return [(x0 + a, x0 + bb, y0 + c, y0 + dd, p) for a, bb, c, dd, p in r]
 
+def ped_posts(P, f):
+    """R19-S3: every vertical steel post standing in footing f with its base below the pedestal top (+0.85): main-frame column, gable / B wind posts
+    (WP_*), ribbon posts (RIB_P), court posts (CY_P). Frame column first."""
+    m_ = [m for m in P['members'] if abs(m['p0'][0] - f['x']) < 0.05 and abs(m['p0'][1] - f['y']) < 0.05 and m['p0'][2] < 0.85
+          and abs(m['p1'][0] - m['p0'][0]) < 0.01 and abs(m['p1'][1] - m['p0'][1]) < 0.01 and re.match(r'(BH|H|SHS)\d', m['sec'])]
+    fc = frame_col(P, f)
+    return ([fc] if fc else []) + [m for m in m_ if m is not fc]
+
 def ped_req(P, f, a, b):
-    """R19-S1: pedestal size (mm) so that the hooked GB bars arriving along x / y develop ldh before the encased frame column (25 clear)."""
+    """R19-S1: pedestal size (mm) so that the hooked GB bars arriving along x / y develop ldh before the encased frame column (25 clear).
+    R19-S3: pedestals of the other encased posts (wind / ribbon / court posts) grow on the axis of a GB line whose hooks lack ldh (same SN hold)."""
+    def near(f_, w_):
+        return [q for k_, g_ in P['sanitary_fixtures'].items() for v_ in g_.values() if isinstance(v_, list) for q in v_
+                if max(abs(q[0] - f_['x']), abs(q[1] - f_['y'])) < w_ / 2000 + (0.162 if k_ == 'WC' else 0.10)]
     m_ = frame_col(P, f)
-    if not m_: return a, b
+    if not m_:
+        if not ped_posts(P, f) or f['base'] in ('BPP-002', 'BPP-009') + PED_C_BASES: return a, b     # combined pedestals sized below
+        a2, b2 = a, b
+        for _ in range(3):
+            box = [f['x'] - a2 / 2000, f['y'] - b2 / 2000, f['x'] + a2 / 2000, f['y'] + b2 / 2000]
+            bad = [r for r in hook_rows(P, f, box) if r['anch'] != 'crank' and r['ldh'] > r['avail']]
+            if not bad: break
+            a0, b0 = a2, b2
+            for r in bad:
+                if r['ax'] == 'y': b2 = max(b2, math.ceil((b0 + 2 * (r['ldh'] - r['avail'])) / 100 - 1e-9) * 100)
+                else: a2 = max(a2, math.ceil((a0 + 2 * (r['ldh'] - r['avail'])) / 100 - 1e-9) * 100)
+        if (a2, b2) != (a, b) and len(near(f, max(a2, b2))) > len(near(f, max(a, b))): return a, b
+        return a2, b2
     d, _, tw, _ = (t / 1000 for t in [float(t) for t in re.findall(r'[\d.]+', m_['sec'])][:4])
     hx, hy = (d / 2, tw / 2) if abs(m_['web'][0]) > 0.5 else (tw / 2, d / 2)
     lx = GB_LDH['GB2'] if f['grid'].split('/')[0] in ('1', '8') else GB_LDH['GB1']      # beams along x: GB2 on grids 1 / 8, GB1 on grids 2..7
@@ -372,67 +396,86 @@ def ped_req(P, f, a, b):
     # brings a sanitary outlet inside its pipe clearance (WC soil: gap 0.10 + Ø100 / 2, others waste: gap 0.05 + Ø75 / 2, + 5 mm) -> that pedestal keeps
     # its size, the GB bars there use headed ends instead (ped_hooks)
     # the A and B pedestals of one frame line stay alike (mirror): held on both if either is held
-    def near(f_, w_):
-        return [q for k_, g_ in P['sanitary_fixtures'].items() for v_ in g_.values() if isinstance(v_, list) for q in v_
-                if max(abs(q[0] - f_['x']), abs(q[1] - f_['y'])) < w_ / 2000 + (0.162 if k_ == 'WC' else 0.10)]
     fl = [f_ for f_ in P['footings'] if (f_.get('grid') or '').split('/')[0] == f['grid'].split('/')[0] and frame_col(P, f_)]
     if (a2, b2) != (a, b) and any(len(near(f_, max(a2, b2))) > len(near(f_, max(a, b))) for f_ in fl): return a, b
     return a2, b2
 
 def gb_frame_lines(P):
+    """GB centre lines (ax = beam direction, c = lateral coordinate, r = axial range). R19-S3: + GB1 glass line x -1.97, the F4 / deck-cap GB1 ties and
+    the GB2 x -4.00 front-walk edge (same set as sheets_s.grade_beams, TB-C apart: it meets no post)."""
     gx, gy = P['gx'], P['gy']; ys = [gy[k] for k in sorted(gy)]
     L = [dict(id='GB2 A', beam='GB2', ax='y', c=gx['A'], r=[ys[0], ys[-1]]), dict(id='GB2 B', beam='GB2', ax='y', c=gx['B'], r=[ys[0], ys[-1]]),
          dict(id='GB2 1', beam='GB2', ax='x', c=ys[0], r=[gx['A'], gx['B']]), dict(id='GB2 8', beam='GB2', ax='x', c=ys[-1], r=[gx['A'], gx['B']])]
-    return L + [dict(id=f'GB1 {k}', beam='GB1', ax='x', c=gy[k], r=[gx['A'], gx['B']]) for k in sorted(gy)[1:-1]]
+    L += [dict(id=f'GB1 {k}', beam='GB1', ax='x', c=gy[k], r=[gx['A'], gx['B']]) for k in sorted(gy)[1:-1]]
+    def seg(id_, beam, a, b):
+        return dict(id=id_, beam=beam, ax='y', c=a[0], r=sorted([a[1], b[1]])) if abs(a[0] - b[0]) < 1e-6 else dict(id=id_, beam=beam, ax='x', c=a[1], r=sorted([a[0], b[0]]))
+    L += [seg('GB1 x -1.97', 'GB1', (-1.97, ys[0]), (-1.97, ys[-1]))] + [seg('GB1-F4', 'GB1', a, b) for a, b in GB1_F4] + [seg('GB1-DK', 'GB1', a, b) for a, b in GB1_DK]
+    L += [seg('GB2 x -4.00', 'GB2', a, b) for a, b in court_trimmers(P)['gb2']]
+    return L
+
+def hook_rows(P, f, box, obs=None, pid=None):
+    """Bars of every GB line entering pedestal box (minx, miny, maxx, maxy) of footing f, walked to the first encased steel: hooked rows (one per beam /
+    side / bar size, kind 'hook'), plus 'pass' rows for bars that clear the steel only with a crank. Outer bars may be cranked <= 30 mm (1:6 inside the
+    pedestal) to keep 25 clear of a post: outward first, else inward (not closer than 45 mm to the beam axis)."""
+    posts = ped_posts(P, f); m_ = posts[0]
+    if obs is None: obs = [r for m in posts for r in steel_rects(m['sec'], m['p0'][0], m['p0'][1], m['web'], m['id'])]
+    pid = pid or (f['grid'] if frame_col(P, f) else f['base']); rows = []
+    for ln in gb_frame_lines(P):
+        ia, il = (1, 0) if ln['ax'] == 'y' else (0, 1)                                # axial / lateral index into (x, y)
+        if not (box[il] - 1e-6 <= ln['c'] <= box[il + 2] + 1e-6): continue
+        p_lo, p_hi = box[ia], box[ia + 2]
+        if not (ln['r'][0] - 1e-6 <= (p_lo + p_hi) / 2 <= ln['r'][1] + 1e-6): continue
+        for sg, face, ok in ((1, p_lo, ln['r'][0] < p_lo - 0.01), (-1, p_hi, ln['r'][1] > p_hi + 0.01)):
+            if not ok: continue
+            sd = {('y', 1): 'S', ('y', -1): 'N', ('x', 1): 'W', ('x', -1): 'E'}[(ln['ax'], sg)]
+            res = []
+            for o_, db, pr, lab in GB_BARS[ln['beam']]:
+                lat = ln['c'] + o_; r_ = db / 2000; shift = 0.0; hit = None
+                rcs = [((q[0], q[1], q[2], q[3], q[4]) if ia == 0 else (q[2], q[3], q[0], q[1], q[4])) for q in obs]      # (axial0, axial1, lateral0, lateral1, part)
+                cand = sorted([((rc[0] - face) if sg > 0 else (face - rc[1]), rc) for rc in rcs if ((rc[0] - face) if sg > 0 else (face - rc[1])) > -1e-6], key=lambda t: t[0])
+                for dist, rc in cand:
+                    l0, l1 = rc[2] - HK_CLR - r_, rc[3] + HK_CLR + r_; lt = lat + shift
+                    if not (l0 < lt < l1): continue
+                    if o_ != 0:
+                        so = (l1 - lt) if o_ > 0 else -(lt - l0)                            # outward
+                        si = -(lt - l0) if o_ > 0 else (l1 - lt)                            # inward
+                        cr = [s_ for s_ in (so, si) if abs(shift + s_) <= 0.030 + 1e-9 and 6 * abs(s_) <= dist - HK_CLR and abs(lt + s_ - ln['c']) >= 0.045 - 1e-9]
+                        if cr: shift += cr[0]; continue
+                    hit = (dist, rc); break
+                if not hit:
+                    res.append(dict(o=o_, db=db, kind='through', crank=round(abs(shift) * 1000), lab=lab)); continue
+                av = round((hit[0] - HK_CLR) * 1000); pos = round(face + sg * (hit[0] - HK_CLR), 3)
+                if pr is None: res.append(dict(o=o_, db=db, kind='straight', avail=av, end=pos, obst=hit[1][4], lab=lab)); continue
+                an, ld_ = 'hook', LDH(db, pr)
+                if ld_ > av and frame_col(P, f): an, ld_ = 'head', LDT(db)                  # pedestal kept (SN clearance): headed bar ACI 25.4.4
+                res.append(dict(o=o_, db=db, kind='hook', anch=an, avail=av, pos=pos, ldh=ld_, psir=pr, obst=hit[1][4], crank=round(abs(shift) * 1000), lab=lab))
+            base = dict(ped=pid, base=f['base'], col=m_['id'], sec=m_['sec'], kind='frame' if frame_col(P, f) else 'post', beam=ln['id'], side=sd, ax=ln['ax'], face=round(face, 3))
+            hk = [r for r in res if r['kind'] == 'hook']
+            for db in sorted({r['db'] for r in hk}, reverse=True):
+                rr = [r for r in hk if r['db'] == db]; av = min(r['avail'] for r in rr); ld_ = max(r['ldh'] for r in rr)
+                rows.append(dict(base, bar=f"DB{db}", lab=rr[0]['lab'], n=len(rr), avail=av, ldh=round(ld_), anch=('head' if any(r['anch'] == 'head' for r in rr) else 'hook'),
+                                 ur=round(ld_ / av, 3), psir=rr[0]['psir'], obst=sorted({r['obst'] for r in rr})[0], pos=min((r['pos'] for r in rr), key=lambda p_: abs(p_ - face)),
+                                 crank=max(r['crank'] for r in rr), straight=[dict(db=r['db'], end=r['end'], avail=r['avail']) for r in res if r['kind'] == 'straight']))
+            ck = [r for r in res if r['kind'] == 'through' and r['crank']]
+            if ck and not hk:
+                rows.append(dict(base, bar='/'.join(sorted({f"DB{r['db']}" for r in ck}, reverse=True)), lab=ck[0]['lab'], n=len(ck), anch='crank', crank=max(r['crank'] for r in ck),
+                                 avail=None, ldh=None, ur=0.0, straight=[dict(db=r['db'], end=r['end'], avail=r['avail']) for r in res if r['kind'] == 'straight']))
+    return rows
 
 def ped_hooks(P, out):
-    """R19-S1: every pedestal encasing a main-frame column x every grade beam framing into it: bars that would cross the web / flange (or another post in
-    the same pedestal) stop in 90 deg standard hooks 25 clear of the steel; an outer bar may be cranked <= 30 mm (1:6 inside the pedestal) to pass a small
-    post where that clears it by 25. Returns the check rows (one per pedestal / beam / side / bar size)."""
+    """R19-S1 / R19-S3: every pedestal encasing steel (main-frame column, wind / ribbon / court post, CM_C5) x every grade beam entering it: bars that would
+    cross the web / flange / post stop in 90 deg standard hooks 25 clear of the steel, or pass cranked. Returns the check rows."""
     rows = []
     for f in P['footings']:
-        m_ = frame_col(P, f)
-        if not m_: continue
-        g, side_ = f['grid'].split('/'); obs = steel_rects(m_['sec'], m_['p0'][0], m_['p0'][1], m_['web'], m_['id'])
+        if not ped_posts(P, f): continue
+        obs = None
         if f['base'] == 'BPP-002':                                                       # PED-B5: + post CM_C5 SHS100 (16.22, 97.45) in the same pedestal
-            box = out['ped_b5']['box']; obs += steel_rects('SHS100x100x6', out['ped_b5']['x5'], f['y'], name='CM_C5')
-        else:
-            box = [f['x'] - f['ped'][0] / 2000, f['y'] - f['ped'][1] / 2000, f['x'] + f['ped'][0] / 2000, f['y'] + f['ped'][1] / 2000]
-        for ln in gb_frame_lines(P):
-            ia, il = (1, 0) if ln['ax'] == 'y' else (0, 1)                                # axial / lateral index into (x, y)
-            if not (box[il] - 1e-6 <= ln['c'] <= box[il + 2] + 1e-6): continue
-            p_lo, p_hi = box[ia], box[ia + 2]
-            if not (ln['r'][0] - 1e-6 <= (p_lo + p_hi) / 2 <= ln['r'][1] + 1e-6): continue
-            for sg, face, ok in ((1, p_lo, ln['r'][0] < p_lo - 0.01), (-1, p_hi, ln['r'][1] > p_hi + 0.01)):
-                if not ok: continue
-                sd = {('y', 1): 'S', ('y', -1): 'N', ('x', 1): 'W', ('x', -1): 'E'}[(ln['ax'], sg)]
-                res = []
-                for o_, db, pr, lab in GB_BARS[ln['beam']]:
-                    lat = ln['c'] + o_; r_ = db / 2000; shift = 0.0; hit = None
-                    rcs = [((q[0], q[1], q[2], q[3], q[4]) if ia == 0 else (q[2], q[3], q[0], q[1], q[4])) for q in obs]      # (axial0, axial1, lateral0, lateral1, part)
-                    cand = sorted([((rc[0] - face) if sg > 0 else (face - rc[1]), rc) for rc in rcs if ((rc[0] - face) if sg > 0 else (face - rc[1])) > -1e-6], key=lambda t: t[0])
-                    for dist, rc in cand:
-                        l0, l1 = rc[2] - HK_CLR - r_, rc[3] + HK_CLR + r_; lt = lat + shift
-                        if not (l0 < lt < l1): continue
-                        dl = (l1 - lt) if o_ > 0 else (lt - l0)
-                        if o_ != 0 and dl <= 0.030 + 1e-9 and 6 * dl <= dist - HK_CLR:     # crank the outer bar past a small post (1:6 in the pedestal)
-                            shift += dl if o_ > 0 else -dl; continue
-                        hit = (dist, rc); break
-                    if not hit:
-                        res.append(dict(o=o_, db=db, kind='through', crank=round(abs(shift) * 1000))); continue
-                    av = round((hit[0] - HK_CLR) * 1000); pos = round(face + sg * (hit[0] - HK_CLR), 3)
-                    if pr is None: res.append(dict(o=o_, db=db, kind='straight', avail=av, end=pos, obst=hit[1][4], lab=lab)); continue
-                    an, ld_ = 'hook', LDH(db, pr)
-                    if ld_ > av: an, ld_ = 'head', LDT(db)                                    # pedestal kept (SN clearance): headed bar ACI 25.4.4
-                    res.append(dict(o=o_, db=db, kind='hook', anch=an, avail=av, pos=pos, ldh=ld_, psir=pr, obst=hit[1][4], crank=round(abs(shift) * 1000), lab=lab))
-                hk = [r for r in res if r['kind'] == 'hook']
-                if not hk: continue
-                for db in sorted({r['db'] for r in hk}, reverse=True):
-                    rr = [r for r in hk if r['db'] == db]; av = min(r['avail'] for r in rr); ld_ = max(r['ldh'] for r in rr)
-                    rows.append(dict(ped=f'{g}/{side_}', base=f['base'], col=m_['id'], sec=m_['sec'], beam=ln['id'], side=sd, bar=f"DB{db}", lab=rr[0]['lab'], n=len(rr), avail=av, ldh=round(ld_),
-                                     anch=('head' if any(r['anch'] == 'head' for r in rr) else 'hook'),
-                                     ur=round(ld_ / av, 3), psir=rr[0]['psir'], obst=sorted({r['obst'] for r in rr})[0], pos=min((r['pos'] for r in rr), key=lambda p_: abs(p_ - face)),
-                                     face=round(face, 3), crank=max(r['crank'] for r in rr), straight=[dict(db=r['db'], end=r['end'], avail=r['avail']) for r in res if r['kind'] == 'straight']))
+            m_ = frame_col(P, f); box = out['ped_b5']['box']
+            obs = steel_rects(m_['sec'], m_['p0'][0], m_['p0'][1], m_['web'], m_['id']) + steel_rects('SHS100x100x6', out['ped_b5']['x5'], f['y'], name='CM_C5')
+        elif f['base'] == 'BPP-009': box = out['brace_ped']['box']                       # VB019-PED (WP004 + brace VB019 upstand)
+        elif f['base'] in PED_C_BASES: box = [p_ for p_ in out['ped_c']['posts'] if p_['base'] == f['base']][0]['box']
+        else: box = [f['x'] - f['ped'][0] / 2000, f['y'] - f['ped'][1] / 2000, f['x'] + f['ped'][0] / 2000, f['y'] + f['ped'][1] / 2000]
+        rows += hook_rows(P, f, box, obs)
     return rows
 
 def court_trimmers(P, clr=0.15, bw=0.25, xw=-4.00):
@@ -1911,7 +1954,7 @@ def write_md(o):
     L += ['', 'ปลายเหล็กคานคอดินในตอม่อเสาโครง (R19-S1, ACI 318-19 25.4.3 / 25.4.4): เหล็กที่ชนเอว/ปีกเสาเหล็กงอฉาก 90° ห่างเหล็ก 25 มม. ไม่ผ่านตอม่อ', '',
           '| ตอม่อ | เสา | คาน | ฝั่ง | เหล็ก | ระยะ มม. | ldh/ldt มม. | ปลาย | UR |', '|---|---|---|---|---|---|---|---|---|']
     for r_ in fd['ped_hooks']:
-        L.append(f"| {r_['ped']} | {r_['col']} {r_['sec']} | {r_['beam']} | {r_['side']} | {r_['n']}-{r_['bar']} {r_['lab']} | {r_['avail']} | {r_['ldh']} | {'หัวสมอ' if r_['anch'] == 'head' else 'งอฉาก'}"
+        L.append(f"| {r_['ped']} | {r_['col']} {r_['sec']} | {r_['beam']} | {r_['side']} | {r_['n']}-{r_['bar']} {r_['lab']} | {r_['avail'] if r_['avail'] else '-'} | {r_['ldh'] or '-'} | {dict(head='หัวสมอ', crank='ผ่าน').get(r_['anch'], 'งอฉาก')}"
                  + (f" ดัด {r_['crank']}" if r_['crank'] else '') + f" | {r_['ur']:.3f} |")
     L += ['', fd['gb1_end']['note']]
     tb_ = fd['court_tb']; L += ['', f"TB-C (R12-A1 หลุมต้นไม้คอร์ต Ø {tb_['d']:.2f} ศก. {tuple(tb_['tree'])}): GB2 x {tb_['x']:.2f} ตัดที่ y {tb_['y'][0]:.2f} / {tb_['y'][1]:.2f} ห่างหลุม {min(tb_['clr']):.3f} / GB2 แนว A ห่างหลุม {tb_['clr_A']:.3f} ม. / "
