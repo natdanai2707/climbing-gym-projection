@@ -358,6 +358,69 @@ def steel_rects(sec, x0, y0, web=(1.0, 0.0, 0.0), name=''):
     if abs(web[0]) < 0.5: r = [(c, dd, a, bb, p) for a, bb, c, dd, p in r]          # web along y
     return [(x0 + a, x0 + bb, y0 + c, y0 + dd, p) for a, bb, c, dd, p in r]
 
+UD_X = 17.50                                                            # rear U-drain centreline (calc_sn ud_x), 0.30 + 2 x 0.10 walls -> west wall face x 17.25
+PED_XMAX = UD_X - 0.25 - 0.05                                           # R20-SN1: pedestal east faces <= 17.20 (50 clear of the U-drain wall)
+PLATE_COV_MIN = 0.040                                                   # R20-A1: eccentric pedestal, plate edge cover >= 40 on the held face (as PED-C), else 100
+
+def ped_nogo(P):
+    """R20-A1: plan boxes whose finished surface is below the pedestal top +0.85 + 0.15 slab (no pedestal may stand in them): front stairs ST1 / ST2,
+    RP1 runs + mid landing (y from the top-landing edge 105.50, +1.00 -> +0.20), RP1 bottom landing RP1-LB (+0.20)."""
+    out = []
+    for st in P['stairs']:
+        if 'risers' in st and 'box' in st: out.append((st['id'], list(st['box'])))
+        if st['id'] == 'RP1':
+            b = st['box']; out.append(('RP1', [b[0], st['top_landing'][3], b[2], b[3]]))
+            if st.get('bottom_landing'): out.append(('RP1-LB', list(st['bottom_landing'])))
+    return out
+
+def _ovl(a, b, tol=1e-6):
+    return a[0] < b[2] - tol and b[0] < a[2] - tol and a[1] < b[3] - tol and b[1] < a[3] - tol
+
+def ped_place(P, f, a, b):
+    """R20-A1 / R20-SN1: plan box (x0, y0, x1, y1) of the pedestal of footing f, size a x b mm from ped_req. Centred on the plate unless
+    - grid A and the centred box stands in a ramp / stair / landing (ped_nogo): west face held at that box's east edge (PK-R face x -5.09), the
+      pedestal grows east to the larger of plate + 100 and the GB hook need (column + 25 + ldh of the beam along x), rounded to 100;
+    - east face beyond PED_XMAX (grid B vs the rear U-drain): moved west (grows west only, size kept, no GB enters from the east)."""
+    pl = f.get('plate') or ''
+    try: d_ = pl.split('PL')[1].split(' ')[0].split('x'); pLx, pBx = float(d_[1]) / 1000, float(d_[2]) / 1000
+    except Exception: pLx, pBx = 0.2, 0.2
+    x, y = f['x'], f['y']; box = [x - a / 2000, y - b / 2000, x + a / 2000, y + b / 2000]
+    hit = [nb for _, nb in ped_nogo(P) if _ovl(box, nb)]
+    if hit:
+        x0 = max(nb[2] for nb in hit); m_ = frame_col(P, f); need = x + pLx / 2 + 0.10
+        if m_:
+            d, _, tw, _ = (t / 1000 for t in [float(t) for t in re.findall(r'[\d.]+', m_['sec'])][:4])
+            hx = d / 2 if abs(m_['web'][0]) > 0.5 else tw / 2
+            need = max(need, m_['p0'][0] + hx + HK_CLR + (GB_LDH['GB2'] if f['grid'].split('/')[0] in ('1', '8') else GB_LDH['GB1']) / 1000)
+        a2 = math.ceil((need - x0) * 10 - 1e-9) * 100; box = [round(x0, 3), box[1], round(x0 + a2 / 1000, 3), box[3]]
+        assert (x - pLx / 2) - box[0] >= PLATE_COV_MIN - 1e-9, ('R20-A1 plate cover on the held face', f['base'], box)
+    if box[2] > PED_XMAX + 1e-9:
+        box = [round(PED_XMAX - (box[2] - box[0]), 3), box[1], PED_XMAX, box[3]]
+        assert box[2] - (x + pLx / 2) >= 0.10 - 1e-9 and (x - pLx / 2) - box[0] >= 0.10 - 1e-9, ('R20-SN1 plate cover', f['base'], box)
+    return [round(v, 3) for v in box]
+
+def TAIL(db):                                                            # 90 deg standard hook, vertical out-to-out from the bar axis: bend 6db inside (3.5db to the
+    return 16 * db / 1000                                                # far-face axis) + 12db extension + db / 2 (ACI 318-19 25.3.1) -> m
+
+def ped_tails(P, out):
+    """R20-S1: hook tails in elevation. All hooked GB bars stop on one line in front of the steel, so their tails share one vertical plane: every tail
+    turns DOWN (top, middle and bottom bars), the bottom tails run into the pedestal below the GB soffit and must stay clear of the base plate.
+    Bar axes: top 0.85 - 40 - 9 - db/2, bottom soffit + 40 + 9 + db/2, GB2 middle DB12 at mid-depth. Ranges [axis - TAIL, axis + db/2]."""
+    res = {}
+    for gid, h_, bars in (('GB1', 0.50, [('บน', 16), ('ล่าง', 16)]), ('GB2', 0.80, [('บน', 16), ('กลาง', 12), ('ล่าง', 16)])):
+        top = 0.85; sof = round(top - h_, 3); L = []
+        for lab, db in bars:
+            z = top - 0.049 - db / 2000 if lab == 'บน' else (sof + 0.049 + db / 2000 if lab == 'ล่าง' else (top + sof) / 2)
+            L.append(dict(lab=lab, db=db, z=round(z, 3), tail=round(TAIL(db), 3), end=round(z - TAIL(db), 3), hi=round(z + db / 2000, 3)))
+        clr = [round((a['end'] - b['hi']) * 1000) for a, b in zip(L[:-1], L[1:])]                 # tail end of the bar above vs the bar below
+        hk = [r for r in out['ped_hooks'] if r['beam'].startswith(gid) and r['anch'] == 'hook']
+        pt = max(f.get('z', -0.2) for f in P['footings'] if f['base'] in {r['base'] for r in hk})              # highest base plate top under a hooked bar
+        res[gid] = dict(h=h_, soffit=sof, bars=L, clear=clr, plate_top=pt, plate_clear=round((L[-1]['end'] - pt) * 1000), cap_top=-0.25,
+                        rule='หางงอลงทุกชั้น (บน กลาง ล่าง) / ล่างลงในตอม่อใต้ท้องคาน')
+        assert min(clr) >= 25, ('R20-S1 tails clash', gid, clr)
+        assert res[gid]['plate_clear'] >= 25, ('R20-S1 bottom tail on the base plate', gid, res[gid]['plate_clear'])
+    return res
+
 def ped_posts(P, f):
     """R19-S3: every vertical steel post standing in footing f with its base below the pedestal top (+0.85): main-frame column, gable / B wind posts
     (WP_*), ribbon posts (RIB_P), court posts (CY_P). Frame column first."""
@@ -474,7 +537,7 @@ def ped_hooks(P, out):
             obs = steel_rects(m_['sec'], m_['p0'][0], m_['p0'][1], m_['web'], m_['id']) + steel_rects('SHS100x100x6', out['ped_b5']['x5'], f['y'], name='CM_C5')
         elif f['base'] == 'BPP-009': box = out['brace_ped']['box']                       # VB019-PED (WP004 + brace VB019 upstand)
         elif f['base'] in PED_C_BASES: box = [p_ for p_ in out['ped_c']['posts'] if p_['base'] == f['base']][0]['box']
-        else: box = [f['x'] - f['ped'][0] / 2000, f['y'] - f['ped'][1] / 2000, f['x'] + f['ped'][0] / 2000, f['y'] + f['ped'][1] / 2000]
+        else: box = f['ped_box']
         rows += hook_rows(P, f, box, obs)
     return rows
 
@@ -589,9 +652,11 @@ def foundations(P, f4res):
         z = f.get('z', -0.2)
         if f['base'] in ('BPP-002', 'BPP-009'): continue          # combined pedestals PED-B5 / VB019-PED below
         if f['base'] in PED_C_BASES: continue                   # R14-S2: court corner posts, pedestal PED-C against GB2 A (below)
+        box = ped_place(P, f, a, b); a = round((box[2] - box[0]) * 1000)              # R20-A1 / R20-SN1: eccentric where needed
         k = (a, b)
         peds.setdefault(k, []).append(f['base'])
-        f['ped'] = [a, b]
+        f['ped'] = [a, b]; f['ped_box'] = box; out.setdefault('ped_boxes', {})[f['base']] = box
+        if abs((box[0] + box[2]) / 2 - f['x']) > 1e-3: out.setdefault('ped_ecc', []).append(dict(base=f['base'], grid=f.get('grid'), box=box, size=[a, b], dx=round((box[0] + box[2]) / 2 - f['x'], 3)))
     for k, v in sorted(peds.items(), key=lambda kv: -kv[0][0] * kv[0][1]):
         As = 0.01 * k[0] * k[1]; nb = max(4, math.ceil(As / 201) // 2 * 2)
         out['pedestals'].append(dict(size=list(k), count=len(v), bars=f'{nb}-DB16 ปลอก RB9@0.15', bases=v,
@@ -604,6 +669,8 @@ def foundations(P, f4res):
     a_, b_ = round((X1 - X0) * 1000), round(2 * Yh * 1000); nb = max(4, math.ceil(0.01 * a_ * b_ / 201) // 2 * 2)
     out['ped_b5'] = dict(id='PED-B5', x5=f4res['c5_cant']['x'], cant=[t['design']['cant'] for t in out['types'] if t['design'].get('cant')][0], box=[round(X0, 3), round(f2['y'] - Yh, 3), round(X1, 3), round(f2['y'] + Yh, 3)], size=[a_, b_], top=0.85, bars=f'{nb}-DB16 ปลอก RB9@0.15', bases=['BPP-002', 'BPP-C5'],
                          note=f'ตอม่อรวมเสา B/5 (BPP-002) + เสา CM_C5 (BPP-C5) บนฐาน F3 เดียวกัน x {X0:.2f}-{X1:.2f} ผิวตะวันตกตรงขอบฐาน F3 / แผ่นฐานทั้งสอง -0.20 หุ้มถึง +0.85')
+    for b5_ in ('BPP-002', 'BPP-C5'): out['ped_boxes'][b5_] = out['ped_b5']['box']
+    f2['ped_box'] = out['ped_b5']['box']
     out['pedestals'].append(dict(id='PED-B5', size=[a_, b_], count=1, bars=f'{nb}-DB16 ปลอก RB9@0.15', bases=['BPP-002', 'BPP-C5'], note=out['ped_b5']['note']))
     # R14-S2 PED-C: court corner posts BPP-043 (-4.56, 90.30) / BPP-045 (-4.56, 95.60) PL225 on pads (P3 0.60x0.60x0.40, R15-S3). A centred 500 x 500 pedestal would overlap
     # GB2 A (x -4.965..-4.715) by 95 mm inside the torsion zone (its DB16 verticals / RB9 ties clash with the GB2 A east-face ties + side bars).
@@ -629,8 +696,15 @@ def foundations(P, f4res):
                         gap=round(((xe_A + 0.040) - (gA + 0.125 - 0.040)) * 1000), ubar='U DB10@0.20 ช่วง +0.05..+0.85 คล้องเหล็กข้าง GB2 A ด้านตะวันออก ฝากตอม่อ 0.30',
                         layout=dict(corner=4, west=0, north=(nbc - 4) // 3, south=(nbc - 4) // 3, east=(nbc - 4) - 2 * ((nbc - 4) // 3)), note=(f"ตอม่อ PED-C {round(a_c * 1000)} x {round(b_c * 1000)} ผิวตะวันตกชิดผิวตะวันออก GB2 A x {xe_A:.3f} เทพร้อมคาน "
                         f"(กรงเหล็กแยก ห่าง {round(((xe_A + 0.040) - (gA + 0.125 - 0.040)) * 1000)} มม.) / แผ่นฐานหุ้ม {pcs[0]['cov_plate']:.0f} มม. ด้านตะวันตก / เหล็กยืนด้านตะวันตกเฉพาะมุม (นอกแนวแผ่น) / พุกฝังในฐาน {pmk} {pcs[0]['pad'][0]:.2f}x{pcs[0]['pad'][1]:.2f}x{pcs[0]['pad'][2]:.2f}"))
+    for pc_ in pcs:
+        out['ped_boxes'][pc_['base']] = pc_['box']; [f_ for f_ in P['footings'] if f_['base'] == pc_['base']][0]['ped_box'] = pc_['box']
     out['pedestals'].append(dict(id='PED-C', size=out['ped_c']['size'], count=len(pcs), bars=out['ped_c']['bars'], bases=list(PED_C_BASES), note=out['ped_c']['note']))
     bpd = out['brace_ped']
+    out['ped_boxes']['BPP-009'] = bpd['box']; [f_ for f_ in P['footings'] if f_['base'] == 'BPP-009'][0]['ped_box'] = bpd['box']
+    # R20-A1 / R20-SN1: no pedestal in a ramp / stair / landing box, none past the rear U-drain clearance line
+    for b_, bx_ in out['ped_boxes'].items():
+        for nid, nb in ped_nogo(P): assert not _ovl(bx_, nb), ('R20-A1 pedestal in', nid, b_, bx_)
+        assert bx_[2] <= PED_XMAX + 1e-9, ('R20-SN1 pedestal past the U-drain line', b_, bx_)
     out['pedestals'].append(dict(id='VB019-PED', size=[round(bpd['size'][0] * 1000), round(bpd['size'][1] * 1000)], count=1, bars=bpd['bars'], bases=['BPP-009', 'VB019'], note=bpd['note'], up=bpd['up']))
     # grade beams: GB1 0.25x0.50 ties / slab edge (span 6.9 on caps), GB2 perimeter retaining the fill 0.80 m
     for gid, b_, h_, span, wD, wL, lat in (('GB1', 0.25, 0.50, 6.9, 3.6 + 0.5 * 4.6, 0.5 * 5.0, 0.0), ('GB2', 0.25, 0.80, 6.9, 1.5 + 0.5 * 4.6, 0.5 * 5.0, 0.33 * 18 * 0.8 ** 2 / 2)):
@@ -653,6 +727,16 @@ def foundations(P, f4res):
                                        use=f'คานยึดรั้งฐาน แนวโครง / แนวกระจก: ช่วงระหว่างฐาน ≤ 6.9 ม. ตรวจดัด / แนวกริด 2-7 ยาว 21.7 ม. วางบนดินถมบดอัด 95% ตลอดแนว ไม่มีช่วงลอย ตรวจแรงดึงอัด 10% แรงเสา {Tu:.0f} / {phiTn:.0f} kN / รวมโมเมนต์ยึดฐาน F4 เข็มเดี่ยว {Me:.1f} kNm ที่ปลาย: Mu {Mu:.1f} / กำลังออกแบบ {phiMn:.1f} / คานยึดฐาน F4 เพิ่ม ยาวรวม {GB1_F4_LEN:.1f} ม. (S-101)' if gid == 'GB1' else 'คานขอบพื้นยก (กันดินถม 0.80 ม.) แนว A, B, grid 1, grid 8 และขอบทางเดินหน้า x -4.00'))
     # R19-S1: hooks of the GB bars in front of the encased frame columns (all A / B pedestals), checked and carried into the GB1 / GB2 schedule UR
     out['ped_hooks'] = ped_hooks(P, out)
+    out['ped_tails'] = ped_tails(P, out)                                                  # R20-S1
+    # R20-S2: headed bars (4/A 4/B GB1 outer DB16): product spec + fallback plate head welded to the bar end (weld checked for As fy)
+    hd_ = [r for r in out['ped_hooks'] if r['anch'] == 'head']
+    if hd_:
+        Ab16 = 201.1; Fw = 0.6 * 482.0; s_w = 8.0; Lw = math.pi * 16; phiRw = 2 * 0.75 * Fw * 0.707 * s_w * Lw / 1000      # plate drilled Ø18, bar through, fillet 8 both faces
+        Abrg = 50 * 50 - math.pi * 9 ** 2
+        out['headed'] = dict(peds=sorted({r['ped'] for r in hd_}), bar='DB16', avail=min(r['avail'] for r in hd_), ldt=max(r['ldh'] for r in hd_), Abrg_req=round(4 * Ab16),
+                             head_d=math.ceil(math.sqrt(5 * Ab16 * 4 / math.pi)), cover=2 * 16, spec='ASTM A970 หรือเทียบเท่า', fallback='PL50x50x12 เจาะรู Ø 18 สอดปลายเหล็ก เชื่อม fillet 8 รอบสองหน้า',
+                             Abrg_pl=round(Abrg), T=round(Ab16 * FYR / 1000, 1), phiRw=round(phiRw, 1), ur_weld=round(Ab16 * FYR / 1000 / phiRw, 3))
+        assert out['headed']['Abrg_pl'] >= out['headed']['Abrg_req'] and out['headed']['ur_weld'] <= 1.0 and out['headed']['avail'] >= out['headed']['ldt']
     assert {r['ped'] for r in out['ped_hooks']} >= {f['grid'] for f in P['footings'] if frame_col(P, f)}, 'R19-S1: a frame pedestal without hook rows'
     g1 = [g for g in out['grade_beams'] if g['id'] == 'GB1'][0]; wu1 = (g1['Mu'] - g1['Me']) * 10 / g1['span'] ** 2
     d1 = 500 - 40 - 9 - 8; As2 = 2 * 201.0; a2 = As2 * FYR / (0.85 * FC * 250); phiM2 = 0.9 * As2 * FYR * (d1 - a2 / 2) / 1e6
@@ -1082,8 +1166,12 @@ def front_edge(P, out):
     ur_ = round(max(u for _, u in ch), 3)
     Lc_ = sum(sg['y'][1] - sg['y'][0] for sg in segs if sg['kind'] == 'court'); gr['n'] = int(math.ceil(Lc_ / pc_ - 1e-6)) + 1   # GR1-W posts on EW-C
     ye_ = pieces[-1][1]
+    assert xo + 0.05 + 0.008 + 0.040 <= min(p_[2]['ped_box'][0] for p_ in peds), 'R20-A1: heel chord must pass outside the grid-A pedestals'
     E = dict(x=xo, x_in=dict(court=round(xo + 0.20, 2), planter=round(xo + 0.10, 2)), gb2_face=xAo, extent=[round(y0, 2), ye_], cuts=[[s_['id'], s_['box'][1], s_['box'][3]] for s_ in stf],
-             heel=dict(x=[xo, xAo], z=[zs, zh], t=th, B=B, y=[round(y0, 2), ye_], pieces=pieces, lean=0.05),
+             heel=dict(x=[xo, xAo], z=[zs, zh], t=th, B=B, y=[round(y0, 2), ye_], pieces=pieces, lean=0.05,
+                       ped_cast=dict(peds=[p_[2]['grid'] for p_ in peds if p_[2]['ped_box'][0] < xAo - 1e-6 and inP((p_[0] + p_[1]) / 2)],   # R20-A1: pedestals reaching into the heel
+                                     x0=round(min(p_[2]['ped_box'][0] for p_ in peds), 3), chord_x=round(xo + 0.05, 3),
+                                     note='ส้น EW + GB2 A หล่อชนผิวตอม่อแนว A (ตอม่อเทก่อน) เหล็กส้นตามขวางช่วงตอม่อหยุดห่างผิว 40 + เดือย DB12@0.20 ฝังอีพ็อกซี 0.15 ยื่น 0.40 / chord 2-DB16 ผ่านนอกตอม่อ')),
              segs=[dict(id=sg['id'], kind=sg['kind'], y=sg['y'], wall_t=sg['ts'], top=zt) for sg in segs], wall_t=dict(court=0.20, planter=0.10), h=round(zt - zy, 2), H=round(H, 2), top=zt, yard=zy,
              footing=f"ส้น ค.ส.ล. {B:.3f} x {th:.2f} ม. ท้อง {zs:+.2f} หลัง {zh:+.2f} x {xo:.2f}..{xAo:.3f} เทพร้อม GB2 A เป็นช่วง y " + ' / '.join(f'{a:.2f}-{b:.2f}' for a, b in pieces) + " หยุดที่ขอบบันได " + ' '.join(s_['id'] for s_ in stf) + " (ปลาย 2-DB16 งอฉากเข้าปลายส้น) บนคอนกรีตหยาบ 50",
              rebar=dict(court=res['court']['stem_bars'], planter=res['planter']['stem_bars'], heel='DB12@0.20 ตามขวาง บน-ล่าง งอฉากเข้า GB2 A (ฝาก 12db ในกรงคาน) + DB10@0.25 ตามยาว / ขอบนอก 2-DB16 ต่อเนื่องในแต่ละช่วงส้น (ทาบ 0.80) ผ่านนอกตอม่อ A ปลายงอฉาก 12db ที่ขอบบันได',
@@ -1389,7 +1477,7 @@ def front_stairs(P, out):
                 urw = max(Mc_ / phiMw, Ms_ / phiMw, Vw / phiVw, qs_ / QA_SOIL)
                 # R16-S2: the 0.30 strip would run 0.10 into the A/6 pedestal and leave a 50 unformable gap -> strip stops at the pedestal west face; over the
                 # pedestal width SW-N is cast against the pedestal face (thickened to it) with DB12@0.20 dowels drilled + epoxy 0.15 into the pedestal
-                pdN = pb[2]; pdx = [round(pdN['x'] - pdN['ped'][0] / 2000, 3), round(pdN['x'] + pdN['ped'][0] / 2000, 3)]
+                pdN = pb[2]; pdx = [pdN['ped_box'][0], pdN['ped_box'][2]]
                 sx1 = pdx[0] if pb[0] < yy + 0.30 - 1e-6 else xg0
                 sides.append(dict(y=yy, side='N', kind='rp1', id='SW-N', t=tw_, top=1.00, y_wall=[yy, round(yy + tw_, 2)], x=[xo, xg0], strip=dict(y=[yy, round(yy + 0.30, 2)], z=[0.05, 0.25], x=[xo, sx1]),
                                   ped=dict(grid=pdN['grid'], x=pdx, y=[round(pb[0], 3), round(pb[1], 3)]), ped_cast=dict(x=[max(pdx[0], xo), min(pdx[1], xg0)], y=[round(yy + tw_, 3), round(pb[0], 3)],
@@ -1476,7 +1564,7 @@ def walk_ends(P, out):
     res = []
     for ye, g, sg in ((w[1], '1', -1), (w[3], '8', 1)):
         face = gy_[g] + sg * 0.125; wid = round(abs(ye - face), 3); bt = 0.25 + wid
-        p_ = [p for p in peds if p[2]['grid'] == f'{g}/A'][0][2]; xpf = p_['x'] + p_['ped'][0] / 2000; L = round(-1.97 - xpf, 2)
+        p_ = [p for p in peds if p[2]['grid'] == f'{g}/A'][0][2]; xpf = p_['ped_box'][2]; L = round(-1.97 - xpf, 2)
         Hu = 1.6 * 0.5 * ka * gs * H ** 2 + ka * (1.2 * qD + 1.6 * qL) * H; Hs = 0.5 * ka * gs * H ** 2 + ka * (qD + qL) * H
         Mu = Hu * L ** 2 / 8; As_o = (3 * 113.1) if wid > 0.10 else (2 * 201 + 113.1); jd = 0.9 * (bt - 0.057 - 0.05); phiM = 0.9 * As_o * FYR * jd / 1e3
         Vu = Hu * L / 2; phiV = 0.75 * 0.17 * math.sqrt(FC) * 800 * (bt * 1000 - 60) / 1000

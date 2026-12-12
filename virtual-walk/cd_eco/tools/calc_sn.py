@@ -71,13 +71,16 @@ def gb_clash(P, items, min_box=0.10, gap=0.05):
 
 def pedestal_boxes(P):
     """Pedestals (to +0.85) of the footings inside the building, plan boxes; size from S_calc (default 0.50)."""
-    sp = os.path.join(proj.CD, 'calc', 'S_calc.json'); ped = {}
+    sp = os.path.join(proj.CD, 'calc', 'S_calc.json'); ped = {}; pbx = {}
     if os.path.exists(sp):
-        for p in json.load(open(sp))['fdn']['pedestals']:
+        fd_ = json.load(open(sp))['fdn']; pbx = fd_.get('ped_boxes', {})          # R20-SN1: real (possibly eccentric) boxes from calc_s
+        for p in fd_['pedestals']:
             for b in p['bases']: ped[b] = (p['size'][0] / 1000, p['size'][1] / 1000)
     out = []
     for f in proj.footings(P):
-        w, h = ped.get(f.get('base'), (0.5, 0.5)); w, h = max(w, h), max(w, h)       # orientation not tracked: square envelope
+        if f.get('base') in pbx:                                                     # actual box (x0, y0, x1, y1), held faces at 7/A 8/A and grid B
+            out.append(dict(base=f.get('base'), at=(f['x'], f['y']), box=tuple(pbx[f['base']]))); continue
+        w, h = ped.get(f.get('base'), (0.5, 0.5)); w, h = max(w, h), max(w, h)       # no box in S_calc: square envelope
         out.append(dict(base=f.get('base'), at=(f['x'], f['y']), box=(f['x'] - w / 2, f['y'] - h / 2, f['x'] + w / 2, f['y'] + h / 2)))
     return out
 
@@ -254,7 +257,10 @@ def run():
     dfu_waste = nLAV * DFU['LAV'] + cnt['SH'] * DFU['SH'] + cnt['MS'] * DFU['MS'] + 7 * DFU['FD']
     septic_at = [19.9, 99.5]
     ffl = P['levels']['ffl']['z']; inv0 = ffl - 0.35
-    ud_x = 17.50                       # rear U-drain centreline (0.30 + 2 x 0.10 walls = x 17.25-17.75) clear of the grid-B pedestals (to x 17.2)
+    ud_x = 17.50                       # rear U-drain centreline (0.30 + 2 x 0.10 walls = x 17.25-17.75); grid-B pedestal east faces held <= x 17.20 by calc_s (R20-SN1, 50 clear)
+    import calc_s
+    assert abs(ud_x - calc_s.UD_X) < 1e-9, ('U-drain line differs from calc_s', ud_x, calc_s.UD_X)
+    assert all(pb_['box'][2] <= ud_x - 0.25 - 0.05 + 1e-6 for pb_ in pedestal_boxes(P) if 66.70 <= pb_['at'][1] <= 118.38), ('R20-SN1 pedestal into the U-drain clearance', [pb_ for pb_ in pedestal_boxes(P) if pb_['box'][2] > ud_x - 0.30 + 1e-6])
     ic = [18.2, septic_at[1]]          # inspection / junction chamber IC-1 (x 17.90-18.50) clear of the rear U-drain (x 17.25-17.75); LPS ring is in GB2 on grid B (x 16.86), rods at x 19.50 (E calc); 4 soil runs drop in separately
     ic_max = -0.45                     # soil runs pass under the U-drain (invert about -0.12, base -0.22): crown <= -0.25 at the crossing
     wm0 = min(F['WC']['men'], key=lambda p_: p_[0]); ww0 = min(F['WC']['women'], key=lambda p_: p_[0])     # soil runs start at the first WC of each row (R11-A02 set-out)
@@ -608,7 +614,7 @@ def run():
     front['ftg'] = dict(x=[RP_FTG, RP_HEEL], bot=RP_FTG_BOT, lean=LEAN, lean_bot=round(RP_FTG_BOT - LEAN, 3), y=fy, trench_w=TW, tr_edge=round(tr_edge, 2), line_z=round(line_z, 3), tb=tb, tb_min=min(tb),
                         il=[round(il_y(y), 3) for y in fy], lean_extra=bool(lean), lean_to=round(min(tb), 2) if lean else None, pipe_edge=round(FRONT_X + 0.11, 2))
     storm = dict(ud_x=ud_x, ud_il=[round(P['levels']['site']['z'] - 0.25, 2), round(P['levels']['site']['z'] - 0.25 - ((117.63 - 67.58) / 2 + 0.88) / 300, 2)],   # rear drain invert: high point / corners (SN-103)
-                 front=front, court=court, pipe='รางระบายน้ำ ค.ส.ล. รูปตัวยู กว้าง 0.30 ม. ลึก 0.25-0.45 ม. ฝาตะแกรงเหล็ก ลาด 1:300 (ช่วงข้ามฐานราก: พื้นรางหล่อชนหลังฐานราก -0.25 โดยตรง ไม่มีคอนกรีตหยาบ) รอบด้านข้างและด้านหลัง (ด้านหลัง แนว x 17.50 พ้นตอม่อกริด B) ต่อท่อ PVC Ø 200 มม. ลอดทางเดินหน้า 2 จุด',
+                 front=front, court=court, pipe='รางระบายน้ำ ค.ส.ล. รูปตัวยู กว้าง 0.30 ม. ลึก 0.25-0.45 ม. ฝาตะแกรงเหล็ก ลาด 1:300 (ช่วงข้ามฐานราก: พื้นรางหล่อชนหลังฐานราก -0.25 โดยตรง ไม่มีคอนกรีตหยาบ) รอบด้านข้างและด้านหลัง (ด้านหลัง แนว x 17.50 พ้นผิวตอม่อกริด B x ≤ 17.20 ห่าง ≥ 50 มม.) ต่อท่อ PVC Ø 200 มม. ลอดทางเดินหน้า 2 จุด',
                  cap_ls=round(cap, 1), Q_total=round(Qt, 1), outfall=P['site']['utilities']['drain'], ur=round(Qt / cap, 3))
     # vent: 4 group vents dia 50 collected under the mezz / above the ceilings into one header dia 100 (= building drain size, conservative),
     # out through wall B at vy, up the wall to >= 0.30 m above the low-roof parapet, >= 3.0 m (plan) from every condenser
