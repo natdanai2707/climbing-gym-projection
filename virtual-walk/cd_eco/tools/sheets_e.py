@@ -84,7 +84,11 @@ def base(s, V, P, level='ffl', occupy=(), outside=()):
         if (proj.poly_area(r['poly']) < 4.0 or r['id'] in outside) and level == 'ffl':          # small service rooms at 1:200: label outside the building with a leader
             yb = {'R05': 86.6, 'R06': 85.0, 'R07': 83.4}.get(r['id'], 86.0); qa = V.P(c); qt = V.P((-7.6, yb))
             s.text(qt[0], qt[1], r['id'], 2.0, ha='c', va='m', bold=True, mask=True, kind='room'); s.line((qt[0], qt[1] + 1.2), qa, 'XTHIN'); s.tag('room', r['id'])
-            placed.append((qt[0] - 3, qt[1] - 1.5, qt[0] + 3, qt[1] + 1.5)); continue
+            placed.append((qt[0] - 3, qt[1] - 1.5, qt[0] + 3, qt[1] + 1.5))
+            a_ = (qt[0], qt[1] + 1.2); L_ = math.dist(a_, qa); n_ = max(1, int((L_ - 4.0) / 1.0))     # R27-E1: the leader itself is an obstacle for later tags (stops 4 mm short of the room)
+            for i_ in range(n_ + 1):
+                t_ = i_ * 1.0 / L_; px_, py_ = a_[0] + (qa[0] - a_[0]) * t_, a_[1] + (qa[1] - a_[1]) * t_; placed.append((px_ - 0.6, py_ - 0.6, px_ + 0.6, py_ + 0.6))
+            continue
         place(s, V.P(c), r['id'], 2.0, placed, [(0, 0), (0, 4), (0, -4), (6, 0), (-6, 0)], bold=True, kind='room'); s.tag('room', r['id'])
     return placed
 
@@ -582,7 +586,18 @@ def e301(P):
         cc = [E['circuits'][o['ckt'] - 1]]
         cd = (' ' + code(cc[0])) if cc else ''
         if cc: s.tag('circuit', code(cc[0]))
-        place(s, q, f"{o['id']} {o['kw']} kW ({o['owner']}){cd}", 2.0, placed, [(0, 3.4), (0, -3.4), (12, 0), (0, 6.8), (0, -6.8), (14, 4), (14, -4), (0, 10), (0, -10), (-12, 0), (-14, 4), (-14, -4)], kind='tag')
+        t_ = f"{o['id']} {o['kw']} kW ({o['owner']}){cd}"; w_ = text_size(t_, 2.0)[0]
+        c0_ = [(0, 3.4), (0, -3.4), (12, 0), (0, 6.8), (0, -6.8), (14, 4), (14, -4), (0, 10), (0, -10), (-12, 0), (-14, 4), (-14, -4)]
+        def _free(dx, dy):
+            b_ = (q[0] + dx - w_ / 2 - 0.4, q[1] + dy - 1.6, q[0] + dx + w_ / 2 + 0.4, q[1] + dy + 1.8)
+            return not any(not (b_[2] < b[0] or b_[0] > b[2] or b_[3] < b[1] or b_[1] > b[3]) for b in placed)
+        if not any(_free(*c_) for c_ in c0_):       # R27-E1: all near spots taken (e.g. GATE under the R05-R07 leaders): nearest free spot + leader
+            g_ = sorted(((dx, dy) for dx in np.arange(-30, 30.1, 1.0) for dy in np.arange(-16, 16.1, 1.0) if abs(dy) >= 3.0), key=lambda c_: math.hypot(*c_))
+            c_ = next((c_ for c_ in g_ if _free(*c_)), None)
+            if c_ is not None:
+                qt_ = place(s, q, t_, 2.0, placed, [c_], kind='tag')
+                s.line((q[0], q[1] + (0.9 if qt_[1] > q[1] else -0.9)), (qt_[0], qt_[1] + (-1.4 if qt_[1] > q[1] else 1.6)), 'XTHIN'); continue
+        place(s, q, t_, 2.0, placed, c0_, kind='tag')
     s.view_title(26, 104, 'ผังเต้ารับ จุดไฟแอร์ ตู้ไฟ ชั้นล่าง', '1:200', num='1'); s.north(116, 104, ang=-90, r=5.0); s.scale_bar(26, 92, 200)
     for k_, (p_, t_) in enumerate(((E['ud_sleeve']['at_out'][0], 'ปลอก IMC L21'), (E['ud_sleeve']['at_out'][-1], f"ปลอก IMC {E['ud_sleeve']['n_out'] - 1 + E['ud_sleeve']['n_sig']} ท่อ L22 L23 AP-1"))):
         q0 = V.P(tuple(p_)); w_ = text_size(t_, 2.0)[0]; lead(q0, t_, [(w_ / 2 + 2.5, dy) for dy in (-14, -17, -20)] + [(dx, dy - 8) for dx, dy in YC], kind='note')   # leader drops just beside the buried runs
@@ -625,6 +640,7 @@ def e301(P):
         f"6. เรียกฉุกเฉิน R07: ปุ่มข้างโถ {h_['button']:.2f} / ปลายสายดึง {h_['pull']:.2f} / ปุ่มยกเลิก {h_['reset']:.2f} ม. / ไฟ+เสียงเหนือ D05 + เคาน์เตอร์ / 24 V จาก L ถาวร {code(ckt_of(P, ac_['ckt']))} (3 x 2.5) + ฟิวส์ {ac_['fuse_A']} A / 2C 1.0 EMT 1/2\" {ac_['L']:.0f} ม.",
         f"7. AP-1 ผนัง R03 หลังเคาน์เตอร์ สูง {al_['z']:.2f} ม. 24 V แบตเตอรี่ จาก {code(ckt_of(P, al_['ckt']))} / สัญญาณ 2 x 2C 1.0 ท่อ 1\" {al_['L']:.0f} ม. เหนือฝ้า R03 (C1 +4.20) ที่ +{al_['route3'][1][2]:.2f} → R01 +4.35 / สาขา y {al_['blw'][1]:.2f} ถึง blower",
         f"8. นอกผนัง B: strut x {st_['x']:.2f} " + ' '.join(f"{nm_} +{st_['z'][k_]:.2f} ลงที่ y {st_['ys'][k_]:.2f} /" for k_, nm_ in (('PUMP', 'L21'), ('BLW', 'L23'), ('AL', 'AP-1'), ('EFP', 'L22'))) + f" ใต้ช่อง EF +2.80 ท่อ R07 / VTR +3.40 / ร่อง -0.50: AP-1 x {al_['trench_x'][0]:.2f} L22 x {al_['trench_x'][1]:.2f} (รั้ว {al_['fence']:.2f}) L23 y {al_['trench_y']:.2f} / ในเขตขุด L22 {ie['EFP']:.2f} AP-1 {ie['AL']:.2f} ม. บนดินถมบดอัด 95 %"], w=118)
+    s.para(140, 23.5, f"9. เต้ารับ +0.30 บนผนังทึบ W1 W2 / เปลือก ห่าง ≤ 0.30 (สูงสุด {max(o['face'] for o in E['outlets'] if 'face' in o):.2f}) ไม่บนกระจก G1 G2 แนวเปิด / พ้นบันไดวน + 0.30 และประตู", 82, 2.0, kind='note')
     s.ref('E-103')
     return s
 

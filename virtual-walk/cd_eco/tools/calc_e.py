@@ -114,24 +114,35 @@ def brk_for(I, cap):
         if b >= I * 1.0 and b <= cap: return b
     return None
 
-def perim_points(poly, n, skip_x=None, off=0.15, avoid=()):
+def perim_points(poly, n, skip_x=None, off=0.15, avoid=(), solid=None, tol=0.10, keep_out=None, adv=0.05):
     """n points spread evenly along the room perimeter, skipping the glass line (skip_x) and any avoid box [x0, y0, x1, y1]
-    (climbing walls, DB fronts)."""
-    pg = Polygon(poly); ring = list(pg.exterior.coords)
-    segs = []; AV = unary_union([sbox(*b) for b in avoid]) if avoid else None
+    (climbing walls, DB fronts). R27-E1: with `solid` (union of the solid wall / envelope face lines) only the parts of the room edges within `tol`
+    of a solid face are used (G1 / G2 glass and open room boundaries drop out); `keep_out` (stair footprints + 0.3, door leaves) is removed too.
+    R27-E2: a point whose inward offset is not inside the room (corner) is not flipped outside: it advances along the edge in `adv` steps."""
+    pg = Polygon(poly); ring = list(pg.exterior.coords); inner = pg.buffer(-0.02)
+    segs = []; AV = unary_union([sbox(*b) for b in avoid] + ([keep_out] if keep_out is not None else [])) if (avoid or keep_out is not None) else None
+    SB = solid.buffer(tol) if solid is not None else None
+    if SB is not None:          # R27-E1: not at the jamb of an opening / glass: 0.30 m clear of every non-solid part of the room edge
+        opn = LineString(ring).difference(SB)
+        if not opn.is_empty: AV = opn.buffer(0.30) if AV is None else unary_union([AV, opn.buffer(0.30)])
     for a, b in zip(ring[:-1], ring[1:]):
         if skip_x is not None and abs(a[0] - skip_x) < 0.05 and abs(b[0] - skip_x) < 0.05: continue
         ls = LineString([a, b])
-        if AV is not None: ls = ls.difference(AV)
+        if SB is not None: ls = ls.intersection(SB)
+        if AV is not None and not ls.is_empty: ls = ls.difference(AV)
+        ev = np.array(b) - np.array(a); parts = []
         for g in (getattr(ls, 'geoms', None) or [ls]):
-            if g.is_empty or g.length < 0.3: continue
-            c = list(g.coords); segs.append((np.array(c[0]), np.array(c[-1])))
+            if g.is_empty or g.geom_type != 'LineString' or g.length < 0.3: continue
+            c = list(g.coords)
+            if np.dot(np.array(c[-1]) - np.array(c[0]), ev) < 0: c = c[::-1]     # keep the ring direction
+            parts.append((np.array(c[0]), np.array(c[-1])))
+        segs += sorted(parts, key=lambda pq: float(np.dot(pq[0] - np.array(a), ev)))
     Ltot = sum(np.linalg.norm(b - a) for a, b in segs); step = Ltot / n; out = []; acc = step / 2
     for a, b in segs:
-        Ls = np.linalg.norm(b - a); u = (b - a) / Ls
-        while acc <= Ls:
-            p = a + u * acc; nrm = np.array([-u[1], u[0]]); q = p + nrm * off
-            if not pg.contains(Point(*q)): q = p - nrm * off
+        Ls = np.linalg.norm(b - a); u = (b - a) / Ls; nrm = np.array([-u[1], u[0]])
+        while acc <= Ls + 1e-9:
+            p = a + u * min(acc, Ls); q = next((c for c in (p + nrm * off, p - nrm * off) if inner.contains(Point(*c))), None)
+            if q is None: acc += adv; continue          # R27-E2: corner -> slide along the edge, never keep an outside offset
             out.append((round(float(q[0]), 2), round(float(q[1]), 2))); acc += step
         acc -= Ls
     return out[:n]
@@ -1003,8 +1014,22 @@ def run():
     AV_DB = [[d[0] - 1.0, d[1] - 1.0, d[0] + 1.0, d[1] + 1.0] for d in DB_AT]
     AV_CW = [[cw1['a'][0] - 2.0, 67.5, 17.5, cw1['b'][1] + 0.7],                          # CW1 face + base: outlets at y >= 78.0
              [cw2['a'][0] - 1.0, 67.5, cw2['b'][0] + 1.0, cw2['a'][1] + 0.5]]                            # behind / at the foot of CW2
-    for p in perim_points(rooms['R01']['poly'], oc['climb']['n'], skip_x=-1.97, avoid=AV_CW + AV_DB): outlets.append(dict(at=list(p), room='R01', owner='G', level='ffl'))
-    for p in perim_points(rooms['R12']['poly'], oc['edge']['n'], skip_x=-1.97, avoid=AV_DB): outlets.append(dict(at=list(p), room='R12', owner='E' if False else 'L', level='ffl'))
+    # R27-E1: GF wall outlets (+0.30) only on solid faces: W1 / W2 partitions (project.yaml) + envelope inner faces (back wall, gables). G1 / G2 glass
+    # and open room boundaries (grid-4 R01 / R03, R04 mouth into R12) are not a face (same rule as the EM units, R12-E02 / R13-E03). Kept clear of the
+    # SP1 / SP2 footprints + 0.3 m and the door leaves (opening width + 0.15 each side, 0.30 each side of the wall line).
+    xb_ = max(max(c[0] for c in r['poly']) for r in P['rooms'] if r['level'] == 'ffl')
+    yg_ = (min(min(c[1] for c in r['poly']) for r in P['rooms'] if r['level'] == 'ffl'), max(max(c[1] for c in r['poly']) for r in P['rooms'] if r['level'] == 'ffl'))
+    xg_ = min(min(c[0] for c in r['poly']) for r in P['rooms'] if r['level'] == 'ffl')
+    SOLID = unary_union([LineString([w['a'], w['b']]) for w in P['walls'] if w['type'] not in ('G1', 'G2')] +
+                        [LineString([(xb_, yg_[0]), (xb_, yg_[1])]), LineString([(xg_, yg_[0]), (xb_, yg_[0])]), LineString([(xg_, yg_[1]), (xb_, yg_[1])])])
+    STAIR_KO = unary_union([Point(*sp['centre']).buffer(sp['r'] + 0.3, 64) for sp in P['stairs'] if 'centre' in sp and sp['from'] == 'ffl'])
+    def _door_box(o):
+        w_ = next(w for w in P['walls'] if w['id'] == o['wall']); hz = abs(w_['a'][1] - w_['b'][1]) < 1e-6; h_ = o['w'] / 2 + 0.15
+        return sbox(o['at'][0] - 0.30, o['at'][1] - h_, o['at'][0] + 0.30, o['at'][1] + h_) if not hz else sbox(o['at'][0] - h_, o['at'][1] - 0.30, o['at'][0] + h_, o['at'][1] + 0.30)
+    DOOR_KO = unary_union([_door_box(o) for o in P['openings'] if o.get('wall')])
+    KO = unary_union([STAIR_KO, DOOR_KO])
+    for p in perim_points(rooms['R01']['poly'], oc['climb']['n'], skip_x=-1.97, avoid=AV_CW + AV_DB, solid=SOLID, keep_out=KO): outlets.append(dict(at=list(p), room='R01', owner='G', level='ffl'))
+    for p in perim_points(rooms['R12']['poly'], oc['edge']['n'], skip_x=-1.97, avoid=AV_DB, solid=SOLID, keep_out=KO): outlets.append(dict(at=list(p), room='R12', owner='L', level='ffl'))
     common = [('R03', 4), ('R04', 2), ('R05', 1), ('R06', 1), ('R08', 3), ('R21', 6)]
     # R15-E2: the two small service rooms take fixed outlets (perimeter spreading put R05's at the door corner outside the room and R06's on the
     # R06 / R07 wall): R05 on the south wall clear of the MDB / DB-L / CP-L faces and their working spaces' bodies, R06 on W1-04 mid-room
@@ -1013,9 +1038,18 @@ def run():
         if rid in FIXED_OUT:
             for p in FIXED_OUT[rid][:k]: assert Polygon(rooms[rid]['poly']).contains(Point(*p)); outlets.append(dict(at=list(p), room=rid, owner='L', level='ffl'))
             continue
-        for p in perim_points(rooms[rid]['poly'], k, skip_x=-1.97, avoid=AV_DB if rid not in ('R05',) else ()): outlets.append(dict(at=list(p), room=rid, owner='L', level=rooms[rid]['level']))
+        gf_ = rooms[rid]['level'] == 'ffl'
+        for p in perim_points(rooms[rid]['poly'], k, skip_x=-1.97, avoid=AV_DB if rid not in ('R05',) else (), solid=SOLID if gf_ else None, keep_out=KO if gf_ else None):
+            outlets.append(dict(at=list(p), room=rid, owner='L', level=rooms[rid]['level']))
+    for rid, k in [('R01', oc['climb']['n']), ('R12', oc['edge']['n'])] + common:
+        assert sum(1 for o in outlets if o['room'] == rid) == k, ('outlet count', rid, k)
     for o in outlets:
         if o['room'] == 'R01': assert not (cw1['a'][1] - 0.7 < o['at'][1] < cw1['b'][1] + 0.7 and o['at'][0] > 15.0), o
+        assert Polygon(rooms[o['room']]['poly']).contains(Point(*o['at'])), ('R27-E2 outlet outside its room', o)
+        if o['level'] == 'ffl':
+            o['face'] = round(SOLID.distance(Point(*o['at'])), 2)
+            assert o['face'] <= 0.30, ('R27-E1 wall outlet not on a solid face', o)
+            assert not KO.contains(Point(*o['at'])), ('R27-E1 outlet on a stair footprint / door leaf', o)
     assert sum(k for _, k in common) == oc['common']['n']
     # ---- circuits
     circuits = []
