@@ -1263,7 +1263,7 @@ def a502(P):
     bl = rp1_bottom_landing(s, V, P, rails=False, tactile=False)[3]                     # R17-A6: bottom landing from yaml (= S_calc RP1-LB) at +0.20
     V.fill([(-4.98, 103.95), (-4.43, 103.95), (-4.43, 104.15), (-4.98, 104.15)], 0.2); pb6 = P['S']['fdn'].get('ped_boxes', {}).get('BPP-003', [-5.08, 103.85, -4.33, 104.25])   # R21-A1: real 6/A pedestal box from S_calc
     V.pline([(pb6[0], pb6[1]), (pb6[2], pb6[1]), (pb6[2], pb6[3]), (pb6[0], pb6[3])], 'MED', True)
-    leader(s, V.P((-4.70, 104.05)), (V.P((-4.70, 104.05))[0] + 8, V.P((-4.70, 104.05))[1] - 21), 'เสาโครงหลัก A/6 7/A 8/A หุ้ม ค.ส.ล. ถึง +0.85 (7/A 8/A ตอม่อชิด PK-R / S-102)')
+    leader(s, V.P((-4.70, 104.05)), (V.P((-4.70, 104.05))[0] + 8, V.P((-4.70, 104.05))[1] - 21), 'เสาโครงหลัก 6/A 7/A 8/A หุ้ม ค.ส.ล. ถึง +0.85 (7/A 8/A ตอม่อชิด PK-R / S-102)')
     for e_ in P['S']['fdn'].get('ped_ecc', []):                                                  # R22-A1: eccentric pedestals 7/A 8/A under PK-R (S_calc boxes)
         if not str(e_.get('grid', '')).endswith('/A'): continue
         b_ = e_['box']; xc_ = (b_[0] + b_[2]) / 2 - e_['dx']; yc_ = (b_[1] + b_[3]) / 2
