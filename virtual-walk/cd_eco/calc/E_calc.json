@@ -1227,15 +1227,15 @@
   "mf": 0.8
  },
  "clash": {
-  "n_routes": 10,
-  "n_pairs": 45,
+  "n_routes": 12,
+  "n_pairs": 66,
   "n_members": 1187,
   "n_other": 72,
   "step": 0.05,
   "gap": 0.01,
   "worst": {
    "member": 0.084,
-   "other": 0.184,
+   "other": 0.02,
    "route": 0.022
   },
   "per_route": {
@@ -1271,6 +1271,15 @@
     0.182,
     [
      6.65,
+     88.52,
+     3.25
+    ]
+   ],
+   "L19": [
+    "CM_K1",
+    0.194,
+    [
+     7.9,
      88.52,
      3.25
     ]
@@ -1311,6 +1320,15 @@
      3.7
     ]
    ],
+   "L19 FB": [
+    "CM_K1",
+    0.084,
+    [
+     9.6,
+     91.63,
+     3.36
+    ]
+   ],
    "L1 EP-1": [
     "CM_K1",
     0.301,
@@ -1338,7 +1356,7 @@
     3.15
    ],
    "room": "R01",
-   "n": 3288,
+   "n": 3676,
    "route": "L23",
    "mezz": {
     "min": 2.172,
@@ -6805,6 +6823,7 @@
    "room": "R01",
    "owner": "G",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.15,
    "ckt": 22
   },
@@ -6816,6 +6835,7 @@
    "room": "R01",
    "owner": "G",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.15,
    "ckt": 22
   },
@@ -6827,6 +6847,7 @@
    "room": "R01",
    "owner": "G",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.15,
    "ckt": 22
   },
@@ -6838,6 +6859,7 @@
    "room": "R01",
    "owner": "G",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.15,
    "ckt": 22
   },
@@ -6849,6 +6871,7 @@
    "room": "R01",
    "owner": "G",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.2,
    "ckt": 22
   },
@@ -6860,6 +6883,7 @@
    "room": "R01",
    "owner": "G",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.2,
    "ckt": 22
   },
@@ -6871,6 +6895,7 @@
    "room": "R01",
    "owner": "G",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.2,
    "ckt": 22
   },
@@ -6882,6 +6907,7 @@
    "room": "R01",
    "owner": "G",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.2,
    "ckt": 22
   },
@@ -6893,6 +6919,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.2,
    "ckt": 28
   },
@@ -6904,6 +6931,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.2,
    "ckt": 28
   },
@@ -6915,6 +6943,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.2,
    "ckt": 28
   },
@@ -6926,6 +6955,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.2,
    "ckt": 28
   },
@@ -6937,6 +6967,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.2,
    "ckt": 28
   },
@@ -6948,6 +6979,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.2,
    "ckt": 28
   },
@@ -6959,6 +6991,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.2,
    "ckt": 28
   },
@@ -6970,6 +7003,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.15,
    "ckt": 28
   },
@@ -6981,6 +7015,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.15,
    "ckt": 29
   },
@@ -6992,6 +7027,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.15,
    "ckt": 29
   },
@@ -7003,6 +7039,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.15,
    "ckt": 29
   },
@@ -7014,6 +7051,7 @@
    "room": "R12",
    "owner": "L",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.15,
    "ckt": 29
   },
@@ -7025,6 +7063,7 @@
    "room": "R03",
    "owner": "L",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.2,
    "ckt": 23
   },
@@ -7036,6 +7075,7 @@
    "room": "R03",
    "owner": "L",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.2,
    "ckt": 23
   },
@@ -7047,6 +7087,7 @@
    "room": "R03",
    "owner": "L",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.2,
    "ckt": 23
   },
@@ -7058,6 +7099,7 @@
    "room": "R03",
    "owner": "L",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.2,
    "ckt": 23
   },
@@ -7069,6 +7111,7 @@
    "room": "R04",
    "owner": "L",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.2,
    "ckt": 24
   },
@@ -7080,6 +7123,7 @@
    "room": "R04",
    "owner": "L",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.2,
    "ckt": 24
   },
@@ -7091,6 +7135,7 @@
    "room": "R05",
    "owner": "L",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.2,
    "ckt": 25
   },
@@ -7102,6 +7147,7 @@
    "room": "R06",
    "owner": "L",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.2,
    "ckt": 26
   },
@@ -7113,6 +7159,7 @@
    "room": "R08",
    "owner": "L",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.2,
    "ckt": 27
   },
@@ -7124,6 +7171,7 @@
    "room": "R08",
    "owner": "L",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.2,
    "ckt": 27
   },
@@ -7135,67 +7183,92 @@
    "room": "R08",
    "owner": "L",
    "level": "ffl",
+   "mount": "wall",
    "face": 0.2,
    "ckt": 27
   },
   {
    "at": [
-    12.05,
-    88.6
+    16.66,
+    91.52
    ],
    "room": "R21",
    "owner": "L",
    "level": "mezz",
+   "mount": "wall",
+   "face": 0.15,
    "ckt": 30
   },
   {
    "at": [
     16.66,
-    92.6
+    94.86
    ],
    "room": "R21",
    "owner": "L",
    "level": "mezz",
+   "mount": "wall",
+   "face": 0.15,
    "ckt": 30
   },
   {
    "at": [
     16.66,
-    101.51
+    99.0
    ],
    "room": "R21",
    "owner": "L",
    "level": "mezz",
+   "mount": "wall",
+   "face": 0.15,
    "ckt": 30
   },
   {
    "at": [
-    10.81,
-    99.64
+    9.6,
+    90.05
    ],
    "room": "R21",
    "owner": "L",
    "level": "mezz",
+   "mount": "floor",
+   "tag": "FB1",
+   "edge": 1.6,
+   "route_clr": 2.6,
+   "steel_clr": 0.99,
+   "below": "R04",
    "ckt": 30
   },
   {
    "at": [
-    3.94,
-    97.3
+    9.6,
+    93.25
    ],
    "room": "R21",
    "owner": "L",
    "level": "mezz",
+   "mount": "floor",
+   "tag": "FB2",
+   "edge": 3.33,
+   "route_clr": 2.6,
+   "steel_clr": 0.99,
+   "below": "R04",
    "ckt": 30
   },
   {
    "at": [
-    6.42,
-    94.55
+    9.6,
+    95.95
    ],
    "room": "R21",
    "owner": "L",
    "level": "mezz",
+   "mount": "floor",
+   "tag": "FB3",
+   "edge": 1.5,
+   "route_clr": 0.55,
+   "steel_clr": 0.99,
+   "below": "R04",
    "ckt": 30
   }
  ],
@@ -9084,32 +9157,170 @@
    "kind": "R",
    "pts": [
     [
-     12.05,
-     88.6
+     16.66,
+     91.52
     ],
     [
      16.66,
-     92.6
+     94.86
     ],
     [
      16.66,
-     101.51
+     99.0
     ],
     [
-     10.81,
-     99.64
+     9.6,
+     90.05
     ],
     [
-     3.94,
-     97.3
+     9.6,
+     93.25
     ],
     [
-     6.42,
-     94.55
+     9.6,
+     95.95
     ]
    ],
    "rise": 6.2,
    "room": "R21",
+   "route3": [
+    [
+     8.1,
+     89.6,
+     2.9
+    ],
+    [
+     7.9,
+     89.6,
+     2.9
+    ],
+    [
+     7.9,
+     89.6,
+     3.25
+    ],
+    [
+     7.9,
+     87.83,
+     3.25
+    ],
+    [
+     7.9,
+     87.83,
+     4.1
+    ],
+    [
+     14.1,
+     87.83,
+     4.1
+    ],
+    [
+     14.1,
+     87.83,
+     6.4
+    ],
+    [
+     14.1,
+     89.1,
+     6.4
+    ],
+    [
+     16.5,
+     89.1,
+     6.4
+    ],
+    [
+     16.5,
+     89.1,
+     4.5
+    ]
+   ],
+   "tail": [
+    [
+     16.5,
+     89.1,
+     4.5
+    ],
+    [
+     16.66,
+     89.1,
+     4.5
+    ],
+    [
+     16.66,
+     97.25000000000001,
+     4.5
+    ],
+    [
+     16.35,
+     97.25000000000001,
+     4.5
+    ],
+    [
+     16.35,
+     97.64999999999999,
+     4.5
+    ],
+    [
+     16.66,
+     97.64999999999999,
+     4.5
+    ],
+    [
+     16.66,
+     99.0,
+     4.5
+    ]
+   ],
+   "tail_L": 10.68,
+   "route3_fb": [
+    [
+     8.1,
+     89.6,
+     2.9
+    ],
+    [
+     8.3,
+     89.6,
+     2.9
+    ],
+    [
+     8.3,
+     89.6,
+     3.36
+    ],
+    [
+     9.6,
+     89.6,
+     3.36
+    ],
+    [
+     9.6,
+     95.95,
+     3.36
+    ],
+    [
+     9.6,
+     95.95,
+     4.2
+    ]
+   ],
+   "mz": {
+    "n_wall": 3,
+    "n_fb": 3,
+    "zw": 4.5,
+    "drop": [
+     16.5,
+     89.1
+    ],
+    "riser_x": 14.1,
+    "zh": 6.4,
+    "zv": 3.36,
+    "xfb": 9.6,
+    "L_w": 27.9,
+    "L_fb": 10.8,
+    "L_emt": 38.7
+   },
    "I": 5.2,
    "brk": 20,
    "poles": 1,

@@ -1028,6 +1028,20 @@ def run():
         return sbox(o['at'][0] - 0.30, o['at'][1] - h_, o['at'][0] + 0.30, o['at'][1] + h_) if not hz else sbox(o['at'][0] - h_, o['at'][1] - 0.30, o['at'][0] + h_, o['at'][1] + 0.30)
     DOOR_KO = unary_union([_door_box(o) for o in P['openings'] if o.get('wall')])
     KO = unary_union([STAIR_KO, DOOR_KO])
+    # R27-E3: mezzanine R21. The W1 / W2 / G2 partitions stop at the mezz beams (+3.66) and every R21 edge except wall B is an open slab edge with
+    # guard GR1 (grid 4, x 6.27 / 2.10 bridge, y 95.55 / 97.45 grid 5, x 10.66 and the F4 edge y 101.95): the only solid face above +4.20 is the
+    # envelope (wall B x 16.81; the gables y 68.10 / 117.08 do not reach R21). Wall outlets on wall B (clear of the C008 / C010 column flanges and the
+    # wall-B EM units), the rest as poke-through floor boxes FB in the composite slab (100 mm concrete on 50-55 mm metal deck, A-102 ข้อ 2 / S-401)
+    # over the R04 corridor ceiling void (fed from below: no toilet ceiling void, R10-E03), mid-bay between the joists / beams.
+    SOLID_LV = {'ffl': SOLID, 'mezz': unary_union([LineString([(xb_, yg_[0]), (xb_, yg_[1])]), LineString([(xg_, yg_[0]), (xb_, yg_[0])]), LineString([(xg_, yg_[1]), (xb_, yg_[1])])])}
+    KO_LV = {'ffl': KO, 'mezz': unary_union([Point(*sp['centre']).buffer(sp['r'] + 0.3, 64) for sp in P['stairs'] if 'centre' in sp] +
+                                            [sbox(2.10, 95.55, 4.50, 97.45)])}              # SP1 / SP2 footprints + 0.3, SP2 arrival landing on the bridge
+    MZ_COLS = [(m['id'], m['p0'][1], P['layout']['sections'][m['sec']]['b'] / 2000) for m in P['layout']['members']
+               if (m.get('grp', '').startswith('MF_') and 'COL' in m.get('grp', '')) and m['p0'][0] > 16.0 and 88.0 <= m['p0'][1] <= 102.5]
+    AV_MZ = [[xb_ - 0.60, y_ - h_ - 0.30, xb_ + 0.10, y_ + h_ + 0.30] for _, y_, h_ in MZ_COLS] + \
+            [[e_['at'][0] - 0.30, e_['at'][1] - 0.50, xb_ + 0.10, e_['at'][1] + 0.50] for e_ in EM if e_['level'] == 'mezz' and e_.get('mount') == 'wall']
+    N_MZ_W = 3
+    FB_AT = [(9.60, 90.05), (9.60, 93.25), (9.60, 95.95)]        # R04 corridor bay x 8.61-10.61 centre, mid-way between the CM beams y 88.45 / 91.67 / 94.85 / 97.45
     for p in perim_points(rooms['R01']['poly'], oc['climb']['n'], skip_x=-1.97, avoid=AV_CW + AV_DB, solid=SOLID, keep_out=KO): outlets.append(dict(at=list(p), room='R01', owner='G', level='ffl'))
     for p in perim_points(rooms['R12']['poly'], oc['edge']['n'], skip_x=-1.97, avoid=AV_DB, solid=SOLID, keep_out=KO): outlets.append(dict(at=list(p), room='R12', owner='L', level='ffl'))
     common = [('R03', 4), ('R04', 2), ('R05', 1), ('R06', 1), ('R08', 3), ('R21', 6)]
@@ -1038,18 +1052,37 @@ def run():
         if rid in FIXED_OUT:
             for p in FIXED_OUT[rid][:k]: assert Polygon(rooms[rid]['poly']).contains(Point(*p)); outlets.append(dict(at=list(p), room=rid, owner='L', level='ffl'))
             continue
+        if rid == 'R21':                                         # R27-E3: wall B + floor boxes (see above)
+            assert k == N_MZ_W + len(FB_AT), ('R21 outlet split', k)
+            for p in perim_points(rooms[rid]['poly'], N_MZ_W, avoid=AV_MZ, solid=SOLID_LV['mezz'], keep_out=KO_LV['mezz']):
+                outlets.append(dict(at=list(p), room=rid, owner='L', level='mezz', mount='wall'))
+            for i_, p in enumerate(FB_AT): outlets.append(dict(at=list(p), room=rid, owner='L', level='mezz', mount='floor', tag=f'FB{i_ + 1}'))
+            continue
         gf_ = rooms[rid]['level'] == 'ffl'
         for p in perim_points(rooms[rid]['poly'], k, skip_x=-1.97, avoid=AV_DB if rid not in ('R05',) else (), solid=SOLID if gf_ else None, keep_out=KO if gf_ else None):
             outlets.append(dict(at=list(p), room=rid, owner='L', level=rooms[rid]['level']))
     for rid, k in [('R01', oc['climb']['n']), ('R12', oc['edge']['n'])] + common:
         assert sum(1 for o in outlets if o['room'] == rid) == k, ('outlet count', rid, k)
+    mz_rt = [LineString(r_['pts']) for r_ in ROUTES if r_['level'] == 'mezz']
+    CMB = [m for m in P['layout']['members'] if m.get('grp', '').startswith(('CM_', 'BR_')) and abs(m['p0'][2] - m['p1'][2]) < 0.05 and 3.5 < m['p0'][2] < 4.2]
     for o in outlets:
         if o['room'] == 'R01': assert not (cw1['a'][1] - 0.7 < o['at'][1] < cw1['b'][1] + 0.7 and o['at'][0] > 15.0), o
         assert Polygon(rooms[o['room']]['poly']).contains(Point(*o['at'])), ('R27-E2 outlet outside its room', o)
-        if o['level'] == 'ffl':
-            o['face'] = round(SOLID.distance(Point(*o['at'])), 2)
-            assert o['face'] <= 0.30, ('R27-E1 wall outlet not on a solid face', o)
-            assert not KO.contains(Point(*o['at'])), ('R27-E1 outlet on a stair footprint / door leaf', o)
+        o.setdefault('mount', 'wall')
+        assert not KO_LV[o['level']].contains(Point(*o['at'])), ('R27-E1/E3 outlet on a stair footprint / landing / door leaf', o)
+        if o['mount'] == 'wall':                                  # R27-E1 (GF) / R27-E3 (all levels): every wall outlet within 0.30 of a solid face
+            o['face'] = round(SOLID_LV[o['level']].distance(Point(*o['at'])), 2)
+            assert o['face'] <= 0.30, ('R27-E1/E3 wall outlet not on a solid face', o)
+            if o['level'] == 'mezz':
+                assert all(abs(o['at'][1] - y_) >= h_ + 0.30 - 1e-6 for _, y_, h_ in MZ_COLS), ('R27-E3 wall outlet on a column flange', o)
+        else:                                                     # R27-E3 floor box: >= 0.60 from every open slab edge (guard), off the escape-route
+            pt_ = Point(*o['at']); pg_ = Polygon(rooms[o['room']]['poly'])        # centre lines, mid-bay (>= 0.15 from every CM / BR flange), over a non-wet GF room
+            o['edge'] = round(pg_.exterior.distance(pt_), 2); assert o['edge'] >= 0.60, ('R27-E3 floor box at the slab edge', o)
+            o['route_clr'] = round(min(l_.distance(pt_) for l_ in mz_rt), 2); assert o['route_clr'] >= 0.50, ('R27-E3 floor box on an escape route', o)
+            o['steel_clr'] = round(min(LineString([m['p0'][:2], m['p1'][:2]]).distance(pt_) - P['layout']['sections'][m['sec']]['b'] / 2000 for m in CMB), 2)
+            assert o['steel_clr'] >= 0.15, ('R27-E3 floor box core over a beam / joist flange', o)
+            below = room_at(P, o['at'], 'ffl'); o['below'] = below['id'] if below else None
+            assert below and below['id'] not in TOILETS and room_ceil(below), ('R27-E3 floor box not over a dry room with a ceiling void', o, o['below'])
     assert sum(k for _, k in common) == oc['common']['n']
     # ---- circuits
     circuits = []
@@ -1143,6 +1176,28 @@ def run():
             grp = os_[i:i + 8]
             add(DBMAP[own] if rid != 'R12' else 'DB-E', f"เต้ารับ {rid} x{len(grp)}", len(grp) * 0.18, 1, own, len(grp), 'R', [g['at'] for g in grp], 3.0 + LEVEL_Z.get(grp[0]['level'], 1.0) - 1.0, room=rid)
             for g in grp: g['ckt'] = len(circuits)
+    # R27-E3: R21 outlet circuit as drawn 3D routes (clash3d + length). Wall branch: DB-L top -> x 7.90 south at +3.25 (feeder level) through W1-18 (below the CM_K1
+    # soffit +3.46) -> R01 lane y 87.83 +4.10 (between the F2 / F4 lanes) over the W2-01 head -> riser x 14.10 (east of the F3 / F4 risers) to +6.40
+    # -> north over the grid-4 mezz edge (above guard + 0.30) -> y 89.10 east to wall B x 16.50 (in front of the wall-plane rods) -> drop on the
+    # wall-B girts to +4.50 -> surface EMT along wall B at +4.50 (outlet boxes +0.30 above the mezz floor), stepping round the C010 flange x 16.35.
+    # Floor-box branch: DB-L top -> x 8.30 east through W1-05 into the R04 corridor ceiling void at +3.36 (C1 +3.20, under the SN duct / vent +3.40 and the CM beam soffits
+    # +3.46) -> north on x 9.60 -> FB1-FB3 poke-through risers to the mezz floor +4.20.
+    c21 = next(c for c in circuits if c['kind'] == 'R' and c.get('room') == 'R21')
+    W_ = sorted([o for o in outlets if o['room'] == 'R21' and o['mount'] == 'wall'], key=lambda o: o['at'][1])
+    F_ = sorted([o for o in outlets if o['room'] == 'R21' and o['mount'] == 'floor'], key=lambda o: o['at'][1])
+    ZJ, ZW, ZH, ZV, YD, XR = 3.25, 4.10, 6.40, 3.36, 89.10, 14.10      # ZV: between W-R07 (top +3.324) and the D-R07 / V-col (+3.40) in the R04 void
+    zw_ = round(LEVEL_Z['mezz'] + 0.30, 2)
+    w3d = [(8.10, 89.60, 2.90), (7.90, 89.60, 2.90), (7.90, 89.60, ZJ), (7.90, 87.83, ZJ), (7.90, 87.83, ZW), (XR, 87.83, ZW), (XR, 87.83, ZH), (XR, YD, ZH), (16.50, YD, ZH), (16.50, YD, zw_)]
+    c10 = next(((y_, h_) for nm_, y_, h_ in MZ_COLS if y_ > YD and y_ < W_[-1]['at'][1]), None)
+    tail = [(16.50, YD, zw_), (W_[0]['at'][0], YD, zw_)]
+    if c10: tail += [(W_[0]['at'][0], c10[0] - c10[1] - 0.10, zw_), (16.35, c10[0] - c10[1] - 0.10, zw_), (16.35, c10[0] + c10[1] + 0.10, zw_), (W_[0]['at'][0], c10[0] + c10[1] + 0.10, zw_)]
+    tail += [(W_[-1]['at'][0], W_[-1]['at'][1], zw_)]
+    fb3d = [(8.10, 89.60, 2.90), (8.30, 89.60, 2.90), (8.30, 89.60, ZV), (F_[0]['at'][0], 89.60, ZV), (F_[-1]['at'][0], F_[-1]['at'][1], ZV), (F_[-1]['at'][0], F_[-1]['at'][1], LEVEL_Z['mezz'])]
+    tees = [round(LEVEL_Z['mezz'] - ZV, 2)] * (len(F_) - 1)
+    c21.update(route3=[list(p_) for p_ in w3d], tail=[list(p_) for p_ in tail], tail_L=len3(tail), route3_fb=[list(p_) for p_ in fb3d],
+               mz=dict(n_wall=len(W_), n_fb=len(F_), zw=zw_, drop=[16.50, YD], riser_x=XR, zh=ZH, zv=ZV, xfb=F_[0]['at'][0],
+                       L_w=round(len3(w3d) + len3(tail), 1), L_fb=round(len3(fb3d) + sum(tees), 1)))
+    c21['mz']['L_emt'] = round(c21['mz']['L_w'] + c21['mz']['L_fb'], 1)
     loads = []
     snp = os.path.join(proj.CD, 'calc', 'SN_calc.json')
     SNc = json.load(open(snp)) if os.path.exists(snp) else None
@@ -1372,7 +1427,7 @@ def run():
             Lx_ = max(abs(EP['jb'][0] - EP['x']) + abs(p[1] - EP['jb'][1]) + abs(p[0] - EP['jb'][0]) for p in c['pts'])
             c['ep'] = dict(id=EP['id'], L_in=len3(EP['in']['L1']), L_ext=round(Lx_, 2), drop=round(EP['z'] - BH['z0'], 2))
             Lr = max(10.0, round((len3(EP['in']['L1']) + Lx_ + c['ep']['drop']) * 1.05 + 2.0, 0))
-        if c.get('route3'): Lr = max(10.0, round(len3(c['route3']) * 1.05 + 2.0, 0))                 # drawn 3D route (E-301, rises included) + 5 % + tails
+        if c.get('route3'): Lr = max(10.0, round((len3(c['route3']) + c.get('tail_L', 0.0)) * 1.05 + 2.0, 0))   # drawn 3D route (E-301, rises included; R27-E3 + wall-B tail) + 5 % + tails
         elif c.get('route'): Lr = max(10.0, round(rl(c['route']) * 1.05 + c['rise'] + 2.0, 0))       # drawn route (E-301) + 5 % + rise + tails
         mn = 2.5 if c['kind'] in ('L', 'EM') else 4
         k = 1.0 if c['kind'] in ('L', 'EM', 'AC', 'M') else 0.8      # VD at design current (outlets: 80 % of breaker, diversity)
@@ -1506,6 +1561,7 @@ def run():
     P['_ef_open'] = [f_['at'][1] for f_ in ef if f_['mount'] == 'wall']; P['_lights'] = [l for l in lights if l['type'] in ('HB', 'PD', 'RP')]
     clash = clash3d(P, SNc, [(f['db'], f['route3'], (OD_EMT.get(f['conduit']) or 30.0) / 1000) for f in feeders if f.get('route3')] +
                     [(f"{c['db'].replace('DB-', '')}{c['no']}", c['route3'], 0.0328) for c in circuits if c.get('route3')] + [('AP-1', al['route3'], 0.0328)]
+                    + [(f"{c['db'].replace('DB-', '')}{c['no']} FB", c['route3_fb'], 0.0328) for c in circuits if c.get('route3_fb')]
                     + [('L1 EP-1', EP['in']['L1'], OD12), ('PC-S EP-1', EP['in']['PC'], OD12)])
     # MDB + service
     Dtot = sum(f['demand_kw'] for f in feeders)
