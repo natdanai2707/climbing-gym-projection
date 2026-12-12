@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461386.984375
+2461387.0025347224
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461386.984375
+2461387.0025347224
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{7F7DC720-E11A-48D3-9A91-DE392DA9C363}
+{EA5712CE-8190-42BF-A7FA-9B6A7B1E8855}
   9
 $VERSIONGUID
   2
-{68D548E1-2064-486F-90DF-5E77923D435F}
+{359719C6-1499-49B9-8843-4ECF9F289648}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -23881,7 +23881,7 @@ AcDbText
  40
 2.0
   1
-5. รูป 4 ปลายทางเดิน EW-E1 y 67.58 GB2 กริด 1 ขยาย 45 (Mu 5.0 / 30.6) / EW-E8 y 117.63 GB2 กริด 8 ขยาย 255 (Mu 5.7 / 42.7) เต็มลึก +0.05..+0.85 + ขอบ 200 ถึง +1.00 / GR1-W 3 ต้นต่อปลาย / GB1 x -1.97 สิ้นสุดใน GB2 กริด 1 / 8 ท้อง +0.35 ไม่โผล่ (อยู่ในดินถม)
+5. รูป 4 ปลายทางเดิน EW-E1 y 67.58 GB2 กริด 1 ขยาย 45 (Mu 4.8 / 30.6) / EW-E8 y 117.63 GB2 กริด 8 ขยาย 255 (Mu 5.2 / 42.7) เต็มลึก +0.05..+0.85 + ขอบ 200 ถึง +1.00 / GR1-W 3 ต้นต่อปลาย / GB1 x -1.97 สิ้นสุดใน GB2 กริด 1 / 8 ท้อง +0.35 ไม่โผล่ (อยู่ในดินถม)
   7
 SARABUN
  11
@@ -25503,7 +25503,7 @@ AcDbText
  40
 2.0
   1
-0.78
+0.69
   7
 SARABUN
  72
@@ -40979,7 +40979,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-11T23:37:30.551419+00:00
+1.4.5 @ 2026-12-12T00:03:39.974413+00:00
   0
 VISUALSTYLE
   5
@@ -47541,7 +47541,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-11T23:37:30.571470+00:00
+1.4.5 @ 2026-12-12T00:03:39.995939+00:00
   0
 ENDSEC
   0
