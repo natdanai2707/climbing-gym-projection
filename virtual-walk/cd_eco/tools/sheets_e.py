@@ -769,7 +769,7 @@ def glass_details(s, P):
     s.rect(gx + 7.65, yc - 4.35, 8.7, 8.7, 'THIN'); s.line((gx + 16.35, yc - 1.0), (gx + 17.0, yc - 1.0), 'THIN'); s.line((gx + 16.35, yc + 1.0), (gx + 17.0, yc + 1.0), 'THIN')
     s.rect(gx + 17.0, yc - 12.0, 8.0, 24.0, 'MED'); s.fill([(gx + 17.0, yc - 12.0), (gx + 21.0, yc - 12.0), (gx + 21.0, yc + 12.0), (gx + 17.0, yc + 12.0)], 0.0)
     num((gx - 3.0, 56.0), 1); num((gx + 12.0, yc + 7.2), 2); num((gx + 12.0, yc - 7.2), 3); num((gx + 21.0, yc + 15.0), 4)
-    s.para(60, 62, f"1 กระจก G1 8 มม. ห้ามยึด / เจาะ\n2 เสา RIB_P SHS75 (x -1.85)\n3 แคลมป์รัดเสา เหล็กแบน 25 x 3 + M6 ไม่เจาะ ไม่เชื่อมเสา\n"
+    s.para(60, 62, f"1 กระจก G1 8 มม. ห้ามยึด / เจาะ\n2 เสา RIB_P SHS75 (x -1.85)\n3 แคลมป์รัดเสา เหล็กแบน 25 x 3 + M6 ไม่เจาะ ไม่เชื่อมเสา\n3a FE เสาเดียวกัน: แคลมป์ชุด 2 + ตะขอ หัวถัง +1.50\n"
            f"4 EM ด้านในเสา ใต้โคม {rib['z']:+.2f} สาย L ถาวร EMT 1/2\" ตามเสา", 42, 2.0, kind='note')
     s.view_title(26, 19, 'A: EM บนเสา RIB_P (ผัง)', '-', num='A')
     # ---- B: elevation 1:60 from inside (north = right), FFL at y 25
@@ -824,7 +824,10 @@ def emergency_items(s, V, P, lvl, placed, ext=None):
     for k in ('EM', 'EX', 'FE'):
         for it in E[k]:
             if it['level'] != lvl or id(it) in pair_: continue
-            q = V.P(tuple(it['at'])); sym(s, q, it['kind'] if k == 'EM' else k, d=tuple(np.subtract(V.P(tuple(it['to'])), q)) if 'to' in it else None)
+            q = V.P(tuple(it['at']))
+            if k == 'FE' and any(e['level'] == lvl and math.hypot(e['at'][0] - it['at'][0], e['at'][1] - it['at'][1]) < 0.40 for e in E['EM']):   # R22-E1: FE beside EM on same post -> offset inward + leader
+                q2 = V.P((it['at'][0] + 0.80, it['at'][1])); s.line(q, q2, 'XTHIN'); q = q2
+            sym(s, q, it['kind'] if k == 'EM' else k, d=tuple(np.subtract(V.P(tuple(it['to'])), q)) if 'to' in it else None)
             if ext: placed.append((q[0] - ext, q[1] - ext, q[0] + ext, q[1] + ext))
 
 def e402(P):

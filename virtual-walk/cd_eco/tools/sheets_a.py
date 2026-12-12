@@ -150,12 +150,12 @@ def a101(P):
     a_ = VB['at']; h_ = VB['size'][0] / 2; V.fill([(a_[0] - h_, a_[1] - h_), (a_[0] + h_, a_[1] - h_), (a_[0] + h_, a_[1] + h_), (a_[0] - h_, a_[1] + h_)], 0.6)
     q = V.P(tuple(a_)); q1 = V.P((0.9, 69.0)); leader(s, q, q1, f"ตอม่อยื่น VB019-PED ถึง {lv(VB['top'])} ทาสีเตือน ลบมุม 20", mask=True); q1 = (q1[0] + 1.0, q1[1] - 4.7)
     s.text(q1[0], q1[1], 'เหลือง-ดำ กันกระแทกยาง (S-101 รูป 3)', 2.0, ha='l', va='m', kind='note', mask=True)
-    s.section_mark(V.P((-7.3, 80.0)), V.P((18.0, 80.0)), '1', 'A-301')
+    s.section_mark(V.P((-7.75, 80.0)), V.P((18.0, 80.0)), '1', 'A-301')   # R22-A2: head clear of grid 3 bubble
     s.section_mark(V.P((-7.3, 100.0)), V.P((18.0, 100.0)), '2', 'A-302')
     s.section_mark(V.P((3.0, 66.3)), V.P((3.0, 118.9)), '3', 'A-303')
     s.callout(V.P((7.6, 87.4)), 'A', 'A-401'); s.callout(V.P((3.6, 98.6)), '2', 'A-501'); s.callout(V.P((11.0, 106.0)), 'B', 'A-402')
     s.callout(V.P((-0.5, 78.4)), '1', 'A-501'); s.callout(V.P((-3.0, 108.0)), '1', 'A-502')
-    tagc(s, V.P((-0.9, 97.6)), 'WG3', 'glazing')
+    tagc(s, V.P((-0.35, 98.3)), 'WG3', 'glazing')   # R22-A2: clear of CP-C leader text
     for p0, p1, tg in (((-1.97, 106.5), (-0.6, 107.6), 'WG1'), ((12.2, 67.58), (12.2, 69.4), 'WG2'), ((2.0, 117.63), (2.0, 115.9), 'WG2')):   # glazing tags with leaders (A-701 / A-202)
         q0, q1 = V.P(p0), V.P(p1); s.line(q0, q1, 'THIN'); tagc(s, q1, tg, 'glazing')
     q = V.P((9.7, 99.7)); s.text(q[0], q[1], 'ขอบ R21 เหนือ', 2.0, ha='c', va='m', mask=True, kind='note')
@@ -1263,7 +1263,12 @@ def a502(P):
     bl = rp1_bottom_landing(s, V, P, rails=False, tactile=False)[3]                     # R17-A6: bottom landing from yaml (= S_calc RP1-LB) at +0.20
     V.fill([(-4.98, 103.95), (-4.43, 103.95), (-4.43, 104.15), (-4.98, 104.15)], 0.2); pb6 = P['S']['fdn'].get('ped_boxes', {}).get('BPP-003', [-5.08, 103.85, -4.33, 104.25])   # R21-A1: real 6/A pedestal box from S_calc
     V.pline([(pb6[0], pb6[1]), (pb6[2], pb6[1]), (pb6[2], pb6[3]), (pb6[0], pb6[3])], 'MED', True)
-    leader(s, V.P((-4.70, 104.05)), (V.P((-4.70, 104.05))[0] + 8, V.P((-4.70, 104.05))[1] - 21), 'เสาโครงหลัก A/6 หุ้ม ค.ส.ล. ถึง +0.85 (S-102)')
+    leader(s, V.P((-4.70, 104.05)), (V.P((-4.70, 104.05))[0] + 8, V.P((-4.70, 104.05))[1] - 21), 'เสาโครงหลัก A/6 7/A 8/A หุ้ม ค.ส.ล. ถึง +0.85 (7/A 8/A ตอม่อชิด PK-R / S-102)')
+    for e_ in P['S']['fdn'].get('ped_ecc', []):                                                  # R22-A1: eccentric pedestals 7/A 8/A under PK-R (S_calc boxes)
+        if not str(e_.get('grid', '')).endswith('/A'): continue
+        b_ = e_['box']; xc_ = (b_[0] + b_[2]) / 2 - e_['dx']; yc_ = (b_[1] + b_[3]) / 2
+        V.fill([(xc_ - 0.275, yc_ - 0.10), (xc_ + 0.275, yc_ - 0.10), (xc_ + 0.275, yc_ + 0.10), (xc_ - 0.275, yc_ + 0.10)], 0.2)
+        V.pline([(b_[0], b_[1]), (b_[2], b_[1]), (b_[2], b_[3]), (b_[0], b_[3])], 'MED', True)
     _guard_band(V, (RX0, 103.60), (-5.59, 103.60)); _guard_band(V, (RX0, 103.60), (RX0, rp['runs'][0][0] + 2.4))
     for xh in (RX0 + 0.10, RX1 - 0.10): V.line((xh, rp['runs'][0][0] - 0.3), (xh, rp['runs'][1][1] + 0.3), 'THIN')
     leader(s, V.P((-5.19, 112.5)), (V.P((-5.19, 112.5))[0] + 14, V.P((-5.19, 112.5))[1] - 6), 'ราวจับ 2 ข้าง (เส้นบาง)')
