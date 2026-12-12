@@ -68,6 +68,8 @@ def legend(s, x, y, keys=None, title=True, dy=5.0):
         sym(s, (x + 3, yy + 0.7), k); s.text(x + 8, yy, t, 2.0, kind='legend'); yy -= dy
     return yy
 
+E_LAB = {'R03': (-0.33, 89.95)}       # R25-E2: R03 code between the DL rows x -1.15 / 0.48 and columns y 89.20 / 90.71 (A lab point sat on the DL at (0.48, 89.20))
+
 def base(s, V, P, level='ffl', occupy=(), outside=()):
     """Arch background + room codes; returns occupied boxes (room codes, spiral stairs) for label placement."""
     D.plan_base(s, V, level, P, doors_tags=False, rooms=False, grid=True)
@@ -78,7 +80,7 @@ def base(s, V, P, level='ffl', occupy=(), outside=()):
             q = V.P(tuple(st['centre'])); r = V.m(st['r']); placed.append((q[0] - r, q[1] - r, q[0] + r, q[1] + r))
     for r in P['rooms']:
         if r['level'] != level: continue
-        c = tuple(r['lab']) if 'lab' in r else proj.centroid(r['poly'])
+        c = E_LAB.get(r['id']) or (tuple(r['lab']) if 'lab' in r else proj.centroid(r['poly']))
         if (proj.poly_area(r['poly']) < 4.0 or r['id'] in outside) and level == 'ffl':          # small service rooms at 1:200: label outside the building with a leader
             yb = {'R05': 86.6, 'R06': 85.0, 'R07': 83.4}.get(r['id'], 86.0); qa = V.P(c); qt = V.P((-7.6, yb))
             s.text(qt[0], qt[1], r['id'], 2.0, ha='c', va='m', bold=True, mask=True, kind='room'); s.line((qt[0], qt[1] + 1.2), qa, 'XTHIN'); s.tag('room', r['id'])
@@ -159,9 +161,9 @@ def e001(P):
     MG = []                                            # ceiling downlights of several rooms at one level: one row, rooms in the last column
     for m in E['mounts']:
         if m['type'] == 'DL' and m['level'] == 'ffl' and not m['roof_under']:
-            g_ = next((g for g in MG if g['type'] == 'DL' and g.get('grp') and g['z'] == m['z'] and g.get('cz', '') == m.get('cz', '')), None)
-            if g_: g_['n'] += m['n']; g_['where'] += ' ' + m['room']; continue
-            MG.append(dict(m, grp=True, room='ffl', where=('ท้องริบบิ้น C4 ' if m.get('cz') == 'rib' else 'ฝ้า ' if m['room'] != 'R01' else 'ใต้ลาน ') + m['room'])); continue
+            g_ = next((g for g in MG if g['type'] == 'DL' and g.get('grp') and g['z'] == m['z'] and (g.get('cz', '') == 'rib') == (m.get('cz', '') == 'rib')), None)
+            if g_: g_['n'] += m['n']; g_['where'] += ' ' + m['room'] + ('(ใต้ R21)' if m.get('cz') == 'under' else ''); continue     # R25-E1: R03 +3.60 under R21 joins the +3.60 row
+            MG.append(dict(m, grp=True, room='ffl', where=('ท้องริบบิ้น C4 ' if m.get('cz') == 'rib' else 'ฝ้า ' if m['room'] != 'R01' else 'ใต้ลาน ') + m['room'] + ('(ใต้ R21)' if m.get('cz') == 'under' else ''))); continue
         MG.append(dict(m))
     rows = [[f"{m['type']}", TN.get(m['type'], ''), LV.get(m['room'], m['room']), f"{m['z']:+.2f}", f"{m['above']:.2f}", f"{m['roof_under']:+.2f}" if m['roof_under'] else '-', f"{m['n']}", m.get('where', '')] for m in MG]
     rows.append(['กฎ', 'EM / EX', 'ทุกจุด', '-', f"≥ {er['head']:.2f}", '-', '-', "ตามหมายเหตุ 5"])   # R12-E03/E04: checked in calc_e

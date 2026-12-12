@@ -86,6 +86,22 @@ def grid_points(poly, n, margin=0.6):
         s *= 0.93
     return pts
 
+SHR_DL = 1.5         # R25-E1: max spacing / mounting height above the working plane for DL (wide beam) [ASSUMED generic catalogue value]
+DL_TARGET = 0.8      # R25-E1: layout target in open rooms > 20 m2 (20 % margin under the SHR limit, even field); small rooms to the limit 1.0 (= the assert)
+
+def dl_cover(poly, pts, holes, hm, step=0.10, edge=0.25):
+    """R25-E1: coverage of a DL room: every interior point (room - edge strip - stair openings) must lie within SHR_DL * Hm / sqrt 2 of a fitting
+    (Hm = fitting height above the working plane, per fitting: R03 +4.20 / +4.00 / +3.60 zones). Returns the worst point, its distance and ratio (<= 1.0 ok)."""
+    pg = Polygon(poly).difference(unary_union([Point(*c).buffer(rr, 32) for c, rr in holes] or [Polygon()])); inn = pg.buffer(-edge)
+    if inn.is_empty: inn = pg
+    lim = [(p, SHR_DL * hm(p) / math.sqrt(2)) for p in pts]; x0, y0, x1, y1 = inn.bounds; worst = (0.0, None, 0.0, 0.0)
+    for x in np.arange(x0, x1 + 1e-9, step):
+        for y in np.arange(y0, y1 + 1e-9, step):
+            if not inn.contains(Point(x, y)): continue
+            k_ = min(lim, key=lambda pl: math.hypot(x - pl[0][0], y - pl[0][1]) / pl[1]); d_ = math.hypot(x - k_[0][0], y - k_[0][1])
+            if d_ / k_[1] > worst[0]: worst = (d_ / k_[1], (round(float(x), 2), round(float(y), 2)), d_, k_[1])
+    return dict(ratio=round(worst[0], 3), worst=worst[1], d=round(worst[2], 2), lim=round(worst[3], 2), shr=SHR_DL)
+
 def cable_for(I, L, phase, vd_lim, min_mm=2.5):
     for mm, a in (AMP3 if phase == 3 else AMP1):
         if mm < min_mm or a < I: continue
@@ -695,6 +711,12 @@ def run():
                 pts = [p for p in grid_points(poly, n + extra, margin=0.5 if A > 20 else 0.3) if free(p)]
                 if len(pts) >= n: break
             pts = pts[:n]
+            if t == 'DL':          # R25-E1: grid order kept the first n free points and could drop a whole edge strip (R03 x 5.39 by the SP2 foot, R09-R11
+                rest = [p for p in grid_points(poly, n + extra, margin=0.5 if A > 20 else 0.3) if free(p) and p not in pts]   # corners): put back the free
+                while rest:                                   # grid point nearest the worst-covered spot until the SHR rule holds (dl_cover)
+                    cv_ = dl_cover(poly, pts, holes, lambda p: mount_z(t, rid, r['level'], p) - LEVEL_Z[r['level']] - WP_H)
+                    if cv_['ratio'] <= (DL_TARGET if A > 20 else 1.0): break
+                    q_ = min(rest, key=lambda c: math.hypot(c[0] - cv_['worst'][0], c[1] - cv_['worst'][1])); pts = list(pts) + [q_]; rest.remove(q_)
         else: pts = [proj.centroid(poly)]
         if rid == 'R01' and t == 'HB':     # CW1 face (lanes y 70.1-76.5): 2 more high bays 3.0 m off the face, first y that clears CW1 + CW3, second 3.2 m on
             xc = round(cw1['a'][0] - CW_CLEAR - 0.08, 2); yc = cw1['a'][1]
@@ -705,6 +727,9 @@ def run():
         owner = r['owner'] if t in ('HB', 'PD', 'SF') or r['owner'] != 'L' else 'L'
         rows.append(dict(room=rid, name=r['name'] + sfx, area=round(A, 1), type=t, lux=lux, n=n, E=round(Eav), W=n * FX[t]['W'], owner=owner, level=r['level']))
         if ri_ is not None: rows[-1].update(ri=ri_, uf=uf_, hm=round(hm_, 2))
+        if t == 'DL':              # R25-E1: no interior point of a DL room farther than SHR_DL x Hm / sqrt 2 from a fitting (square-grid worst point at spacing 1.5 Hm)
+            cv_ = dl_cover(poly, pts, holes, lambda p: mount_z(t, rid, r['level'], p) - LEVEL_Z[r['level']] - WP_H); rows[-1].update(cover=cv_)
+            assert cv_['ratio'] <= 1.0, f"R25-E1: {rid}{sfx} DL dark spot {cv_}"
         for p in pts: lights.append(dict(type=t, at=[round(p[0], 2), round(p[1], 2)], room=rid, level=r['level'], owner=owner, z=mount_z(t, rid, r['level'], p)))
         if rid == 'R01' and t == 'HB':     # CW1 floodlight: wall-mounted on the gable girts at grid 1, below the deck level, aimed at the lower CW1 lanes
             fp = (cw1_hb[0][0], round(P['gy']['1'] + 0.15, 2)); assert cw_ok(fp, FL_Z)

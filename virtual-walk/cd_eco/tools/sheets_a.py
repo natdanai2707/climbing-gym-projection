@@ -436,6 +436,10 @@ def a104(P):
                 V.pline([tuple(c_) for c_ in pg_.exterior.coords][:-1], 'MED' if t_ == 'under' else 'THIN', True)
                 lp_ = (pg_.bounds[2] - 0.75, (pg_.bounds[1] + pg_.bounds[3]) / 2) if t_ == 'under' else ((pg_.bounds[0] + pg_.bounds[2]) / 2, 93.0)
                 q_ = V.P(lp_); s.text(q_[0], q_[1], f"{cc} {lv(z_)}" if t_ == 'under' else f"ท้องริบบิ้น C4 {lv(z_)}", 2.0, ha='c', va='m', bold=t_ == 'under', mask=True, kind='ceiling', rot=90 if t_ == 'under' else 0)
+    g5 = g2_head(P)                                     # R25-A1: grid-5 bulkhead over G2-01 (head +3.60 to C1 +4.20) where no mezz beam is over the glass
+    V.pline([(g5['x0'], g5['ye']), (g5['xu'], g5['ye']), (g5['xu'], g5['ye'] + 0.10), (g5['x0'], g5['ye'] + 0.10)], 'MED', True)
+    for x_ in np.arange(g5['x0'] + 0.15, g5['xu'], 0.30): V.line((x_, g5['ye']), (x_ + 0.10, g5['ye'] + 0.10), 'XTHIN')
+    leader(s, V.P((0.6, g5['ye'] + 0.05)), V.P((1.4, 100.3)), f"กล่องฝ้ายิปซัม {lv(g5['head'])} ถึง C1 {lv(g5['top'])} เหนือกระจก G2-01 (ข้อ 7)", mask=True)
     for st in P['stairs']:
         if st['id'] == 'SP2':
             V.circle(tuple(st['centre']), st['r'] + 0.20, 'MED'); q = V.P((st['centre'][0], st['centre'][1] - st['r'] - 0.75))     # R24-A1: label south of the opening (tongue east is the +3.60 zone)
@@ -452,7 +456,7 @@ def a104(P):
     notes(s, 140, 104, ['หมายเหตุ', '1. รหัสฝ้า + ระดับใต้ฝ้า (จากถนน ±0.00) รายละเอียดวัสดุดู A-702', '2. เส้นบาง = ทิศทางโครงคร่าวฝ้าหลัก @ 0.50 ม.',
                         '3. ช่องเปิดตรวจซ่อมฝ้า 0.60 x 0.60 ม. ห้องละ 1 จุด เหนือแนวท่อ', '4. ตำแหน่งดวงโคมดู E-201 / E-202 (ไม่แสดงซ้ำในแผ่นนี้)',
                         '5. C0 = ไม่มีฝ้า โครงหลังคาเปลือย ฉนวน PU ใต้แผ่นหลังคา', '6. ห้องเล็กแสดงเฉพาะรหัสฝ้า ระดับดู A-702',
-                        (lambda r3, sp, cz: f"7. ฝ้า R03 (R24-A1): C1 {lv(ceil_z_at(P, r3, (0.8, 90.2)))} สุทธิ {r3['h']:.2f} ม. ≥ 3.00 (ห้องร้านค้า) ไม่อยู่ใต้ชั้นลอย ใต้หลังคาต่ำ = แนวฝ้าชายคา C3 / หัวแผ่น WL5 +4.20 / เฉพาะส่วนใต้ชั้นลอย R21 (ลิ้น SP2 x {cz['under'][0].bounds[0]:.2f}-{cz['under'][0].bounds[2]:.2f} y {cz['under'][0].bounds[1]:.2f}-{cz['under'][0].bounds[3]:.2f} เส้นหนา) C1 {lv(cz['under'][1])} ใต้ BR_B (ท้องคาน +3.72) ขอบต่างระดับ {lv(cz['under'][1])}/{lv(ceil_z_at(P, r3, (0.8, 90.2)))} แนว y {cz['under'][0].bounds[1]:.2f} ปิดยิปซัมหุ้มคาน BR_B / แถบริบบิ้น C4 ผ่านภายในเหนือแนวกระจก (เส้นบาง) x {cz['rib'][0].bounds[0]:.2f} ถึง {cz['rib'][0].bounds[2]:.2f} ท้องริบบิ้น {lv(cz['rib'][1])} ต่ำกว่าฝ้า {ceil_z_at(P, r3, (0.8, 90.2)) - cz['rib'][1]:.2f} ฝ้าชนข้างริบบิ้น / หัวกระจก G1 และประตู D01 +3.60 เหนือหัวถึงท้องริบบิ้นบุยิปซัมด้านใน / ขอบฝ้าด้าน R08 (x 6.21) ปิดยิปซัมหุ้มคานขอบชั้นลอย CM_J (ท้อง +3.69) ถึง +4.20 / ด้านกริด 4 (y 88.45) เปิดสู่ R01 ปิดขอบด้วยเหล็กฉากขอบ / R08 +3.40 / R04 R06 R07 R09 R10 R11 +3.20 (ท่อน้ำ +3.30 เหนือฝ้า ใต้ท้องคานต่ำสุด CM_K1 +3.46) / ช่องเปิดฝ้ารอบบันไดวน SP2 รัศมี {sp['r'] + 0.20:.2f} ม. ขอบโครงซีไลน์ปิดขอบ ทาสี (ระยะศีรษะผ่านช่องเปิด ไม่น้อยกว่า 2.00 ม.)")(*(lambda r3: (r3, next(x for x in P['stairs'] if x['id'] == 'SP2'), {t_: (g_, z_) for g_, z_, t_ in ceil_zones(P, r3)}))(next(x for x in P['rooms'] if x['id'] == 'R03'))),
+                        (lambda r3, sp, cz: f"7. ฝ้า R03 (R24-A1): C1 {lv(ceil_z_at(P, r3, (0.8, 90.2)))} สุทธิ {r3['h']:.2f} ม. ≥ 3.00 (ห้องร้านค้า) ไม่อยู่ใต้ชั้นลอย ใต้หลังคาต่ำ = แนวฝ้าชายคา C3 / หัวแผ่น WL5 +4.20 / เฉพาะส่วนใต้ชั้นลอย R21 (ลิ้น SP2 x {cz['under'][0].bounds[0]:.2f}-{cz['under'][0].bounds[2]:.2f} y {cz['under'][0].bounds[1]:.2f}-{cz['under'][0].bounds[3]:.2f} เส้นหนา) C1 {lv(cz['under'][1])} ใต้ BR_B (ท้องคาน +3.72) ขอบต่างระดับ {lv(cz['under'][1])}/{lv(ceil_z_at(P, r3, (0.8, 90.2)))} แนว y {cz['under'][0].bounds[1]:.2f} ปิดยิปซัมหุ้มคาน BR_B / แถบริบบิ้น C4 ผ่านภายในเหนือแนวกระจก (เส้นบาง) x {cz['rib'][0].bounds[0]:.2f} ถึง {cz['rib'][0].bounds[2]:.2f} ท้องริบบิ้น {lv(cz['rib'][1])} ต่ำกว่าฝ้า {ceil_z_at(P, r3, (0.8, 90.2)) - cz['rib'][1]:.2f} ฝ้าชนข้างริบบิ้น / หัวกระจก G1 และประตู D01 +3.60 เหนือหัวถึงท้องริบบิ้นบุยิปซัมด้านใน / ขอบฝ้าด้าน R08 (x 6.21) ปิดยิปซัมหุ้มคานขอบชั้นลอย CM_J (ท้อง +3.69) ถึง +4.20 / ด้านกริด 4 (y 88.45) เปิดสู่ R01 ปิดขอบด้วยเหล็กฉากขอบ / " + (lambda g: f"ด้านกริด 5 (y {g['ye']:.2f}) ชน R12 ตามกระจก G2-01: x {g['x0']:.2f} ถึง {g['xu']:.2f} ไม่มีคานชั้นลอยเหนือ หัวกระจก {lv(g['head'])} U-channel ใต้คานหัว RHS 100x50x3.2 (ยึดปลาย B062 / แขวนใต้ริบบิ้น [ASSUMED ตรวจ S]) + กล่องฝ้ายิปซัม 2 หน้า โครง C-stud ถึง C1 {lv(g['top'])} (เส้นหนา) / x {g['xu']:.2f}..{g['x1']:.2f} ชนฝ้าลิ้น (A-701 G2) / ")(g2_head(P)) + f"R08 +3.40 / R04 R06 R07 R09 R10 R11 +3.20 (ท่อน้ำ +3.30 เหนือฝ้า ใต้ท้องคานต่ำสุด CM_K1 +3.46) / ช่องเปิดฝ้ารอบบันไดวน SP2 รัศมี {sp['r'] + 0.20:.2f} ม. ขอบโครงซีไลน์ปิดขอบ ทาสี (ระยะศีรษะผ่านช่องเปิด ไม่น้อยกว่า 2.00 ม.)")(*(lambda r3: (r3, next(x for x in P['stairs'] if x['id'] == 'SP2'), {t_: (g_, z_) for g_, z_, t_ in ceil_zones(P, r3)}))(next(x for x in P['rooms'] if x['id'] == 'R03'))),
                         '8. คอร์ตทางเข้า x -4.99 ถึง -1.97 y 90.40-95.60 (กากบาท) เปิดโล่งถึงฟ้า ไม่มีฝ้า C3: ฝ้า C3 หยุดที่ y 90.40 / 95.60 ปิดขอบด้วยเหล็กฉากขอบ + ครอบ COLORBOND ใต้ราง WG4 / ด้านใน เหนือ +4.20 ปิดด้วยผนัง WC ผิว x -2.26 y 90.40-95.54 (หยุดที่ผิวเสา SHS125) ถึงใต้หลังคา (A-701 / A-602 C1)'], w=200)
     s.ref('A-702'); s.ref('E-201'); s.ref('E-202'); s.ref('A-701')
     return s
@@ -693,6 +697,15 @@ def ceil_z_at(P, r, p):
         if g.buffer(1e-6).contains(Point(p)): return z
     return round(P['levels']['ffl']['z'] - (0.02 if r['fin'][0] == 'F2' else 0.0) + r['h'], 2)
 
+def g2_head(P):
+    """R25-A1: head of the G2-01 / WG3 glass partition on grid 5 (option b): glass head = R03 tongue ceiling (+3.60), gypsum bulkhead from the head up to
+    the R03 C1 main ceiling (+4.20) where no mezzanine beam is over the glass (x from the glass end to the tongue edge x 2.10, B062 starts there)."""
+    w = next(w for w in P['walls'] if w['id'] == 'G2-01'); r3 = next(r for r in P['rooms'] if r['id'] == 'R03'); cz = {t_: (g_, z_) for g_, z_, t_ in ceil_zones(P, r3)}
+    xs = sorted((w['a'][0], w['b'][0])); xu = cz['under'][0].bounds[0]; y = w['a'][1]
+    zh = cz['under'][1]; zc = ceil_z_at(P, r3, ((xs[0] + xu) / 2, r3['poly'][2][1] - 0.05))
+    return dict(x0=xs[0], x1=xs[1], xu=xu, y=y, ye=r3['poly'][2][1], head=zh, top=zc, h=round(zh - P['levels']['ffl']['z'], 2), L=round(xs[1] - xs[0], 2),
+                bh=round(zc - zh, 2), area=round((xs[1] - xs[0]) * (zh - P['levels']['ffl']['z']), 2))
+
 def room_cut(s, V, P, axis, val, label=True):
     """Cut slabs (mezz / deck) and ceilings + partition walls of small rooms on a section line."""
     pt = (lambda u, z: (u, val, z)) if axis == 1 else (lambda u, z: (val, u, z))
@@ -890,6 +903,9 @@ def a303(P):
     sp2_cut(s, V, P, 3.0)
     r3 = next(r for r in P['rooms'] if r['id'] == 'R03'); cg3 = {t_: (g_, z_) for g_, z_, t_ in ceil_geom(P, r3)}      # R24-A1: R03 ceiling line grid 4-5
     q = V.P((3.0, P['gy']['4'] + 1.8, cg3['main'][1])); s.text(q[0], q[1] - 1.6, f"ฝ้า C1 {lv(cg3['main'][1])}", 2.0, ha='c', va='t', mask=True, kind='note')
+    g5 = g2_head(P)                                       # R25-A1: G2-01 head + grid-5 bulkhead, seen beyond (x < 3.00) edge-on at y 97.50-97.60
+    V.pline([(2.0, g5['ye'], g5['head']), (2.0, g5['ye'] + 0.10, g5['head']), (2.0, g5['ye'] + 0.10, g5['top']), (2.0, g5['ye'], g5['top'])], 'THIN', True)
+    leader(s, V.P((2.0, g5['ye'] + 0.10, 3.72)), V.P((2.0, 99.0, 3.72)), f"กล่องฝ้า {lv(g5['head'])}/{lv(g5['top'])} เหนือ G2-01 (เห็นไกล)", mask=True)
     elev_levels(s, V, 286, ['ffl'], P=P)
     lz = lambda k: P['levels'][k]['z']; t5 = math.tan(math.radians(P['roof']['pitch_deg']))
     zr = {k: lz(k) + (3.0 - P['grid']['envelope']['x0']) * t5 for k in ('eave_hi', 'eave_lo')}       # roof top at the cut line x 3.00
@@ -904,11 +920,12 @@ def a303(P):
         q = V.P((3.0, y_, z_)); q = (q[0] + 3.0, q[1]) if y_ in (67.58, 117.63) else q
         if y_ in (67.58, 117.63, gy['4']): s.line(V.P((3.0, y_, z_)), q, 'THIN')
         D.level_mark(s, q, txt, left=lft)
-    for txt, y, z in (('R01 โถงปีนผา', 80.0, 3.0), ('R03 โถงต้อนรับ', 90.6, 2.0), ('R12 โซน Edge', 108.0, 3.0), ('R31 bouldering', 71.0, 7.6), ('R21 co-working', 92.5, 5.4)):
+    for txt, y, z in (('R01 โถงปีนผา', 80.0, 3.0), ('R03 โถงต้อนรับ', 90.6, 2.0), ('R12 โซน Edge', 108.0, 3.0), ('R31 bouldering', 71.0, 7.6)):
         q = V.P((3.0, y, z)); s.text(q[0], q[1], txt, 2.0, ha='c', va='m', mask=True, kind='room')
+    q = leader(s, V.P((3.0, 96.0, lz('mezz') + 0.12)), V.P((3.0, 99.2, 5.7)), 'R21 co-working (ลิ้น SP2)', mask=True)    # R25-A2: R21 is only the tongue on the x 3.00 cut
     s.view_title(30, 130, 'รูปตัด 3-3 มองไปทางด้านหน้าอาคาร', '1:200', num='3')
     notes(s, 150, 130, ['หมายเหตุ', '1. หลังคาส่วนสูงเหนือโซนผา (grid 1-4) ส่วนต่ำ grid 4-8 ผนังต่างระดับแนวเสา 4', '2. รายละเอียดชั้นลอย ลาน bouldering ดู A-102 / S-401 / S-402 / เส้นประ = ผนังปีนผา CW1-CW3 และบล็อกโบลเดอร์อิสระ CW4 (งานบริษัทยิม ดู A-101)', f"3. ระดับหลังคาวัดที่แนวตัด x 3.00 (ลาด {P['roof']['pitch_deg']}° จากชายคาด้านหน้า: ส่วนสูง {lv(lz('eave_hi'))} ส่วนต่ำ {lv(lz('eave_lo'))} ที่ x -4.99 ดู A-301 / A-302) / parapet หน้าจั่วกริด 1 {lv(lz('parapet_hi'))} กริด 8 {lv(lz('parapet_lo'))} / ผนังต่างระดับกริด 4 ถึง {lv(lz('parapet_hi'))}",
-                        (lambda st: f"4. บันไดวน {st['id']} (ศูนย์ x {st['centre'][0]:.2f} y {st['centre'][1]:.2f} รัศมี {st['r']:.2f} {st['treads']} ลูกตั้ง กวาด {st['sweep']}°) ลูกนอนอยู่ฝั่ง x < 3.00 จึงเป็นเส้นเห็นไกลหลังแนวตัด: แกนกลาง {lv(lz(st['from']))} ถึง {lv(lz(st['to']))} ลูกนอนตามแขนในแบบจำลอง ลูกตั้งสุดท้ายขึ้นชานพักลิ้นชั้นลอย R21 (ตัด) / ฝ้า R03 กริด 4-5: C1 +4.20 เปิดช่องรอบ SP2 ใต้ลิ้น R21 +3.60 (A-104 ข้อ 7)")(next(x for x in P['stairs'] if x['id'] == 'SP2'))], w=185)
+                        (lambda st: f"4. บันไดวน {st['id']} (ศูนย์ x {st['centre'][0]:.2f} y {st['centre'][1]:.2f} รัศมี {st['r']:.2f} {st['treads']} ลูกตั้ง กวาด {st['sweep']}°) ลูกนอนอยู่ฝั่ง x < 3.00 จึงเป็นเส้นเห็นไกลหลังแนวตัด: แกนกลาง {lv(lz(st['from']))} ถึง {lv(lz(st['to']))} ลูกนอนตามแขนในแบบจำลอง ลูกตั้งสุดท้ายขึ้นชานพักลิ้นชั้นลอย R21 (ตัด) / ฝ้า R03 กริด 4-5: C1 +4.20 เปิดช่องรอบ SP2 ใต้ลิ้น R21 +3.60 / แนวกริด 5 เหนือกระจก G2-01 (หัว +3.60) กล่องฝ้ายิปซัมถึง +4.20 เห็นไกล (A-104 ข้อ 7)")(next(x for x in P['stairs'] if x['id'] == 'SP2'))], w=185)
     s.ref('A-102'); s.ref('S-401'); s.ref('S-402'); s.scale_bar(30, 112, 200)
     return s
 
@@ -2071,7 +2088,7 @@ def a701(P):
     WT = P['wall_types']
     WH = {'WE': ('ถึงชายคา / parapet', 'ครอบหัวผนัง ZINCALUME (A-601 D1)'), 'W1': ('ถึงใต้พื้นชั้นลอย / ฝ้า + 0.10 (R05 ถึงท้องคาน +3.66)', 'ทับหลัง ค.ส.ล. + เหล็กฉากยึดโครง เว้น 20 มม. อุดโฟม PU (R05 วัสดุกันไฟ)'),
           'W2': ('ถึงใต้คาน / ฝ้า + 0.10 (อิสระ R02 +3.70 R13 +3.60)', 'รางบน C75 ยึดโครงสร้าง เลื่อนตัว 20 มม. / ผนังอิสระ ค้ำหัว (หมายเหตุ 8)'), 'W3': ('ถึง +3.60 บน girt', 'ปิดขอบบนด้วยเหล็กฉากทาสี'), 'W4': ('+1.00 ถึงฝ้า C2 +3.20', 'คัน 150 / หุ้มเสา B/5 B/6 / กรอบช่อง EF (A-401)'),
-          'G1': (f"+1.00 ถึงหัวกระจกตามตาราง A-602 ({lv(min(r['head'] for r in glass_heads(P)))} ถึง {lv(max(r['head'] for r in glass_heads(P)))})", 'หัวกรอบใต้ท้องริบบิ้น / WL5 ถึงฝ้า C3 +4.20 / ช่วงคอร์ต WL5 ถึง +4.20 ต่อ WC (A-602)'), 'G2': ('+1.00 ถึงใต้คานชั้นลอย', 'U-channel อลูมิเนียมยึดคาน ซีลซิลิโคน')}
+          'G1': (f"+1.00 ถึงหัวกระจกตามตาราง A-602 ({lv(min(r['head'] for r in glass_heads(P)))} ถึง {lv(max(r['head'] for r in glass_heads(P)))})", 'หัวกรอบใต้ท้องริบบิ้น / WL5 ถึงฝ้า C3 +4.20 / ช่วงคอร์ต WL5 ถึง +4.20 ต่อ WC (A-602)'), 'G2': (lambda g: (f"+1.00 ถึง {lv(g['head'])} / เหนือหัวกล่องฝ้าถึง {lv(g['top'])}", "U-channel ยึดคานหัว RHS 100x50 ซีลซิลิโคน (A-104 ข้อ 7)"))(g2_head(P))}
     s.text(26, yy - 4, 'ตารางชนิดผนัง', 2.2, bold=True, kind='title')
     W = WC_SPEC
     wc_row = ['WC', f"ผนังปิดคอร์ตด้านใน ผิวแผ่นด้านคอร์ต x {W['x']:.2f} (ค่าวางผังเดียว) y {W['y0']:.2f}-{W['y1']:.2f} ({W['y1'] - W['y0']:.2f} ม. หยุดที่ผิวเสา SHS125 y {W['y1']:.2f}): COLORBOND 0.47 มม. + PU 25 มม. บน girt คอร์ต CY_G C150 +4.30 / +5.80 / +7.30 (ศก. x {W['gx']:.2f})",
@@ -2224,7 +2241,7 @@ def a702(P):
         rows.append([r['id'], r['name'], f"{proj.poly_area(r['poly']):.1f}", lv(zf), f, w, c, h, r['owner']])
     yb = s.table(26, 272, [('ห้อง', 12, 'c'), ('ชื่อห้อง', 50, 'l'), ('ตร.ม.', 14, 'c'), ('ระดับพื้น', 16, 'c'), ('พื้น', 12, 'c'), ('ผนัง', 12, 'c'), ('ฝ้า', 12, 'c'), ('สูงฝ้า (ม.)', 30, 'c'), ('งบ', 10, 'c')], rows, h=2.0)
     r3_ = next(x for x in P['rooms'] if x['id'] == 'R03'); cz3_ = {t_: (g_, z_) for g_, z_, t_ in ceil_zones(P, r3_)}; u3_ = cz3_['under'][0]
-    ybp = s.para(26, yb - 5, f"หมายเหตุความสูงห้อง: R03 ร้านค้า ใต้หลังคาต่ำ (ทับ R21 เฉพาะลิ้น SP2 {u3_.area / proj.poly_area(r3_['poly']) * 100:.0f} %) ฝ้า C1 {lv(P['levels']['ffl']['z'] + r3_['h'])} สุทธิ {r3_['h']:.2f} ≥ 3.00 ม. ลิ้นใต้ R21 {lv(cz3_['under'][1])} (A-104 ข้อ 7) / R08 ออฟฟิศ ฝ้า 2.40 ม. ใต้ชั้นลอย R21 ทั้งห้อง ใช้เกณฑ์ห้องใต้ชั้นลอย กฎกระทรวงฉบับที่ 55 ข้อ 21-22 (≥ 2.40 ม.) [ASSUMED] ยืนยันกับเจ้าพนักงานท้องถิ่น หากไม่เข้าเกณฑ์ ยกฝ้าหรือเปิดฝ้าโล่งถึงใต้พื้นชั้นลอย", 168, 2.0, kind='note')
+    ybp = s.para(26, yb - 5, f"หมายเหตุความสูงห้อง: R03 ร้านค้า ใต้หลังคาต่ำ (ทับ R21 เฉพาะลิ้น SP2 {u3_.area / proj.poly_area(r3_['poly']) * 100:.0f} %) ฝ้า C1 {lv(P['levels']['ffl']['z'] + r3_['h'])} สุทธิ {r3_['h']:.2f} ≥ 3.00 ม. ลิ้นใต้ R21 {lv(cz3_['under'][1])} (A-104 ข้อ 7) / กริด 5: หัว G2 {lv(g2_head(P)['head'])} + กล่องฝ้า (A-701) / R08 ออฟฟิศ ฝ้า 2.40 ม. ใต้ชั้นลอย R21 ทั้งห้อง ใช้เกณฑ์ห้องใต้ชั้นลอย กฎกระทรวงฉบับที่ 55 ข้อ 21-22 (≥ 2.40 ม.) [ASSUMED] ยืนยันกับเจ้าพนักงานท้องถิ่น หากไม่เข้าเกณฑ์ ยกฝ้าหรือเปิดฝ้าโล่งถึงใต้พื้นชั้นลอย", 168, 2.0, kind='note')
     ybq = s.para(26, ybp - 4, 'หมายเหตุผนัง (ห้องไม่มีฝ้า / ผนังอิสระ): R05 ห้องไฟฟ้า ใต้ชั้นลอย ผนัง W1 4 ด้าน (W1-04 W1-05 W1-06 W1-18) สูงจาก +1.00 ก่อชนท้องคาน / พื้นชั้นลอย (คานกริด 4 ท้อง +3.66 สูง 2.66 ม.) อุดหัวผนังวัสดุกันไฟ / '
            'R13 ห้องเก็บของ Edge ผนัง W2-03 W2-04 สูง 2.60 ม. (+1.00 ถึง +3.60) ผนังอิสระ ไม่มีฝ้า / R02 ห้องเก็บของโซนผา ผนัง W2-01 W2-02 ถึง +3.70 (ฝ้า C2 +3.60 + 0.10 ใต้ CM_E +3.71 และพ้นค้ำยันแนว B) ผนังอิสระ / ผนังอิสระทั้งสองห้อง ค้ำหัวผนังและปิดช่องปลายผนัง W2-02 W2-04 ถึง girt ตาม A-701 หมายเหตุ 8 / R09 R10 R11 ผนังแนว B บุ W4 กันน้ำ (A-401 หมายเหตุ 8) ฝ้า C2 +3.20 = ค่าหลัก (SN / E ใช้ค่านี้)', 168, 2.0, kind='note')
     s.notes['schedule'] = {'room': [r['id'] for r in P['rooms']], 'ceiling': [k for k in FT if k.startswith('C')]}
