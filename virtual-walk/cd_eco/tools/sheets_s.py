@@ -1170,13 +1170,18 @@ def slab_core_detail(s, P, ox, oy):
         b = i * 200.0; pts += [(b, 0), (b + 70, 0), (b + 95, hr), (b + 175, hr), (b + 200, 0)]
     pts = [(u, v) for u, v in pts if not (c - dc / 2 < u < c + dc / 2)]
     left = [q for q in pts if q[0] <= c - dc / 2]; right = [q for q in pts if q[0] >= c + dc / 2]
-    s.pline([(X(u), Z(v)) for u, v in left] + [(X(c - dc / 2), Z(0))], 'MED')
-    s.pline([(X(c + dc / 2), Z(0))] + [(X(u), Z(v)) for u, v in right], 'MED')
+    def hz(u):                                                       # R29-S1: deck profile height at u (same pitch as pts)
+        m = u % 200.0
+        return 0.0 if m <= 70 else (hr * (m - 70) / 25 if m < 95 else (hr if m <= 175 else hr * (200 - m) / 25))
+    s.pline([(X(u), Z(v)) for u, v in left] + [(X(c - dc / 2), Z(hz(c - dc / 2)))], 'MED')
+    s.pline([(X(c + dc / 2), Z(hz(c + dc / 2)))] + [(X(u), Z(v)) for u, v in right], 'MED')
     s.line((X(0), Z(t)), (X(c - dc / 2), Z(t)), 'MED'); s.line((X(c + dc / 2), Z(t)), (X(W), Z(t)), 'MED')
     for u in (c - dc / 2, c + dc / 2): s.line((X(u), Z(0)), (X(u), Z(t)), 'THICK')                # sleeve / core face
     for u0, u1 in ((0, c - dc / 2 - 25), (c + dc / 2 + 25, W)): s.line((X(u0), Z(hr + 22)), (X(u1), Z(hr + 22)), 'HIDDEN')     # mesh 4 @ 0.20 cut 25 off the core
-    s.line((X(c - 300), Z(hr + 12)), (X(c - dc / 2 - 25), Z(hr + 12)), 'THIN'); s.line((X(c + dc / 2 + 25), Z(hr + 12)), (X(c + 300), Z(hr + 12)), 'THIN')
-    for u in (c - dc / 2 - 30, c + dc / 2 + 30): s.circle((X(u), Z(hr + 5)), 0.5, 'THIN', fillc='#000')
+    s.line((X(c - 300), Z(hr + 15)), (X(c - dc / 2 - 25), Z(hr + 15)), 'THIN'); s.line((X(c + dc / 2 + 25), Z(hr + 15)), (X(c + 300), Z(hr + 15)), 'THIN')
+    for u in (c - dc / 2 - 30, c + dc / 2 + 30):                     # DB10 on bar chairs (or the crest) under the mesh
+        s.circle((X(u), Z(hr + 5)), 0.5, 'THIN', fillc='#000')
+        if hz(u) < hr - 1: s.line((X(u), Z(hz(u))), (X(u), Z(hr)), 'THIN')
     for u in (0, W): s.line((X(u), Z(-8)), (X(u), Z(t + 8)), 'THIN')                               # breaks
     s.text(X(c), Z(t) + 1.2, f"Ø{dc:.0f}", 2.0, ha='c', kind='note')
     s.text(X(W) + 1.5, Z(t) - 1.0, f"{t:.0f}", 2.0, va='m', kind='note'); s.text(X(W) + 1.5, Z(0) + 1.0, f"ลอน {hr:.0f}", 2.0, va='m', kind='note')
@@ -1185,7 +1190,7 @@ def slab_core_detail(s, P, ox, oy):
     L_ = [f"1 ช่อง Ø{dc:.0f} " + ' / '.join(f"{q['tag']} ({q['at'][0]:.2f}, {q['at'][1]:.2f})" for q in cs) + f" กลางช่วงตง x {cs[0]['span'][0]:.2f}-{cs[0]['span'][1]:.2f}",
           f"2 ห่างปีกเหล็ก ≥ {min(q['steel_clr'] for q in cs):.2f} (≥ 0.30) ขอบพื้น ≥ {min(q['edge_clr'] for q in cs):.2f} (≥ 0.50) ห่างกัน ≥ {min(q['spacing'] for q in cs):.2f} (≥ 1.00) ไม่มี shear stud",
           f"3 {sc['sleeve']}",
-          f"4 เหล็กเสริมรอบช่อง {sc['trim']}",
+          "4 เหล็กเสริมรอบช่อง " + sc['trim'].replace('วางบนลอน deck ใต้ wire mesh', 'บนเก้าอี้/หลังลอน ใต้ตะแกรง'),
           f"5 แถบพื้น 1.0 ม. หักช่อง {sc['b_loss']:.2f} ม. UR {sc['ur']:.2f} (S_calc 3a) / ตำแหน่งอื่นต้องตรวจใหม่"]
     y = oy + 22.0; x0 = ox + 74
     for ln in L_: y = s.para(x0, y, ln, 110, 2.0, kind='note') - 0.6
