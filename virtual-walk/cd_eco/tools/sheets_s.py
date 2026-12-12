@@ -1667,7 +1667,7 @@ def s601(P):
         sp = sp.replace('plate washer PL12x80x80', 'plate washer PL12x80x80 ที่ปลายฝัง ไม่งอ') if t == 'BPF' else (sp.replace(' SS400,', ' SS400 งอปลาย 4d,', 1) if t == 'BPP' else sp)     # R23-S1
         rows.append([CDISP.get(t, t), CTYPE.get(t, t), f'{len(cs)}', f"{w['ur']:.2f}" if w.get('ur') else 'ตามแบบ', w['id'], sp])
     for c in P['S']['f4'].get('conn', []):
-        rows.append([c['id'], c['what'], str(c.get('n', '-')), f"{c['ur']:.2f}", 'F4/ราว', f"{c['spec']} (แรง {c['Vu']:.0f} / กำลังออกแบบ {c['phiRn']:.0f} kN) ไม่อยู่ในโมเดล คำนวณใน S_calc"])
+        rows.append([c['id'], c['what'], str(c.get('n', '-')), f"{c['ur']:.2f}", c.get('at', 'F4/ราว'), f"{c['spec']} (แรง {c['Vu']:.{c.get('dp', 0)}f} / กำลังออกแบบ {c['phiRn']:.{c.get('dp', 0)}f} kN) ไม่อยู่ในโมเดล คำนวณใน S_calc"])
     s.notes['schedule'] = {'conn': [CDISP.get(k, k) for k in by]}
     yy = s.table(26, 272, [('รหัส', 12, 'c'), ('ชนิด', 46, 'l'), ('จำนวน', 14, 'c'), ('UR สูงสุด', 16, 'c'), ('จุดวิกฤต', 20, 'c'), ('ข้อกำหนดของจุดวิกฤต (ทุกจุดรายตัว: แบบขยายจุดต่อ S-2000 ActiveSpace_Steel_ShopDrawings_A3 ออกพร้อมชุดนี้)', 210, 'l')], rows, h=2.0, wrap=True)
     notes(s, 26, yy - 8, ['หมายเหตุ', '1. แบบขยายจุดต่อรายจุด (haunch สัน ฐานเสา splice cleat ทุกตำแหน่ง ขนาดแผ่น สลัก รอยเชื่อม ระดับ) อยู่ในชุดแบบขยาย S-2000 ActiveSpace_Steel_ShopDrawings_A3 ออกพร้อมชุดนี้ / UR "ตามแบบ" = จุดต่อกำหนดตามรายละเอียดมาตรฐาน ไม่มีแรงออกแบบ',

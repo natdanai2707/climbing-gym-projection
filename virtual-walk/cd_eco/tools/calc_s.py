@@ -280,7 +280,20 @@ def f4(P):
     Lr_ = (10.70 - 2.10) + (16.76 - 10.70)
     out['items'].append(dict(id='GR1-R', what='ราวบน + ราวล่าง GR1-5 / GR1-F4 CHS48.6x3.2 (ราวบน +1.10 จากผิวพื้น)', sec='CHS48.6x3.2', Mu=round(hl * max(sp, spf) ** 2 / 8, 2), phiMn=round(phiMr, 2),
                              ur=round(hl * max(sp, spf) ** 2 / 8 / phiMr, 3), n=2, length=round(Lr_, 2), kgm=3.6))
-    out['items'].append(dict(id='GR1-I', what='ซี่ราว GR1-5 / GR1-F4 RB16 @ 110 มม. ยาว 0.96 ม.', sec='RB16', ur=0.0, n=math.ceil(Lr_ / 0.11), length=0.96, kgm=1.58, note='ไม่รับแรงออกแบบ (ช่องว่าง ≤ 100 มม.)'))
+    # R28-S1: infill bars RB16 (SR24 fy 235, same basis as model MISC_HI) span 0.96 between the rails, simply supported (conservative for flexure + deflection):
+    # 0.22 kN point at mid-span or 0.5 kPa over the 110 bar spacing (1.6 x); end welds FW4 all round the bar (L = pi d) for V, and for M if the ends act fixed (PL/8)
+    db, Lb_, sb, fyb = 16.0, 0.96, 0.11, 235.0
+    Pb = 1.6 * 0.22; wb = 1.6 * 0.5 * sb; Mb_ = max(Pb * Lb_ / 4, wb * Lb_ ** 2 / 8); Vb_ = max(Pb / 2, wb * Lb_ / 2)
+    phiMb = 0.9 * fyb * db ** 3 / 6 / 1e6; Ib = math.pi * db ** 4 / 64
+    dlb = 220 * (Lb_ * 1000) ** 3 / (48 * E * Ib); dlim = Lb_ * 1000 / 60
+    fw4 = 0.75 * 0.6 * 490; te4 = 0.707 * 4                                       # φFnw MPa, throat FW4 mm
+    fv4 = Vb_ * 1000 / (math.pi * db * te4); fm4 = (Pb * Lb_ / 8) * 1e6 / (math.pi * db ** 2 / 4 * te4)
+    chk_i = [('bar flexure 0.22 kN mid-span', Mb_ / phiMb), ('bar deflection 0.22 kN vs L/60', dlb / dlim), ('end weld FW4 round bar shear', fv4 / fw4), ('end weld FW4 V + M (fixed end PL/8)', math.hypot(fv4, fm4) / fw4)]
+    out['items'].append(dict(id='GR1-I', what='ซี่ราว GR1-5 / GR1-F4 RB16 @ 110 มม. ยาว 0.96 ม. (จุด 0.22 kN กลางช่วง / เชื่อมราว FW4 รอบซี่)', sec='RB16', Mu=round(Mb_, 3), phiMn=round(phiMb, 3), ur=round(max(u for _, u in chk_i), 3),
+                             n=math.ceil(Lr_ / 0.11), length=Lb_, kgm=1.58, checks=[[k, round(u, 3)] for k, u in chk_i],
+                             note=(f'ซี่ RB16 SR24 (fy {fyb:.0f}) ช่วงระหว่างราว {Lb_:.2f} ม. ปลายธรรมดา: จุด 0.22 kN กลางช่วง x 1.6 Mu {Mb_:.3f} / φMn {phiMb:.3f} kNm (UR {Mb_ / phiMb:.2f}) '
+                                   f'ควบคุมกว่า 0.5 kPa x {sb:.2f} ม. / แอ่น {dlb:.1f} มม. ≤ L/60 {dlim:.0f} / รอยเชื่อมปลายซี่กับราว CHS48.6 FW4 รอบซี่ ยาว {math.pi * db:.0f} มม.: '
+                                   f'เฉือน V {Vb_:.2f} kN UR {fv4 / fw4:.2f} / V + M ปลายยึดแน่น {Pb * Lb_ / 8:.3f} kNm UR {math.hypot(fv4, fm4) / fw4:.2f} / เหมือน MISC_HI ในโมเดล (ช่องว่าง ≤ 100 มม.)')))
     hp = P['ur']['MISC_HP']
     out['items'].append(dict(id='GR1-D', what='ราวกันตกลานต่อเพิ่ม แนว x -1.35 y 68.10-69.70 (หน้าผนังปีน CW3) + ขอบ x 12.20 y 68.10-70.50 หลัง CW3: เสา SHS50x50x3.2 @ ≤ 1.20 รวม 5 ต้น เหมือน MISC_HP ราวบน +7.40',
                              sec=hp['sec'], ur=hp['ur'], n=5, length=1.24, note='เหมือน MISC_HP ในโมเดล ระยะเสา ≤ 1.20: ' + (hp['checks'][0][2] if hp.get('checks') else '')))
@@ -325,6 +338,9 @@ def f4(P):
                spec='SHS75 เชื่อมรอบ FW6 บนปีกบน / แผ่นค้ำ 2-PL8x45 ใต้ปีกตรงเสา', phiRn=round(phiw, 1), ur=round(fw / phiw, 3), n=len(xs) + len(xf)))
     out['conn'] = cs
     out['g2'] = g2_head_r25(P, out)                                                   # R25-S2
+    gc = out['g2']['con']; kc = max(('east', 'west'), key=lambda k: gc[k]['ur']); Vc_ = math.hypot(gc[kc]['V'], gc[kc]['H'])      # R28-S1: G2-HC row on S-601
+    cs.append(dict(id='G2-HC', n=2, what='จุดยึดคานหัวกระจก G2-HD: ตะวันออก แผ่นปลาย PL10 + 2-M12 ทะลุเสา C040 / ตะวันตก แผ่นรอง PL12 + 2-M12 ทะลุคานที่เสา C021', Vu=round(Vc_, 2),
+                   phiRn=round(Vc_ / gc[kc]['ur'], 1), ur=gc[kc]['ur'], at='G2', dp=1, spec=f"ดู S-401 รูป 2 / วิกฤต{'ตะวันตก' if kc == 'west' else 'ตะวันออก'} UR {gc[kc]['ur']:.2f} (ตะวันออก {gc['east']['ur']:.2f})"))
     out['f4_col_Nu_max'] = round(Nu39, 1)
     out['guard'] = dict(line='y 101.95: เสาเดิมถึง x 14.81 + GR1-F4 ถึงผนัง x 16.81 / grid 5: GR1-5', spec='ราวกันตก MISC_HR/HP/HI ตามแบบชั้นลอยเดิม สูง 1.10 ม.')
     return out
