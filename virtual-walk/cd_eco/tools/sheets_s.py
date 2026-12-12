@@ -233,8 +233,8 @@ def s102(P):
     AN = F['anchors']; ng = collections.OrderedDict()                                   # R23-S2 / S3: BPF pedestals = anchor reinforcement, lug pocket
     for r_ in AN['bpf']: ng.setdefault(r_['n_tot'], []).append(r_['id'][-3:])
     s.text(279, yq - 2.6, 'ตอม่อฐานยึดแน่น BPF', 2.2, bold=True, kind='note')
-    s.para(279, yq - 5.8, (f"เหล็กยืนตอม่อ DB16 ภายใน 0.5hef รอบสลักฝั่งดึง = anchor reinforcement: {' / '.join('/'.join(v) + f' ≥ {k_}' for k_, v in ng.items())} เส้น "
-                           f"ลงฐานรากงอฉากบนเหล็กล่าง / ช่อง lug + 50 รอบ ลึก ≥ {AN['lug'][0]['pocket'][2]} เท grout (S-104)"), 66, 2.0, kind='note')
+    s.para(279, yq - 5.8, (f"เหล็กยืน DB16 ใน 0.5hef ฝั่งดึง ≥ {min(ng)}..{max(ng)} = anchor reinforcement งอฉากบนเหล็กล่างฐานราก ไม่ต่อทาบ / "
+                           f"ช่อง lug ลึก ≥ {AN['lug'][0]['pocket'][2]} / {AN['topmat']['rule']} (S-104 รูป 3)"), 66, 2.0, lh=2.2, kind='note')
     yy = s.table(26, 270, [('ฐาน', 12, 'c'), ('เข็ม', 12, 'c'), ('กว้าง x ยาว x หนา (ม.)', 40, 'c'), ('เหล็กเสริม', 120, 'l'), ('แรงต่อต้น max/min kN', 34, 'c'), ('UR', 14, 'c'), ('จำนวน', 16, 'c')], rows, h=2.0, wrap=True)
     zb = {b['id']: (b['at'][2], int(_re.match(r'PL(\d+)', b['plate'] or 'PL20').group(1)) / 1000) for b in P['S']['bases']}
     def ped_h(zt):
@@ -767,6 +767,68 @@ def court_slab_detail(s, P):
     s.ref('A-702')
 
 # ------------------------------------------------------------------ S-104 base plates
+def bpf_cap_section(s, P, ox, oy, base='BPF-003'):
+    """R24-S1 / S2: 1:30 section along x through a BPF fixed base (typical BPF-003 M36, M24 values in the legend): pedestal verticals continuous to the cap
+    bottom mat with a 90 deg hook, headed anchors, 35 deg breakout cone with the development lengths, embed / hef definitions, lug pocket and the
+    cap top mat shifted beside the pocket. Values from S_calc fdn.anchors."""
+    import calc_s
+    A = P['S']['fdn']['anchors']; TM = A['topmat']; R = {r['id']: r for r in A['bpf']}; r = R[base]; r24 = [q for q in A['bpf'] if q['anchors'].endswith('M24')][0]
+    c = [c for c in P['conn']['connections'] if c['id'] == base][0]; xc = c['at'][0]; bl = [P['conn']['bolts'][i]['p'] for i in c['bolts']]
+    fx = max(abs(p[0] - xc) for p in bl); d = int(r['anchors'].split('M')[1]) / 1000
+    tp, N, Bp = (float(v) / 1000 for v in _re.findall(r'\d+', c['spec']['plate'])[:3]); emb = int(_re.search(r'embed (\d+)', c['spec']['anchors']).group(1))
+    f = [f for f in P['footings'] if f['base'] == base][0]; m_ = calc_s.frame_col(P, f); hc = float(_re.findall(r'[\d.]+', m_['sec'])[0]) / 1000
+    zp = c['at'][2]; zpb = zp - tp; zs = round(zpb - 0.05, 3); zend = zpb - emb / 1000; zh = r['z_head']; zhk = r['z_hook']; capb = -0.25 - r['cap'][2]
+    pa = r['ped'][0] / 2000; xb = pa - 0.057; tl = A['lug'][[q['id'] for q in A['lug']].index(base)]; pkx = tl['pocket'][1] / 2000; pkz = zs - tl['pocket'][2] / 1000
+    k = 1000 / 30; xmin, xmax, zmin = -0.62, 0.80, capb - 0.06
+    T = lambda x, z: (ox + (x - xmin) * k, oy + (z - zmin) * k)
+    s.group('bpfsec')
+    zz = lambda x0, z0, z1: s.pline([T(x0, z0), T(x0, (2 * z0 + z1) / 3), T(x0 - 0.03, (z0 + z1) / 2), T(x0 + 0.03, (z0 + z1) / 2), T(x0, (z0 + 2 * z1) / 3), T(x0, z1)], 'THIN')
+    xr = N / 2 + 0.025
+    s.pline([T(xmin, -0.25), T(-xr, -0.25), T(-xr, zs), T(-pkx, zs), T(-pkx, pkz), T(pkx, pkz), T(pkx, zs), T(xr, zs), T(xr, -0.25), T(xmax, -0.25)], 'THICK')   # cap top, recess, pocket
+    s.line(T(xmin, capb), T(xmax, capb), 'THICK'); zz(xmin, capb, -0.25); zz(xmax, capb, -0.25)
+    s.pline([T(-pa, -0.25), T(-pa, 0.85), T(pa, 0.85), T(pa, -0.25)], 'THICK')                                       # pedestal
+    s.fill([T(-xr, zs), T(xr, zs), T(xr, zpb), T(-xr, zpb)], 0.92); s.fill([T(-pkx, pkz), T(pkx, pkz), T(pkx, zs), T(-pkx, zs)], 0.92)     # grout
+    s.fill([T(-N / 2, zpb), T(N / 2, zpb), T(N / 2, zp), T(-N / 2, zp)], 0.3)                                     # plate
+    s.fill([T(-hc / 2, zp), T(hc / 2, zp), T(hc / 2, 0.95), T(-hc / 2, 0.95)], 0.88)                               # encased column
+    for sx in (-1, 1): s.line(T(sx * hc / 2, zp), T(sx * hc / 2, 0.95), 'MED')
+    s.fill([T(-0.014, zpb - 0.150), T(0.014, zpb - 0.150), T(0.014, zpb), T(-0.014, zpb)], 0.3)                    # lug
+    for sx in (-1, 1):                                                                                             # anchors: rod, washer, nuts
+        x = sx * fx; s.line(T(x, zend), T(x, zp + 0.06), 'MED')
+        s.fill([T(x - 0.04, zh - 0.012), T(x + 0.04, zh - 0.012), T(x + 0.04, zh), T(x - 0.04, zh)], 0.0)
+        s.rect(*T(x - 0.75 * d, zend), 1.5 * d * k, d * k, 'MED'); s.rect(*T(x - 0.75 * d, zp), 1.5 * d * k, 0.6 * d * k, 'THIN')
+    for sx in (-1, 1):                                                                                             # pedestal verticals + hook
+        s.pline([T(sx * xb, 0.80), T(sx * xb, zhk), T(sx * (xb - 0.192), zhk)], 'THICK')
+    zbm = capb + 0.075 + 0.008; s.line(T(xmin + 0.05, zbm + 0.016), T(xmax - 0.05, zbm + 0.016), 'MED')          # bottom mat
+    for i in range(-3, 5): s.circle(T(i * 0.2 - 0.05, zbm), 0.25, 'MED', fillc='#000')
+    zt0, zt1 = TM['z']; gx = pkx + 0.031                                                                          # top mat: x bars broken at the pocket (shifted aside in y), y bars clear
+    s.line(T(xmin + 0.05, zt0), T(-xr - 0.0, zt0), 'MED'); s.line(T(xr, zt0), T(xmax - 0.05, zt0), 'MED')
+    s.line(T(-xr, zt0), T(-gx, zt0), 'HIDDEN'); s.line(T(gx, zt0), T(xr, zt0), 'HIDDEN')
+    for xx in (-0.5, -0.3, -0.1, 0.1, 0.3, 0.5, 0.7): s.circle(T(xx, zt1), 0.22, 'THIN', fillc='#000')
+    xw = fx + 0.04; zc = zh + (xb - xw) / 1.5                                                                    # 35 deg cone from the washer edge (tension side +x)
+    s.line(T(xw, zh), T(xmax, zh + (xmax - xw) / 1.5), 'HIDDEN'); s.line(T(fx - 0.04, zh), T(fx - 0.04 - 1.5 * (zs - zh), zs), 'HIDDEN')
+    s.circle(T(xb, zc), 0.6, 'MED')
+    q = T(xb, zc); s.text(q[0] + 0.9, (q[1] + T(0, zhk)[1]) / 2, f"≥ {r['below_min']}", 2.0, ha='l', va='m', kind='note', mask=True)
+    s.text(T(pa, 0)[0] + 0.8, T(0, 0.30)[1], f"≥ {r['above_min']}", 2.0, ha='l', va='m', kind='note', mask=True)
+    s.dim(T(-fx, zpb), T(-fx, zend), -0.6, value=emb / 1000, h=2.0)
+    s.dim(T(fx - 0.06, zs), T(fx - 0.06, zh), 1.2, value=r['hef'] / 1000, h=2.0)
+    for z_, t_ in ((0.85, '+0.85'), (-0.25, '-0.25'), (zh, f'{zh:+.2f}'), (zhk, f'{zhk:+.3f}'), (capb, f'{capb:+.2f}')):
+        q = T(xmin, z_); s.text(q[0] - 0.8, q[1], t_, 2.0, ha='r', va='m', kind='note', mask=True)
+    for n_, (x_, z_) in enumerate([(-xb + 0.07, 0.20), (-xb + 0.13, zhk + 0.07), (-fx + 0.11, zh - 0.03), (xb + 0.13, zc + 0.04), (-fx - 0.16, zend - 0.01), (0.0, pkz - 0.04), (0.5, zt0 - 0.08)], 1):
+        q = T(x_, z_); s.circle(q, 1.4, 'THIN'); s.text(q[0], q[1], str(n_), 2.0, ha='c', va='m', kind='tag')
+    e24 = int(_re.search(r'embed (\d+)', [c_ for c_ in P['conn']['connections'] if c_['id'] == r24['id']][0]['spec']['anchors']).group(1))
+    lg = [f"1 เหล็กยืน DB16 เส้นเดียว +0.80 ถึงเหล็กล่าง ไม่ต่อทาบ (ห้ามช่วงหลังฐานราก ถึงระนาบแตก + ld {A['ld']})",
+          f"2 งอฉากบนเหล็กล่าง หาง 192 (12db) ที่ {zhk:+.3f}",
+          f"3 สลัก BPF ไม่งอ หัว PL12x80x80 + น็อต M36 {zh:+.2f} / M24 {r24['z_head']:+.2f}",
+          f"4 ระนาบแตก 35°: ใต้ ≥ {min(q['below_min'] for q in A['bpf'])} (ldh {A['ldh']}) บน ≥ {min(q['above_min'] for q in A['bpf'])} (ld {A['ld']})",
+          f"5 ฝัง {emb}/{e24} = ใต้แผ่นฐานถึงปลายสลัก / hef {r['hef']}/{r24['hef']} = ผิว grout ถึงบนแผ่นยึด",
+          f"6 lug ในช่องเว้น {zs:+.2f}..{pkz:+.2f} เท grout พร้อมแผ่น",
+          f"7 ช่อง lug: {TM['rule']}"]
+    yy = oy + (0.95 - zmin) * k
+    for ln in lg: yy = s.para(T(xmax, 0)[0] + 3.0, yy, ln, 41, 2.0, 2.15, kind='note') - 0.4
+    s.view_title(ox - 4, oy + (0.95 - zmin) * k + 8, f'รูปตัดตอม่อ BPF บนฐานราก ({base} ทั่วไป)', '1:30', num='3')
+    s.group()
+    return min(yy, oy)
+
 def s104(P):
     s = Sheet('S-104', 'แผ่นฐานเสาและสลักยึด', 'S', 'ตามระบุ')
     groups = collections.OrderedDict()
@@ -793,9 +855,10 @@ def s104(P):
         s.tag('base', code_of[b['id']])
     s.view_title(168, 20, 'ผังตำแหน่งแผ่นฐานเสา', '1:300', num='2'); s.north(150, 44, ang=-90)
     s.text(26, 274, 'ตารางแผ่นฐานเสา (รหัสฐานตาม connections.json: BPF = ยึดแน่น BPP = ยึดหมุน)', 2.6, bold=True, kind='title')
-    yy = s.table(26, 270, [('รหัส', 12, 'c'), ('ชนิด', 16, 'c'), ('แผ่นฐาน', 30, 'c'), ('สลักยึด', 90, 'l'), ('UR', 12, 'c'), ('เลขฐาน (F = BPF-, P = BPP-)', 132, 'l'), ('จำนวน', 14, 'c')], rows, h=2.0, wrap=True)
+    yy = s.table(26, 270, [('รหัส', 12, 'c'), ('ชนิด', 14, 'c'), ('แผ่นฐาน', 26, 'c'), ('สลักยึด', 76, 'l'), ('UR', 10, 'c'), ('เลขฐาน (F = BPF-, P = BPP-)', 66, 'l'), ('จำนวน', 12, 'c')], rows, h=2.0, wrap=True)
+    bpf_cap_section(s, P, 254, 186)                                                    # R24-S1 / S2
     x0, y0 = 50, min(yy - 27, 113)                                                      # R23: room for the BPF anchor-reinforcement table below
-    s.view_title(26, y0 + 50, 'รายละเอียดฐานเสาทั่วไป', '-', num='1')
+    s.view_title(26, y0 + 47.5, 'รายละเอียดฐานเสาทั่วไป', '-', num='1')
     A = P['S']['fdn']['anchors']; LG = A['lug']; pk = LG[0]['pocket']                 # R23-S1 / S3: BPF headed (left), BPP hooked (right), BPF lug in a grouted pocket
     kz = 0.08; hw_ = (max(l_['pocket'][1] for l_ in LG)) * kz / 2; xl = x0 + 15
     s.line((x0 - 30, y0), (xl - hw_, y0), 'THICK'); s.line((xl + hw_, y0), (x0 + 60, y0), 'THICK'); s.rect(x0 - 2, y0 + 4, 34, 2.5, 'MED'); s.rect(x0 + 10, y0 + 6.5, 10, 36, 'MED')
@@ -814,7 +877,7 @@ def s104(P):
     leader(s, (x0 + 2, y0 + 8.5), (x0 + 58, y0 + 26), 'น็อต 2 ตัว + แหวน (แหวนแผ่นตามตาราง)')
     leader(s, (x0 + 15, y0 + 30), (x0 + 58, y0 + 36), 'เสาเหล็ก เชื่อม FW รอบ (S-601)')
     s.ref('S-601')
-    s.para(200, y0 + 47, 'หมายเหตุ: ใช้แม่แบบเหล็กยึดสลักระหว่างเทคอนกรีต ตำแหน่งคลาดเคลื่อนไม่เกิน ±3 มม. / ฐานยึดแน่น (BPF) มีเหล็กกันเฉือน (shear lug) ใต้แผ่นฐานตามรายการคำนวณ ฝังในช่องเว้นหลังฐานราก (lug + 50 มม. รอบ ลึก ≥ 110 ใต้ผิวรอง grout) เท grout ไม่หดตัวพร้อมใต้แผ่นฐาน / ตอม่อหุ้มเสาเหล็กถึงใต้พื้นกันสนิม / เสาท่อผนัง ≤ 3.2 มม. เชื่อมรอบแผ่นฐาน/แผ่นต่อ FW3 แทนค่าในตาราง (S-001 ข้อ 5) / ฐานยึดแน่น BPF ทุกตัว (M24 และ M36) สลักไม่งอ ปลายฝังมีแผ่นยึด PL12x80x80 + น็อต (plate washer ในตาราง = ที่ปลายฝัง) / ฐานยึดหมุน BPP (M20 M24) งอปลาย 4d / แผ่นฐานกว้าง ≤ 200 มม. ใต้เสาท่อ ≤ 100 มม. (ดูคอลัมน์แผ่นฐาน): สลัก 4 ตัวมุมชนแนวเชื่อม ให้ใช้ 2-M20 บนแนวศูนย์แผ่น ระยะขอบ ≥ 35 มม. (ตาม S-001: ขยายความยาวแผ่นตามต้องการ) แทน 4-M20 ในตาราง (ตามโมเดล) / UR สลักเพิ่มเท่าตัว ≤ 0.05', 140, 2.0, kind='note')
+    s.para(200, y0 + 47, 'หมายเหตุ: ใช้แม่แบบเหล็กยึดสลักระหว่างเทคอนกรีต ตำแหน่งคลาดเคลื่อนไม่เกิน ±3 มม. / ฐานยึดแน่น (BPF) มีเหล็กกันเฉือน (shear lug) ใต้แผ่นฐานตามรายการคำนวณ ฝังในช่องเว้นหลังฐานราก (lug + 50 มม. รอบ ลึก ≥ 110 ใต้ผิวรอง grout) เท grout ไม่หดตัวพร้อมใต้แผ่นฐาน / ' + P['S']['fdn']['anchors']['topmat']['rule'] + ' (รูป 3) / ตอม่อหุ้มเสาเหล็กถึงใต้พื้นกันสนิม / เสาท่อผนัง ≤ 3.2 มม. เชื่อมรอบแผ่นฐาน/แผ่นต่อ FW3 แทนค่าในตาราง (S-001 ข้อ 5) / ฐานยึดแน่น BPF ทุกตัว (M24 และ M36) สลักไม่งอ ปลายฝังมีแผ่นยึด PL12x80x80 + น็อต (plate washer ในตาราง = ที่ปลายฝัง) / ฐานยึดหมุน BPP (M20 M24) งอปลาย 4d / แผ่นฐานกว้าง ≤ 200 มม. ใต้เสาท่อ ≤ 100 มม. (ดูคอลัมน์แผ่นฐาน): สลัก 4 ตัวมุมชนแนวเชื่อม ให้ใช้ 2-M20 บนแนวศูนย์แผ่น ระยะขอบ ≥ 35 มม. (ตาม S-001: ขยายความยาวแผ่นตามต้องการ) แทน 4-M20 ในตาราง (ตามโมเดล) / UR สลักเพิ่มเท่าตัว ≤ 0.05', 140, 2.0, kind='note')
     # R23-S2: BPF anchor reinforcement (ACI 318-19 17.5.2.1(a)) from S_calc fdn.anchors
     rows = [[r['id'], r['anchors'], f"{r['ped'][0]}x{r['ped'][1]} {r['nb']}-DB16", f"{r['hef']}", f"{r['Tg']:.0f}", f"≥ {r['n_tot']}-DB16" + (f" (+{r['hairpins']} hairpin)" if r['hairpins'] else ''),
              f"{r['phiAs_fy']:.0f}", f"{r['ur_ar']:.2f}", f"{r['ur_pull']:.2f}"] for r in A['bpf']]

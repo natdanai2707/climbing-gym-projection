@@ -677,9 +677,23 @@ def anchors_r23(P, out):
             brk = _ncbg(hef, (max(xs) - min(xs)) * 1000, (max(ys) - min(ys)) * 1000, cc, FC); brk['ur'] = round(4 * Tb / (0.70 * brk['Ncbg']), 3)
         bpp.append(dict(id=c['id'], d=d, Tb=Tb, phiNp=round(phiNp, 1), ur_pull=round(Tb / phiNp, 3), ur_brg=round(ur_brg, 3), brk=brk))
         assert bpp[-1]['ur_pull'] <= 1.0 and ur_brg <= 1.0 and (brk is None or brk['ur'] <= 1.0), ('R23 BPP', bpp[-1])
+    # R24-S2: lug pocket (-0.29 .. -0.40 below a seat at -0.29) vs the cap top mat DB12@0.20 both ways at 75 cover (axes -0.331 / -0.343): 1-2 bars per
+    # direction cross the pocket -> shifted aside (not cut), 25 clear to the pocket face; the local gap stays <= 0.40 <= max spacing min(3h, 450)
+    # (ACI 7.7.2.3 / 24.4.3.3), As per metre width of the cap unchanged (bars moved, not removed) -> top-mat hogging / shrinkage checks unchanged
+    s_tm, db_tm, cv_tm = 200, 12, 75; z_tm = [round(-0.25 - (cv_tm + db_tm / 2) / 1000, 3), round(-0.25 - (cv_tm + 1.5 * db_tm) / 1000, 3)]
+    pk_bot = round(-0.29 - lug[0]['pocket'][2] / 1000, 3)                                            # deepest seat (PL40 at -0.20) -0.29
+    gaps = []
+    for l_ in lug:
+        for dim_ in l_['pocket'][:2]:
+            g_ = dim_ + 2 * (25 + db_tm / 2); n_ = math.ceil(dim_ / s_tm); gaps.append(dict(dim=dim_, n_shift=n_, gap=round(g_)))
+    D_min = min(r['cap'][2] for r in rows) * 1000; s_max = min(3 * D_min, 450)
+    topmat = dict(bars=f'DB12@{s_tm / 1000:.2f} สองทาง หุ้ม {cv_tm}', z=z_tm, pocket=[-0.29, pk_bot], clash=z_tm[1] > pk_bot, n_shift=max(g['n_shift'] for g in gaps),
+                  gap_max=max(g['gap'] for g in gaps), gap_lim=400, s_max=round(s_max), clear=25,
+                  rule='เหล็กบนฐานรากที่ผ่านช่องเว้น lug ให้เลื่อนหลบข้างช่อง ระยะเฉพาะที่ ≤ 0.40 ห้ามตัด')
+    assert topmat['gap_max'] <= topmat['gap_lim'] <= topmat['s_max'], ('R24-S2 top mat local spacing', topmat)
     bg = max(bpp, key=lambda r: r['ur_pull']); bk = max([r for r in bpp if r['brk']], key=lambda r: r['brk']['ur'])
     nmin = {r['id']: r['n_tot'] for r in rows}
-    return dict(bpf=rows, lug=lug, bpp_gov=bg, bpp_brk=dict(id=bk['id'], **bk['brk']), bpp_n=len(bpp), bpp_ur_brg=max(r['ur_brg'] for r in bpp),
+    return dict(bpf=rows, lug=lug, topmat=topmat, bpp_gov=bg, bpp_brk=dict(id=bk['id'], **bk['brk']), bpp_n=len(bpp), bpp_ur_brg=max(r['ur_brg'] for r in bpp),
                 ldh=round(ldh16), ld=ld16, phi_bar=round(pbar, 1), rT_max=max(r['rT'] for r in rows),
                 note=(f"BPF ทุกตัว (M24 M36) ปลายฝังแผ่นยึด PL12x80x80 + น็อต / BPP (M20 M24) งอปลาย 4d / เหล็กยืนตอม่อ DB16 ภายใน 0.5hef รอบสลักฝั่งดึง = anchor reinforcement "
                       f"(ACI 17.5.2.1a φ 0.75) ลงฐานรากงอฉากบนเหล็กล่าง"))
@@ -2181,6 +2195,8 @@ def write_md(o):
     L += ['', 'breakout 17.6.2 (φ 0.70 ไม่นับเหล็ก) แสดงอ้างอิงเท่านั้น: ไม่ผ่าน จึงออกแบบด้วย anchor reinforcement 17.5.2.1(a) (ไม่ต้องตรวจ breakout) / ตอม่อ = หน้าตอม่อเป็นขอบ ใช้ hef ลด 17.6.2.1.2',
           '', '| ฐาน | shear lug | Vu kN | φBn (0.65·0.85·fc·w·100) kN | UR f\'c 24 | UR เดิม f\'c 28 | ช่องฝัง ยาว x กว้าง x ลึก มม. |', '|---|---|---|---|---|---|---|']
     for r in A['lug']: L.append(f"| {r['id']} | {r['lug']} | {r['Vu']} | {r['phiBn']} | {r['ur']:.3f} | {r['ur28']:.3f} | {r['pocket'][0]}x{r['pocket'][1]}x{r['pocket'][2]} |")
+    tm = A['topmat']; L += ['', f"ช่อง lug กับเหล็กบนฐานราก (R24-S2): {tm['bars']} ที่ {tm['z'][0]:+.3f} / {tm['z'][1]:+.3f} อยู่ในช่อง {tm['pocket'][0]:+.2f}..{tm['pocket'][1]:+.2f} → {tm['rule']} "
+                            f"(เลื่อน ≤ {tm['n_shift']} เส้นต่อทิศ ห่างผิวช่อง {tm['clear']} ระยะเฉพาะที่ {tm['gap_max']} ≤ {tm['gap_lim']} ≤ ระยะสูงสุด {tm['s_max']} มม. / As ต่อความกว้างฐานรากไม่ลด)"]
     g = A['bpp_gov']; k = A['bpp_brk']
     L += ['', f"BPP {A['bpp_n']} ฐาน สลักงอปลาย 4d (17.6.3.2.2, eh 4da, ψc,P 1.0, φ 0.70): สูงสุด {g['id']} M{g['d']} Tu {g['Tb']} / φNp {g['phiNp']} kN UR {g['ur_pull']:.3f} / "
           f"breakout กลุ่ม 4 ตัว สูงสุด {k['id']} hef {k['hef']} UR {k['ur']:.3f} / แรงแบกคอนกรีตที่ f'c {FC:.0f} UR ≤ {A['bpp_ur_brg']:.3f}"]
