@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461387.217847222
+2461387.224375
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461387.217847222
+2461387.224375
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{2FD48C51-BD08-42AE-9BD5-ECFD0430147C}
+{DA611268-9799-4ECD-A32D-8F07140E25E7}
   9
 $VERSIONGUID
   2
-{C1EADD06-E2FB-459F-8F55-6428823058FE}
+{F9B966D2-23E6-4EE5-B2EA-A919EF7B584B}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -33715,7 +33715,7 @@ AcDbText
  40
 2.0
   1
-2. ป้ายทางออก 8 ชุด / ใต้ป้าย ≥ 2.00 ม. จากพื้น / D01 และทางเดิน R04 R11: แนบฝ้าสองหน้าสูง ≤ 0.15
+2. ป้ายทางออก 8 ชุด / ใต้ป้าย ≥ 2.00 ม. จากพื้น / D01 แนบท้องริบบิ้น C4 (R03) / ทางเดิน R04 R11:
   7
 SARABUN
  11
@@ -33749,7 +33749,7 @@ AcDbText
  40
 2.0
   1
-ม. / ลูกศรโถงผาบนผนัง W1-18 Edge บนผนังหน้าจั่ว
+แนบฝ้าสองหน้าสูง ≤ 0.15 ม. / ลูกศรโถงผาบนผนัง W1-18 Edge บนผนังหน้าจั่ว
   7
 SARABUN
  11
@@ -34879,7 +34879,7 @@ AcDbText
  40
 2.0
   1
-18.4
+18.5
   7
 SARABUN
  72
@@ -34915,7 +34915,7 @@ AcDbText
  40
 2.0
   1
-10.1
+10.2
   7
 SARABUN
  72
@@ -35535,7 +35535,7 @@ AcDbText
  40
 2.0
   1
-23.6
+23.7
   7
 SARABUN
  72
@@ -35881,7 +35881,7 @@ AcDbText
  40
 2.0
   1
-5.0
+5.9
   7
 SARABUN
  72
@@ -35917,7 +35917,7 @@ AcDbText
  40
 2.0
   1
-11.0
+11.8
   7
 SARABUN
  72
@@ -35953,7 +35953,7 @@ AcDbText
  40
 2.0
   1
-4.5
+3.8
   7
 SARABUN
  72
@@ -43067,7 +43067,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-12T05:13:42.211609+00:00
+1.4.5 @ 2026-12-12T05:23:06.066832+00:00
   0
 VISUALSTYLE
   5
@@ -49629,7 +49629,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-12T05:13:42.243478+00:00
+1.4.5 @ 2026-12-12T05:23:06.090200+00:00
   0
 ENDSEC
   0

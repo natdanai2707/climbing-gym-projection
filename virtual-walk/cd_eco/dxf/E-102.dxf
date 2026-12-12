@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461387.217835648
+2461387.2243634257
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461387.217835648
+2461387.2243634257
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{22C2D18F-21A0-4CE8-9B3F-54E442943963}
+{6C2FED51-4435-4C02-84D6-5DA0F3824FE6}
   9
 $VERSIONGUID
   2
-{677C02D2-DEAA-4E14-9F32-593D91C4D307}
+{F00FEDB8-8BCF-4396-B043-5A2DE5542CD6}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -6877,7 +6877,7 @@ AcDbText
  40
 2.0
   1
-T
+R
   7
 SARABUN
  72
@@ -7225,7 +7225,7 @@ AcDbText
  40
 2.0
   1
-แสงสว่าง R03 DL x19 (CT ใน CP-L)
+แสงสว่าง R03 DL x20 (CT ใน CP-L)
   7
 SARABUN
  11
@@ -7259,7 +7259,7 @@ AcDbText
  40
 2.0
   1
-0.36
+0.38
   7
 SARABUN
  72
@@ -7331,7 +7331,7 @@ AcDbText
  40
 2.0
   1
-1.7
+1.8
   7
 SARABUN
  72
@@ -7475,7 +7475,7 @@ AcDbText
  40
 2.0
   1
-22
+23
   7
 SARABUN
  72
@@ -7511,7 +7511,7 @@ AcDbText
  40
 2.0
   1
-0.26
+0.29
   7
 SARABUN
  72
@@ -7713,7 +7713,7 @@ AcDbText
  40
 2.0
   1
-R
+T
   7
 SARABUN
  72
@@ -8131,7 +8131,7 @@ AcDbText
  40
 2.0
   1
-T
+R
   7
 SARABUN
  72
@@ -8549,7 +8549,7 @@ AcDbText
  40
 2.0
   1
-T
+S
   7
 SARABUN
  72
@@ -9001,7 +9001,7 @@ AcDbText
  40
 2.0
   1
-T
+R
   7
 SARABUN
  72
@@ -9419,7 +9419,7 @@ AcDbText
  40
 2.0
   1
-R
+T
   7
 SARABUN
  72
@@ -11091,7 +11091,7 @@ AcDbText
  40
 2.0
   1
-R
+T
   7
 SARABUN
  72
@@ -12345,7 +12345,7 @@ AcDbText
  40
 2.0
   1
-T
+R
   7
 SARABUN
  72
@@ -14469,7 +14469,7 @@ AcDbText
  40
 2.0
   1
-S
+T
   7
 SARABUN
  72
@@ -15825,7 +15825,7 @@ AcDbText
  40
 2.0
   1
-R
+S
   7
 SARABUN
  72
@@ -27253,7 +27253,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-12T05:13:41.464803+00:00
+1.4.5 @ 2026-12-12T05:23:05.341943+00:00
   0
 VISUALSTYLE
   5
@@ -33815,7 +33815,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-12T05:13:41.484623+00:00
+1.4.5 @ 2026-12-12T05:23:05.360771+00:00
   0
 ENDSEC
   0

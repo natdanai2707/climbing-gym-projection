@@ -18,6 +18,9 @@ BRK = [10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 225, 250, 300, 35
 GND = [(35, 10), (50, 16), (95, 25), (185, 35), (300, 50), (500, 70)]       # main conductor <= mm2 -> ground mm2 (วสท. ตาราง 4-1)
 UF = {'HB': 0.55, 'PD': 0.60, 'DL': 0.55, 'DLX': 0.60, 'SF': 0.30}     # SF: 13.6 x 2.75 m strip at +5.86 open on one side (RI about 0.4) -> UF 0.30
 MF = 0.80
+WP_H = 0.75          # R24-A1: working plane above the floor (room index)
+UF_DL_RI = [(0.6, 0.36), (0.8, 0.40), (1.0, 0.44), (1.25, 0.47), (1.5, 0.50), (2.0, 0.55), (2.5, 0.58), (3.0, 0.60)]   # DL (surface, wide beam) UF vs room index,
+#   ceiling 0.7 / wall 0.5 / floor 0.2 [ASSUMED generic table]; 0.55 at RI 2.0 = the UF['DL'] basis (ceilings at +3.60). Used only where a DL room's ceiling is above +3.60 (R03)
 ROOM_FIX = {'R01': 'HB', 'R12': 'HB', 'R31': 'HB', 'R21': 'PD'}
 LUX_KEY = {'R01': 'climb', 'R02': 'store', 'R03': 'lobby', 'R04': 'corridor', 'R05': 'store', 'R06': 'store', 'R07': 'toilet', 'R08': 'office',
            'R09': 'toilet', 'R10': 'toilet', 'R11': 'toilet', 'R12': 'edge', 'R13': 'store', 'R21': 'cowork', 'R31': 'deck'}
@@ -227,7 +230,8 @@ def escape_lux(P, EM, routes):
     with line of sight. Occluders: GF partitions to +3.66 (W1 / W2 / G2 to the mezz beam), grid-4 step wall +7.00..+16.40, room ceilings, mezz and deck slabs."""
     rooms = {r['id']: r for r in P['rooms']}
     walls = [(LineString([w['a'], w['b']]), LEVEL_Z['ffl'], 3.66) for w in P['walls'] if w['type'] != 'G1'] + [(LineString([(-5.0, 88.45), (17.0, 88.45)]), 7.0, 16.4)]
-    slabs = [(Polygon(r['poly']), room_ceil(r)) for r in P['rooms'] if room_ceil(r)] + [(Polygon(rooms['R21']['poly']), 3.90), (Polygon(rooms['R31']['poly']), 6.00)]
+    slabs = [(Polygon(r['poly']).difference(unary_union([z_[0] for z_ in ceil_zones(P, r)] or [Polygon()])), room_ceil(r)) for r in P['rooms'] if room_ceil(r)] + \
+            [(z_[0], z_[1]) for r in P['rooms'] if room_ceil(r) for z_ in ceil_zones(P, r)] + [(Polygon(rooms['R21']['poly']), 3.90), (Polygon(rooms['R31']['poly']), 6.00)]
     # R16-E1: outside, the planter / edge walls (site +0.20 .. kerb +1.00) and the raised S2 walkway / court / RP1 top landing (+1.00) block rays to the
     # lower treads / yard (no effect on the indoor routes: floor and units are at or above +1.00)
     zs_, zk_ = P['levels']['site']['z'], LEVEL_Z['ffl']
@@ -364,6 +368,46 @@ def room_ceil(r):
     h = r.get('h')
     if not isinstance(h, (int, float)) or r['level'] != 'ffl': return None
     return round(LEVEL_Z['ffl'] - (0.02 if r['fin'][0] == 'F2' else 0.0) + h, 2)
+
+_CZ = {}
+def ceil_zones(P, r):
+    """R24-A1: local ceiling zones inside a room's main ceiling (A-104 note 7, same basis as sheets_a.ceil_zones):
+    'under' = room ∩ mezz footprint at FFL + h_under (R03: SP2 tongue under R21, C1 +3.60 under BR_B);
+    'rib'   = the ribbon C4 band where it runs inside the room (clad soffit = RIB_E axis - beam_h/2 - frame - skin) when it is below the main ceiling.
+    Returns [(Polygon, z, tag)]."""
+    if r['id'] in _CZ: return _CZ[r['id']]
+    c = room_ceil(r); out = []
+    if c is not None:
+        pg = Polygon(r['poly'])
+        if isinstance(r.get('h_under'), (int, float)):
+            mz = unary_union([Polygon(m['poly']) for m in P['rooms'] if m['level'] == 'mezz']); u = pg.intersection(mz)
+            if u.area > 0.5: out.append((u, round(LEVEL_Z['ffl'] + r['h_under'], 2), 'under'))
+        segs = [(m['p0'], m['p1']) for m in P['members'] if m.get('sys') == 'RIB' and m['sec'].startswith('RHS') and abs(m['p0'][1] - m['p1'][1]) > 0.2]
+        y0, y1 = pg.bounds[1], pg.bounds[3]; L_, R_, zs = [], [], []
+        for y in np.linspace(y0, y1, 41):
+            hits = []
+            for a, b in segs:
+                ya, yb = sorted((a[1], b[1]))
+                if ya - 1e-6 <= y <= yb + 1e-6:
+                    f = (y - a[1]) / (b[1] - a[1]); hits.append((a[0] + f * (b[0] - a[0]), a[2] + f * (b[2] - a[2])))
+            if len(hits) < 2: continue
+            hs = sorted(hits); e_ = RIB_T['beam_b'] / 2 + RIB_T['frame'] + RIB_T['skin']
+            L_.append((hs[0][0] - e_, y)); R_.append((hs[-1][0] + e_, y)); zs.append(max(h[1] for h in hits) - RIB_T['beam_h'] / 2 - RIB_T['frame'] - RIB_T['skin'])
+        if len(L_) > 2:
+            rb = Polygon(L_ + R_[::-1]).buffer(0).intersection(pg)
+            if out: rb = rb.difference(out[0][0])
+            zr = round(min(zs), 2)
+            if rb.area > 0.5 and zr < c - 0.05: out.append((rb, zr, 'rib'))
+    _CZ[r['id']] = out
+    return out
+
+def ceil_at(P, r, p):
+    """R24-A1: ceiling level over plan point p in room r (local zone, else the room ceiling); None when the room has no ceiling."""
+    c = room_ceil(r)
+    if c is None: return None
+    for pg, z, _ in ceil_zones(P, r):
+        if pg.buffer(1e-6).contains(Point(p)): return z
+    return c
 
 def room_at(P, p, level):
     for r in P['rooms']:
@@ -611,7 +655,7 @@ def run():
         if t == 'RP': return round(z0 + RP_ABOVE, 2)
         if t == 'DLX': return rib_under
         if rid == 'R01': return j_under                       # behind CW2: under the deck
-        return room_ceil(rooms[rid])
+        return ceil_at(P, rooms[rid], p) if p is not None else room_ceil(rooms[rid])     # R24-A1: local zone (R03 under R21 / ribbon band)
     def cw_ok(p, z):
         """True if a fitting at plan p, height z keeps CW_CLEAR from every climbing face it could be reached from."""
         return all(LineString([c['a'], c['b']]).distance(Point(p)) >= CW_CLEAR for c in CW.values() if c['z'][0] - 0.5 <= z <= c['z'][1] + CW_REACH)
@@ -626,8 +670,11 @@ def run():
     sf_row = None
     for rid, r, t, poly, lkey, sfx in zones:
         lux = E['lux_target'][lkey]
-        A = proj.poly_area(poly); lm = FX[t]['lm']
-        n = max(1, math.ceil(lux * A / (lm * UF[t] * MF)))
+        A = proj.poly_area(poly); lm = FX[t]['lm']; uf_ = UF[t]; ri_ = None
+        if t == 'DL' and room_ceil(r) and room_ceil(r) > P['levels']['room_ceiling']['z'] + 0.01:      # R24-A1: ceiling above the +3.60 basis (R03 +4.20)
+            bx_ = Polygon(poly).bounds; hm_ = room_ceil(r) - (LEVEL_Z[r['level']] + WP_H)                 # room index at the main ceiling, UF from UF_DL_RI
+            ri_ = round(A / (hm_ * ((bx_[2] - bx_[0]) + (bx_[3] - bx_[1]))), 2); uf_ = round(min(UF[t], float(np.interp(ri_, *zip(*UF_DL_RI)))), 3)
+        n = max(1, math.ceil(lux * A / (lm * uf_ * MF)))
         holes = [(st['centre'], st['r'] + 0.3) for st in P['stairs'] if 'centre' in st and r['level'] in (st['from'], st['to'])]
         free = lambda p: all(math.hypot(p[0] - c[0], p[1] - c[1]) > rr for c, rr in holes) and (t not in ('HB', 'PD') or cw_ok(p, mount_z(t, rid, r['level'], p)))
         if t == 'SF':             # one row flush to the soffit at the joist-bay centres, just inside the deck edge, beyond the CW2 fall zone
@@ -654,9 +701,10 @@ def run():
             while not cw_ok((xc, yc), HB_HI): yc = round(yc + 0.05, 2)
             cw1_hb = [(xc, yc), (xc, round(min(yc + 3.2, cw1['b'][1] - 0.7), 2))]
             assert all(free(p) for p in cw1_hb); pts = list(pts) + cw1_hb
-        n = len(pts); Eav = n * lm * UF[t] * MF / A
+        n = len(pts); Eav = n * lm * uf_ * MF / A
         owner = r['owner'] if t in ('HB', 'PD', 'SF') or r['owner'] != 'L' else 'L'
         rows.append(dict(room=rid, name=r['name'] + sfx, area=round(A, 1), type=t, lux=lux, n=n, E=round(Eav), W=n * FX[t]['W'], owner=owner, level=r['level']))
+        if ri_ is not None: rows[-1].update(ri=ri_, uf=uf_, hm=round(hm_, 2))
         for p in pts: lights.append(dict(type=t, at=[round(p[0], 2), round(p[1], 2)], room=rid, level=r['level'], owner=owner, z=mount_z(t, rid, r['level'], p)))
         if rid == 'R01' and t == 'HB':     # CW1 floodlight: wall-mounted on the gable girts at grid 1, below the deck level, aimed at the lower CW1 lanes
             fp = (cw1_hb[0][0], round(P['gy']['1'] + 0.15, 2)); assert cw_ok(fp, FL_Z)
@@ -734,7 +782,7 @@ def run():
             l['em_pack'] = True; ext_units.append(dict(at=list(l['at']), level='ffl', kind='DLE', mount='dl', z=l['z'], ext=True, serves='S2'))
     EM += ext_units
     for e in EM:                                  # R12-E03: wall unit = low-profile body <= EM_BODY, level = unit underside; in a room with a ceiling top <= ceiling - EM_TOP_GAP
-        r_ = room_at(P, e['at'], e['level']); c_ = room_ceil(r_) if r_ else None; fz = LEVEL_Z[e['level']]
+        r_ = room_at(P, e['at'], e['level']); c_ = ceil_at(P, r_, e['at']) if r_ else None; fz = LEVEL_Z[e['level']]
         e['room'] = r_['id'] if r_ else ''; e['ceil'] = c_
         if e.get('ext'): e['room'] = 'EXT'; e['ceil'] = None
         elif e['mount'] == 'hb': e['z'] = HB_HI if e['at'][1] < P['levels']['zone_split_y'] - 4.5 else HB_LO
@@ -748,7 +796,7 @@ def run():
             e['zt'] = round(min(e['zt'], d02_head - EM_TOP_GAP), 2); e['z'] = round(e['zt'] - EMF[e['kind']]['body'], 2); e['frame'] = 'D02'
     # exit signs: above the two exits + directional at the corridor / mezz / deck stair heads. R12-E04: level = sign underside (headroom), sign 0.20 high
     # (0.15 ceiling-flush double-sided); directional signs on walls / guard posts / ceiling / pendant rods, never free-standing
-    EX = [dict(at=[-1.37, 94.6], level='ffl', kind='ทางออก', dir='-'), dict(at=[-1.85, 111.75], level='ffl', kind='ทางออก', dir='-'),
+    EX = [dict(at=[-1.37, 94.6], level='ffl', kind='ทางออก', dir='-', mount='ceiling'), dict(at=[-1.85, 111.75], level='ffl', kind='ทางออก', dir='-'),
           dict(at=[9.6, 93.5], level='ffl', kind='ลูกศร', dir='ไป R12 → D02', to=[9.6, 96.0], mount='ceiling'),
           dict(at=[7.4, 88.33], level='ffl', kind='ลูกศร', dir='ไป D01', to=[3.0, 88.33], mount='wall'),
           dict(at=[5.0, 116.95], level='ffl', kind='ลูกศร', dir='ไป D02', to=[1.0, 116.95], mount='wall'),
@@ -757,10 +805,13 @@ def run():
           dict(at=[14.735, 103.6], level='ffl', kind='ลูกศร', dir='ไป D11 → R10', to=[14.735, 101.95], mount='ceiling')]
     for e in EX:
         dr = [o for o in ('D01', 'D02') if e['kind'] == 'ทางออก' and abs(OP[o]['at'][1] - e['at'][1]) < 0.3]; e['door'] = dr[0] if dr else ''
-        r_ = room_at(P, e['at'], e['level']); c_ = room_ceil(r_) if r_ else None; e['room'] = r_['id'] if r_ else ''; e['ceil'] = c_; fz = LEVEL_Z[e['level']]
-        if dr:            # over the door head; where that is above ceiling - gap (D01 head +3.60 = R03 ceiling) the sign is ceiling-flush 0.60 m inside the door
-            e['mount'] = 'wall'; e['h'] = EX_H['wall']; zb = round(LEVEL_Z['ffl'] + OP[dr[0]]['h'] + EX_ABOVE_HEAD, 2)
-            if c_ and zb + e['h'] > c_ - EX_TOP_GAP:
+        r_ = room_at(P, e['at'], e['level']); c_ = ceil_at(P, r_, e['at']) if r_ else None; e['room'] = r_['id'] if r_ else ''; e['ceil'] = c_; fz = LEVEL_Z[e['level']]
+        e['cz'] = next((t_ for pg_, z_, t_ in (ceil_zones(P, r_) if r_ else []) if pg_.buffer(1e-6).contains(Point(e['at']))), '')
+        if dr:            # over the door head; where that is above ceiling - gap the sign is ceiling-flush 0.60 m inside the door
+            # R24-A1: D01 is a frameless G1 door: above its head (+3.60) only the WL5 panel to the ribbon soffit +4.00 (no mounting face, R13-E03),
+            # so its sign stays flush in the ribbon soffit 0.60 m inside the door (mount='ceiling' preset)
+            pre_ = e.get('mount'); e['mount'] = 'wall'; e['h'] = EX_H['wall']; zb = round(LEVEL_Z['ffl'] + OP[dr[0]]['h'] + EX_ABOVE_HEAD, 2)
+            if c_ and (pre_ == 'ceiling' or zb + e['h'] > c_ - EX_TOP_GAP):
                 e['mount'] = 'ceiling'; assert abs(e['at'][0] - OP[dr[0]]['at'][0]) >= 0.50, e
             elif not c_ and zb + e['h'] > door_head(P, OP[dr[0]]):    # R14-A: no room above the door head under the frame head: slim sign (0.15) on the inside face
                 e['h'] = EX_H['ceiling']; zb = round(door_head(P, OP[dr[0]]) - e['h'], 2); e['frame'] = dr[0]     # of the head member, top = frame head (outward-swing leaves)
@@ -822,7 +873,7 @@ def run():
             if e['mount'] in ('wall', 'post'):
                 d_, what = mount_face(P, e['level'], e['at'], z1); e['face'] = what if not e.get('post') else f"เสาราว {e['post']}"; e['face_d'] = round(d_, 3)
                 assert d_ <= MOUNT_TOL, ('no mounting face within', MOUNT_TOL, k_, e, what, round(d_, 2))
-            elif e['mount'] == 'ceiling': assert e['ceil'], e; e['face'] = 'ฝ้า ' + e['room']
+            elif e['mount'] == 'ceiling': assert e['ceil'], e; e['face'] = ('ท้องริบบิ้น C4 ' if e.get('cz') == 'rib' else 'ฝ้า ') + e['room']
             elif e['mount'] == 'dl':          # R16-E1: battery pack inside an exterior DLX (same plan point, flush in the ribbon soffit)
                 assert any(l_['type'] == 'DLX' and l_['at'] == e['at'] for l_ in lights), e; e['face'] = 'ในดาวน์ไลท์ DLX ท้องริบบิ้น'
             elif e['mount'] == 'hb':
@@ -878,10 +929,13 @@ def run():
     for l in lights:
         if l['z'] is None: continue
         k = (l['type'], l['room']); fz = LEVEL_Z.get(l['level'], 1.0)
+        if l['type'] == 'DL' and l['room'] in rooms:      # R24-A1: one row per local ceiling zone (R03 C1 +4.20 / ribbon soffit +4.00)
+            l['cz'] = next((t_ for pg_, z_, t_ in ceil_zones(P, rooms[l['room']]) if pg_.buffer(1e-6).contains(Point(l['at']))), '')
+            k = (l['type'], l['room'], l['z'])
         if l['type'] in ('HB', 'PD'):
             ru = roof_under(P, l['at'][0], l['at'][1])            # HB: body below the rafter flange; PD: hung between rafters from the purlins (rafter top) with >= 0.40 m drop
             assert (l['z'] <= ru - 0.10) if l['type'] == 'HB' else (l['z'] <= roof_under(P, l['at'][0], l['at'][1], top=True) - 0.40), (l, ru); l['roof_under'] = ru
-        v = mtab.setdefault(k, dict(type=l['type'], room=l['room'], level=l['level'], z=l['z'], above=0.0, n=0, roof_under=[]))
+        v = mtab.setdefault(k, dict(type=l['type'], room=l['room'], level=l['level'], z=l['z'], above=0.0, n=0, roof_under=[], cz=l.get('cz', '')))
         v['n'] += 1; v['z'] = min(v['z'], l['z']); v['above'] = round(v['z'] - fz, 2)
         if 'roof_under' in l: v['roof_under'].append(l['roof_under'])
     for v in mtab.values(): v['roof_under'] = min(v['roof_under']) if v['roof_under'] else None
@@ -901,11 +955,11 @@ def run():
                 g_ = [e for e in EM if e['level'] == lv and e['kind'] == kd and e['z'] == z_]; rms = sorted({e['room'] for e in g_ if e['ceil']})
                 op_ = any(not e['ceil'] for e in g_)
                 mounts.append(dict(type=kd, room=lv, level=lv, z=z_, above=round(z_ - LEVEL_Z[lv], 2), n=len(g_), roof_under=None, top=max(e['zt'] for e in g_),
-                                   where=MW[kd] + ' บน ' + f"{max(e['zt'] for e in g_):+.2f}" + (' ' + ' / '.join((['ไม่มีฝ้า'] if op_ else []) + ([('ใต้ฝ้า ' + ' '.join(rms))] if rms else [])) if kd == 'EM' else '')))
+                                   where=('' if kd == 'EM' else MW[kd] + ' ') + 'บน ' + f"{max(e['zt'] for e in g_):+.2f}" + (' ' + ' / '.join((['ไม่มีฝ้า'] if op_ else []) + ([('ใต้ฝ้า ' + ' '.join(rms))] if rms else [])) if kd == 'EM' else '')))
     MX = {'wall': 'ติดผนัง', 'ceiling': 'แนบฝ้า', 'post': 'เสาบนราวกันตก', 'pd': 'แขวนก้านจากแป'}
     for e in EX:
         if e['door']: mounts.append(dict(type='EX', room=e['door'], level='ffl', z=e['zb'], above=round(e['zb'] - 1.0, 2), n=1, roof_under=None, top=e['zt'],
-                                         where=(f"แนบฝ้า {e['room']} สูง {e['h']:.2f}") if e['mount'] == 'ceiling' else (f"ผิวในหัววงกบ (หัววงกบ {e['zt']:+.2f} ใต้ริบบิ้น) สูง {e['h']:.2f}" if e.get('frame') else f"เหนือวงกบ สูง {e['h']:.2f}")))
+                                         where=(f"แนบ{'ท้องริบบิ้น' if e.get('cz') == 'rib' else 'ฝ้า'} {e['room']} สูง {e['h']:.2f}") if e['mount'] == 'ceiling' else (f"ผิวในหัววงกบ (หัววงกบ {e['zt']:+.2f} ใต้ริบบิ้น) สูง {e['h']:.2f}" if e.get('frame') else f"เหนือวงกบ สูง {e['h']:.2f}")))
     for lv in ('ffl', 'mezz', 'deck'):
         for z_, mt_ in sorted({(e['zb'], e['mount']) for e in EX if not e['door'] and e['level'] == lv}, reverse=True):
             g_ = [e for e in EX if not e['door'] and e['level'] == lv and e['zb'] == z_ and e['mount'] == mt_]; rms = sorted({e['room'] for e in g_ if e['ceil']})
@@ -1089,6 +1143,7 @@ def run():
     #      clear of the septic excavation (SN slab + 0.60 m working space), the water tanks and the AC pads
     # R11-E03: AP-1 moved from R08 to the R03 face of wall W1 behind the reception counter (staffed in opening hours; R08 has no route out that avoids
     # the toilet / corridor ceiling voids): signal conduit up the W1 face, above the R03 ceiling (open to the roof, no mezz there) to grid 4, then with
+    # (R24-A1: above the R03 C1 +4.20 at +4.35, a ceiling-void check is in the R03 note on E-301)
     # the rest of the bundle in R01 / R02 and down wall B outside
     al = dict(at=[6.12, 93.40], kw=0.02, desc='แผงเตือน AP-1 24 V DC แบตเตอรี่สำรอง 24 ชม. ไฟกะพริบ + เสียง 2 จุด (ระดับสูงบ่อสูบ / ลมต่ำ blower) + ปุ่มรับทราบ', room='R03', z=1.50)
     if SNc:
@@ -1129,7 +1184,8 @@ def run():
              'BLW': out3('BLW', [(XO, ys_, ZS['BLW']), (XO, ys_, ZB), (blw[0] - 0.15, ys_, ZB), (blw[0] - 0.15, blw[1] + 0.30, ZB), (blw[0] - 0.15, blw[1] + 0.30, 0.50)]),
              'EFP': out3('EFP', [(XO, ys_ + 0.30, ZS['EFP']), (XO, ys_ + 0.30, ZB), (tx_out, ys_ + 0.30, ZB), (tx_out, sump[1] - 0.15, ZB), (sump[0], sump[1] - 0.15, ZB), (sump[0], sump[1] - 0.15, 0.40)])}
     ap = al['at']
-    al3d = [(ap[0], ap[1], round(1.00 + al['z'] + 0.20, 2)), (ap[0], ap[1], 3.80), (6.00, ap[1], 3.80), (6.00, 88.32, 3.80), (6.00, 88.32, ZA), (16.45, 88.32, ZA), (16.45, LN['AL'], ZA), (xB, LN['AL'], ZA),
+    # R24-A1: R03 ceiling now +4.20 (was +3.60): the run above the R03 ceiling goes straight up to +ZA (was +3.80, which would hang below the new ceiling)
+    al3d = [(ap[0], ap[1], round(1.00 + al['z'] + 0.20, 2)), (ap[0], ap[1], ZA), (6.00, ap[1], ZA), (6.00, 88.32, ZA), (16.45, 88.32, ZA), (16.45, LN['AL'], ZA), (xB, LN['AL'], ZA),
             (XO, LN['AL'], ZA), (XO, LN['AL'], ZS['AL']), (XO, ys_ + 0.15, ZS['AL']), (XO, ys_ + 0.15, ZB), (tx_in, ys_ + 0.15, ZB), (tx_in, sump[1] + 0.15, ZB), (sump[0], sump[1] + 0.15, ZB), (sump[0], sump[1] + 0.15, 0.40)]
     out_r = {k: plan2(v) for k, v in out3d.items()}
     al_r = plan2(al3d)

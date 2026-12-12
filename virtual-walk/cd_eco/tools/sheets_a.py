@@ -431,9 +431,14 @@ def a104(P):
         z = P['levels']['ffl']['z'] - (0.02 if r['fin'][0] == 'F2' else 0.0) + (r['h'] if isinstance(r['h'], (int, float)) else 0)
         txt = f"{cc} {lv(z)}" if cc != 'C0' and proj.poly_area(poly) > 8 else cc
         s.text(q[0], q[1], txt, 2.0, ha='c', va='m', bold=True, mask=True, kind='ceiling'); s.tag('ceiling', cc)
+        for g_, z_, t_ in ceil_zones(P, r):            # R24-A1: local ceiling zones (R03: under R21 +3.60 / ribbon C4 soffit +4.00), outline + level
+            for pg_ in (getattr(g_, 'geoms', None) or [g_]):
+                V.pline([tuple(c_) for c_ in pg_.exterior.coords][:-1], 'MED' if t_ == 'under' else 'THIN', True)
+                lp_ = (pg_.bounds[2] - 0.75, (pg_.bounds[1] + pg_.bounds[3]) / 2) if t_ == 'under' else ((pg_.bounds[0] + pg_.bounds[2]) / 2, 93.0)
+                q_ = V.P(lp_); s.text(q_[0], q_[1], f"{cc} {lv(z_)}" if t_ == 'under' else f"ท้องริบบิ้น C4 {lv(z_)}", 2.0, ha='c', va='m', bold=t_ == 'under', mask=True, kind='ceiling', rot=90 if t_ == 'under' else 0)
     for st in P['stairs']:
         if st['id'] == 'SP2':
-            V.circle(tuple(st['centre']), st['r'] + 0.20, 'MED'); q = V.P((st['centre'][0] + st['r'] + 0.5, st['centre'][1]))
+            V.circle(tuple(st['centre']), st['r'] + 0.20, 'MED'); q = V.P((st['centre'][0], st['centre'][1] - st['r'] - 0.75))     # R24-A1: label south of the opening (tongue east is the +3.60 zone)
             s.text(q[0], q[1], 'ช่องเปิดฝ้า SP2', 2.0, ha='c', va='m', mask=True, kind='note')
     c = P['roof']['court']['box']                       # C3 stops at the open-to-sky court (y 90.40 / 95.60): no soffit over the court (R9-A03)
     for y0_, y1_ in ((67.58, c[1]), (c[3], 117.63)): V.pline([(-4.99, y0_), (-4.00, y0_), (-4.00, y1_), (-4.99, y1_)], 'THIN', True)
@@ -447,7 +452,7 @@ def a104(P):
     notes(s, 140, 104, ['หมายเหตุ', '1. รหัสฝ้า + ระดับใต้ฝ้า (จากถนน ±0.00) รายละเอียดวัสดุดู A-702', '2. เส้นบาง = ทิศทางโครงคร่าวฝ้าหลัก @ 0.50 ม.',
                         '3. ช่องเปิดตรวจซ่อมฝ้า 0.60 x 0.60 ม. ห้องละ 1 จุด เหนือแนวท่อ', '4. ตำแหน่งดวงโคมดู E-201 / E-202 (ไม่แสดงซ้ำในแผ่นนี้)',
                         '5. C0 = ไม่มีฝ้า โครงหลังคาเปลือย ฉนวน PU ใต้แผ่นหลังคา', '6. ห้องเล็กแสดงเฉพาะรหัสฝ้า ระดับดู A-702',
-                        f"7. ฝ้า R03 ต่ำกว่าท้องคานชั้นลอย (BR_B ท้องคาน +3.72) / R08 +3.40 / R04 R06 R07 R09 R10 R11 +3.20 (ท่อน้ำ +3.30 เหนือฝ้า ใต้ท้องคานต่ำสุด CM_K1 +3.46) / ช่องเปิดฝ้ารอบบันไดวน SP2 รัศมี {[x for x in P['stairs'] if x['id'] == 'SP2'][0]['r'] + 0.20:.2f} ม. ขอบโครงซีไลน์ปิดขอบ ทาสี (ระยะศีรษะผ่านช่องเปิด ไม่น้อยกว่า 2.00 ม.)",
+                        (lambda r3, sp, cz: f"7. ฝ้า R03 (R24-A1): C1 {lv(ceil_z_at(P, r3, (0.8, 90.2)))} สุทธิ {r3['h']:.2f} ม. ≥ 3.00 (ห้องร้านค้า) ไม่อยู่ใต้ชั้นลอย ใต้หลังคาต่ำ = แนวฝ้าชายคา C3 / หัวแผ่น WL5 +4.20 / เฉพาะส่วนใต้ชั้นลอย R21 (ลิ้น SP2 x {cz['under'][0].bounds[0]:.2f}-{cz['under'][0].bounds[2]:.2f} y {cz['under'][0].bounds[1]:.2f}-{cz['under'][0].bounds[3]:.2f} เส้นหนา) C1 {lv(cz['under'][1])} ใต้ BR_B (ท้องคาน +3.72) ขอบต่างระดับ {lv(cz['under'][1])}/{lv(ceil_z_at(P, r3, (0.8, 90.2)))} แนว y {cz['under'][0].bounds[1]:.2f} ปิดยิปซัมหุ้มคาน BR_B / แถบริบบิ้น C4 ผ่านภายในเหนือแนวกระจก (เส้นบาง) x {cz['rib'][0].bounds[0]:.2f} ถึง {cz['rib'][0].bounds[2]:.2f} ท้องริบบิ้น {lv(cz['rib'][1])} ต่ำกว่าฝ้า {ceil_z_at(P, r3, (0.8, 90.2)) - cz['rib'][1]:.2f} ฝ้าชนข้างริบบิ้น / หัวกระจก G1 และประตู D01 +3.60 เหนือหัวถึงท้องริบบิ้นบุยิปซัมด้านใน / ขอบฝ้าด้าน R08 (x 6.21) ปิดยิปซัมหุ้มคานขอบชั้นลอย CM_J (ท้อง +3.69) ถึง +4.20 / ด้านกริด 4 (y 88.45) เปิดสู่ R01 ปิดขอบด้วยเหล็กฉากขอบ / R08 +3.40 / R04 R06 R07 R09 R10 R11 +3.20 (ท่อน้ำ +3.30 เหนือฝ้า ใต้ท้องคานต่ำสุด CM_K1 +3.46) / ช่องเปิดฝ้ารอบบันไดวน SP2 รัศมี {sp['r'] + 0.20:.2f} ม. ขอบโครงซีไลน์ปิดขอบ ทาสี (ระยะศีรษะผ่านช่องเปิด ไม่น้อยกว่า 2.00 ม.)")(*(lambda r3: (r3, next(x for x in P['stairs'] if x['id'] == 'SP2'), {t_: (g_, z_) for g_, z_, t_ in ceil_zones(P, r3)}))(next(x for x in P['rooms'] if x['id'] == 'R03'))),
                         '8. คอร์ตทางเข้า x -4.99 ถึง -1.97 y 90.40-95.60 (กากบาท) เปิดโล่งถึงฟ้า ไม่มีฝ้า C3: ฝ้า C3 หยุดที่ y 90.40 / 95.60 ปิดขอบด้วยเหล็กฉากขอบ + ครอบ COLORBOND ใต้ราง WG4 / ด้านใน เหนือ +4.20 ปิดด้วยผนัง WC ผิว x -2.26 y 90.40-95.54 (หยุดที่ผิวเสา SHS125) ถึงใต้หลังคา (A-701 / A-602 C1)'], w=200)
     s.ref('A-702'); s.ref('E-201'); s.ref('E-202'); s.ref('A-701')
     return s
@@ -649,6 +654,45 @@ def poly_cut(poly, axis, val):
     xs = sorted(set(round(v, 3) for v in xs))
     return [(xs[i], xs[i + 1]) for i in range(0, len(xs) - 1, 2)]
 
+def ceil_zones(P, r):
+    """R24-A1: local ceiling zones of a room with a ceiling (same basis as calc_e.ceil_zones): 'under' = room ∩ mezz footprint at FFL + h_under
+    (R03: SP2 tongue under R21, C1 +3.60 under BR_B +3.72); 'rib' = ribbon C4 band where it runs inside the room, at its clad soffit
+    (RIB_E axis - beam_h/2 - frame - skin) when that is below the main ceiling. Returns [(Polygon, z, tag)]."""
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    if not isinstance(r.get('h'), (int, float)) or r['level'] != 'ffl': return []
+    ffl = P['levels']['ffl']['z']; c = ffl - (0.02 if r['fin'][0] == 'F2' else 0.0) + r['h']; pg = Polygon(r['poly']); out = []
+    if isinstance(r.get('h_under'), (int, float)):
+        u = pg.intersection(unary_union([Polygon(m['poly']) for m in P['rooms'] if m['level'] == 'mezz']))
+        if u.area > 0.5: out.append((u, round(ffl + r['h_under'], 2), 'under'))
+    L_, R_, zs = [], [], []; e_ = RIB_T['beam_b'] / 2 + RIB_T['frame'] + RIB_T['skin']
+    for y in np.linspace(pg.bounds[1], pg.bounds[3], 41):
+        try: xo, xi, zr = rib_xz(P, y)
+        except Exception: continue
+        if abs(xi - xo) < 0.2: continue
+        L_.append((xo - e_, y)); R_.append((xi + e_, y)); zs.append(zr - RIB_T['beam_h'] / 2 - RIB_T['frame'] - RIB_T['skin'])
+    if len(L_) > 2:
+        rb = Polygon(L_ + R_[::-1]).buffer(0).intersection(pg)
+        if out: rb = rb.difference(out[0][0])
+        if rb.area > 0.5 and min(zs) < c - 0.05: out.append((rb, round(min(zs), 2), 'rib'))
+    return out
+
+def ceil_geom(P, r):
+    """[(geometry, z, tag)] of a room's ceiling: local zones + the main ceiling, all less the ceiling openings around the spiral stairs (r + 0.20)."""
+    from shapely.geometry import Polygon, Point
+    from shapely.ops import unary_union
+    ffl = P['levels']['ffl']['z']; c = ffl - (0.02 if r['fin'][0] == 'F2' else 0.0) + r['h']
+    holes = unary_union([Point(*st['centre']).buffer(st['r'] + 0.20, 64) for st in P['stairs'] if 'centre' in st and r['level'] in (st['from'], st['to'])] or [Polygon()])
+    zs = ceil_zones(P, r); main = Polygon(r['poly']).difference(unary_union([g for g, _, _ in zs] or [Polygon()]))
+    return [(g.difference(holes), z, t) for g, z, t in zs] + [(main.difference(holes), round(c, 2), 'main')]
+
+def ceil_z_at(P, r, p):
+    """ceiling level over plan point p of room r (local zone, else main); openings ignored."""
+    from shapely.geometry import Point
+    for g, z, _ in ceil_zones(P, r):
+        if g.buffer(1e-6).contains(Point(p)): return z
+    return round(P['levels']['ffl']['z'] - (0.02 if r['fin'][0] == 'F2' else 0.0) + r['h'], 2)
+
 def room_cut(s, V, P, axis, val, label=True):
     """Cut slabs (mezz / deck) and ceilings + partition walls of small rooms on a section line."""
     pt = (lambda u, z: (u, val, z)) if axis == 1 else (lambda u, z: (val, u, z))
@@ -666,12 +710,20 @@ def room_cut(s, V, P, axis, val, label=True):
                     q = V.P(pt((a + b) / 2, z + 0.45)); s.text(q[0], q[1], f"{r['id']} พื้น {r['fin'][0]} {D.fmt_lv(z)}", 2.0, ha='c', va='b', mask=True, kind='note')
             elif isinstance(r.get('h'), (int, float)):
                 zc = lvz['ffl'] - (0.02 if r['fin'][0] == 'F2' else 0.0) + r['h']
-                V.line(pt(a, zc), pt(b, zc), 'MED')
+                from shapely.geometry import LineString
+                pp = (lambda u: (u, val)) if axis == 1 else (lambda u: (val, u)); cl = LineString([pp(a), pp(b)])
+                for g_, z_, _ in ceil_geom(P, r):                      # R24-A1: split ceilings (R03 +4.20 / +3.60 under R21 / ribbon soffit), stair openings left open
+                    x_ = g_.intersection(cl)
+                    for sg in (getattr(x_, 'geoms', None) or [x_]):
+                        if sg.is_empty or sg.length < 0.02: continue
+                        cs = list(sg.coords); u0, u1 = sorted((c_[0] if axis == 1 else c_[1]) for c_ in (cs[0], cs[-1]))
+                        V.line(pt(u0, z_), pt(u1, z_), 'MED')
                 if label and b - a > 2.0 and axis == 1:
                     q = V.P(pt((a + b) / 2, lvz['ffl'] + 1.3)); s.text(q[0], q[1], r['id'], 2.0, ha='c', va='m', bold=True, mask=True, kind='room')
                     q = V.P(pt((a + b) / 2, zc)); s.text(q[0], q[1] - 1.0, f"ฝ้า {r['fin'][2]} {D.fmt_lv(zc)}", 2.0, ha='c', va='t', mask=True, kind='note')
                 for e in (a, b):
-                    if env[0] < e < env[1]: walls[round(e, 2)] = max(walls.get(round(e, 2), 0), zc)
+                    ze = ceil_z_at(P, r, pp(e + (0.05 if e == a else -0.05)))
+                    if env[0] < e < env[1]: walls[round(e, 2)] = max(walls.get(round(e, 2), 0), ze)
     def real_wall(e):          # a room edge is drawn as a wall only where a modelled wall crosses the section line there
         u = 0 if axis == 1 else 1; w_ = 1 - u
         for wl in P['walls']:
@@ -799,6 +851,35 @@ def section_sheet(P, no, title, y, num):
 def a301(P): return section_sheet(P, 'A-301', 'รูปตัด 1-1 (ตัดขวางโซนผา)', 80.0, '1')
 def a302(P): return section_sheet(P, 'A-302', 'รูปตัด 2-2 (ตัดขวางโซน Edge)', 100.0, '2')
 
+def sp2_cut(s, V, P, xc):
+    """R24-A2: spiral stair SP2 on section 3-3 (plane x = xc, looking -x): centre column FFL .. mezz, treads as built (layout arms 'spiral tread arm SP2 k':
+    tread top = arm axis + RHS depth/2 + PL6, plan extent = sector of sweep/n about the arm out to r), the 16th riser onto the landing at the tongue (R21),
+    and the ceiling opening edge. Parts with x > xc are cut (THICK), the rest is seen beyond (THIN)."""
+    st = next(x for x in P['stairs'] if x['id'] == 'SP2'); c = st['centre']; r = st['r']; n = st['treads']; sw = math.radians(st['sweep'])
+    z0, z1 = P['levels'][st['from']]['z'], P['levels'][st['to']]['z']; rh = (z1 - z0) / n
+    col = next(m for m in P['members'] if m['role'] == f"spiral centre column {st['id']}"); rc = _sec_d(col['sec']) / 2
+    arms = sorted([m for m in P['members'] if m['role'].startswith(f"spiral tread arm {st['id']} ")], key=lambda m: m['p0'][2])
+    da = sw / n; ang = [math.atan2(m['p1'][1] - c[1], m['p1'][0] - c[0]) for m in arms]
+    dirn = 1 if len(ang) < 2 or math.sin(ang[1] - ang[0]) > 0 else -1
+    lay_c = 'THICK' if c[0] + rc > xc else 'MED'
+    V.pline([(xc, c[1] - rc, z0), (xc, c[1] + rc, z0), (xc, c[1] + rc, z1), (xc, c[1] - rc, z1)], lay_c, True)          # centre column FFL .. landing
+    prev = None; top_pts = []
+    for m, a in zip(arms, ang):
+        zt = round(z0 + rh * round((m['p0'][2] - z0) / rh + 0.5), 3)                                                       # tread top = next riser level
+        aa = np.linspace(a - dirn * da / 2, a + dirn * da / 2, 9); ys = [c[1] + rc * math.sin(x) for x in aa] + [c[1] + r * math.sin(x) for x in aa]
+        y0, y1 = min(ys), max(ys); xs_ = [c[0] + r * math.cos(x) for x in aa]
+        lay = 'MED' if max(xs_) > xc else 'THIN'
+        V.pline([(xc, y0, zt), (xc, y1, zt), (xc, y1, zt - 0.006 - _sec_d(m['sec'])), (xc, y0, zt - 0.006 - _sec_d(m['sec']))], lay, True)
+        top_pts.append((y0, y1, zt))
+    # landing: last riser onto the mezz tongue (R21 slab edge at the arrival side) - the tongue slab itself is cut by room_cut
+    yl = max(t[1] for t in top_pts[-2:]); V.line((xc, yl, top_pts[-1][2]), (xc, yl, z1), 'THIN')
+    q = V.P((xc, c[1], (z0 + z1) / 2)); lab = (q[0] + 14, q[1] - 2)
+    s.line(q, lab, 'THIN'); s.text(lab[0] + 0.5, lab[1], f"{st['id']} (A-501)", 2.0, ha='l', va='m', bold=True, mask=True, kind='tag'); s.tag('stair', st['id']); s.ref('A-501')
+    return top_pts
+
+def _sec_d(sec):
+    m_ = re.match(r'[A-Z]+(\d+(?:\.\d+)?)', sec); return float(m_.group(1)) / 1000 if m_ else 0.10
+
 def a303(P):
     s = Sheet('A-303', 'รูปตัด 3-3 (ตัดตามยาว)', 'A', '1:200')
     V = View(s, 34, 150, 200, w0=(66.4, -0.6), axes=('y', 'z'))
@@ -806,6 +887,9 @@ def a303(P):
     V.pline([(3.0, 68.1, 1.0), (3.0, 117.08, 1.0), (3.0, 117.08, 0.85), (3.0, 68.1, 0.85)], 'MED', True)
     grid_v(s, V, list(P['gy'].keys()), [(3.0, v) for v in P['gy'].values()])
     room_cut(s, V, P, 0, 3.0, label=False); guard_cut(s, V, P, 0, 3.0)
+    sp2_cut(s, V, P, 3.0)
+    r3 = next(r for r in P['rooms'] if r['id'] == 'R03'); cg3 = {t_: (g_, z_) for g_, z_, t_ in ceil_geom(P, r3)}      # R24-A1: R03 ceiling line grid 4-5
+    q = V.P((3.0, P['gy']['4'] + 1.8, cg3['main'][1])); s.text(q[0], q[1] - 1.6, f"ฝ้า C1 {lv(cg3['main'][1])}", 2.0, ha='c', va='t', mask=True, kind='note')
     elev_levels(s, V, 286, ['ffl'], P=P)
     lz = lambda k: P['levels'][k]['z']; t5 = math.tan(math.radians(P['roof']['pitch_deg']))
     zr = {k: lz(k) + (3.0 - P['grid']['envelope']['x0']) * t5 for k in ('eave_hi', 'eave_lo')}       # roof top at the cut line x 3.00
@@ -816,14 +900,15 @@ def a303(P):
                              (104.6, zr['eave_lo'], f"{lv(zr['eave_lo'])} หลังคาต่ำที่แนวตัด", False),
                              (117.63, lz('parapet_lo'), f"{lv(lz('parapet_lo'))} parapet ส่วนต่ำ (กริด 8)", False),
                              (72.0, lz('deck'), f"{lv(lz('deck'))} ชั้น 2 bouldering", False),
-                             (95.9, lz('mezz'), f"{lv(lz('mezz'))} ชั้นลอย co-working", True)):
+                             (97.2, lz('mezz'), f"{lv(lz('mezz'))} ชั้นลอย co-working", False)):
         q = V.P((3.0, y_, z_)); q = (q[0] + 3.0, q[1]) if y_ in (67.58, 117.63) else q
         if y_ in (67.58, 117.63, gy['4']): s.line(V.P((3.0, y_, z_)), q, 'THIN')
         D.level_mark(s, q, txt, left=lft)
-    for txt, y, z in (('R01 โถงปีนผา', 80.0, 3.0), ('R03 โถงต้อนรับ', 92.5, 2.0), ('R12 โซน Edge', 108.0, 3.0), ('R31 bouldering', 71.0, 7.6), ('R21 co-working', 92.5, 5.4)):
+    for txt, y, z in (('R01 โถงปีนผา', 80.0, 3.0), ('R03 โถงต้อนรับ', 90.6, 2.0), ('R12 โซน Edge', 108.0, 3.0), ('R31 bouldering', 71.0, 7.6), ('R21 co-working', 92.5, 5.4)):
         q = V.P((3.0, y, z)); s.text(q[0], q[1], txt, 2.0, ha='c', va='m', mask=True, kind='room')
     s.view_title(30, 130, 'รูปตัด 3-3 มองไปทางด้านหน้าอาคาร', '1:200', num='3')
-    notes(s, 150, 130, ['หมายเหตุ', '1. หลังคาส่วนสูงเหนือโซนผา (grid 1-4) ส่วนต่ำ grid 4-8 ผนังต่างระดับแนวเสา 4', '2. รายละเอียดชั้นลอย ลาน bouldering ดู A-102 / S-401 / S-402 / เส้นประ = ผนังปีนผา CW1-CW3 และบล็อกโบลเดอร์อิสระ CW4 (งานบริษัทยิม ดู A-101)', f"3. ระดับหลังคาวัดที่แนวตัด x 3.00 (ลาด {P['roof']['pitch_deg']}° จากชายคาด้านหน้า: ส่วนสูง {lv(lz('eave_hi'))} ส่วนต่ำ {lv(lz('eave_lo'))} ที่ x -4.99 ดู A-301 / A-302) / parapet หน้าจั่วกริด 1 {lv(lz('parapet_hi'))} กริด 8 {lv(lz('parapet_lo'))} / ผนังต่างระดับกริด 4 ถึง {lv(lz('parapet_hi'))}"], w=185)
+    notes(s, 150, 130, ['หมายเหตุ', '1. หลังคาส่วนสูงเหนือโซนผา (grid 1-4) ส่วนต่ำ grid 4-8 ผนังต่างระดับแนวเสา 4', '2. รายละเอียดชั้นลอย ลาน bouldering ดู A-102 / S-401 / S-402 / เส้นประ = ผนังปีนผา CW1-CW3 และบล็อกโบลเดอร์อิสระ CW4 (งานบริษัทยิม ดู A-101)', f"3. ระดับหลังคาวัดที่แนวตัด x 3.00 (ลาด {P['roof']['pitch_deg']}° จากชายคาด้านหน้า: ส่วนสูง {lv(lz('eave_hi'))} ส่วนต่ำ {lv(lz('eave_lo'))} ที่ x -4.99 ดู A-301 / A-302) / parapet หน้าจั่วกริด 1 {lv(lz('parapet_hi'))} กริด 8 {lv(lz('parapet_lo'))} / ผนังต่างระดับกริด 4 ถึง {lv(lz('parapet_hi'))}",
+                        (lambda st: f"4. บันไดวน {st['id']} (ศูนย์ x {st['centre'][0]:.2f} y {st['centre'][1]:.2f} รัศมี {st['r']:.2f} {st['treads']} ลูกตั้ง กวาด {st['sweep']}°) ลูกนอนอยู่ฝั่ง x < 3.00 จึงเป็นเส้นเห็นไกลหลังแนวตัด: แกนกลาง {lv(lz(st['from']))} ถึง {lv(lz(st['to']))} ลูกนอนตามแขนในแบบจำลอง ลูกตั้งสุดท้ายขึ้นชานพักลิ้นชั้นลอย R21 (ตัด) / ฝ้า R03 กริด 4-5: C1 +4.20 เปิดช่องรอบ SP2 ใต้ลิ้น R21 +3.60 (A-104 ข้อ 7)")(next(x for x in P['stairs'] if x['id'] == 'SP2'))], w=185)
     s.ref('A-102'); s.ref('S-401'); s.ref('S-402'); s.scale_bar(30, 112, 200)
     return s
 
@@ -2134,11 +2219,12 @@ def a702(P):
         f, w, c = r['fin']
         h = f"{r['h']:.2f}" if isinstance(r['h'], (int, float)) else r['h']
         if c == 'C0': h = 'ไม่มีฝ้า (หมายเหตุผนัง)' if isinstance(r['h'], (int, float)) else 'ไม่มีฝ้า (ใต้หลังคา)'
+        elif isinstance(r.get('h_under'), (int, float)): h = f"{r['h']:.2f} / ใต้ R21 {r['h_under']:.2f}"     # R24-A1: split ceiling (A-104 note 7)
         zf = P['levels'][r['level']]['z'] - (0.02 if f == 'F2' else 0.0)
         rows.append([r['id'], r['name'], f"{proj.poly_area(r['poly']):.1f}", lv(zf), f, w, c, h, r['owner']])
     yb = s.table(26, 272, [('ห้อง', 12, 'c'), ('ชื่อห้อง', 50, 'l'), ('ตร.ม.', 14, 'c'), ('ระดับพื้น', 16, 'c'), ('พื้น', 12, 'c'), ('ผนัง', 12, 'c'), ('ฝ้า', 12, 'c'), ('สูงฝ้า (ม.)', 30, 'c'), ('งบ', 10, 'c')], rows, h=2.0)
-    ybp = s.para(26, yb - 5, 'หมายเหตุความสูงห้อง: R08 ออฟฟิศ ฝ้า 2.40 ม. และ R03 โถงต้อนรับ / ร้านค้า ฝ้า 2.60 ม. อยู่ใต้ชั้นลอย R21 ใช้เกณฑ์ห้องใต้ชั้นลอย กฎกระทรวงฉบับที่ 55 ข้อ 21-22 (ความสูงสุทธิ ≥ 2.40 ม.) '
-           '[ASSUMED] ต้องยืนยันกับเจ้าพนักงานท้องถิ่นก่อนยื่นขออนุญาต หากไม่เข้าเกณฑ์ใต้ชั้นลอย ห้องร้านค้า / สำนักงานต้องสูง ≥ 3.00 ม. ให้ยกฝ้าหรือเปิดฝ้าโล่งถึงใต้พื้นชั้นลอย', 168, 2.0, kind='note')
+    r3_ = next(x for x in P['rooms'] if x['id'] == 'R03'); cz3_ = {t_: (g_, z_) for g_, z_, t_ in ceil_zones(P, r3_)}; u3_ = cz3_['under'][0]
+    ybp = s.para(26, yb - 5, f"หมายเหตุความสูงห้อง: R03 ร้านค้า ใต้หลังคาต่ำ (ทับ R21 เฉพาะลิ้น SP2 {u3_.area / proj.poly_area(r3_['poly']) * 100:.0f} %) ฝ้า C1 {lv(P['levels']['ffl']['z'] + r3_['h'])} สุทธิ {r3_['h']:.2f} ≥ 3.00 ม. ลิ้นใต้ R21 {lv(cz3_['under'][1])} (A-104 ข้อ 7) / R08 ออฟฟิศ ฝ้า 2.40 ม. ใต้ชั้นลอย R21 ทั้งห้อง ใช้เกณฑ์ห้องใต้ชั้นลอย กฎกระทรวงฉบับที่ 55 ข้อ 21-22 (≥ 2.40 ม.) [ASSUMED] ยืนยันกับเจ้าพนักงานท้องถิ่น หากไม่เข้าเกณฑ์ ยกฝ้าหรือเปิดฝ้าโล่งถึงใต้พื้นชั้นลอย", 168, 2.0, kind='note')
     ybq = s.para(26, ybp - 4, 'หมายเหตุผนัง (ห้องไม่มีฝ้า / ผนังอิสระ): R05 ห้องไฟฟ้า ใต้ชั้นลอย ผนัง W1 4 ด้าน (W1-04 W1-05 W1-06 W1-18) สูงจาก +1.00 ก่อชนท้องคาน / พื้นชั้นลอย (คานกริด 4 ท้อง +3.66 สูง 2.66 ม.) อุดหัวผนังวัสดุกันไฟ / '
            'R13 ห้องเก็บของ Edge ผนัง W2-03 W2-04 สูง 2.60 ม. (+1.00 ถึง +3.60) ผนังอิสระ ไม่มีฝ้า / R02 ห้องเก็บของโซนผา ผนัง W2-01 W2-02 ถึง +3.70 (ฝ้า C2 +3.60 + 0.10 ใต้ CM_E +3.71 และพ้นค้ำยันแนว B) ผนังอิสระ / ผนังอิสระทั้งสองห้อง ค้ำหัวผนังและปิดช่องปลายผนัง W2-02 W2-04 ถึง girt ตาม A-701 หมายเหตุ 8 / R09 R10 R11 ผนังแนว B บุ W4 กันน้ำ (A-401 หมายเหตุ 8) ฝ้า C2 +3.20 = ค่าหลัก (SN / E ใช้ค่านี้)', 168, 2.0, kind='note')
     s.notes['schedule'] = {'room': [r['id'] for r in P['rooms']], 'ceiling': [k for k in FT if k.startswith('C')]}
